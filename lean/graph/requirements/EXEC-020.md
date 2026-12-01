@@ -16,25 +16,25 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/EXEC_cycle.lean"]
-    n6764["Libpetri.Spec.EXEC_020_cycle"]
-    n6773["Libpetri.Spec.EXEC_020_cycle_reference"]
-    n7477["Libpetri.Spec.Exec020Covers"]
-    n16366["Libpetri.Spec.exec020_covers_neverCommits"]
-    n16387["Libpetri.Spec.exec020c_deposits"]
-    n16388["Libpetri.Spec.exec020c_xstepW_M"]
-    n16736["Libpetri.Spec.execc20_acceptB"]
-    n16737["Libpetri.Spec.execc20_at"]
-    n16739["Libpetri.Spec.execc20_cfg"]
-    n16740["Libpetri.Spec.execc20_m0"]
-    n16742["Libpetri.Spec.execc20_t"]
-    n16746["Libpetri.Spec.execc20_two"]
-    n16768["Libpetri.Spec.execc_noCommit"]
-    n16769["Libpetri.Spec.execc_noCommitStep"]
-    n16770["Libpetri.Spec.execc_noCommit_meets"]
-    n16771["Libpetri.Spec.execc_noCommit_sub"]
-    n16776["Libpetri.Spec.execc_pre"]
-    n16785["Libpetri.Spec.execc_run"]
-    n16795["Libpetri.Spec.execc_tr"]
+    n6768["Libpetri.Spec.EXEC_020_cycle"]
+    n6777["Libpetri.Spec.EXEC_020_cycle_reference"]
+    n7481["Libpetri.Spec.Exec020Covers"]
+    n16391["Libpetri.Spec.exec020_covers_neverCommits"]
+    n16412["Libpetri.Spec.exec020c_deposits"]
+    n16413["Libpetri.Spec.exec020c_xstepW_M"]
+    n16761["Libpetri.Spec.execc20_acceptB"]
+    n16762["Libpetri.Spec.execc20_at"]
+    n16764["Libpetri.Spec.execc20_cfg"]
+    n16765["Libpetri.Spec.execc20_m0"]
+    n16767["Libpetri.Spec.execc20_t"]
+    n16771["Libpetri.Spec.execc20_two"]
+    n16793["Libpetri.Spec.execc_noCommit"]
+    n16794["Libpetri.Spec.execc_noCommitStep"]
+    n16795["Libpetri.Spec.execc_noCommit_meets"]
+    n16796["Libpetri.Spec.execc_noCommit_sub"]
+    n16801["Libpetri.Spec.execc_pre"]
+    n16810["Libpetri.Spec.execc_run"]
+    n16820["Libpetri.Spec.execc_tr"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -64,43 +64,43 @@ flowchart TD
   c147 --> c133
   c235 --> c103
   c235 --> c147
-  n6764 --> c131
-  n6764 --> n16387
-  n6773 --> n6764
-  n6773 --> n16388
-  n7477 --> c140
-  n16366 --> n7477
-  n16366 --> n16736
-  n16366 --> n16737
-  n16366 --> n16746
-  n16366 --> n16770
-  n16387 --> c140
-  n16388 --> c80
-  n16388 --> n16387
-  n16736 --> n16739
-  n16737 --> c80
-  n16737 --> n16739
-  n16737 --> n16740
-  n16737 --> n16776
-  n16737 --> n16785
-  n16739 --> c140
-  n16739 --> n16742
-  n16739 --> n16795
-  n16740 --> c91
-  n16742 --> c94
-  n16746 --> c140
-  n16768 --> n16769
-  n16769 --> c80
-  n16770 --> n6773
-  n16770 --> n16771
-  n16771 --> n16768
-  n16776 --> c140
-  n16785 --> c140
-  n16795 --> c94
+  n6768 --> c131
+  n6768 --> n16412
+  n6777 --> n6768
+  n6777 --> n16413
+  n7481 --> c140
+  n16391 --> n7481
+  n16391 --> n16761
+  n16391 --> n16762
+  n16391 --> n16771
+  n16391 --> n16795
+  n16412 --> c140
+  n16413 --> c80
+  n16413 --> n16412
+  n16761 --> n16764
+  n16762 --> c80
+  n16762 --> n16764
+  n16762 --> n16765
+  n16762 --> n16801
+  n16762 --> n16810
+  n16764 --> c140
+  n16764 --> n16767
+  n16764 --> n16820
+  n16765 --> c91
+  n16767 --> c94
+  n16771 --> c140
+  n16793 --> n16794
+  n16794 --> c80
+  n16795 --> n6777
+  n16795 --> n16796
+  n16796 --> n16793
+  n16801 --> c140
+  n16810 --> c140
+  n16820 --> c94
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16366 root
+  class n16391 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235 collapsed
 ```
 
@@ -111,8 +111,8 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Conservation.lean"]
-    n22893["Libpetri.produceAll"]
-    n22894["🔒 Libpetri.produceAll_spec"]
+    n22976["Libpetri.produceAll"]
+    n22977["🔒 Libpetri.produceAll_spec"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
   c105["📁 Libpetri/Ring/Core.lean (29 declarations, collapsed)"]
@@ -121,13 +121,13 @@ flowchart TD
   c105 --> c0
   c105 --> c108
   c106 --> c105
-  n22893 --> c106
-  n22894 --> n22893
+  n22976 --> c106
+  n22977 --> n22976
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22894 root
-  class n22894 locked
+  class n22977 root
+  class n22977 locked
   class c0,c105,c106,c108 collapsed
 ```
 

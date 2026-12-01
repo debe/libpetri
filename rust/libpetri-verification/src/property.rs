@@ -35,8 +35,9 @@ pub enum SmtProperty {
     /// Encodes identically to [`SmtProperty::PlaceBound`] (a linear-integer count
     /// bound), but names the ν-net intent: the live correlation pool is bounded,
     /// keeping the WSTS finite. The matched-transition over-approximation is sound
-    /// for this safety bound — a `Proven` verdict holds for the real net, which
-    /// fires strictly fewer joins than the over-approximation.
+    /// for this safety bound on a net without a key drain ([NU-050]): a `Proven`
+    /// verdict holds for the real net, which fires strictly fewer joins than the
+    /// over-approximation.
     BranchPlaceBound { place: String, bound: usize },
     /// Every forked name is eventually joined or dead-lettered: no reachable
     /// *quiescent* (deadlocked) state still holds a token in `pending` ([NU-040]).

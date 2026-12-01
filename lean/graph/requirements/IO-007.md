@@ -21,17 +21,17 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22702["🔒 Libpetri.canEnable_spec"]
-    n22713["Libpetri.consumeForFiring"]
-    n22721["🔒 Libpetri.consume_faithful"]
-    n22770["Libpetri.execOp"]
-    n22771["🔒 Libpetri.execOp_input_spec"]
-    n22772["🔒 Libpetri.execOp_pop_spec"]
-    n22773["Libpetri.execOpsFrom"]
-    n22775["🔒 Libpetri.execOpsFrom_cons"]
-    n22777["🔒 Libpetri.execOps_inputs"]
-    n22778["🔒 Libpetri.execOps_resets"]
-    n22875["Libpetri.peekReads"]
+    n22785["🔒 Libpetri.canEnable_spec"]
+    n22796["Libpetri.consumeForFiring"]
+    n22804["🔒 Libpetri.consume_faithful"]
+    n22853["Libpetri.execOp"]
+    n22854["🔒 Libpetri.execOp_input_spec"]
+    n22855["🔒 Libpetri.execOp_pop_spec"]
+    n22856["Libpetri.execOpsFrom"]
+    n22858["🔒 Libpetri.execOpsFrom_cons"]
+    n22860["🔒 Libpetri.execOps_inputs"]
+    n22861["🔒 Libpetri.execOps_resets"]
+    n22958["Libpetri.peekReads"]
   end
   c0["📁 Libpetri/Basic.lean (16 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (13 declarations, collapsed)"]
@@ -50,35 +50,35 @@ flowchart TD
   n31 --> n28
   n32 --> c105
   n32 --> n28
-  n22702 --> c1
-  n22713 --> n22773
-  n22713 --> n22875
-  n22721 --> n22702
-  n22721 --> n22713
-  n22721 --> n22777
-  n22721 --> n22778
-  n22770 --> c1
-  n22770 --> n29
-  n22770 --> n30
-  n22770 --> n31
-  n22770 --> n32
-  n22771 --> n22770
-  n22771 --> n22772
-  n22772 --> n29
-  n22772 --> n30
-  n22772 --> n31
-  n22772 --> n32
-  n22773 --> n22770
-  n22775 --> n22773
-  n22777 --> n22771
-  n22777 --> n22775
-  n22778 --> n22775
-  n22875 --> c3
+  n22785 --> c1
+  n22796 --> n22856
+  n22796 --> n22958
+  n22804 --> n22785
+  n22804 --> n22796
+  n22804 --> n22860
+  n22804 --> n22861
+  n22853 --> c1
+  n22853 --> n29
+  n22853 --> n30
+  n22853 --> n31
+  n22853 --> n32
+  n22854 --> n22853
+  n22854 --> n22855
+  n22855 --> n29
+  n22855 --> n30
+  n22855 --> n31
+  n22855 --> n32
+  n22856 --> n22853
+  n22858 --> n22856
+  n22860 --> n22854
+  n22860 --> n22858
+  n22861 --> n22858
+  n22958 --> c3
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22721 root
-  class n22702,n22721,n22771,n22772,n22775,n22777,n22778 locked
+  class n22804 root
+  class n22785,n22804,n22854,n22855,n22858,n22860,n22861 locked
   class c0,c1,c3,c105,c108 collapsed
 ```
 
@@ -94,17 +94,17 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22702["🔒 Libpetri.canEnable_spec"]
-    n22713["Libpetri.consumeForFiring"]
-    n22770["Libpetri.execOp"]
-    n22771["🔒 Libpetri.execOp_input_spec"]
-    n22772["🔒 Libpetri.execOp_pop_spec"]
-    n22773["Libpetri.execOpsFrom"]
-    n22775["🔒 Libpetri.execOpsFrom_cons"]
-    n22777["🔒 Libpetri.execOps_inputs"]
-    n22778["🔒 Libpetri.execOps_resets"]
-    n22875["Libpetri.peekReads"]
-    n22967["🔒 Libpetri.token_conservation"]
+    n22785["🔒 Libpetri.canEnable_spec"]
+    n22796["Libpetri.consumeForFiring"]
+    n22853["Libpetri.execOp"]
+    n22854["🔒 Libpetri.execOp_input_spec"]
+    n22855["🔒 Libpetri.execOp_pop_spec"]
+    n22856["Libpetri.execOpsFrom"]
+    n22858["🔒 Libpetri.execOpsFrom_cons"]
+    n22860["🔒 Libpetri.execOps_inputs"]
+    n22861["🔒 Libpetri.execOps_resets"]
+    n22958["Libpetri.peekReads"]
+    n23050["🔒 Libpetri.token_conservation"]
   end
   c0["📁 Libpetri/Basic.lean (16 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (13 declarations, collapsed)"]
@@ -123,35 +123,35 @@ flowchart TD
   n31 --> n28
   n32 --> c105
   n32 --> n28
-  n22702 --> c1
-  n22713 --> n22773
-  n22713 --> n22875
-  n22770 --> c1
-  n22770 --> n29
-  n22770 --> n30
-  n22770 --> n31
-  n22770 --> n32
-  n22771 --> n22770
-  n22771 --> n22772
-  n22772 --> n29
-  n22772 --> n30
-  n22772 --> n31
-  n22772 --> n32
-  n22773 --> n22770
-  n22775 --> n22773
-  n22777 --> n22771
-  n22777 --> n22775
-  n22778 --> n22775
-  n22875 --> c3
-  n22967 --> n22702
-  n22967 --> n22713
-  n22967 --> n22777
-  n22967 --> n22778
+  n22785 --> c1
+  n22796 --> n22856
+  n22796 --> n22958
+  n22853 --> c1
+  n22853 --> n29
+  n22853 --> n30
+  n22853 --> n31
+  n22853 --> n32
+  n22854 --> n22853
+  n22854 --> n22855
+  n22855 --> n29
+  n22855 --> n30
+  n22855 --> n31
+  n22855 --> n32
+  n22856 --> n22853
+  n22858 --> n22856
+  n22860 --> n22854
+  n22860 --> n22858
+  n22861 --> n22858
+  n22958 --> c3
+  n23050 --> n22785
+  n23050 --> n22796
+  n23050 --> n22860
+  n23050 --> n22861
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22967 root
-  class n22702,n22771,n22772,n22775,n22777,n22778,n22967 locked
+  class n23050 root
+  class n22785,n22854,n22855,n22858,n22860,n22861,n23050 locked
   class c0,c1,c3,c105,c108 collapsed
 ```
 

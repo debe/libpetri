@@ -319,7 +319,10 @@ def verify(
     coloured-consumer role and the declared ``carrier_places``. When EXTENDED is
     requested but the net falls outside the coloured-consumer fragment, the
     verifier appends a short "Route B (EXTENDED) declined" note to
-    ``result.report`` and verifies via the sound over-approximation instead.
+    ``result.report`` and verifies via the name-blind pipeline instead, under
+    the NU-050 rules: a ν-join that drains a match key (``at_least``/``all``)
+    refuses its ``proven``, and a ``violated`` goes to Route B or stands only
+    when its run fires no matched transition.
 
     ``carrier_places`` (NU-051) declares intermediate places that carry a fresh
     name from the minting fork onward to a ν-join input, so the fork co-mints

@@ -4,7 +4,7 @@ import { PrecompiledNetExecutor } from '../../src/runtime/precompiled-net-execut
 import type { Marking } from '../../src/runtime/marking.js';
 import { PetriNet } from '../../src/core/petri-net.js';
 import { Transition } from '../../src/core/transition.js';
-import { place, type Place } from '../../src/core/place.js';
+import { environmentPlace, place, type Place } from '../../src/core/place.js';
 import { one } from '../../src/core/in.js';
 import { andPlaces, outPlace } from '../../src/core/out.js';
 import { tokenOf, type Token } from '../../src/core/token.js';
@@ -16,6 +16,7 @@ import { SmtVerifier } from '../../src/verification/smt-verifier.js';
 import { placeBound, quiescentCount, unreachable } from '../../src/verification/smt-property.js';
 import type { SmtVerificationResult } from '../../src/verification/smt-verification-result.js';
 import { describeZ3 } from '../fixtures/z3.js';
+import { alwaysAvailable } from '../../src/verification/analysis/environment-analysis-mode.js';
 
 /**
  * The fix-round witnesses of 2026-09-30 ([VER-004], [EXEC-042], [NU-052], [TIME-013],
@@ -189,6 +190,50 @@ describeZ3('the verifier on the fix-round witnesses', () => {
     const atomic = await conflict(conflictFeederNet(), [['a', 1], ['b', 1]], true);
     expect(atomic.verdict.type, atomic.report).toBe('proven');
     expect(atomic.report).toContain('ASSUMPTION: every firing is atomic');
+  });
+
+  it('F2 (a) with a budget place: the confirming Route B reads the selected conflict priority', async () => {
+    // The F2 (a) pruner H and drain L beside a ν pair whose mint reads an environment place, so
+    // Route A has no coloured plan and the name-blind pipeline answers. The budget place keeps the
+    // property off Route B in the pipeline, but not off the Route B that decides the name-blind
+    // run: the split prepares H for it, and the verdicts are those of F2 (a) without a budget
+    // place ([NU-052]).
+    const job = environmentPlace<string>('job');
+    const [mint, join] = nuPair();
+    const nuMint = Transition.builder('MINT')
+      .inputs(one(job.place), one(unit('SEED')))
+      .outputs(mint!.outputSpec!)
+      .action(mint!.action)
+      .build();
+    const net = PetriNet.builder('conflict-feeder-env').transitions(
+      ...[...conflictFeederNet().transitions].filter(t => t.name !== 'MINT' && t.name !== 'JOIN'),
+      nuMint, join!,
+    ).build();
+    for (const atomic of [false, true]) {
+      const r = await state(SmtVerifier.forNet(net), [['a', 1], ['b', 1], ['SEED', 1]])
+        .property(unreachable(new Set([unit('bad')])))
+        .environmentPlaces(job)
+        .environmentMode(alwaysAvailable())
+        .mintTransitions('MINT')
+        .fragmentMode('extended')
+        .carrierPlaces()
+        .budgetPlaces(unit('SEED'))
+        .prioritySemantics('conflict')
+        .assumeAtomicFiring(atomic)
+        .timeout(30_000)
+        .verify();
+      expect(r.route, r.report).toBe('nu-scg');
+      if (atomic) {
+        expect(r.verdict.type, r.report).toBe('proven');
+        expect(r.report).toContain('ν-net: the exact Route B refutes the name-blind counterexample (NU-050).');
+      } else {
+        // L fires while t is in flight, as the executors show.
+        expect(r.verdict.type, r.report).toBe('violated');
+        expect(r.counterexampleTransitions).toContain('L');
+        expect(r.report).toContain('In-flight actions (VER-004): t, H are verified in two steps');
+        expect(r.report).toContain('ν-net: the exact Route B confirms the name-blind counterexample');
+      }
+    }
   });
 
   it('F2 (b): a pruner in flight pre-empts nothing', async () => {

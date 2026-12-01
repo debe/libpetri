@@ -9,7 +9,7 @@ set_option linter.missingDocs true
 /-!
 # NU-051: EXTENDED coloured-consumer fragment (`spec/12-nu-nets.md`)
 
-Two blocks share the ID.
+Three blocks of the ID live here.
 
 * `NU_051` is a predicate over an abstract fragment classifier `C : Classifier` (glossary
   `GlossaryNuVer.lean`): from the coloured set, the fragment mode, the mint declaration, the
@@ -20,6 +20,10 @@ Two blocks share the ID.
 * `NU_051_relay` is a predicate over an abstract name-layer step of a coloured consumer, checked
   against the Route B step (`Novel.RouteB.consumeStep`) and against a step that mints a fresh
   name and one that keeps the consumed name in its input.
+* `NU_051_keyDrain` is the key drain exclusion over the same `Classifier`: a matched transition
+  that reads one of its keys through `atLeast` or `all` gets no role, in both modes. It is
+  checked against the shipped classifier and against one that reads every arc at count one;
+  `NU_051_routeA_keyDrain` cites the Route A half.
 
 The carrier bullet is the blocks `NU_051_colours` and `NU_051_carrier` in `NU_051_carrier.lean`.
 The "EXTENDED declined" note and the consumer naming are report lines (kind N, test-cited), and
@@ -78,12 +82,12 @@ requirement NU_051
           "The relay and drain semantics ('A coloured consumer relays the consumed name-symbol into each coloured output of the fired branch ... or drains it ... on a branch that produces no coloured output') is the block NU_051_relay. AC6 (MAY: one `Xor` consumer relays on one branch and drains on another) is permitted by lines 2 and 3, which do not depend on the branches: the fixture of NU_051_nonvacuous is such a consumer, and NU_051_relay_nonvacuous relays on one branch and drains on the other."
           "The relay/drain action precondition is an assumption on the net author (kind A), not a line: the action threads the consumed name into its coloured outputs, or into none, and never mints a fresh name while consuming a coloured token. No analysis can check it. It enters Route B as the consumer contract of the name step (`Novel.RouteB.Contract`, under which `name_step_simulates_exec` holds), the premise of [NU-050]'s soundness (the block NU_050_soundB). 'MUST be documented as such' is a documentation duty (kind Q). 'the report of a verdict names the consumers whose action writes it assumes' is a report line (kind N, Q-tested): every runtime writes 'Relay contract (NU-051) assumed for' followed by the coloured consumers into the report of a call that uses the fragment (Rust name_fragment.rs contract_note, Java NameFragment.java, TypeScript name-fragment.ts), and a coloured Route A verdict ends with 'The verdict assumes the mint and relay contracts named above' (Rust smt_verifier.rs apply_nu_guard)."
           "The carrier bullet is two other blocks of this ID (NU_051_carrier.lean). That under EXTENDED the coloured set roles are given against is the set with no carrier declared plus the declared carriers, nothing more, and that under BASE the carriers leave it unchanged, is the block NU_051_colours. A declared carrier that is not a place of the net fails loudly in both modes and for every query, naming only missing carriers (ruling D95 (a), clash nu-c#2), which is AC4 and the block NU_051_carrier; Every runtime refuses an absent carrier in both modes and for every query: Rust judges the declaration on the caller's net in SmtVerifier::verify (unknown_declaration_reason, which calls name_fragment::unknown_carrier_reason) and answers that refusal before any route runs, verify_open_net refuses it before either route, and Python answers as Rust and raises from script encoding. A check only under EXTENDED inside Route B, which loses the refusal when Route B defers to Route A, is the behaviour RD-27 recorded, and NU_051_carrier forbids it. That a declaration of places the net has is accepted in either mode is the coverage clause Nu051CarrierCovers next to that block."
-          "The diagnosability bullet (the 'EXTENDED declined' note: a report line saying that the exact ν path was not taken and why, in words the implementation chooses) is a report line (kind N, Q-tested). Clash nu-c#10 is settled by ruling D20 (a), item 4 of nu-c NC-8, which pins no fixed string. Rust (rust/libpetri-verification/src/smt_verifier.rs) asks Route B for a name-alignment property and for a net with a matched transition whose property is a quiescence property or that declares no budget place. When the classifier declines there under EXTENDED, the report carries the EXTENDED_DECLINE note ('ν-net Route B (EXTENDED) declined: net outside coloured-consumer fragment (...)') followed by 'verified via sound over-approximation instead', or, when an undeclared mint is what keeps the net out, 'ν-net Route B declined:' naming the undeclared mints ([NU-010]); for a name-alignment property the note is the reason of the Unknown verdict (name_alignment_decline). A Route B truncation that defers to Route A is not a decline: the report says 'ν-net Route B inconclusive (name-partition truncated); deferring to Route A' and prints no EXTENDED note. On a net with a budget place and a reachability-safety property Route B is not asked: Route A builds its name-coloured plan only inside the fragment (coloured_attempt), and outside it the report carries no EXTENDED note, only the ν guard's note that matched transitions are over-approximated pending the exact ν-analysis (apply_nu_guard), which says the exact path was not taken but not why. The tests: Rust tests/nu_join_relay chain_without_the_declaration_falls_back and a_join_timeout_write_into_a_relay_target_must_forward_a_key, tests/nu_name_alignment nu055_outside_the_extended_fragment_the_verdict_is_unknown_and_no_other_route_is_named, Java JoinRelayTest fig12c_withoutTheRelay_extendedDeclines and aJoinTimeoutWriteIntoARelayTargetMustForwardAKey, Python tests/test_nu_join_relay.py test_a_join_timeout_writing_a_relay_target_without_a_key_is_declined; each is a quiescence query."
+          "The diagnosability bullet (the 'EXTENDED declined' note: a report line saying that the exact ν path was not taken and why, in words the implementation chooses) is a report line (kind N, Q-tested). Clash nu-c#10 is settled by ruling D20 (a), item 4 of nu-c NC-8, which pins no fixed string. Rust (rust/libpetri-verification/src/smt_verifier.rs) asks Route B for a name-alignment property and for a net with a matched transition whose property is a quiescence property or that declares no budget place. When the classifier declines there under EXTENDED, the report carries the EXTENDED_DECLINE note ('ν-net Route B (EXTENDED) declined: net outside coloured-consumer fragment (...)') followed by 'verified via the name-blind pipeline instead (NU-050).' (NAME_BLIND_INSTEAD, the same string in Java SmtVerifier.java and TypeScript smt-verifier.ts), or, when an undeclared mint is what keeps the net out, 'ν-net Route B declined:' naming the undeclared mints ([NU-010]); for a name-alignment property the note is the reason of the Unknown verdict (name_alignment_decline). A Route B truncation that defers to Route A is not a decline: the report says 'ν-net Route B inconclusive (name-partition truncated); deferring to Route A' and prints no EXTENDED note. On a net with a budget place and a reachability-safety property Route B is not asked before the other routes: Route A builds its name-coloured plan only inside the fragment (coloured_attempt). Route B runs there only to decide a Violated of the name-blind pipeline (name_blind_violated, the block NU_050_fallback); when it declines, the Unknown's reason ends with why Route B did not decide, under EXTENDED the EXTENDED_DECLINE note (fragment_decline). A name-blind Proven there carries no EXTENDED note: the ν guard (apply_nu_guard) refuses it on a net with a key drain, naming each, and otherwise notes that no match key is drained, which says the exact path was not taken but not why. The tests: Rust tests/nu_join_relay chain_without_the_declaration_falls_back and a_join_timeout_write_into_a_relay_target_must_forward_a_key, tests/nu_name_alignment nu055_outside_the_extended_fragment_the_verdict_is_unknown_and_no_other_route_is_named, Java JoinRelayTest fig12c_withoutTheRelay_extendedDeclines and aJoinTimeoutWriteIntoARelayTargetMustForwardAKey, Python tests/test_nu_join_relay.py test_a_join_timeout_writing_a_relay_target_without_a_key_is_declined; each is a quiescence query."
           "AC5 (SHOULD: an end-to-end quiescence verdict on a carrier fixture, Proven with the drain and Violated without it, attributable to Route B) is a verdict and report line, kind Q: Rust nu_scg_verifier.rs extended_carrier_comint_drain_in_fragment and smt_verifier.rs extended_deadlock_free_proven_with_drain_via_route_b and extended_deadlock_free_violated_without_drain_via_route_b over comint_carrier_drain_net, and Java FragmentExtensionTest. The carrier set it relies on is the block NU_051_colours, the fragment it relies on lines 3 and 6, and the soundness of its Proven the block NU_050_soundB."
           "AC8's executor half (with the minting forks m1, m2, the consumers r1, r2 and a join on KA and KB, the executor reaches done and `placeBound(done, 0)` is not `Proven`) is not a line: it is a consequence of line 2's last conjunct (a consumer whose timeout forwards another input into a coloured place gets no role, so the net is outside the fragment) and of the soundness of the route the net falls back to ([NU-050], the block NU_050_soundB for Route B). The fixture is Q-tested: Rust rust/libpetri/tests/nu_mint_contract a_consumer_timeout_forwarding_another_input_is_not_a_relay (the executor reaches done, neither route proves placeBound(done, 0), Route B does not answer), Java NuMintContractTest aConsumerTimeoutForwardingAnotherInputIsNotARelay_routeB and _routeA, TypeScript typescript/tests/verification/nu-mint-contract.test.ts. Its Route A half ('rejected on both routes') is Novel.RouteA.shipped_consume, cited by NU_051_routeA_consume (Route A builds no consume row for such a consumer, Rust name_coloured_encoder.rs), and is not a line: the timeout sentence speaks of the fragment classifier, which is the Route B classifier this block abstracts, and Route A's admission of the EXTENDED fragment is [NU-053]'s subject. Its last sentence ('A consumer whose timeout forwards its coloured input is still a relay') is line 3 with a forward of the consumed input, shown in NU_051_nonvacuous."
           "AC2's 'no false `Proven` from an over-counted name layer, no dropped base-enabled firing' is the soundness the refusal buys ([NU-050], the block NU_050_soundB); the block states the refusal."
           "Whether a transition is a mint (declared, and writing no coloured place on timeout) is [NU-010]'s verifier line (Novel.RouteB.classifyS_mint), not this block's."
-  signoff "2026-11-13 f3325dbbfbd828e7 ai"
+  signoff "pending"
   statement : Classifier → Prop :=
     fun C =>
       (∀ col declared tw T, T.keys = none → ColouredInputs col T ≠ [] →
@@ -959,6 +963,135 @@ theorem NU_051_routeA_consume {C : List PlaceId} {ext : Bool} {s : Novel.RouteA.
     ∀ w ∈ s.tw, w.1 ∈ C → w.2 = some i :=
   Novel.RouteA.shipped_consume h
 
+/-! ## NU-051: the key drain exclusion -/
+
+/-- `T` has match keys and consumes one of them through an input at count `atLeast` or `all`:
+a **key drain** ([NU-050]). -/
+def KeyDrainIn (T : NuTrans) : Prop :=
+  ∃ ks, T.keys = some ks ∧ ∃ s ∈ T.base.inputs, s.place ∈ ks ∧ s.card.consumesAll = true
+
+requirement NU_051_keyDrain
+  id "NU-051"
+  title "EXTENDED Coloured-Consumer Fragment"
+  kind F
+  scope "the fragment classifier of every ν verifier"
+  source verbatim "spec/12-nu-nets.md"
+  covers NU_051.s13
+  reading "For every coloured set col, fragment mode, mint declaration, list of timeout writes tw and transition T with at most one input arc on each place: if T has match keys and consumes one of them through an input at count atLeast or all, T gets no role."
+  assumes "The premise that T has at most one input arc on each place is [CORE-030] AC3: TransitionBuilder::build refuses two input arcs on one place (BuilderOK, Novel/RouteB/Classify.lean), so every transition the classifier sees meets it. The shipped classifier reads a key's count off the first input arc on the key's place (keyCount: One gives 1, Exactly(n) gives n, All and AtLeast are refused), which under the premise is the only one; the refusal holds in both modes because keyCount does not read the mode."
+          "The reason the bullet gives (the executor takes every token of the chosen name, the join role removes a fixed count of the name from each key) is NU-050's key drain paragraph; nu050_keyDrain_not_overapprox (NU_050_fallback.lean) shows the consequence on a net of two names. 'A key drain is outside the fragment of both routes' is, for Route A, not a line of this block, which abstracts the Route B classifier: the shipped Route A plan refuses a consume-all arc on a coloured place (NU_051_routeA_keyDrain over Novel.RouteA.buildPlan, Rust name_coloured_encoder.rs build_plan), and every match key is in the coloured set. That the name-blind pipeline the net falls back to does not prove such a net is NU_050_fallback line 1."
+  signoff "pending"
+  statement : Classifier → Prop :=
+    fun C => ∀ col mode declared tw T, (T.base.inputs.map InSpec.place).Nodup →
+      KeyDrainIn T → C col mode declared tw T = none
+
+/- The pinned readable form of the key drain line of NU-051. -/
+/--
+info: def Libpetri.Spec.NU_051_keyDrain : Classifier → Prop :=
+fun C =>
+  ∀ (col : PlaceId → Bool) (mode : Mode) (declared : Bool) (tw : List (PlaceId × TW)) (T : NuTrans),
+    (List.map InSpec.place T.base.inputs).Nodup → KeyDrainIn T → C col mode declared tw T = none
+-/
+#guard_msgs in #print NU_051_keyDrain
+
+/-- With at most one input arc on each place, the first input arc on the place of an arc is
+that arc. -/
+theorem nu051_find_place {s : InSpec} :
+    ∀ {l : List InSpec}, (l.map InSpec.place).Nodup → s ∈ l →
+      l.find? (fun x => x.place == s.place) = some s
+  | [], _, hs => by cases hs
+  | x :: xs, hn, hs => by
+    rw [List.map_cons, List.nodup_cons] at hn
+    rcases List.mem_cons.1 hs with rfl | h'
+    · simp
+    · have hne : (x.place == s.place) = false := by
+        rw [beq_eq_false_iff_ne]
+        intro he
+        exact hn.1 (List.mem_map.2 ⟨s, h', he.symm⟩)
+      simp only [List.find?_cons, hne]
+      exact nu051_find_place hn.2 h'
+
+/-- A key read through `atLeast` or `all` has no count. -/
+theorem nu051_keyCount_drain {T : NuTrans} {s : InSpec}
+    (hn : (T.base.inputs.map InSpec.place).Nodup) (hs : s ∈ T.base.inputs)
+    (hd : s.card.consumesAll = true) : keyCount T s.place = none := by
+  unfold keyCount
+  rw [nu051_find_place hn hs]
+  cases hc : s.card <;> simp_all [Card.consumesAll]
+
+/-- One key without a count leaves the whole key list without counts. -/
+theorem nu051_mapM_none {T : NuTrans} {k : PlaceId} (hk : keyCount T k = none) :
+    ∀ {ks : List PlaceId}, k ∈ ks → ks.mapM (keyCount T) = none
+  | [], h => by cases h
+  | x :: xs, h => by
+    rcases List.mem_cons.1 h with rfl | h'
+    · simp [List.mapM_cons, hk]
+    · simp only [List.mapM_cons]
+      cases keyCount T x <;> simp [nu051_mapM_none hk h']
+
+/-- The shipped classifier satisfies the key drain line. -/
+@[evidence holds NU_051_keyDrain]
+theorem NU_051_keyDrain_reference : NU_051_keyDrain refClassify := by
+  intro col mode declared tw T hn ⟨ks, hk, s, hs, hks, hd⟩
+  have hm : ks.mapM (keyCount T) = none := nu051_mapM_none (nu051_keyCount_drain hn hs hd) hks
+  apply nu051_classifyS_none
+  simp only [classifyT, hk]
+  split_ifs <;> simp [hm]
+
+/-- An input arc at count `AtLeast(1)`. -/
+def nu051_inAtLeast (p : PlaceId) : InSpec := { place := p, card := .atLeast 1, guard := none }
+
+/-- The join `nu051_join` reading its key `0` through `AtLeast(1)`: a key drain. -/
+def nu051_joinDrain : NuTrans :=
+  { nu051_join with base := { nu051_join.base with inputs := [nu051_inAtLeast 0, inOne 1] } }
+
+/-- The join `nu051_join` reading its key `1` through `All`: a key drain. -/
+def nu051_joinDrainAll : NuTrans :=
+  { nu051_join with
+    base := { nu051_join.base with inputs := [inOne 0, { place := 1, card := .all, guard := none }] } }
+
+/-- The key drain line bites on the shipped classifier: both drains meet its premises and get no
+role in either mode, while the same join reading both keys at count one gets its join role. -/
+@[evidence nonvacuous NU_051_keyDrain]
+theorem NU_051_keyDrain_nonvacuous :
+    KeyDrainIn nu051_joinDrain ∧ KeyDrainIn nu051_joinDrainAll ∧
+    refClassify nu051_col .base false [] nu051_joinDrain = none ∧
+    refClassify nu051_col .extended false [] nu051_joinDrain = none ∧
+    refClassify nu051_col .base false [] nu051_joinDrainAll = none ∧
+    refClassify nu051_col .extended false [] nu051_joinDrainAll = none ∧
+    refClassify nu051_col .base false [] nu051_join = some (.join [(0, 1), (1, 1)] []) := by
+  refine ⟨⟨[0, 1], rfl, nu051_inAtLeast 0, .head _, by decide, rfl⟩,
+    ⟨[0, 1], rfl, { place := 1, card := .all, guard := none }, .tail _ (.head _), by decide, rfl⟩,
+    ?_⟩
+  decide
+
+/-- ✗ A classifier that reads every input arc as `One` violates the key drain line: it gives the
+key drain `nu051_joinDrain` the join role. -/
+@[evidence forbids NU_051_keyDrain]
+theorem NU_051_keyDrain_forbids_anyCount : ¬ NU_051_keyDrain nu051_anyCount := by
+  intro h
+  have := h nu051_col .base false [] nu051_joinDrain (by decide)
+    ⟨[0, 1], rfl, nu051_inAtLeast 0, .head _, by decide, rfl⟩
+  revert this; decide
+
+/-- Route A refuses a key drain: the shipped plan is refused as soon as a source row has a
+consume-all arc on a coloured place. -/
+@[evidence cites "NU-051" "Key drain exclusion, Route A: the shipped plan refuses a consume-all arc (atLeast or all) on a coloured place, and every match key is coloured, so Route A builds no coloured plan for a net with a key drain"]
+theorem NU_051_routeA_keyDrain {n : Nat} {C : List PlaceId} {ext : Bool} {a0 : AMarking}
+    {ans : Option (Nat × Weight)} {src : List Novel.RouteA.SrcRow}
+    {s : Novel.RouteA.SrcRow} {p : PlaceId} (hs : s ∈ src) (hp : p ∈ C)
+    (hd : consumeAllAt s.t p = true) : Novel.RouteA.buildPlan n C ext a0 ans src = none := by
+  have ha : Novel.RouteA.arcsOK C s.t = false := by
+    unfold Novel.RouteA.arcsOK
+    rw [Bool.eq_false_iff]
+    intro hall
+    have := List.all_eq_true.1 hall p hp
+    simp [hd] at this
+  have hany : src.any (fun s => !Novel.RouteA.arcsOK C s.t) = true :=
+    List.any_eq_true.2 ⟨s, hs, by simp [ha]⟩
+  unfold Novel.RouteA.buildPlan Novel.RouteA.buildPlanG
+  split_ifs <;> rfl
+
 /-! ## NU-051: the relay and drain step of a coloured consumer -/
 
 /-- A name-layer step of a coloured consumer, abstractly: from the coloured places `co` (in
@@ -985,7 +1118,7 @@ requirement NU_051_relay
   assumes "The step is the name layer of Route B (`Novel.RouteB.NM`: the tokens of each name in each coloured place); which transition gets the coloured-consumer role is the block NU_051. The step is applied to a name resident in the consumed input (Route B's `will_fire` for a consumer), hence the premise that s has a token in inp, which the sentence states as 'with a name its coloured input holds'. Which resident name a consumer takes (any, on Route B; the oldest, FIFO, in the executor) is not this line's: it is the action contract and [NU-050]'s soundness; the outputs are the coloured places of the fired branch, without repetition (`colOut`), hence the premises on co and outs."
           "The line is the quoted sentence, which restates 'A coloured consumer relays the consumed name-symbol into each coloured output of the fired branch (threading the same name), or drains it (dead-letters the name) on a branch that produces no coloured output'. A relay back into the consumed input leaves its count as it was, which the equation allows. That the name the action writes is the consumed one is the action contract (kind A, see NU_051): this line says what the name layer does, the contract is why that matches the executor ([NU-050], W9)."
           "AC6 (one `Xor` consumer relays on one branch and drains on another) is this line with outs the coloured outputs of each branch; NU_051_relay_nonvacuous applies it to one branch with a coloured output and one with none. The other acceptance criteria are the block NU_051's subject, which accounts for each."
-  signoff "2026-11-13 0227ee2bc85339ae ai"
+  signoff "pending"
   statement : ConsumerStep → Prop :=
     fun S => ∀ (co : List PlaceId), co.Nodup → ∀ (inp : PlaceId) (outs : List PlaceId) (s : ℕ)
       (M : NM co), outs.Nodup → 1 ≤ cnt co M s inp → ∀ (u : ℕ) (i : Fin co.length),

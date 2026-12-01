@@ -31,7 +31,7 @@ NOTE (CONC-002): the counterexample starts 'start' again while its earlier firin
 
 Completeness does not hold: a counterexample in the untimed abstraction may be a run the timing forbids. Such a `Violated` stands, because the untimed claim is the contract; [VER-003]'s `counterexampleTiming` says what the counterexample means for the timed net, and the opt-in check of [VER-023] asks the timed state-class graph, without ever changing the verdict.
 
-The encoding is additionally **value-blind**: it carries token counts, not token values. Every value-dependent choice — which XOR branch an action writes to, which token a correlated input picks — is therefore over-approximated as freely available, which is also sound for safety properties. (There is no value-predicate construct left to approximate: guards were removed in [IO-006].)
+The encoding is additionally **value-blind**: it carries token counts, not token values. Every value-dependent choice — which XOR branch an action writes to, which token a correlated input picks — is therefore over-approximated as freely available, which is also sound for safety properties, with one exception: an `atLeast` or `all` input on a match key takes only the chosen name's tokens, which the count encoding cannot express ([NU-050]). (There is no value-predicate construct left to approximate: guards were removed in [IO-006].)
 
 **ν-net carve-out.** The over-approximation is relaxed for the one *decidable*
 predicate. A matched transition's name equality ([NU-020]) MAY be encoded

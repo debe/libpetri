@@ -1000,6 +1000,38 @@ file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "late_set"
 lean = ["Libpetri/Novel/TimedScg/Late.lean", "Libpetri/Novel/RouteB.lean"]
 
+# Route B's report section holds the [VER-006] downgrade of a Route B `Proven` under `Ignore`
+# (`routeBFinal`); `name_blind_violated` repeats that test and decides a name-blind `Violated`
+# of a net with match transitions ([NU-050], the fallback block).
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "route_b_section"
+lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "name_blind_violated"
+lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
+
+# Whether conflict priority applies to a call ([NU-052], the companion block): CONFLICT
+# selected, a name-alignment property or a ν-join, no transition read as reapable. It decides
+# the conflict demand of the in-flight split and the mode Route B reads (`route_b_priority`).
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "conflict_pruning_applies"
+lean = ["Libpetri/Spec/Req/NU_052_split.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "route_b_priority"
+lean = ["Libpetri/Spec/Req/NU_052_split.lean"]
+
+# The ν guard on a name-blind verdict ([NU-050]): the key-drain refusal of a `Proven`.
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "apply_nu_guard"
+lean = ["Libpetri/Spec/Req/NU_050_fallback.lean"]
+
 # ---- Pairwise.lean / LinearBound.lean / Seam/Bad.lean (pairwise mutual exclusion) ----
 
 [[pin]]
@@ -1286,6 +1318,11 @@ lean = ["Libpetri/Novel/RouteB/Graph.lean"]
 file = "rust/libpetri-verification/src/name_fragment.rs"
 fn = "declared_mints"
 lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Classify.lean", "Libpetri/Novel/RouteA/Plan.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/name_fragment.rs"
+fn = "key_drains"
+lean = ["Libpetri/Spec/Req/NU_050_fallback.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/branch_outcomes.rs"

@@ -8,8 +8,10 @@
  * is one integer, and a matched (ν-join) transition is encoded name-blind — it
  * fires whenever the input *counts* allow, regardless of whether the consumed
  * tokens actually share a correlation name. That over-approximation is sound for
- * `proven` on reachability-safety bounds but can report a **spurious** `violated`
- * whose counterexample silently equates two *distinct* names.
+ * `proven` on reachability-safety bounds, unless a join drains a match key
+ * (`atLeast` / `all`, which the executor reads per name and the count empties,
+ * [NU-050]), but can report a **spurious** `violated` whose counterexample silently
+ * equates two *distinct* names.
  *
  * This encoder removes that imprecision for the bounded fragment. The
  * decidability lever ([NU-040]) is a bounded live-name count: a budget place gates

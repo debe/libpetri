@@ -29,9 +29,12 @@ import java.util.function.Function;
  * <p>The flat {@link SmtEncoder} is a pure <em>counting</em> abstraction: a place is
  * one integer, and a matched (&nu;-join) transition is encoded name-blind — it fires
  * whenever the input <em>counts</em> allow, regardless of whether the consumed tokens
- * actually share a correlation name. That over-approximation is sound for
- * {@code Proven} on reachability-safety bounds but can report a <b>spurious</b>
- * {@code Violated} whose counterexample silently equates two <em>distinct</em> names.
+ * actually share a correlation name. On a net without a key drain ([NU-050]: an
+ * {@code atLeast} or {@code all} input of a matched transition on a key place) that
+ * over-approximation is sound for {@code Proven} on reachability-safety bounds, but it can
+ * report a <b>spurious</b> {@code Violated} whose counterexample silently equates two
+ * <em>distinct</em> names. The plan admits no key drain: it rejects a consume-all arc on a
+ * coloured place.
  *
  * <p>This encoder removes that imprecision for the bounded fragment. The decidability
  * lever (NU-040) is a bounded live-name count: a budget place gates minting, and a

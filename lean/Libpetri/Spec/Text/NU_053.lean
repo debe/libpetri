@@ -81,7 +81,7 @@ declared mints and the coloured consumers keep their contracts ([NU-010], [NU-05
 the report prints the colour-slot bound as `colour-slot bound k=<k>`, after the
 `Colour-slot bound:` line below, and names the transitions whose contracts it assumes.
 
-⟦s8|The verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.⟧
+⟦s8|*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.⟧
 
 ⟦s9|*When* the verifier runs the colour-slot bound for a `DeadlockFree`, `TerminatesAtSink`, `JoinedOrDeadLettered` or `QuiescentCount` property, it *shall* have run Route B ([VER-012]) in the same verification call.⟧
 
@@ -151,9 +151,10 @@ for a solved case its presolved sizes, optimum, `k` and weighting, for every imp
 
 For a reachability-safety property the linear state-equation bound of [VER-015] runs
 before the coloured query (after Route B). The bound is written over the flat,
-name-blind net, which over-approximates the ν semantics, so its `Proven` (method
-`structural`) is sound here and ends the query; any other outcome hands over to the
-coloured query unchanged. The colour-slot bound `k` is often several times the budget,
+name-blind net, which over-approximates the ν semantics on a net without a key drain
+([NU-050]), so there its `Proven` (method `structural`) is sound and ends the query; on a net
+with one the verifier refuses it ([NU-050]). Any other outcome hands over to the coloured query
+unchanged. The colour-slot bound `k` is often several times the budget,
 and a trivially true bound that IC3 cannot close over `k` colours within the timeout
 is proven by the state equation in milliseconds. The coloured plan, and the linear program
 behind its slot bound, are built only when the bound does not prove.

@@ -271,8 +271,10 @@ export function classify(
       for (const key of t.matchSpec.keys) {
         const place = key.place.name;
         // One/Exactly consume a fixed count of the matched name (faithfully
-        // modelled). All/AtLeast consume ALL matching tokens at runtime — the
-        // fixed-count SCG step would under-consume — so drop to the over-approx.
+        // modelled). All/AtLeast consume every token of the matched name at run
+        // time, which the fixed-count SCG step cannot express. Such a key drain is
+        // outside both ν routes, and the name-blind pipeline does not
+        // over-approximate it either: it empties the place ({@link keyDrains}).
         const required = fixedRequiredCount(t, place);
         if (required === null) return null;
         colouredIn.push([place, required] as const);
@@ -340,4 +342,46 @@ function fixedRequiredCount(t: Transition, placeName: string): number | null {
     }
   }
   return null;
+}
+
+/**
+ * A key drain ([NU-050]): an `atLeast` or `all` input of a matched transition on one of its
+ * match-key places. The executor consumes only the tokens of the name it chose there, while the
+ * name-blind flat net empties the place, so on a net with one the flat net does not
+ * over-approximate the ν semantics and a name-blind `proven` can be false.
+ */
+export interface KeyDrain {
+  readonly transition: string;
+  readonly place: string;
+  /** The input's cardinality, as the reason spells it. */
+  readonly kind: 'at_least' | 'all';
+}
+
+/** The key drains of `net`, in net order and then input order. */
+export function keyDrains(net: PetriNet): KeyDrain[] {
+  const drains: KeyDrain[] = [];
+  for (const t of net.transitions) {
+    const spec = t.matchSpec;
+    if (spec === null) continue;
+    for (const input of t.inputSpecs) {
+      if (input.type !== 'all' && input.type !== 'at-least') continue;
+      const place = input.place.name;
+      if (spec.keys.some(k => k.place.name === place)) {
+        drains.push({ transition: t.name, place, kind: input.type === 'all' ? 'all' : 'at_least' });
+      }
+    }
+  }
+  return drains;
+}
+
+/**
+ * The reason a name-blind `proven` of a net with the (non-empty) `drains` is `unknown` instead
+ * ([NU-050] s21): it names the transition and the key place of every drain.
+ */
+export function keyDrainReason(drains: readonly KeyDrain[]): string {
+  const named = drains
+    .map(d => `ν-join '${d.transition}' drains match key '${d.place}' (${d.kind})`)
+    .join(', ');
+  return `${named}: at run time it consumes one name's tokens, the name-blind encoding consumes ` +
+    'every token, so the encoding does not over-approximate the net (NU-050)';
 }

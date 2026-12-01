@@ -18,10 +18,10 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
-    n6054["Libpetri.Spec.ConnectedPlace"]
-    n6107["Libpetri.Spec.DeadPlace"]
-    n13846["Libpetri.Spec.core037_deadInhibitor_never_blocks"]
-    n13849["Libpetri.Spec.core037_dead_stays_empty"]
+    n6058["Libpetri.Spec.ConnectedPlace"]
+    n6111["Libpetri.Spec.DeadPlace"]
+    n13869["Libpetri.Spec.core037_deadInhibitor_never_blocks"]
+    n13872["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -32,14 +32,14 @@ flowchart TD
   c94 --> c28
   c94 --> c54
   c133 --> c94
-  n6054 --> c133
-  n6107 --> n6054
-  n13846 --> n13849
-  n13849 --> n6107
+  n6058 --> c133
+  n6111 --> n6058
+  n13869 --> n13872
+  n13872 --> n6111
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13846 root
+  class n13869 root
   class c0,c28,c54,c94,c133 collapsed
 ```
 
@@ -50,10 +50,10 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
-    n6054["Libpetri.Spec.ConnectedPlace"]
-    n6107["Libpetri.Spec.DeadPlace"]
-    n13847["Libpetri.Spec.core037_deadRead_never_enabled"]
-    n13849["Libpetri.Spec.core037_dead_stays_empty"]
+    n6058["Libpetri.Spec.ConnectedPlace"]
+    n6111["Libpetri.Spec.DeadPlace"]
+    n13870["Libpetri.Spec.core037_deadRead_never_enabled"]
+    n13872["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -64,14 +64,14 @@ flowchart TD
   c94 --> c28
   c94 --> c54
   c133 --> c94
-  n6054 --> c133
-  n6107 --> n6054
-  n13847 --> n13849
-  n13849 --> n6107
+  n6058 --> c133
+  n6111 --> n6058
+  n13870 --> n13872
+  n13872 --> n6111
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13847 root
+  class n13870 root
   class c0,c28,c54,c94,c133 collapsed
 ```
 
@@ -82,10 +82,10 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
-    n6054["Libpetri.Spec.ConnectedPlace"]
-    n6107["Libpetri.Spec.DeadPlace"]
-    n13848["Libpetri.Spec.core037_deadReset_clears_nothing"]
-    n13849["Libpetri.Spec.core037_dead_stays_empty"]
+    n6058["Libpetri.Spec.ConnectedPlace"]
+    n6111["Libpetri.Spec.DeadPlace"]
+    n13871["Libpetri.Spec.core037_deadReset_clears_nothing"]
+    n13872["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -96,14 +96,14 @@ flowchart TD
   c94 --> c28
   c94 --> c54
   c133 --> c94
-  n6054 --> c133
-  n6107 --> n6054
-  n13848 --> n13849
-  n13849 --> n6107
+  n6058 --> c133
+  n6111 --> n6058
+  n13871 --> n13872
+  n13872 --> n6111
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13848 root
+  class n13871 root
   class c0,c28,c54,c94,c133 collapsed
 ```
 
@@ -114,9 +114,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
-    n6054["Libpetri.Spec.ConnectedPlace"]
-    n6107["Libpetri.Spec.DeadPlace"]
-    n13849["Libpetri.Spec.core037_dead_stays_empty"]
+    n6058["Libpetri.Spec.ConnectedPlace"]
+    n6111["Libpetri.Spec.DeadPlace"]
+    n13872["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -127,13 +127,13 @@ flowchart TD
   c94 --> c28
   c94 --> c54
   c133 --> c94
-  n6054 --> c133
-  n6107 --> n6054
-  n13849 --> n6107
+  n6058 --> c133
+  n6111 --> n6058
+  n13872 --> n6111
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13849 root
+  class n13872 root
   class c0,c28,c54,c94,c133 collapsed
 ```
 

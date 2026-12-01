@@ -173,7 +173,8 @@ Premises about the Rust, stated where used:
   and priorities, and [VER-023] decorates the trace afterwards); colours and names (on a net with
   match transitions the replay counts tokens, so a witness confirms a run of the name-blind
   abstraction only, which is why the phase skips such nets unless the property is
-  reachability-safety with a budget place, and its `Violated` passes the ν guard as not exact);
+  reachability-safety with a budget place, and its `Violated` is decided as a name-blind `Violated` of
+  [NU-050]);
   `Ignore` mode (no injection, the `J = 0` case); and the in-flight split, arrivals and terminal
   rewrites, which come before flattening and are part of the rows.
 * **P9 distinct injected places** (`InjsDistinct`): `env_injection` iterates a set of names and

@@ -66,10 +66,10 @@ flowchart TD
   c0["📁 Libpetri/Basic.lean (22 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (2 declarations, collapsed)"]
   c111["📁 Libpetri/Soundness.lean (1 declarations, collapsed)"]
-  c376["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
+  c377["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
   c28 --> c0
   c111 --> c0
-  c376 --> c111
+  c377 --> c111
   n940 --> n943
   n941 --> c0
   n942 --> n943
@@ -170,7 +170,7 @@ flowchart TD
   n1005 --> n964
   n1005 --> n977
   n1005 --> n1006
-  n1006 --> c376
+  n1006 --> c377
   n1006 --> n941
   n1006 --> n967
   n1006 --> n1004
@@ -181,7 +181,7 @@ flowchart TD
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
   class n993 root
-  class c0,c28,c111,c376 collapsed
+  class c0,c28,c111,c377 collapsed
 ```
 
 ### `Libpetri.Novel.InFlight.split_covers_executor`
@@ -230,10 +230,10 @@ flowchart TD
   c0["📁 Libpetri/Basic.lean (22 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (2 declarations, collapsed)"]
   c111["📁 Libpetri/Soundness.lean (1 declarations, collapsed)"]
-  c376["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
+  c377["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
   c28 --> c0
   c111 --> c0
-  c376 --> c111
+  c377 --> c111
   n940 --> n943
   n941 --> c0
   n942 --> n943
@@ -319,7 +319,7 @@ flowchart TD
   n1005 --> n964
   n1005 --> n977
   n1005 --> n1006
-  n1006 --> c376
+  n1006 --> c377
   n1006 --> n941
   n1006 --> n967
   n1006 --> n1004
@@ -327,7 +327,7 @@ flowchart TD
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
   class n999 root
-  class c0,c28,c111,c376 collapsed
+  class c0,c28,c111,c377 collapsed
 ```
 
 ### `Libpetri.Novel.InFlight.split_stop_sound`
@@ -382,10 +382,10 @@ flowchart TD
   c0["📁 Libpetri/Basic.lean (22 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (2 declarations, collapsed)"]
   c111["📁 Libpetri/Soundness.lean (1 declarations, collapsed)"]
-  c376["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
+  c377["📁 Libpetri/Strengthening/Hypotheses.lean (1 declarations, collapsed)"]
   c28 --> c0
   c111 --> c0
-  c376 --> c111
+  c377 --> c111
   n940 --> n943
   n941 --> c0
   n942 --> n943
@@ -484,7 +484,7 @@ flowchart TD
   n1005 --> n964
   n1005 --> n977
   n1005 --> n1006
-  n1006 --> c376
+  n1006 --> c377
   n1006 --> n941
   n1006 --> n967
   n1006 --> n1004
@@ -492,7 +492,7 @@ flowchart TD
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
   class n1003 root
-  class c0,c28,c111,c376 collapsed
+  class c0,c28,c111,c377 collapsed
 ```
 
 ### `Libpetri.Novel.InFlight.terminal_stop_witness`
@@ -517,17 +517,17 @@ flowchart TD
     n137["Libpetri.InSpec.mk"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22632["Libpetri.Transition"]
-    n22633["Libpetri.Transition.inhibitors"]
-    n22634["Libpetri.Transition.inputs"]
-    n22635["Libpetri.Transition.mk"]
-    n22636["Libpetri.Transition.name"]
-    n22638["Libpetri.Transition.reads"]
-    n22639["Libpetri.Transition.resets"]
-    n22709["Libpetri.consumeAllAt"]
-    n22761["Libpetri.enabledA"]
-    n22884["Libpetri.pre"]
-    n22939["Libpetri.specAt"]
+    n22715["Libpetri.Transition"]
+    n22716["Libpetri.Transition.inhibitors"]
+    n22717["Libpetri.Transition.inputs"]
+    n22718["Libpetri.Transition.mk"]
+    n22719["Libpetri.Transition.name"]
+    n22721["Libpetri.Transition.reads"]
+    n22722["Libpetri.Transition.resets"]
+    n22792["Libpetri.consumeAllAt"]
+    n22844["Libpetri.enabledA"]
+    n22967["Libpetri.pre"]
+    n23022["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -590,11 +590,11 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22639
-  n895 --> n22709
-  n895 --> n22884
+  n895 --> n22722
+  n895 --> n22792
+  n895 --> n22967
   n943 --> n867
-  n943 --> n22632
+  n943 --> n22715
   n944 --> n945
   n944 --> n955
   n945 --> n0
@@ -605,21 +605,21 @@ flowchart TD
   n946 --> n954
   n946 --> n955
   n946 --> n956
-  n946 --> n22636
-  n946 --> n22761
+  n946 --> n22719
+  n946 --> n22844
   n947 --> n945
   n947 --> n954
   n947 --> n955
   n947 --> n956
   n947 --> n967
-  n947 --> n22636
+  n947 --> n22719
   n948 --> n945
   n948 --> n954
   n948 --> n955
   n948 --> n956
   n948 --> n1004
-  n948 --> n22636
-  n948 --> n22761
+  n948 --> n22719
+  n948 --> n22844
   n952 --> n955
   n952 --> n957
   n954 --> n0
@@ -635,14 +635,14 @@ flowchart TD
   n958 --> n956
   n958 --> n957
   n958 --> n967
-  n958 --> n22636
+  n958 --> n22719
   n959 --> n954
   n959 --> n955
   n959 --> n956
   n959 --> n957
   n959 --> n1004
-  n959 --> n22636
-  n959 --> n22761
+  n959 --> n22719
+  n959 --> n22844
   n960 --> n0
   n967 --> n0
   n967 --> n867
@@ -663,11 +663,11 @@ flowchart TD
   n979 --> n996
   n980 --> n13
   n980 --> n137
-  n980 --> n22635
+  n980 --> n22718
   n986 --> n0
   n990 --> n994
   n990 --> n998
-  n990 --> n22636
+  n990 --> n22719
   n991 --> n944
   n991 --> n946
   n991 --> n947
@@ -685,38 +685,38 @@ flowchart TD
   n1007 --> n0
   n1011 --> n13
   n1011 --> n137
-  n1011 --> n22635
+  n1011 --> n22718
   n1014 --> n975
   n1014 --> n979
   n1014 --> n990
   n1014 --> n991
-  n22633 --> n2723
-  n22633 --> n22632
-  n22634 --> n134
-  n22634 --> n22632
-  n22635 --> n134
-  n22635 --> n2723
-  n22635 --> n22632
-  n22636 --> n22632
-  n22638 --> n2723
-  n22638 --> n22632
-  n22639 --> n2723
-  n22639 --> n22632
-  n22709 --> n11
-  n22709 --> n135
-  n22709 --> n22939
-  n22761 --> n0
-  n22761 --> n14
-  n22761 --> n135
-  n22761 --> n138
-  n22761 --> n22633
-  n22761 --> n22634
-  n22761 --> n22638
-  n22884 --> n14
-  n22884 --> n135
-  n22884 --> n22939
-  n22939 --> n138
-  n22939 --> n22634
+  n22716 --> n2723
+  n22716 --> n22715
+  n22717 --> n134
+  n22717 --> n22715
+  n22718 --> n134
+  n22718 --> n2723
+  n22718 --> n22715
+  n22719 --> n22715
+  n22721 --> n2723
+  n22721 --> n22715
+  n22722 --> n2723
+  n22722 --> n22715
+  n22792 --> n11
+  n22792 --> n135
+  n22792 --> n23022
+  n22844 --> n0
+  n22844 --> n14
+  n22844 --> n135
+  n22844 --> n138
+  n22844 --> n22716
+  n22844 --> n22717
+  n22844 --> n22721
+  n22967 --> n14
+  n22967 --> n135
+  n22967 --> n23022
+  n23022 --> n138
+  n23022 --> n22717
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

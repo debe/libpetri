@@ -71,26 +71,26 @@ flowchart TD
     n3515["Libpetri.Reference.arcPlaces"]
   end
   subgraph g5["Libpetri/Spec/Glossary.lean"]
-    n8052["Libpetri.Spec.InhibitorArc"]
-    n9892["Libpetri.Spec.OutputArc"]
-    n10031["Libpetri.Spec.ReadArc"]
-    n10098["Libpetri.Spec.ResetArc"]
-    n17292["Libpetri.Spec.inPlaces"]
-    n20063["Libpetri.Spec.outPlaces"]
-    n20732["Libpetri.Spec.requiredCount"]
+    n8061["Libpetri.Spec.InhibitorArc"]
+    n9915["Libpetri.Spec.OutputArc"]
+    n10054["Libpetri.Spec.ReadArc"]
+    n10121["Libpetri.Spec.ResetArc"]
+    n17344["Libpetri.Spec.inPlaces"]
+    n20144["Libpetri.Spec.outPlaces"]
+    n20815["Libpetri.Spec.requiredCount"]
   end
   subgraph g6["Libpetri/Spec/GlossaryEnable.lean"]
-    n8053["Libpetri.Spec.InhibitorMask"]
-    n8767["Libpetri.Spec.MaskCheck"]
-    n9431["Libpetri.Spec.NeedsMask"]
+    n8062["Libpetri.Spec.InhibitorMask"]
+    n8777["Libpetri.Spec.MaskCheck"]
+    n9456["Libpetri.Spec.NeedsMask"]
   end
   subgraph g7["Libpetri/Spec/GlossaryTime.lean"]
     n4901["Libpetri.Spec.ArcPlace"]
-    n12643["Libpetri.Spec.arcPlace_iff"]
+    n12666["Libpetri.Spec.arcPlace_iff"]
   end
   subgraph g8["Libpetri/Spec/Req/CONC_007.lean"]
-    n5115["Libpetri.Spec.CONC_007"]
-    n13210["Libpetri.Spec.conc007_presence_iff"]
+    n5119["Libpetri.Spec.CONC_007"]
+    n13233["Libpetri.Spec.conc007_presence_iff"]
   end
   n9 --> n8
   n10 --> n8
@@ -148,63 +148,63 @@ flowchart TD
   n3515 --> n1961
   n3515 --> n3455
   n4001 --> n4118
-  n4001 --> n9892
-  n4001 --> n12643
+  n4001 --> n9915
+  n4001 --> n12666
   n4002 --> n4001
   n4118 --> n3105
   n4118 --> n3106
   n4118 --> n3457
   n4118 --> n3515
-  n4118 --> n20063
-  n4901 --> n8052
-  n4901 --> n10031
-  n4901 --> n10098
-  n4901 --> n17292
-  n5115 --> n1937
-  n5115 --> n2958
-  n5115 --> n2959
-  n5115 --> n2960
-  n5115 --> n2961
-  n5115 --> n2963
-  n5115 --> n2967
-  n5115 --> n2968
-  n5115 --> n2969
-  n5115 --> n2970
-  n5115 --> n2973
-  n5115 --> n4118
-  n5115 --> n4901
-  n5115 --> n8053
-  n5115 --> n9431
-  n5115 --> n20732
-  n8052 --> n1956
-  n8052 --> n3455
-  n8053 --> n8052
-  n8767 --> n8053
-  n8767 --> n9431
-  n9431 --> n10031
-  n9431 --> n17292
-  n9892 --> n3457
-  n9892 --> n20063
-  n10031 --> n1960
-  n10031 --> n3455
-  n10098 --> n1961
-  n10098 --> n3455
-  n12643 --> n3515
-  n12643 --> n4901
-  n13210 --> n2962
-  n13210 --> n2971
-  n13210 --> n4002
-  n13210 --> n5115
-  n13210 --> n8767
-  n17292 --> n1939
-  n17292 --> n1957
-  n17292 --> n3455
-  n20063 --> n3292
-  n20732 --> n14
+  n4118 --> n20144
+  n4901 --> n8061
+  n4901 --> n10054
+  n4901 --> n10121
+  n4901 --> n17344
+  n5119 --> n1937
+  n5119 --> n2958
+  n5119 --> n2959
+  n5119 --> n2960
+  n5119 --> n2961
+  n5119 --> n2963
+  n5119 --> n2967
+  n5119 --> n2968
+  n5119 --> n2969
+  n5119 --> n2970
+  n5119 --> n2973
+  n5119 --> n4118
+  n5119 --> n4901
+  n5119 --> n8062
+  n5119 --> n9456
+  n5119 --> n20815
+  n8061 --> n1956
+  n8061 --> n3455
+  n8062 --> n8061
+  n8777 --> n8062
+  n8777 --> n9456
+  n9456 --> n10054
+  n9456 --> n17344
+  n9915 --> n3457
+  n9915 --> n20144
+  n10054 --> n1960
+  n10054 --> n3455
+  n10121 --> n1961
+  n10121 --> n3455
+  n12666 --> n3515
+  n12666 --> n4901
+  n13233 --> n2962
+  n13233 --> n2971
+  n13233 --> n4002
+  n13233 --> n5119
+  n13233 --> n8777
+  n17344 --> n1939
+  n17344 --> n1957
+  n17344 --> n3455
+  n20144 --> n3292
+  n20815 --> n14
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13210 root
+  class n13233 root
 ```
 
 ### `Libpetri.Spec.denseEnable_maskCheck`
@@ -226,30 +226,30 @@ flowchart TD
     n3455["Libpetri.Reference.Trans.core"]
   end
   subgraph g2["Libpetri/Spec/Glossary.lean"]
-    n8052["Libpetri.Spec.InhibitorArc"]
-    n10031["Libpetri.Spec.ReadArc"]
-    n17292["Libpetri.Spec.inPlaces"]
+    n8061["Libpetri.Spec.InhibitorArc"]
+    n10054["Libpetri.Spec.ReadArc"]
+    n17344["Libpetri.Spec.inPlaces"]
   end
   subgraph g3["Libpetri/Spec/GlossaryEnable.lean"]
-    n8053["Libpetri.Spec.InhibitorMask"]
-    n8767["Libpetri.Spec.MaskCheck"]
-    n9431["Libpetri.Spec.NeedsMask"]
+    n8062["Libpetri.Spec.InhibitorMask"]
+    n8777["Libpetri.Spec.MaskCheck"]
+    n9456["Libpetri.Spec.NeedsMask"]
   end
   subgraph g4["Libpetri/Spec/Req/PERF_042.lean"]
-    n9926["Libpetri.Spec.PacksTo"]
-    n12472["Libpetri.Spec.Words"]
-    n14551["Libpetri.Spec.denseContainsAll"]
-    n14552["Libpetri.Spec.denseContainsAll_iff"]
-    n14553["Libpetri.Spec.denseEnable"]
-    n14554["Libpetri.Spec.denseEnable_iff_bits"]
-    n14555["Libpetri.Spec.denseEnable_iff_places"]
-    n14556["Libpetri.Spec.denseEnable_maskCheck"]
-    n14557["Libpetri.Spec.denseIntersects"]
-    n14558["Libpetri.Spec.denseIntersects_iff"]
-    n22590["Libpetri.Spec.wordAt"]
-    n22591["Libpetri.Spec.wordAt_ge"]
-    n22592["Libpetri.Spec.word_and_eq_iff_bits"]
-    n22593["Libpetri.Spec.word_and_ne_zero_iff_bits"]
+    n9949["Libpetri.Spec.PacksTo"]
+    n12495["Libpetri.Spec.Words"]
+    n14574["Libpetri.Spec.denseContainsAll"]
+    n14575["Libpetri.Spec.denseContainsAll_iff"]
+    n14576["Libpetri.Spec.denseEnable"]
+    n14577["Libpetri.Spec.denseEnable_iff_bits"]
+    n14578["Libpetri.Spec.denseEnable_iff_places"]
+    n14579["Libpetri.Spec.denseEnable_maskCheck"]
+    n14580["Libpetri.Spec.denseIntersects"]
+    n14581["Libpetri.Spec.denseIntersects_iff"]
+    n22673["Libpetri.Spec.wordAt"]
+    n22674["Libpetri.Spec.wordAt_ge"]
+    n22675["Libpetri.Spec.word_and_eq_iff_bits"]
+    n22676["Libpetri.Spec.word_and_ne_zero_iff_bits"]
   end
   n1939 --> n1936
   n1956 --> n1955
@@ -258,42 +258,42 @@ flowchart TD
   n1960 --> n1955
   n3455 --> n1955
   n3455 --> n3454
-  n8052 --> n1956
-  n8052 --> n3455
-  n8053 --> n8052
-  n8767 --> n8053
-  n8767 --> n9431
-  n9431 --> n10031
-  n9431 --> n17292
-  n9926 --> n22590
-  n10031 --> n1960
-  n10031 --> n3455
-  n14551 --> n22590
-  n14552 --> n14551
-  n14552 --> n22591
-  n14552 --> n22592
-  n14553 --> n14551
-  n14553 --> n14557
-  n14554 --> n14552
-  n14554 --> n14553
-  n14554 --> n14558
-  n14555 --> n9926
-  n14555 --> n14554
-  n14556 --> n8767
-  n14556 --> n14555
-  n14557 --> n22590
-  n14558 --> n14557
-  n14558 --> n22591
-  n14558 --> n22593
-  n17292 --> n1939
-  n17292 --> n1957
-  n17292 --> n3455
-  n22590 --> n12472
-  n22591 --> n22590
+  n8061 --> n1956
+  n8061 --> n3455
+  n8062 --> n8061
+  n8777 --> n8062
+  n8777 --> n9456
+  n9456 --> n10054
+  n9456 --> n17344
+  n9949 --> n22673
+  n10054 --> n1960
+  n10054 --> n3455
+  n14574 --> n22673
+  n14575 --> n14574
+  n14575 --> n22674
+  n14575 --> n22675
+  n14576 --> n14574
+  n14576 --> n14580
+  n14577 --> n14575
+  n14577 --> n14576
+  n14577 --> n14581
+  n14578 --> n9949
+  n14578 --> n14577
+  n14579 --> n8777
+  n14579 --> n14578
+  n14580 --> n22673
+  n14581 --> n14580
+  n14581 --> n22674
+  n14581 --> n22676
+  n17344 --> n1939
+  n17344 --> n1957
+  n17344 --> n3455
+  n22673 --> n12495
+  n22674 --> n22673
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14556 root
+  class n14579 root
 ```
 
 Axioms used:

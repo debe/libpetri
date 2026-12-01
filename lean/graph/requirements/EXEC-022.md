@@ -13,38 +13,38 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/EVT_010.lean"]
-    n6420["Libpetri.Spec.EVT_010"]
-    n6437["Libpetri.Spec.EVT_010_rust"]
-    n15548["Libpetri.Spec.evt010_AgreesAto"]
-    n15549["Libpetri.Spec.evt010_AtoFirst"]
-    n15551["Libpetri.Spec.evt010_Spent"]
-    n15557["Libpetri.Spec.evt010_atoAt"]
-    n15558["Libpetri.Spec.evt010_atoAt_agree"]
-    n15559["Libpetri.Spec.evt010_atoAt_of"]
-    n15560["Libpetri.Spec.evt010_atoFirst_append"]
-    n15561["Libpetri.Spec.evt010_atoOf"]
-    n15562["Libpetri.Spec.evt010_atoOf_cons"]
-    n15573["Libpetri.Spec.evt010_iff"]
-    n15575["Libpetri.Spec.evt010_isExpire"]
-    n15576["Libpetri.Spec.evt010_isTimeoutOut_iff"]
-    n15583["Libpetri.Spec.evt010_lblId"]
-    n15584["Libpetri.Spec.evt010_line1"]
-    n15585["Libpetri.Spec.evt010_line1_of"]
-    n15586["Libpetri.Spec.evt010_line2"]
-    n15587["Libpetri.Spec.evt010_line2_of"]
-    n15588["Libpetri.Spec.evt010_line3"]
-    n15589["Libpetri.Spec.evt010_line3_of"]
-    n15593["Libpetri.Spec.evt010_ref"]
-    n15594["Libpetri.Spec.evt010_refAto"]
-    n15595["Libpetri.Spec.evt010_refBoot"]
-    n15596["Libpetri.Spec.evt010_refCount_expire"]
-    n15597["Libpetri.Spec.evt010_refCount_fail"]
-    n15598["Libpetri.Spec.evt010_refCount_tdeposit"]
-    n15601["Libpetri.Spec.evt010_refTdeposit"]
-    n15603["Libpetri.Spec.evt010_runLB"]
-    n15604["Libpetri.Spec.evt010_runUB"]
-    n15605["Libpetri.Spec.evt010_settlesTimeout"]
-    n15608["Libpetri.Spec.evt010_stepUB"]
+    n6424["Libpetri.Spec.EVT_010"]
+    n6441["Libpetri.Spec.EVT_010_rust"]
+    n15573["Libpetri.Spec.evt010_AgreesAto"]
+    n15574["Libpetri.Spec.evt010_AtoFirst"]
+    n15576["Libpetri.Spec.evt010_Spent"]
+    n15582["Libpetri.Spec.evt010_atoAt"]
+    n15583["Libpetri.Spec.evt010_atoAt_agree"]
+    n15584["Libpetri.Spec.evt010_atoAt_of"]
+    n15585["Libpetri.Spec.evt010_atoFirst_append"]
+    n15586["Libpetri.Spec.evt010_atoOf"]
+    n15587["Libpetri.Spec.evt010_atoOf_cons"]
+    n15598["Libpetri.Spec.evt010_iff"]
+    n15600["Libpetri.Spec.evt010_isExpire"]
+    n15601["Libpetri.Spec.evt010_isTimeoutOut_iff"]
+    n15608["Libpetri.Spec.evt010_lblId"]
+    n15609["Libpetri.Spec.evt010_line1"]
+    n15610["Libpetri.Spec.evt010_line1_of"]
+    n15611["Libpetri.Spec.evt010_line2"]
+    n15612["Libpetri.Spec.evt010_line2_of"]
+    n15613["Libpetri.Spec.evt010_line3"]
+    n15614["Libpetri.Spec.evt010_line3_of"]
+    n15618["Libpetri.Spec.evt010_ref"]
+    n15619["Libpetri.Spec.evt010_refAto"]
+    n15620["Libpetri.Spec.evt010_refBoot"]
+    n15621["Libpetri.Spec.evt010_refCount_expire"]
+    n15622["Libpetri.Spec.evt010_refCount_fail"]
+    n15623["Libpetri.Spec.evt010_refCount_tdeposit"]
+    n15626["Libpetri.Spec.evt010_refTdeposit"]
+    n15628["Libpetri.Spec.evt010_runLB"]
+    n15629["Libpetri.Spec.evt010_runUB"]
+    n15630["Libpetri.Spec.evt010_settlesTimeout"]
+    n15633["Libpetri.Spec.evt010_stepUB"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
@@ -82,85 +82,85 @@ flowchart TD
   c235 --> c103
   c235 --> c147
   c242 --> c80
-  n6420 --> c131
-  n6420 --> n15549
-  n6420 --> n15561
-  n6420 --> n15575
-  n6420 --> n15605
-  n6437 --> n15593
-  n15548 --> c78
-  n15548 --> n15583
-  n15549 --> c139
-  n15551 --> c78
-  n15551 --> c242
-  n15557 --> c139
-  n15557 --> n15583
-  n15558 --> n15548
-  n15558 --> n15557
-  n15559 --> n15557
-  n15560 --> n15549
-  n15561 --> c78
-  n15561 --> n15557
-  n15562 --> n15561
-  n15573 --> n6420
-  n15573 --> n15584
-  n15573 --> n15586
-  n15573 --> n15588
-  n15575 --> c140
+  n6424 --> c131
+  n6424 --> n15574
+  n6424 --> n15586
+  n6424 --> n15600
+  n6424 --> n15630
+  n6441 --> n15618
+  n15573 --> c78
+  n15573 --> n15608
+  n15574 --> c139
   n15576 --> c78
-  n15583 --> c140
-  n15584 --> c78
-  n15584 --> c131
-  n15584 --> n15575
-  n15584 --> n15583
-  n15585 --> n15584
-  n15585 --> n15594
+  n15576 --> c242
+  n15582 --> c139
+  n15582 --> n15608
+  n15583 --> n15573
+  n15583 --> n15582
+  n15584 --> n15582
+  n15585 --> n15574
   n15586 --> c78
-  n15586 --> c131
-  n15586 --> n15549
+  n15586 --> n15582
   n15587 --> n15586
-  n15588 --> n15561
-  n15588 --> n15605
-  n15589 --> n15588
-  n15589 --> n15603
-  n15589 --> n15604
-  n15593 --> n15573
-  n15593 --> n15585
-  n15593 --> n15587
-  n15593 --> n15589
-  n15593 --> n15595
-  n15593 --> n15601
-  n15594 --> c78
-  n15594 --> n15575
-  n15594 --> n15583
-  n15595 --> c78
-  n15596 --> c78
-  n15597 --> c217
-  n15598 --> c78
+  n15598 --> n6424
+  n15598 --> n15609
+  n15598 --> n15611
+  n15598 --> n15613
+  n15600 --> c140
   n15601 --> c78
-  n15601 --> n15560
-  n15603 --> c242
-  n15603 --> n15558
-  n15603 --> n15559
-  n15603 --> n15562
-  n15603 --> n15576
-  n15603 --> n15596
-  n15603 --> n15597
-  n15603 --> n15598
-  n15603 --> n15605
-  n15604 --> n15558
-  n15604 --> n15562
-  n15604 --> n15608
-  n15605 --> c78
-  n15608 --> n15551
-  n15608 --> n15557
-  n15608 --> n15596
-  n15608 --> n15597
-  n15608 --> n15598
+  n15608 --> c140
+  n15609 --> c78
+  n15609 --> c131
+  n15609 --> n15600
+  n15609 --> n15608
+  n15610 --> n15609
+  n15610 --> n15619
+  n15611 --> c78
+  n15611 --> c131
+  n15611 --> n15574
+  n15612 --> n15611
+  n15613 --> n15586
+  n15613 --> n15630
+  n15614 --> n15613
+  n15614 --> n15628
+  n15614 --> n15629
+  n15618 --> n15598
+  n15618 --> n15610
+  n15618 --> n15612
+  n15618 --> n15614
+  n15618 --> n15620
+  n15618 --> n15626
+  n15619 --> c78
+  n15619 --> n15600
+  n15619 --> n15608
+  n15620 --> c78
+  n15621 --> c78
+  n15622 --> c217
+  n15623 --> c78
+  n15626 --> c78
+  n15626 --> n15585
+  n15628 --> c242
+  n15628 --> n15583
+  n15628 --> n15584
+  n15628 --> n15587
+  n15628 --> n15601
+  n15628 --> n15621
+  n15628 --> n15622
+  n15628 --> n15623
+  n15628 --> n15630
+  n15629 --> n15583
+  n15629 --> n15587
+  n15629 --> n15633
+  n15630 --> c78
+  n15633 --> n15576
+  n15633 --> n15582
+  n15633 --> n15621
+  n15633 --> n15622
+  n15633 --> n15623
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n6437 root
+  class n6441 root
   class c0,c54,c66,c78,c80,c91,c94,c98,c103,c109,c131,c133,c139,c140,c147,c217,c235,c242 collapsed
 ```
 

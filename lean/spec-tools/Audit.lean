@@ -378,6 +378,7 @@ import Libpetri.Spec.Req.NU_022
 import Libpetri.Spec.Req.NU_030
 import Libpetri.Spec.Req.NU_040
 import Libpetri.Spec.Req.NU_050
+import Libpetri.Spec.Req.NU_050_fallback
 import Libpetri.Spec.Req.NU_050_timed
 import Libpetri.Spec.Req.NU_051
 import Libpetri.Spec.Req.NU_051_carrier

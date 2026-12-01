@@ -110,6 +110,17 @@ format ([VER-012]), so cross-language byte compatibility is preserved.
   join's shared colour on it. A non-coloured non-key input (a budget or permit) is
   unaffected. Rejection just falls back to the sound over-approximation.
 
+- **Key drain exclusion (BOTH modes).** In **both** BASE and EXTENDED, the analyzer
+  rejects a net in which a matched transition consumes one of its match keys through an
+  `atLeast` or `all` input, a **key drain** ([NU-050]). ⟦s13|*If* a matched transition
+  consumes one of its match keys through an `atLeast` or `all` input, *then* the fragment
+  classifier *shall* give it no role, in both BASE and EXTENDED.⟧ Such an input takes every
+  token of the chosen name at run time, a count the name layer does not know, while the join
+  role removes a fixed count of the name from each key. A key drain is outside the fragment
+  of both routes: Route A's coloured plan refuses a consume-all arc on a coloured place, and
+  every key place is coloured. The name-blind pipeline the net falls back to does not
+  over-approximate it either, so its `Proven` is refused ([NU-050]).
+
 - **Diagnosability.** When EXTENDED is requested but the net falls outside this
   fragment, the verifier MUST surface a short note (the "EXTENDED declined" note: a
   report line saying that the exact ν path was not taken and why, in words the

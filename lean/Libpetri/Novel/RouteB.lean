@@ -21,8 +21,9 @@ modules, which model `rust/libpetri-verification/src/name_state_class_graph.rs`
 `NameClasses::is_quiescent` with its `fires_unreapable` branch), `reaping.rs` (`relax_late`, in
 `TimedScg/Late.lean`), `graph_decision.rs`
 (`decide_over_classes`), the runtime's `select_match_name` / `find_match_binding` (`Selectable`),
-`smt_verifier.rs::route_b_env_observation`, and the one `if` of `verify_net` that downgrades a
-Route B `Proven` under [VER-006] `Ignore` (`routeBFinal`; `verify_net` itself is not modelled).
+`smt_verifier.rs::route_b_env_observation`, and the one `if` of `route_b_section` that downgrades
+a Route B `Proven` under [VER-006] `Ignore`, with the same test in `name_blind_violated`
+(`routeBFinal`; neither function is otherwise modelled, nor is `verify_net`).
 
 | module | content | headline |
 |---|---|---|

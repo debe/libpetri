@@ -1033,7 +1033,7 @@ fn py_z3_available() -> bool {
 /// (`mint_transitions`, spelled `sut/<transition>`, or a budget place the mint
 /// consumes): the ν routes read a write as a fresh name only for a declared mint
 /// (NU-010), so without the declarations the net stays off them and the verdict comes
-/// from the name-blind over-approximation.
+/// from the name-blind pipeline.
 #[pyfunction(name = "verify_subnet")]
 #[pyo3(signature = (subnet, harness, *, environment_mode = None, timeout_ms = None, total_budget_ms = None, cancel = None, sink_places = None, sink_places_when = None, enumeration_max_classes = None, partial_order_reduction = None, state_space_cache = None, budget_places = None, carrier_places = None, mint_transitions = None, fragment_mode = None, nu_max_classes = None, priority_semantics = None, timed_counterexample_check = None, assume_no_reaping = None, assume_atomic_firing = None))]
 fn py_verify_subnet(

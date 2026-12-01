@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::time::Instant;
 
 use libpetri_core::petri_net::{PetriNet, require_output_producing_actions};
@@ -20,7 +20,7 @@ use crate::marking_state::{MarkingState, MarkingStateBuilder};
 use crate::name_coloured_encoder;
 use crate::name_fragment::{self, FragmentMode, NameFragment};
 use crate::net_flattener::{self, FlatNet};
-use crate::nu_scg_verifier;
+use crate::nu_scg_verifier::{self, NuScgOutcome};
 use crate::open_net::close_arrivals_between;
 use crate::p_invariant::{self, PInvariant};
 use crate::priority_semantics::PrioritySemantics;
@@ -209,6 +209,10 @@ pub struct SmtVerifier<'a> {
     /// exhaustion arm on a small net.
     #[cfg(test)]
     replay_node_budget_override: Option<usize>,
+    /// Test seam: cancels the run's token as the Route B that decides a name-blind
+    /// `Violated` starts, so a test can stop the run there ([VER-013]).
+    #[cfg(test)]
+    cancel_at_confirmation: bool,
 }
 
 /// Why a `Proven` is refused under [`EnvironmentAnalysisMode::Ignore`] ([VER-006]).
@@ -284,6 +288,8 @@ impl<'a> SmtVerifier<'a> {
             replay_state_set_override: None,
             #[cfg(test)]
             replay_node_budget_override: None,
+            #[cfg(test)]
+            cancel_at_confirmation: false,
         }
     }
 
@@ -446,7 +452,7 @@ impl<'a> SmtVerifier<'a> {
     /// coloured-consumer role and the declared [`SmtVerifier::carrier_place`]s.
     /// If EXTENDED is requested but the net falls outside the coloured-consumer
     /// fragment, [`SmtVerifier::verify`] appends a short "Route B (EXTENDED)
-    /// declined" note and verifies via the sound over-approximation instead.
+    /// declined" note and verifies via the name-blind pipeline instead ([NU-050]).
     pub fn fragment_mode(mut self, mode: FragmentMode) -> Self {
         self.fragment_mode = mode;
         self
@@ -759,6 +765,13 @@ impl<'a> SmtVerifier<'a> {
         self
     }
 
+    /// Test seam: cancel the run's token as the confirming Route B starts.
+    #[cfg(test)]
+    fn cancel_at_confirmation(mut self) -> Self {
+        self.cancel_at_confirmation = true;
+        self
+    }
+
     /// Runs the verification pipeline.
     ///
     /// Returns a result with verdict, report, and diagnostics.
@@ -905,16 +918,15 @@ impl<'a> SmtVerifier<'a> {
     }
 
     /// Whether Route B will read [`PrioritySemantics::Conflict`] ([NU-052]): it is
-    /// selected, the property is a name-alignment one ([NU-055]) or the net has a ν-join
-    /// and a property Route B takes (a quiescence one, or any without a declared budget
-    /// place), and no transition is read as reapable, since Route B turns the pruning off
-    /// itself on a net with one ([`nu_scg_verifier::verify_via_name_scg_reaping`]). No
-    /// other route reads it.
+    /// selected, the property is a name-alignment one ([NU-055]) or the net has a ν-join,
+    /// and no transition is read as reapable, since Route B turns the pruning off itself
+    /// on a net with one ([`nu_scg_verifier::verify_via_name_scg_reaping`]). Route B
+    /// takes every property of a net with a ν-join: first where `verify_net` triggers
+    /// it, otherwise to decide a name-blind `Violated` ([`Self::name_blind_violated`]),
+    /// which a budget place does not prevent. No other route reads it.
     fn conflict_pruning_applies(&self) -> bool {
         self.priority_semantics == PrioritySemantics::Conflict
-            && (self.property.is_name_alignment()
-                || (self.net.transitions().iter().any(|t| t.match_spec().is_some())
-                    && (!is_reachability_safety(&self.property) || self.budget_places.is_empty())))
+            && (self.property.is_name_alignment() || self.net.transitions().iter().any(|t| t.match_spec().is_some()))
             && self.reapable_set().is_empty()
     }
 
@@ -1105,6 +1117,8 @@ impl<'a> SmtVerifier<'a> {
             replay_state_set_override: self.replay_state_set_override,
             #[cfg(test)]
             replay_node_budget_override: self.replay_node_budget_override,
+            #[cfg(test)]
+            cancel_at_confirmation: self.cancel_at_confirmation,
         }
     }
 
@@ -1174,13 +1188,16 @@ impl<'a> SmtVerifier<'a> {
         }
 
         // ν-net awareness ([NU-040], [NU-050]). A transition with a match spec
-        // joins by name equality; the untimed encoder over-approximates that
-        // (name equality assumed satisfiable). The over-approximation is sound
-        // for reachability-safety bounds (`Proven` holds — the real net fires
-        // strictly fewer joins) but NOT for quiescence-based properties
-        // (deadlock / joined-or-dead-lettered), which the name-blind firing
-        // distorts. The end-of-pipeline guard turns those cases into `Unknown`.
+        // joins by name equality; the untimed encoder reads it name-blind (name
+        // equality assumed satisfiable). That over-approximates the net for
+        // reachability-safety bounds (`Proven` holds: the real net fires fewer
+        // joins) unless a join drains a match key, but NOT for quiescence-based
+        // properties (deadlock / joined-or-dead-lettered), which the name-blind
+        // firing distorts. The ν guard turns those cases into `Unknown`, and a
+        // name-blind `Violated` is decided by `name_blind_violated`.
         let has_match = self.net.transitions().iter().any(|t| t.match_spec().is_some());
+        // [NU-050]: computed once, read by every name-blind `Proven` exit.
+        let key_drains = name_fragment::key_drains(self.net);
         let nu_bounded = !self.budget_places.is_empty();
         // [NU-055]: a name-alignment property goes to Route B whatever the shape of the
         // net, ahead of every other routing test (a declared budget place included), and
@@ -1313,162 +1330,35 @@ impl<'a> SmtVerifier<'a> {
         // through: Route B alone decides it.
         if name_alignment || (has_match && (!is_reachability_safety(&self.property) || !nu_bounded)) {
             step!(
-                "Route B (ν name-partition graph)",
+                ROUTE_B_PHASE,
                 VerificationRoute::NuScg,
                 net_statistics(self.net)
             );
-            let env_refs: Vec<&str> = self.env_places.iter().map(|s| s.as_str()).collect();
-            let carrier_set: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
-            let mint_set = self.declared_mints();
-            let quiescence_vacuous = self.quiescence_vacuous();
-            // [VER-006] AC8: Route B models an environment place only as an
-            // inexhaustible input. A verdict that reads its count or its names would
-            // be vacuous, so decline here; Route A and the flat path could only
-            // return the same Unknown without the reason.
-            //
-            // [VER-006] AC10: under `Arrivals(k)` the net has no environment places
-            // left, but an injection transition feeding a coloured place would be
-            // read as a mint; decline by name, as for an environment place above.
-            // A marked coloured place lifts this decline: Route B then declines the net
-            // and the pipeline below decides it. Not for a name-alignment property
-            // ([NU-055]): nothing below decides it, and its refusal order puts the
-            // arrival refusal before the marked place.
-            let arrival_declined = self.coloured_arrival_reason().filter(|_| {
-                name_fragment::classify(
-                    self.net,
-                    self.fragment_mode,
-                    &carrier_set,
-                    &every_transition(self.net),
-                    name_alignment,
-                )
-                .is_some_and(
-                    |fragment| {
-                        name_alignment
-                            || fragment.coloured_order.iter().all(|p| self.initial_marking.count(p) == 0)
-                    },
-                )
-            });
-            let declined = if arrival_declined.is_some() {
-                arrival_declined
-            } else if self.env_places.is_empty() || self.ignores_environment() {
-                None
-            } else {
-                name_fragment::classify(self.net, self.fragment_mode, &carrier_set, &mint_set, name_alignment).and_then(
-                    |fragment| {
-                        route_b_env_observation(
-                            self.net,
-                            &fragment,
-                            &self.property,
-                            &self.sink_places,
-                            &self.conditional_sinks,
-                            &self.env_places,
-                            // [NU-052]: `Conflict` only where conflict priority applies;
-                            // Route B turns it off itself on a net with a reapable
-                            // transition, and the split may have turned it off here.
-                            if self.conflict_pruning_applies() {
-                                PrioritySemantics::Conflict
-                            } else {
-                                PrioritySemantics::None
-                            },
-                            quiescence_vacuous,
-                        )
-                    },
-                )
-            };
-            if let Some(reason) = declined {
-                let property = describe(self.property.description());
-                return self.route_b_declined(report, &property, "Declined under environment injection", reason, start);
-            }
-            let scg_outcome = nu_scg_verifier::verify_via_name_scg_reaping(
-                self.net,
-                &self.initial_marking,
-                &self.property,
-                &self.sink_places,
-                &env_refs,
-                &self.env_mode,
-                self.nu_max_classes,
-                self.fragment_mode,
-                &carrier_set,
-                &mint_set,
-                self.priority_semantics,
-                &self.conditional_sinks,
-                &self.reapable_set(),
-                &self.late_set(),
-            );
+            let route_b = self.run_route_b(name_alignment, self.priority_semantics);
             // Route B truncating to Unknown on a bounded quiescence ν-net is not the
             // final word: defer to the scalable Route A coloured IC3/PDR encoder
             // ([NU-053]) below instead of returning Unknown here.
-            let defer_to_route_a = !name_alignment && scg_outcome.as_ref().is_some_and(|o| {
-                matches!(o.verdict, Verdict::Unknown { .. })
+            let defer_to_route_a = !name_alignment
+                && matches!(&route_b, RouteB::Ran { outcome, .. } if matches!(outcome.verdict, Verdict::Unknown { .. })
                     && !is_reachability_safety(&self.property)
-                    && nu_bounded
-            });
-            if let Some(outcome) = scg_outcome.filter(|_| !defer_to_route_a) {
-                let elapsed_ms = start.elapsed().as_millis() as u64;
-                report.push_str("=== ν-net Route B: name-aware state-class graph (NU-050) ===\n");
-                report.push_str(&format!("Property: {}\n", describe(self.property.description())));
-                report.push_str(&format!(
-                    "Name-partition state classes: {}\n",
-                    outcome.class_count
-                ));
-                report.push_str(&outcome.note);
-                // [NU-055]: Route B's own refusals (an uncoloured place, a marked
-                // coloured place) and its truncation, which nothing else answers.
-                if let (true, Verdict::Unknown { reason }) = (name_alignment, &outcome.verdict) {
-                    report.push_str(&format!("UNKNOWN: {reason}\n"));
+                    && nu_bounded);
+            let mut marked_coloured: Option<String> = None;
+            match route_b {
+                RouteB::Declined(reason) => {
+                    let property = describe(self.property.description());
+                    return self.route_b_declined(report, &property, "Declined under environment injection", reason, start);
                 }
-                // [NU-010], [NU-051]: the actions whose writes the verdict trusts.
-                if let Some(fragment) = name_fragment::classify(
-                    self.net,
-                    self.fragment_mode,
-                    &carrier_set,
-                    &mint_set,
-                    name_alignment,
-                ) {
-                    report.push_str(&name_fragment::contract_note(&fragment.mints, &fragment.relays));
+                RouteB::Ran { mut outcome, quiescence_vacuous } if !defer_to_route_a => {
+                    let property = describe(self.property.description());
+                    self.route_b_section(&mut outcome, quiescence_vacuous, name_alignment, &property, &mut report);
+                    return self.route_b_result(outcome, report, start);
                 }
-                if quiescence_vacuous {
-                    report.push_str(QUIESCENCE_VACUITY_NOTE);
-                }
-                if !outcome.transitions.is_empty() {
-                    report.push_str(&format!(
-                        "Counterexample trace: {} states, {} transitions\n",
-                        outcome.trace.len(),
-                        outcome.transitions.len()
-                    ));
-                }
-                // [VER-006] binds every route that can return Proven, not only the SMT
-                // encoding. Under Ignore the name-partition graph treats an environment
-                // place as an ordinary empty one, so a bound that holds only because
-                // injection never happens is exactly the vacuous proof the guard exists
-                // to refuse — and Route B returns here without passing the guard on the
-                // solver path below.
-                let mut route_b_verdict = outcome.verdict;
-                if matches!(route_b_verdict, Verdict::Proven { .. }) && self.ignores_environment() {
-                    let reason = IGNORE_MODE_VACUITY_REASON.to_string();
-                    report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
-                    route_b_verdict = Verdict::Unknown { reason };
-                }
-                report.push_str(&format!("\nElapsed: {elapsed_ms}ms\n"));
-                return build_result(
-                    route_b_verdict,
-                    VerificationRoute::NuScg,
-                    report,
-                    elapsed_ms,
-                    self.route_b_statistics(),
-                    Diagnostics {
-                        trace: DecodedTrace {
-                            trace: outcome.trace,
-                            transitions: outcome.transitions,
-                        },
-                        ..Diagnostics::none()
-                    },
-                );
-            } else if defer_to_route_a {
-                report.push_str(
+                RouteB::Ran { .. } => report.push_str(
                     "ν-net Route B inconclusive (name-partition truncated); deferring to \
                      Route A coloured IC3/PDR ([NU-053]).\n",
-                );
+                ),
+                RouteB::Outside => {}
+                RouteB::MarkedColoured(place) => marked_coloured = Some(place),
             }
             // [NU-055]: outside the fragment no other route decides a name-alignment
             // property.
@@ -1478,14 +1368,20 @@ impl<'a> SmtVerifier<'a> {
                 let property = describe(self.property.description());
                 return self.route_b_declined(report, &property, "Declined", reason, start);
             }
-            // EXTENDED was requested but the net is outside the coloured-consumer
-            // fragment (classify declined). Surface a short note instead of a
-            // silent cliff, then verify via the sound over-approximation below
-            // ([NU-051], §5 diagnosability).
+            // EXTENDED was requested but Route B built no graph: the net is outside the
+            // coloured-consumer fragment (classify declined), or a coloured place starts
+            // marked. Surface a short note instead of a silent cliff, then verify via the
+            // name-blind pipeline below ([NU-051], §5 diagnosability). That pipeline is
+            // no over-approximation on a net with a key drain, where the ν guard refuses
+            // its `Proven` ([NU-050]).
             if let Some(pointer) = undeclared_pointer.as_deref().filter(|_| !defer_to_route_a) {
                 report.push_str(&format!("ν-net Route B declined: {pointer}.\n"));
             } else if self.fragment_mode == FragmentMode::Extended && !defer_to_route_a {
-                report.push_str(&format!("{EXTENDED_DECLINE}; verified via sound over-approximation instead.\n"));
+                let why = marked_coloured.as_deref().map_or_else(
+                    || EXTENDED_DECLINE.to_string(),
+                    |place| format!("ν-net Route B (EXTENDED) declined: {}", marked_coloured_decline(place)),
+                );
+                report.push_str(&format!("{why}; {NAME_BLIND_INSTEAD}\n"));
             }
         }
 
@@ -1984,8 +1880,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
         // `y·C <= 0` is proven structurally, without the fixpoint search — the
         // ordering arguments IC3 does not invent on pipeline-shaped nets. Also on a
         // net with a name-coloured plan, before that query ([NU-053]): the flat state
-        // equation is name-blind and over-approximates the ν semantics, so its
-        // `Proven` holds there too, and the coloured IC3 times out on bounds this
+        // equation is name-blind and over-approximates the ν semantics on a net without
+        // a key drain, which a net with a plan is, so its `Proven` holds there too (the
+        // ν guard refuses it on a net with one, [NU-050]), and the coloured IC3 times out on bounds this
         // proves in milliseconds (its slot count is a multiple of the budget). Not
         // proven: the coloured query decides, with its verdict and notes. Skipped
         // under `Ignore` with environment places, where VER-006 refuses every
@@ -2017,6 +1914,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     has_match,
                     nu_bounded,
                     false,
+                    &key_drains,
                     &property,
                     undeclared_pointer.as_deref(),
                     &mut report,
@@ -2114,13 +2012,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
         // nothing below.
         if coloured_plan.is_none() && self.witness_phase_applies(&property, has_match, nu_bounded) {
             step!("witness phase", VerificationRoute::Smt, stats());
-            if let Some(result) = self.witness_decision(
-                &phase_context,
-                has_match,
-                nu_bounded,
-                undeclared_pointer.as_deref(),
-                &mut report,
-            ) {
+            if let Some(result) =
+                self.witness_decision(&phase_context, has_match, undeclared_pointer.as_deref(), &mut report)
+            {
                 return result;
             }
         }
@@ -2207,6 +2101,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
             has_match,
             nu_bounded,
             coloured_plan.is_some(),
+            &key_drains,
             &property,
             undeclared_pointer.as_deref(),
             &mut report,
@@ -2229,7 +2124,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
             &mut report,
         );
 
-        let (verdict, decoded_trace, counterexample_confirmed) = self.replay_phase(
+        let (mut verdict, mut decoded_trace, mut counterexample_confirmed) = self.replay_phase(
             verdict,
             &z3_result,
             &flat,
@@ -2242,6 +2137,24 @@ no constraint the encoding does not already have; they may still differ in FORM)
             decoded_trace,
             &mut report,
         );
+
+        // [NU-050]: a name-blind `Violated` on a net with match transitions may join two
+        // different names. Only a replayed counterexample says which transitions it
+        // fires.
+        if verdict.is_violated() && has_match && coloured_plan.is_none() {
+            let fired = (counterexample_confirmed == Some(true)).then_some(decoded_trace.transitions.as_slice());
+            let prop_desc = describe(property.description());
+            match self.name_blind_violated(&flat, fired, &prop_desc, undeclared_pointer.as_deref(), &mut report) {
+                NameBlindViolated::Keep => {}
+                NameBlindViolated::RouteB(outcome) => return self.route_b_result(outcome, report, start),
+                NameBlindViolated::Unknown(reason) => {
+                    report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
+                    verdict = Verdict::Unknown { reason };
+                    decoded_trace = DecodedTrace::empty();
+                    counterexample_confirmed = None;
+                }
+            }
+        }
 
         // [VER-003] AC7: a fixpoint `Violated` on the flat encodings is a claim
         // about the untimed abstraction, as the pre-fixpoint witnesses say too.
@@ -2714,14 +2627,14 @@ no constraint the encoding does not already have; they may still differ in FORM)
     }
 
     /// Runs the bounded witness phase ([VER-025]). Returns the final result when a run
-    /// replayed — `Violated`, through the ν guard as the name-blind verdict it is — and
-    /// `None` otherwise, with the status in the report: no run within the depth is not a
-    /// proof, so the fixpoint query still decides.
+    /// replayed (`Violated`, or on a net with match transitions the decision of
+    /// [`Self::name_blind_violated`] on the name-blind run it is) and `None` otherwise,
+    /// with the status in the report: no run within the depth is not a proof, so the
+    /// fixpoint query still decides.
     fn witness_decision(
         &self,
         cx: &PhaseContext<'_>,
         has_match: bool,
-        nu_bounded: bool,
         undeclared: Option<&str>,
         report: &mut String,
     ) -> Option<VerificationResult> {
@@ -2773,25 +2686,22 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     "    Status: a run of {} steps reaches a violation (replayed; depth {depth})\n",
                     steps.len()
                 ));
-                append_witness(cx, &states, &steps, report);
-                // Name-blind on a ν-net: the guard adds its "may be spurious" note.
-                let verdict = apply_nu_guard(
-                    Verdict::Violated,
-                    has_match,
-                    nu_bounded,
-                    false,
-                    cx.property,
-                    undeclared,
-                    report,
-                );
-                Some(if verdict.is_violated() {
-                    confirmed_violation(cx, states, steps, report)
-                } else {
-                    // Not reached: the phase runs only where the guard keeps a
-                    // name-blind `Violated` (`witness_phase_applies`).
-                    let invariants = cx.invariants.to_vec();
-                    phase_result(cx, verdict, report, Diagnostics { invariants, ..Diagnostics::none() })
-                })
+                // [NU-050]: on a net with match transitions the run is name-blind.
+                if has_match {
+                    match self.name_blind_violated(cx.flat, Some(&steps), &cx.prop_desc, undeclared, report) {
+                        NameBlindViolated::Keep => {}
+                        NameBlindViolated::RouteB(outcome) => {
+                            return Some(self.route_b_result(outcome, std::mem::take(report), cx.start));
+                        }
+                        NameBlindViolated::Unknown(reason) => {
+                            report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
+                            let invariants = cx.invariants.to_vec();
+                            let verdict = Verdict::Unknown { reason };
+                            return Some(phase_result(cx, verdict, report, Diagnostics { invariants, ..Diagnostics::none() }));
+                        }
+                    }
+                }
+                Some(witness_result(cx, states, steps, report))
             }
         }
     }
@@ -3658,13 +3568,6 @@ fn every_transition(net: &PetriNet) -> BTreeSet<String> {
     net.transitions().iter().map(|t| t.name().to_string()).collect()
 }
 
-/// Whether a property is a *reachability-safety* property — one whose violation
-/// is a reachable bad marking (a "∃ reachable state" check). For these the
-/// matched-transition over-approximation is sound for `Proven` (the real net
-/// reaches a subset of states). Quiescence-based properties (deadlock,
-/// terminates-at-sink, joined-or-dead-lettered) are NOT reachability-safety: their violation
-/// involves the *absence* of enabled transitions, which the name-blind
-/// over-approximation distorts unsafely ([NU-050]).
 /// Every relay declaration of `net` as `'<transition> -> <place>'`, in transition
 /// then declaration order ([NU-054]) — what the BASE-mode report names as ignored.
 fn relay_declarations(net: &PetriNet) -> Vec<String> {
@@ -3686,12 +3589,11 @@ const EXTENDED_DECLINE: &str = "ν-net Route B (EXTENDED) declined: net outside 
      reset/read/inhibitor arc, or a join writes a coloured place it does not declare as a relay \
      target)";
 
-/// Why Route B declined the name-alignment `property` ([NU-055]): the net is outside the
-/// fragment of `mode`. Names the undeclared mints when declaring them is all that is
-/// missing ([NU-010]), and EXTENDED under BASE (AC3). Never says the property was
-/// verified another way: nothing else decides it.
-fn name_alignment_decline(property: &SmtProperty, mode: FragmentMode, undeclared_pointer: Option<&str>) -> String {
-    let why = match (undeclared_pointer, mode) {
+/// Why Route B declines a net outside the fragment of `mode`. Names the undeclared mints
+/// when declaring them is all that is missing ([NU-010]), and EXTENDED under BASE
+/// ([NU-055] AC3).
+fn fragment_decline(mode: FragmentMode, undeclared_pointer: Option<&str>) -> String {
+    match (undeclared_pointer, mode) {
         (Some(pointer), _) => pointer.to_string(),
         (None, FragmentMode::Base) => "net outside the BASE fragment, which colours the match keys alone \
              (a non-match transition consumes a coloured place, a join writes a coloured place, or a \
@@ -3699,10 +3601,91 @@ fn name_alignment_decline(property: &SmtProperty, mode: FragmentMode, undeclared
              EXTENDED fragment (fragment_mode(FragmentMode::Extended), NU-051, NU-054)"
             .to_string(),
         (None, FragmentMode::Extended) => EXTENDED_DECLINE.to_string(),
-    };
+    }
+}
+
+/// What the report says after Route B declines a net under EXTENDED ([NU-051]): the
+/// name-blind pipeline decides it, which is not an over-approximation on a net with a
+/// key drain ([NU-050]).
+const NAME_BLIND_INSTEAD: &str = "verified via the name-blind pipeline instead (NU-050).";
+
+/// The step Route B runs in ([VER-013]), the same name in every implementation.
+const ROUTE_B_PHASE: &str = "Route B (ν name-partition graph)";
+
+/// Why Route B builds no graph for a net in its fragment whose coloured `place` is
+/// marked in the initial marking ([`RouteB::MarkedColoured`]).
+fn marked_coloured_decline(place: &str) -> String {
+    format!("coloured place '{place}' holds a token in the initial marking, which Route B does not model")
+}
+
+/// Why Route B declined the name-alignment `property` ([NU-055]): the net is outside the
+/// fragment of `mode` ([`fragment_decline`]). Never says the property was verified
+/// another way: nothing else decides it.
+fn name_alignment_decline(property: &SmtProperty, mode: FragmentMode, undeclared_pointer: Option<&str>) -> String {
+    let why = fragment_decline(mode, undeclared_pointer);
     format!("{why}; {}, so the verdict is unknown", property.route_b_only_reason())
 }
 
+/// What Route B ([NU-050]) made of a verification ([`SmtVerifier::run_route_b`]).
+enum RouteB {
+    /// The net is outside Route B's fragment.
+    Outside,
+    /// The net is in Route B's fragment, but this coloured place is marked in the
+    /// initial marking, which Route B does not model ([`marked_coloured_decline`]).
+    MarkedColoured(String),
+    /// Route B declined before building its graph ([VER-006] AC8, AC10), and why.
+    Declined(String),
+    /// The graph's outcome, and whether the quiescence property holds vacuously
+    /// ([VER-006] AC6).
+    Ran { outcome: NuScgOutcome, quiescence_vacuous: bool },
+}
+
+/// How a name-blind `Violated` on a net with match transitions is decided ([NU-050],
+/// [`SmtVerifier::name_blind_violated`]).
+enum NameBlindViolated {
+    /// The counterexample fires no matched transition: the `Violated` stands.
+    Keep,
+    /// Route B decided: its result replaces the name-blind one.
+    RouteB(NuScgOutcome),
+    /// Neither: `Unknown`, and why.
+    Unknown(String),
+}
+
+/// [NU-050]: names the run of a name-blind counterexample that does not stand, whose
+/// `RESULT` block the report will not have. Nothing when the run was not replayed or is
+/// empty.
+fn name_blind_sequence(fired: Option<&[String]>, report: &mut String) {
+    if let Some(steps) = fired.filter(|steps| !steps.is_empty()) {
+        report.push_str(&format!("Name-blind firing sequence: {}\n", steps.join(" -> ")));
+    }
+}
+
+/// The labels of the flat transitions of `flat` whose source transition of `net` is
+/// matched, each with that transition's name. `flat` is the flattening of `net`, which
+/// lists the flat transitions of each source transition together, in net order, one per
+/// [`branch_outcomes::outcomes`].
+fn matched_flat_labels<'f>(net: &'f PetriNet, flat: &'f FlatNet) -> HashMap<&'f str, &'f str> {
+    let mut out = HashMap::new();
+    let mut next = 0;
+    for t in net.transitions() {
+        let count = branch_outcomes::outcomes(t).len();
+        if t.match_spec().is_some() {
+            for ft in &flat.transitions[next..next + count] {
+                out.insert(ft.name.as_str(), t.name());
+            }
+        }
+        next += count;
+    }
+    out
+}
+
+/// Whether a property is a *reachability-safety* property: one whose violation
+/// is a reachable bad marking (a "∃ reachable state" check). For these the
+/// name-blind reading of matched transitions is sound for `Proven` on a net without a
+/// key drain (the real net reaches a subset of states). Quiescence-based properties
+/// (deadlock, terminates-at-sink, joined-or-dead-lettered) are NOT reachability-safety:
+/// their violation involves the *absence* of enabled transitions, which the name-blind
+/// over-approximation distorts unsafely ([NU-050]).
 fn is_reachability_safety(property: &SmtProperty) -> bool {
     match property {
         SmtProperty::PlaceBound { .. }
@@ -3722,15 +3705,23 @@ fn is_reachability_safety(property: &SmtProperty) -> bool {
 /// contains match (ν-join) transitions, and only to a Proven/Violated verdict
 /// (an existing Unknown is left as-is). `coloured` says whether the verdict came
 /// from the exact name-coloured encoding; a structural proof ([VER-015]) passes
-/// `false` and is treated as any other flat proof.
+/// `false` and is treated as any other name-blind proof.
+///
+/// A name-blind `Proven` of a net with a key drain ([`name_fragment::key_drains`]) is
+/// refused whatever the property: the flat net empties a key place the executor drains
+/// one name from, so it does not over-approximate the net. A name-blind `Violated` of a
+/// bounded reachability-safety property is returned unchanged, for
+/// [`SmtVerifier::name_blind_violated`] to decide.
 ///
 /// `undeclared` is the [`name_fragment::undeclared_mints_pointer`] of a net that only an
 /// undeclared mint keeps off the ν routes ([NU-010]); an `Unknown` reason ends with it.
+#[allow(clippy::too_many_arguments)]
 fn apply_nu_guard(
     verdict: Verdict,
     has_match: bool,
     nu_bounded: bool,
     coloured: bool,
+    key_drains: &[name_fragment::KeyDrain<'_>],
     property: &SmtProperty,
     undeclared: Option<&str>,
     report: &mut String,
@@ -3749,7 +3740,8 @@ fn apply_nu_guard(
         // (deadlock / joined-or-dead-lettered), so the quiescence downgrade below
         // does NOT apply when a coloured plan was used: the colour-aware deadlock
         // encoding does not over-fire joins. The verdict rests on the mint and
-        // relay contracts ([NU-010], [NU-051]).
+        // relay contracts ([NU-010], [NU-051]). A net with a coloured plan has no
+        // key drain: the plan refuses a drained coloured place.
         report.push_str(
             "Note: ν-join name equality is encoded by name-colouring over k colour slots, \
              k bounding the live names: a join fires only on one colour, so no \
@@ -3757,6 +3749,13 @@ fn apply_nu_guard(
              assumes the mint and relay contracts named above.\n",
         );
         verdict
+    } else if verdict.is_proven() && !key_drains.is_empty() {
+        // [NU-050]: a key drain consumes one name's tokens at run time and every token
+        // of the place in the flat net, which can therefore miss a marking the net
+        // reaches.
+        let reason = name_fragment::key_drain_reason(key_drains);
+        report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
+        Verdict::Unknown { reason }
     } else if !is_reachability_safety(property) {
         // Quiescence-based properties, name-blind (no coloured plan): the
         // over-approximation over-fires joins, so it sees fewer quiescent
@@ -3784,15 +3783,16 @@ fn apply_nu_guard(
         report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
         Verdict::Unknown { reason }
     } else {
-        // Bounded reachability-safety, but outside the name-coloured
-        // fragment: `Proven` is sound. A `Violated` counterexample may be
-        // spurious (it could require joining two distinct names), which
-        // the exact ν-analysis would rule out.
-        report.push_str(
-            "Note: matched (ν-join) transitions are over-approximated (name equality \
-             assumed satisfiable). 'Proven' is sound; a 'Violated' counterexample may \
-             be spurious pending the exact ν-analysis (NU-050).\n",
-        );
+        // Bounded reachability-safety, outside the name-coloured fragment, on a net
+        // without a key drain: the flat net over-approximates the net, so `Proven` is
+        // sound. A `Violated` may join two different names, which
+        // `SmtVerifier::name_blind_violated` decides.
+        if verdict.is_proven() {
+            report.push_str(
+                "Note: matched (ν-join) transitions are over-approximated (name equality \
+                 assumed satisfiable) and no match key is drained, so 'Proven' is sound (NU-050).\n",
+            );
+        }
         verdict
     }
 }
@@ -4452,8 +4452,290 @@ impl<'a> SmtVerifier<'a> {
         }
     }
 
-    /// The flat net every encoder reads, its reapable transitions marked
-    /// ([`net_flattener::flatten_with_reapable`]).
+    /// Runs Route B ([NU-050]) on this configuration, its graph reading `priority`
+    /// ([NU-052]). Declines first, by name, where the graph would answer about
+    /// something the net does not do ([VER-006] AC8, AC10).
+    fn run_route_b(&self, name_alignment: bool, priority: PrioritySemantics) -> RouteB {
+        let env_refs: Vec<&str> = self.env_places.iter().map(|s| s.as_str()).collect();
+        let carrier_set: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
+        let mint_set = self.declared_mints();
+        let quiescence_vacuous = self.quiescence_vacuous();
+        // [VER-006] AC8: Route B models an environment place only as an
+        // inexhaustible input. A verdict that reads its count or its names would
+        // be vacuous, so decline here; Route A and the flat path could only
+        // return the same Unknown without the reason.
+        //
+        // [VER-006] AC10: under `Arrivals(k)` the net has no environment places
+        // left, but an injection transition feeding a coloured place would be
+        // read as a mint; decline by name, as for an environment place above.
+        // A marked coloured place lifts this decline: Route B then declines the net
+        // and the pipeline below decides it. Not for a name-alignment property
+        // ([NU-055]): nothing below decides it, and its refusal order puts the
+        // arrival refusal before the marked place.
+        let arrival_declined = self.coloured_arrival_reason().filter(|_| {
+            name_fragment::classify(
+                self.net,
+                self.fragment_mode,
+                &carrier_set,
+                &every_transition(self.net),
+                name_alignment,
+            )
+            .is_some_and(|fragment| {
+                name_alignment || fragment.coloured_order.iter().all(|p| self.initial_marking.count(p) == 0)
+            })
+        });
+        let declined = if arrival_declined.is_some() {
+            arrival_declined
+        } else if self.env_places.is_empty() || self.ignores_environment() {
+            None
+        } else {
+            name_fragment::classify(self.net, self.fragment_mode, &carrier_set, &mint_set, name_alignment).and_then(
+                |fragment| {
+                    route_b_env_observation(
+                        self.net,
+                        &fragment,
+                        &self.property,
+                        &self.sink_places,
+                        &self.conditional_sinks,
+                        &self.env_places,
+                        // [NU-052]: `Conflict` only where conflict priority applies;
+                        // Route B turns it off itself on a net with a reapable
+                        // transition, and the split may have turned it off here.
+                        self.route_b_priority(),
+                        quiescence_vacuous,
+                    )
+                },
+            )
+        };
+        if let Some(reason) = declined {
+            return RouteB::Declined(reason);
+        }
+        match nu_scg_verifier::verify_via_name_scg_reaping(
+            self.net,
+            &self.initial_marking,
+            &self.property,
+            &self.sink_places,
+            &env_refs,
+            &self.env_mode,
+            self.nu_max_classes,
+            self.fragment_mode,
+            &carrier_set,
+            &mint_set,
+            priority,
+            &self.conditional_sinks,
+            &self.reapable_set(),
+            &self.late_set(),
+        ) {
+            Some(outcome) => RouteB::Ran { outcome, quiescence_vacuous },
+            // Route B builds no graph outside its fragment, nor on a net whose coloured
+            // place starts marked; the two are told apart for the reason.
+            None => name_fragment::classify(self.net, self.fragment_mode, &carrier_set, &mint_set, name_alignment)
+                .and_then(|fragment| {
+                    fragment.coloured_order.into_iter().find(|p| self.initial_marking.count(p) != 0)
+                })
+                .map_or(RouteB::Outside, RouteB::MarkedColoured),
+        }
+    }
+
+    /// The priority semantics Route B may read on this configuration ([NU-052]):
+    /// `Conflict` only where [`Self::conflict_pruning_applies`].
+    fn route_b_priority(&self) -> PrioritySemantics {
+        if self.conflict_pruning_applies() {
+            PrioritySemantics::Conflict
+        } else {
+            PrioritySemantics::None
+        }
+    }
+
+    /// Writes the Route B section of the report for `outcome`, with `property` on its
+    /// `Property:` line, and applies the [VER-006] downgrade of a `Proven` under
+    /// `Ignore` to its verdict.
+    fn route_b_section(
+        &self,
+        outcome: &mut NuScgOutcome,
+        quiescence_vacuous: bool,
+        name_alignment: bool,
+        property: &str,
+        report: &mut String,
+    ) {
+        report.push_str("=== ν-net Route B: name-aware state-class graph (NU-050) ===\n");
+        report.push_str(&format!("Property: {property}\n"));
+        report.push_str(&format!("Name-partition state classes: {}\n", outcome.class_count));
+        report.push_str(&outcome.note);
+        // [NU-055]: Route B's own refusals (an uncoloured place, a marked
+        // coloured place) and its truncation, which nothing else answers.
+        if let (true, Verdict::Unknown { reason }) = (name_alignment, &outcome.verdict) {
+            report.push_str(&format!("UNKNOWN: {reason}\n"));
+        }
+        // [NU-010], [NU-051]: the actions whose writes the verdict trusts.
+        let carrier_set: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
+        if let Some(fragment) = name_fragment::classify(
+            self.net,
+            self.fragment_mode,
+            &carrier_set,
+            &self.declared_mints(),
+            name_alignment,
+        ) {
+            report.push_str(&name_fragment::contract_note(&fragment.mints, &fragment.relays));
+        }
+        if quiescence_vacuous {
+            report.push_str(QUIESCENCE_VACUITY_NOTE);
+        }
+        if !outcome.transitions.is_empty() {
+            report.push_str(&format!(
+                "Counterexample trace: {} states, {} transitions\n",
+                outcome.trace.len(),
+                outcome.transitions.len()
+            ));
+        }
+        // [VER-006] binds every route that can return Proven, not only the SMT
+        // encoding. Under Ignore the name-partition graph treats an environment
+        // place as an ordinary empty one, so a bound that holds only because
+        // injection never happens is exactly the vacuous proof the guard exists
+        // to refuse.
+        if matches!(outcome.verdict, Verdict::Proven { .. }) && self.ignores_environment() {
+            let reason = IGNORE_MODE_VACUITY_REASON.to_string();
+            report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
+            outcome.verdict = Verdict::Unknown { reason };
+        }
+    }
+
+    /// The result of a verdict Route B reached, its section already written
+    /// ([`Self::route_b_section`]).
+    fn route_b_result(&self, outcome: NuScgOutcome, mut report: String, start: Instant) -> VerificationResult {
+        let elapsed_ms = start.elapsed().as_millis() as u64;
+        report.push_str(&format!("\nElapsed: {elapsed_ms}ms\n"));
+        build_result(
+            outcome.verdict,
+            VerificationRoute::NuScg,
+            report,
+            elapsed_ms,
+            self.route_b_statistics(),
+            Diagnostics {
+                trace: DecodedTrace {
+                    trace: outcome.trace,
+                    transitions: outcome.transitions,
+                },
+                ..Diagnostics::none()
+            },
+        )
+    }
+
+    /// [NU-050]: decides a `Violated` of the name-blind pipeline on a net with match
+    /// transitions, which may join two different names. Route B decides it when it
+    /// can, its section and the line saying what it made of the counterexample
+    /// written to `report`. Otherwise the `Violated` stands only when the
+    /// counterexample fires no matched transition. Unless it stands, the
+    /// `Name-blind firing sequence:` line comes first, since no `RESULT` block will
+    /// list the run. `fired` is the counterexample's
+    /// firing sequence (labels of `flat`), `None` when there is none or it was not
+    /// replayed, which counts as one that fires a matched transition. `property` is
+    /// the `Property:` line of the Route B section; `undeclared` names the undeclared
+    /// mints that keep the net off Route B ([NU-010]).
+    ///
+    /// Route B has not run before in the call: its trigger in `verify_net` is false
+    /// for a reachability-safety property with a budget place, the only verdict the
+    /// ν guard leaves a name-blind `Violated` for ([`apply_nu_guard`]).
+    ///
+    /// A total-budget stop or a cancellation as Route B starts or while it builds is
+    /// Route B not deciding. The reason names the step the stop was charged to
+    /// ([VER-013]): the step that was running before, when the poll on entering
+    /// Route B finds it, and Route B itself once it runs. [`finish`] keeps the
+    /// reason, which already reports the stop.
+    fn name_blind_violated(
+        &self,
+        flat: &FlatNet,
+        fired: Option<&[String]>,
+        property: &str,
+        undeclared: Option<&str>,
+        report: &mut String,
+    ) -> NameBlindViolated {
+        #[cfg(test)]
+        if self.cancel_at_confirmation {
+            if let Some(token) = total_budget::cancel_token() {
+                token.cancel();
+            }
+        }
+        let undecided = if total_budget::step(ROUTE_B_PHASE) {
+            None
+        } else {
+            Some(match self.run_route_b(false, self.route_b_priority()) {
+                RouteB::Ran { mut outcome, quiescence_vacuous } => {
+                    let decides = match &outcome.verdict {
+                        Verdict::Proven { .. } => !self.ignores_environment(),
+                        Verdict::Violated => true,
+                        Verdict::Unknown { .. } => false,
+                    };
+                    if decides {
+                        name_blind_sequence(fired, report);
+                        let line = if outcome.verdict.is_violated() {
+                            "ν-net: the exact Route B confirms the name-blind counterexample; its own \
+                             counterexample replaces it (NU-050).\n"
+                        } else {
+                            "ν-net: the exact Route B refutes the name-blind counterexample (NU-050).\n"
+                        };
+                        report.push_str(line);
+                        self.route_b_section(&mut outcome, quiescence_vacuous, false, property, report);
+                        return NameBlindViolated::RouteB(outcome);
+                    }
+                    match outcome.verdict {
+                        Verdict::Unknown { reason } => reason,
+                        _ => IGNORE_MODE_VACUITY_REASON.to_string(),
+                    }
+                }
+                RouteB::Declined(reason) => reason,
+                RouteB::Outside => fragment_decline(self.fragment_mode, undeclared),
+                RouteB::MarkedColoured(place) => marked_coloured_decline(&place),
+            })
+        };
+        let why = match total_budget::stopped_reason() {
+            Some(stop) => stop,
+            None => undecided.unwrap_or_else(|| "verification stopped".to_string()),
+        };
+        let quoted = |names: &[&str]| names.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
+        match fired {
+            Some(steps) => {
+                let matched = matched_flat_labels(self.net, flat);
+                let mut names: Vec<&str> = Vec::new();
+                for step in steps {
+                    if let Some(&name) = matched.get(step.as_str()) {
+                        if !names.contains(&name) {
+                            names.push(name);
+                        }
+                    }
+                }
+                if names.is_empty() {
+                    report.push_str(
+                        "Note: the counterexample fires no matched (ν-join) transition, so name \
+                         equality does not bear on it (NU-050).\n",
+                    );
+                    return NameBlindViolated::Keep;
+                }
+                name_blind_sequence(fired, report);
+                NameBlindViolated::Unknown(format!(
+                    "the name-blind counterexample fires the matched transition(s) {}, whose name \
+                     equality the encoding does not check, and Route B did not decide: {why} (NU-050)",
+                    quoted(&names)
+                ))
+            }
+            None => {
+                let names: Vec<&str> = self
+                    .net
+                    .transitions()
+                    .iter()
+                    .filter(|t| t.match_spec().is_some())
+                    .map(|t| t.name())
+                    .collect();
+                NameBlindViolated::Unknown(format!(
+                    "the name-blind counterexample was not replayed, so it may fire the matched \
+                     transition(s) {}, whose name equality the encoding does not check, and Route B \
+                     did not decide: {why} (NU-050)",
+                    quoted(&names)
+                ))
+            }
+        }
+    }
+
     /// The statistics of a Route B result: the graph uses no invariant.
     fn route_b_statistics(&self) -> VerificationStatistics {
         VerificationStatistics {
@@ -4489,6 +4771,8 @@ impl<'a> SmtVerifier<'a> {
         )
     }
 
+    /// The flat net every encoder reads, its reapable transitions marked
+    /// ([`net_flattener::flatten_with_reapable`]).
     fn flatten(&self) -> FlatNet {
         let reapable = self.reapable_set();
         net_flattener::flatten_with_reapable(self.net, &|t| reapable.contains(t.name()))
@@ -4659,9 +4943,12 @@ fn finish(
         };
         result.counterexample_timing = Some(timing);
     }
+    // A reason that already reports the stop keeps it: the [NU-050] reason of a
+    // name-blind `Violated` the stopped Route B did not decide names the matched
+    // transitions as well.
     if let Verdict::Unknown { reason } = &result.verdict {
-        if let Some(stopped) = total_budget::stopped_reason() {
-            if *reason != stopped {
+        if !total_budget::reports_stop(reason) {
+            if let Some(stopped) = total_budget::stopped_reason() {
                 result
                     .report
                     .push_str(&format!("\n=== RESULT ===\n\nUNKNOWN: {stopped}\n"));
@@ -9665,7 +9952,8 @@ mod tests {
     /// On a ν-net the flat encoding is name-blind, and the ν guard turns its verdict
     /// into `Unknown` for a quiescence property and without a budget place: the phase is
     /// skipped there. With a budget place and a reachability-safety property the guard
-    /// keeps a `Violated`, so the phase runs, and its result carries the guard's note.
+    /// keeps a `Violated`, so the phase runs, and Route B decides the run it finds
+    /// ([NU-050]).
     #[test]
     fn the_witness_phase_runs_on_a_nu_net_only_where_the_guard_keeps_its_verdict() {
         if !z3_available() {
@@ -9718,28 +10006,24 @@ mod tests {
                 .budget_place("budget")
                 .timeout(15_000)
         };
+        // The run fires `join`, which may join two different names, so Route B decides
+        // it ([NU-050]): here it confirms, with its own counterexample.
         let result = budgeted().verify();
         assert!(result.is_violated(), "{}", result.report);
-        assert_eq!(result.counterexample_confirmed, Some(true));
-        assert_eq!(result.counterexample_transitions, vec!["inject(source)", "fork", "join"]);
+        assert_eq!(result.route, VerificationRoute::NuScg, "{}", result.report);
+        assert_eq!(result.counterexample_transitions, vec!["fork", "join"]);
         assert!(
             result.report.contains(&format!(
-                "{WITNESS_HEADER}    Status: a run of 3 steps reaches a violation (replayed; depth 8)\n"
+                "{WITNESS_HEADER}    Status: a run of 3 steps reaches a violation (replayed; depth 8)\n\
+                 Name-blind firing sequence: inject(source) -> fork -> join\n\
+                 ν-net: the exact Route B confirms the name-blind counterexample; its own \
+                 counterexample replaces it (NU-050).\n\
+                 === ν-net Route B: name-aware state-class graph (NU-050) ===\n"
             )),
             "{}",
             result.report
         );
-        // Through the ν guard as a name-blind verdict: its note closes the result.
-        assert!(
-            result.report.contains(
-                "  It may be spurious if timing constraints prevent this sequence.\n\
-                 Note: matched (ν-join) transitions are over-approximated (name equality assumed \
-                 satisfiable). 'Proven' is sound; a 'Violated' counterexample may be spurious pending \
-                 the exact ν-analysis (NU-050).\n\nElapsed: "
-            ),
-            "{}",
-            result.report
-        );
+        assert!(!result.report.contains("may be spurious pending"), "{}", result.report);
         let scripts = budgeted().encode_scripts();
         assert!(!scripts.coloured);
         assert!(scripts.witness.is_some());
@@ -10925,5 +11209,84 @@ mod tests {
             panic!("expected Unknown, got {:?}\n{}", result.verdict, result.report);
         };
         assert_eq!(reason, "verification cancelled during Route B (ν name-partition graph)");
+    }
+
+    /// [NU-050] AC5's key drain: `F1` mints a name onto `A` and `B`, `F2` one onto `A`
+    /// and `ready`, and `J` joins `A` and `B` by name, draining `A`. Route B declines it.
+    fn key_drain_net() -> PetriNet {
+        let name = |s: &String| libpetri_core::name::NameId::new(s.clone());
+        let (go1, go2, budget) = (Place::<()>::new("go1"), Place::<()>::new("go2"), Place::<()>::new("budget"));
+        let (a, b) = (Place::<String>::new("A"), Place::<String>::new("B"));
+        let (ready, done, x) = (Place::<()>::new("ready"), Place::<()>::new("done"), Place::<()>::new("X"));
+        let f1 = Transition::builder("F1")
+            .input(one(&go1))
+            .input(one(&budget))
+            .output(and(vec![out_place(&a), out_place(&b)]))
+            .action(fork())
+            .build();
+        let f2 = Transition::builder("F2")
+            .input(one(&go2))
+            .input(one(&budget))
+            .output(and(vec![out_place(&a), out_place(&ready)]))
+            .action(fork())
+            .build();
+        let j = Transition::builder("J")
+            .input(libpetri_core::input::at_least(1, &a))
+            .input(one(&b))
+            .input(one(&ready))
+            .match_spec(libpetri_core::match_spec::MatchSpec::builder().key(&a, name).key(&b, name).build())
+            .output(out_place(&done))
+            .action(fork())
+            .build();
+        let g = Transition::builder("G").input(one(&a)).input(one(&done)).output(out_place(&x)).action(fork()).build();
+        PetriNet::builder("drain").transitions([f1, f2, j, g]).build()
+    }
+
+    /// [VER-013] / [NU-050]: a stop as the Route B that decides a name-blind `Violated`
+    /// starts is Route B not deciding. The run that fires no join stays `Violated`; the
+    /// one that fires `J` is `Unknown`, its reason naming `J` and the stop charged to
+    /// the step that was running before Route B (VER-013), which `finish` keeps.
+    #[test]
+    fn a_stop_in_the_confirming_route_b_is_route_b_not_deciding() {
+        if !z3_available() {
+            eprintln!("skipping a_stop_in_the_confirming_route_b_is_route_b_not_deciding: z3 not available");
+            return;
+        }
+        let net = key_drain_net();
+        for depth in [8, 0] {
+            let verify = |bound: &str| {
+                let token = CancelToken::new();
+                SmtVerifier::for_net(&net)
+                    .initial_marking(MarkingStateBuilder::new().tokens("go1", 1).tokens("go2", 1).tokens("budget", 2).build())
+                    .mint_transitions(["F1".to_string(), "F2".to_string()])
+                    .fragment_mode(FragmentMode::Extended)
+                    .carrier_places(Vec::new())
+                    .assume_atomic_firing(true)
+                    .budget_place("budget")
+                    .witness_depth(depth)
+                    .property(SmtProperty::place_bound(bound, 0))
+                    .timeout(15_000)
+                    .cancel_token(&token)
+                    .cancel_at_confirmation()
+                    .verify()
+            };
+            let kept = verify("B");
+            assert!(kept.is_violated(), "depth {depth}: {:?}\n{}", kept.verdict, kept.report);
+            assert!(kept.report.contains("the counterexample fires no matched (ν-join) transition"), "{}", kept.report);
+
+            let unknown = verify("done");
+            let Verdict::Unknown { reason } = &unknown.verdict else {
+                panic!("depth {depth}: expected Unknown, got {:?}\n{}", unknown.verdict, unknown.report);
+            };
+            assert!(reason.contains("fires the matched transition(s) 'J'"), "depth {depth}: {reason}");
+            // The poll on entering Route B finds the stop, so it is charged to the step
+            // that was running: the witness phase, or the IC3/PDR query at depth 0.
+            let step = if depth > 0 { "witness phase" } else { "IC3/PDR query" };
+            assert!(
+                reason.ends_with(&format!("Route B did not decide: verification cancelled during {step} (NU-050)")),
+                "depth {depth}: {reason}"
+            );
+            assert_eq!(unknown.report.matches("=== RESULT ===").count(), 0, "depth {depth}\n{}", unknown.report);
+        }
     }
 }

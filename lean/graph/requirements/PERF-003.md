@@ -16,7 +16,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12741["Libpetri.Spec.cites_dirty_set"]
+    n12764["Libpetri.Spec.cites_dirty_set"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -28,7 +28,7 @@ flowchart TD
   c133["📁 Libpetri/Spec/Glossary.lean (10 declarations, collapsed)"]
   c147["📁 Libpetri/Spec/GlossaryTime.lean (20 declarations, collapsed)"]
   c155["📁 Libpetri/Spec/Req/CONC_005.lean (7 declarations, collapsed)"]
-  c334["📁 Libpetri/Spec/Req/TIME_010.lean (11 declarations, collapsed)"]
+  c335["📁 Libpetri/Spec/Req/TIME_010.lean (11 declarations, collapsed)"]
   c54 --> c0
   c94 --> c28
   c94 --> c54
@@ -38,14 +38,14 @@ flowchart TD
   c147 --> c98
   c147 --> c131
   c147 --> c133
-  c155 --> c334
-  c334 --> c147
-  n12741 --> c155
+  c155 --> c335
+  c335 --> c147
+  n12764 --> c155
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12741 root
-  class c0,c28,c54,c66,c94,c98,c131,c133,c147,c155,c334 collapsed
+  class n12764 root
+  class c0,c28,c54,c66,c94,c98,c131,c133,c147,c155,c335 collapsed
 ```
 
 ### `Libpetri.Spec.cites_perf003_unwritten`
@@ -55,7 +55,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12744["Libpetri.Spec.cites_perf003_unwritten"]
+    n12767["Libpetri.Spec.cites_perf003_unwritten"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -73,11 +73,11 @@ flowchart TD
   c147 --> c98
   c147 --> c133
   c155 --> c147
-  n12744 --> c155
+  n12767 --> c155
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12744 root
+  class n12767 root
   class c0,c28,c54,c94,c98,c133,c147,c155 collapsed
 ```
 

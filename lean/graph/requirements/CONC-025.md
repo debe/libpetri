@@ -13,12 +13,12 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CONC_025.lean"]
-    n8783["Libpetri.Spec.Materialiser"]
-    n8785["Libpetri.Spec.Materialiser.mat"]
-    n8786["Libpetri.Spec.Materialiser.mk"]
-    n8789["Libpetri.Spec.Materialiser.σ"]
-    n13427["Libpetri.Spec.conc025_matches_bitmap"]
-    n20461["Libpetri.Spec.refMaterialiser"]
+    n8793["Libpetri.Spec.Materialiser"]
+    n8795["Libpetri.Spec.Materialiser.mat"]
+    n8796["Libpetri.Spec.Materialiser.mk"]
+    n8799["Libpetri.Spec.Materialiser.σ"]
+    n13450["Libpetri.Spec.conc025_matches_bitmap"]
+    n20544["Libpetri.Spec.refMaterialiser"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -46,19 +46,19 @@ flowchart TD
   c106 --> c105
   c145 --> c91
   c145 --> c106
-  n8783 --> c145
-  n8785 --> n8789
-  n8786 --> n8783
-  n8789 --> n8783
-  n13427 --> c99
-  n13427 --> n8785
-  n13427 --> n20461
-  n20461 --> c101
-  n20461 --> n8786
+  n8793 --> c145
+  n8795 --> n8799
+  n8796 --> n8793
+  n8799 --> n8793
+  n13450 --> c99
+  n13450 --> n8795
+  n13450 --> n20544
+  n20544 --> c101
+  n20544 --> n8796
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13427 root
+  class n13450 root
   class c0,c1,c2,c3,c4,c91,c99,c100,c101,c105,c106,c108,c145 collapsed
 ```
 

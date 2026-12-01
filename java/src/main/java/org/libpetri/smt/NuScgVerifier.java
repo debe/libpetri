@@ -209,7 +209,7 @@ final class NuScgVerifier {
                     new SmtVerificationResult.Verdict.Unknown(refusal), List.of(), List.of(), "", 0);
             }
         }
-        if (!startsEmpty(fragment, initial)) {
+        if (fragment.firstMarked(initial) != null) {
             return null;
         }
 
@@ -260,19 +260,6 @@ final class NuScgVerifier {
         return "\nNote: Route B stopped at the first violating class after " + classCount + " classes (VER-012). "
             + "Every explored class is reachable and classes are discovered breadth-first, so the "
             + "counterexample is a real firing sequence and a shortest one to any violation.\n";
-    }
-
-    /**
-     * Whether no coloured place of {@code fragment} holds a token in {@code initial}: Route B
-     * declines a net that fails this (no initial colour assignment is modelled).
-     */
-    static boolean startsEmpty(NameFragment fragment, MarkingState initial) {
-        for (var p : initial.placesWithTokens()) {
-            if (fragment.isColoured(p.name())) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**

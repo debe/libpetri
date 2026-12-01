@@ -13,8 +13,8 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_010.lean"]
-    n5303["Libpetri.Spec.CORE_010"]
-    n5322["Libpetri.Spec.CORE_010_of_EXEC"]
+    n5307["Libpetri.Spec.CORE_010"]
+    n5326["Libpetri.Spec.CORE_010_of_EXEC"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -42,17 +42,17 @@ flowchart TD
   c239 --> c131
   c239 --> c145
   c240 --> c145
-  n5303 --> c131
-  n5303 --> c145
-  n5322 --> c237
-  n5322 --> c238
-  n5322 --> c239
-  n5322 --> c240
-  n5322 --> n5303
+  n5307 --> c131
+  n5307 --> c145
+  n5326 --> c237
+  n5326 --> c238
+  n5326 --> c239
+  n5326 --> c240
+  n5326 --> n5307
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5322 root
+  class n5326 root
   class c0,c28,c54,c91,c94,c131,c133,c145,c237,c238,c239,c240 collapsed
 ```
 

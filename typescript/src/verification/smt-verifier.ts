@@ -46,7 +46,8 @@ import {
 import type { ScgOutcome } from './scg-verifier.js';
 import { resolveStateSpace, type StateSpaceCache } from './state-space-cache.js';
 import {
-  classify, contractNote, declaredMints, undeclaredMints, undeclaredMintsPointer, unknownMintReason,
+  classify, contractNote, declaredMints, keyDrainReason, keyDrains, undeclaredMints, undeclaredMintsPointer,
+  unknownMintReason, type KeyDrain,
   type FragmentMode, type NameFragment,
 } from './analysis/name-fragment.js';
 import { compareCodePoints } from '../core/internal/code-point-order.js';
@@ -444,16 +445,25 @@ export class SmtVerifier {
 
   /**
    * Whether Route B will read conflict priority ([NU-052]): it is selected, the property is a
-   * name-alignment one ([NU-055]) or the net has a ν-join and a property Route B takes (a
-   * quiescence one, or any without a declared budget place), and no transition is read as
-   * reapable, since Route B turns the pruning off itself on a net with one. No other route reads it.
+   * name-alignment one ([NU-055]) or the net has a ν-join, and no transition is read as
+   * reapable, since Route B turns the pruning off itself on a net with one. Route B takes every
+   * property of a net with a ν-join: first where {@link runPipeline} triggers it, otherwise to
+   * decide a name-blind `violated` ({@link nameBlindViolated}), which a budget place does not
+   * prevent. No other route reads it.
    */
   private conflictPruningApplies(): boolean {
     return this._prioritySemantics === 'conflict'
-      && (isNameAlignment(this._property) || (
-        [...this.net.transitions].some(t => t.matchSpec !== null)
-        && (!isReachabilitySafety(this._property) || this._budgetPlaces.size === 0)))
+      && (isNameAlignment(this._property) || [...this.net.transitions].some(t => t.matchSpec !== null))
       && this.reapableSet.size === 0;
+  }
+
+  /**
+   * The priority semantics Route B may read on this configuration ([NU-052]): `'conflict'` only
+   * where {@link conflictPruningApplies} and the in-flight split kept it on, since only then are
+   * the pruners and their feeders split.
+   */
+  private routeBPriority(): PrioritySemantics {
+    return this._effectivePriority === 'conflict' && this.conflictPruningApplies() ? 'conflict' : 'none';
   }
 
   /**
@@ -1412,11 +1422,11 @@ export class SmtVerifier {
     }
 
     // ν-net awareness (NU-040, NU-050). A transition with a match spec joins by
-    // name equality; the untimed encoder over-approximates that (name equality
-    // assumed satisfiable). Sound for reachability-safety bounds (proven holds —
-    // the real net fires strictly fewer joins) but NOT for quiescence-based
-    // properties, which name-blind firing distorts. `applyNuGuard` turns those
-    // cases into unknown.
+    // name equality; the untimed flat encoder assumes it satisfiable. On a net
+    // without a key drain that over-approximates the net, so a reachability-safety
+    // `proven` holds (the real net fires strictly fewer joins); quiescence-based
+    // properties, which name-blind firing distorts, and a `violated`, which may join
+    // two names, are not answered as-is. `applyNuGuard` decides every such verdict.
     const hasMatch = [...this.net.transitions].some(t => t.matchSpec !== null);
     const nuBounded = this._budgetPlaces.size > 0;
     // NU-055: a name-alignment property goes to Route B whatever the shape of the net, ahead of
@@ -1453,129 +1463,37 @@ export class SmtVerifier {
     // cannot answer exactly: quiescence properties on a ν-net, and unbudgeted
     // reachability-safety. Budgeted, untimed reachability-safety in Route A's
     // fragment stays on Route A below (this trigger is false there). If the net is
-    // outside the supported fragment, verifyViaNameScg returns null and we fall
-    // through to the existing pipeline (which applies the sound unknown downgrade).
+    // outside the supported fragment, Route B passes and we fall through to the
+    // name-blind pipeline, whose verdicts `applyNuGuard` decides (NU-050).
     // A name-alignment property (NU-055) never falls through: Route B alone decides it.
+    // The key drains are read once per call: only a name-blind verdict asks for them.
+    const nu: NuGuard = {
+      hasMatch,
+      nuBounded,
+      keyDrains: hasMatch ? keyDrains(this.net) : [],
+      run,
+      start,
+    };
     if (nameAlignment || (hasMatch && (!isReachabilitySafety(this._property) || !nuBounded))) {
-      this.enter(run, 'Route B (ν name-partition graph)', 'nu-scg');
-      // Every Route B result, a verdict or a refusal, reports the same statistics.
-      const routeBResult = (
-        verdict: Verdict, trace: readonly MarkingState[] = [], transitions: readonly string[] = [],
-      ): SmtVerificationResult => buildResult(
-        verdict, report.join('\n'), [], [], trace, transitions, performance.now() - start,
-        {
-          places: placeNames(this.net.places).size,
-          transitions: [...this.net.transitions].length,
-          invariantsFound: 0,
-          structuralResult: 'n/a (ν name-partition SCG)',
-        },
-        null,
-        'nu-scg',
-      );
-      let quiescenceVacuous = false;
-      if (!isReachabilitySafety(this._property)) {
-        const flat = this.flatNet();
-        quiescenceVacuous = quiescenceUnreachable(flat, resolveEnvInjection(flat));
-      }
-      // VER-006: Route B sees an environment place only as an inexhaustible input.
-      // A verdict that reads its count or names would be vacuous, so refuse here and
-      // never defer to Route A, which declines under injection too and would lose the reason.
-      const mints = this.declaredMints();
-      const fragment = classify(this.net, this._fragmentMode, this._carrierPlaces, mints, nameAlignment);
-      // The injection refusals apply only where Route B would build the graph: inside the
-      // fragment, and with the coloured places empty, since otherwise the pipeline below decides
-      // the property. A name-alignment property (NU-055) skips the second test: nothing below
-      // decides it, and its refusal order puts the arrival and environment refusals before a
-      // marked coloured place.
-      const routeBBuilds = (f: NameFragment | null): f is NameFragment =>
-        f !== null
-        && (nameAlignment || !this._initialMarking.placesWithTokens().some(p => f.isColoured(p.name)));
-      // An arrival into a coloured place declines whether or not the mints are declared.
-      const anyFragment = classify(
-        this.net, this._fragmentMode, this._carrierPlaces, everyTransition(this.net), nameAlignment,
-      );
-      const arrivalReason = routeBBuilds(anyFragment) ? this.colouredArrivalReason() : null;
-      // [NU-052]: the shared-input refusal reads whether conflict priority is in effect, not the
-      // selected mode; on a net with a reapable transition Route B turns the pruning off itself.
-      const conflictInEffect = this._effectivePriority === 'conflict' && this.conflictPruningApplies();
-      const envReason = arrivalReason ?? (
-        routeBBuilds(fragment)
-          ? routeBEnvObservation(
-              this.net, fragment, this._property, this._sinkPlaces, this._conditionalSinks,
-              this._environmentPlaces, this._environmentMode, conflictInEffect ? 'conflict' : 'none',
-              quiescenceVacuous,
-            )
-          : null);
-      if (envReason !== null) {
-        report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
-        report.push(`  Declined under environment injection: ${envReason}`);
-        return routeBResult({ type: 'unknown', reason: envReason });
-      }
-      const outcome = verifyViaNameScg(
-        this.net, this._initialMarking, this._property, this._sinkPlaces,
-        this._environmentPlaces, this._environmentMode, this._nuMaxClasses,
-        this._fragmentMode, this._carrierPlaces, mints, this._effectivePriority,
-        this._conditionalSinks, run.deadline, this.reapableSet, this.lateSet,
-      );
-      // Route B truncating to unknown on a bounded quiescence ν-net is not the
-      // final word: defer to the scalable Route A coloured IC3/PDR encoder
-      // (NU-053) below instead of returning unknown here.
-      const deferToRouteA =
-        !nameAlignment &&
-        outcome !== null &&
-        outcome.verdict.type === 'unknown' &&
-        !isReachabilitySafety(this._property) &&
-        nuBounded;
-      if (outcome !== null && !deferToRouteA) {
-        report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
-        report.push(`  Name-partition state classes: ${outcome.classCount}`);
-        report.push(outcome.note);
-        // NU-055: the reason of a Route B unknown, a refusal (an uncoloured or marked coloured
-        // place) or a truncation, since no other route follows to state it.
-        if (nameAlignment && outcome.verdict.type === 'unknown') report.push(`  UNKNOWN: ${outcome.verdict.reason}`);
-        // NU-010, NU-051: the actions whose writes the verdict trusts.
-        const contracts = fragment === null ? '' : contractNote(fragment.mints, fragment.relays);
-        if (contracts !== '') report.push(contracts.trimEnd());
-        if (outcome.transitions.length > 0) {
-          report.push(`  Counterexample trace: ${outcome.trace.length} states, ${outcome.transitions.length} transitions`);
-        }
-        // VER-006 binds every route that can return `proven`, not only the SMT
-        // encoding. Under `ignore` the name-partition graph treats an environment
-        // place as an ordinary empty one, so a bound that holds only because
-        // injection never happens is exactly the vacuous proof the guard exists to
-        // refuse — and Route B returns here without passing the guard on the solver
-        // path below.
-        let routeBVerdict = outcome.verdict;
-        if (
-          routeBVerdict.type === 'proven' && this.ignoresEnvironment
-        ) {
-          report.push(`  Downgraded to UNKNOWN: ${IGNORE_MODE_VACUITY_REASON}`);
-          routeBVerdict = { type: 'unknown', reason: IGNORE_MODE_VACUITY_REASON };
-        } else if (quiescenceVacuous) {
-          report.push(QUIESCENCE_VACUITY_NOTE); // VER-006 AC6, as on the solver path
-        }
-        return routeBResult(routeBVerdict, outcome.trace, outcome.transitions);
-      } else if (deferToRouteA) {
+      const routeB = this.routeB(run, start, report, nameAlignment, nuBounded, this._effectivePriority);
+      if (routeB.kind === 'answered') return routeB.result;
+      if (routeB.deferred) {
         report.push(
           'ν-net Route B inconclusive (name-partition truncated); deferring to ' +
           'Route A coloured IC3/PDR (NU-053).',
         );
-      }
-      // NU-055: outside the fragment no other route decides a name-alignment property.
-      if (isNameAlignment(this._property)) {
-        const reason = nameAlignmentDecline(this._property, this._fragmentMode, this._undeclaredPointer);
-        report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
-        report.push(`  Declined: ${reason}`);
-        return routeBResult({ type: 'unknown', reason });
-      }
-      // EXTENDED was requested but the net is outside the coloured-consumer
-      // fragment (classify declined). Surface a short note instead of a silent
-      // cliff, then verify via the sound over-approximation below (NU-051, §5
-      // diagnosability).
-      if (this._undeclaredPointer !== null && !deferToRouteA) {
+      } else if (this._undeclaredPointer !== null) {
+        // EXTENDED was requested but Route B built no graph: the net is outside the
+        // coloured-consumer fragment (classify declined), or a coloured place starts marked.
+        // Surface a short note instead of a silent cliff, then verify via the name-blind
+        // pipeline below (NU-051, §5 diagnosability). That pipeline is no over-approximation on
+        // a net with a key drain, where the ν guard refuses its `proven` ([NU-050]).
         report.push(`ν-net Route B declined: ${this._undeclaredPointer}.`);
-      } else if (this._fragmentMode === 'extended' && !deferToRouteA) {
-        report.push(`${EXTENDED_FRAGMENT_DECLINE}; verified via sound over-approximation instead.`);
+      } else if (this._fragmentMode === 'extended') {
+        const why = routeB.marked === null
+          ? EXTENDED_FRAGMENT_DECLINE
+          : `ν-net Route B (EXTENDED) declined: ${markedColouredDecline(routeB.marked)}`;
+        report.push(`${why}; ${NAME_BLIND_INSTEAD}`);
       }
     }
 
@@ -1907,7 +1825,8 @@ export class SmtVerifier {
     // proven structurally, without the fixpoint search — the ordering arguments
     // IC3 does not invent on pipeline-shaped nets. It runs before the name-coloured
     // encoding too: the flat state equation is name-blind and over-approximates ν
-    // semantics, so its `proven` is sound on a ν-net, and it closes in milliseconds
+    // semantics on a net without a key drain, so its `proven` passes the ν guard there
+    // (which refuses it on a net with one, NU-050), and it closes in milliseconds
     // bounds the coloured IC3 query times out on (slots = 2-4x the budget). Not proven
     // falls through to the coloured query unchanged. Skipped under `ignore` with
     // environment places, where VER-006 refuses every `proven`. Sent once per run: a net
@@ -1935,7 +1854,7 @@ export class SmtVerifier {
           stats,
           null,
           'structural',
-        ), hasMatch, nuBounded, false);
+        ), nu, flatNet, false);
       }
     }
 
@@ -2026,14 +1945,14 @@ export class SmtVerifier {
         return buildResult({ type: 'unknown', reason }, report.join('\n'), invariants, [], [], [], performance.now() - start, stats, null, 'unavailable');
       }
       // Bounded witness phase (VER-025): a short run to a violation, injection steps
-      // included, before the fixpoint search. Through the ν guard, inexact: the run is
-      // name-blind, so on a ν-net it carries the "may be spurious" note.
+      // included, before the fixpoint search. Through the ν guard: the run is name-blind,
+      // so on a ν-net Route B decides it, or it must fire no matched transition (NU-050).
       if (this.witnessPhaseApplies(hasMatch)) {
         this.enter(run, 'witness phase');
         const decided = await this.witnessDecision(
           { flatNet, solver, report, propDesc, invariants, stats, start }, run,
         );
-        if (decided != null) return this.applyNuGuard(decided, hasMatch, nuBounded, false);
+        if (decided != null) return this.applyNuGuard(decided, nu, flatNet, false);
       }
       // C3: request the refutation proof the replay decoder reads.
       encoding = encodeNet(flatNet, this._initialMarking, this._property, invariants, {
@@ -2130,7 +2049,7 @@ export class SmtVerifier {
           report.join('\n'), invariants, discoveredInvariants, [], [],
           performance.now() - start,
           stats,
-        ), hasMatch, nuBounded, colouredPlan != null);
+        ), nu, flatNet, colouredPlan != null);
       }
 
       case 'violated': {
@@ -2219,7 +2138,7 @@ export class SmtVerifier {
           performance.now() - start,
           stats,
           confirmed,
-        ), hasMatch, nuBounded, colouredPlan != null);
+        ), nu, flatNet, colouredPlan != null);
       }
 
       case 'unknown': {
@@ -2623,31 +2542,168 @@ export class SmtVerifier {
   }
 
   /**
-   * ν-net soundness guard (NU-040, NU-050). Applied only when the net contains
-   * match (ν-join) transitions, and only to a proven/violated verdict (an
-   * existing unknown is left as-is).
+   * Route B ([NU-050]): the name-aware state-class graph. {@link runPipeline} runs it ahead of
+   * the linear routes, and {@link nameBlindViolated} runs it to decide a name-blind `violated`
+   * where it did not run there (s22). `answered` carries the result to return: a verdict, a
+   * truncation, or a refusal no later route would decide better. `passed` says why Route B gave
+   * no answer, and `deferred` that a truncated quiescence property goes on to Route A (NU-053).
+   * The graph reads `priority`.
+   */
+  private routeB(
+    run: RunState, start: number, report: string[], nameAlignment: boolean, nuBounded: boolean,
+    priority: PrioritySemantics,
+  ): RouteBAttempt {
+    this.enter(run, ROUTE_B_PHASE, 'nu-scg');
+    // Every Route B result, a verdict or a refusal, reports the same statistics.
+    const routeBResult = (
+      verdict: Verdict, trace: readonly MarkingState[] = [], transitions: readonly string[] = [],
+    ): RouteBAttempt => ({
+      kind: 'answered',
+      result: buildResult(
+        verdict, report.join('\n'), [], [], trace, transitions, performance.now() - start,
+        {
+          places: placeNames(this.net.places).size,
+          transitions: [...this.net.transitions].length,
+          invariantsFound: 0,
+          structuralResult: 'n/a (ν name-partition SCG)',
+        },
+        null,
+        'nu-scg',
+      ),
+    });
+    let quiescenceVacuous = false;
+    if (!isReachabilitySafety(this._property)) {
+      const flat = this.flatNet();
+      quiescenceVacuous = quiescenceUnreachable(flat, resolveEnvInjection(flat));
+    }
+    // VER-006: Route B sees an environment place only as an inexhaustible input.
+    // A verdict that reads its count or names would be vacuous, so refuse here and
+    // never defer to Route A, which declines under injection too and would lose the reason.
+    const mints = this.declaredMints();
+    const fragment = classify(this.net, this._fragmentMode, this._carrierPlaces, mints, nameAlignment);
+    // The injection refusals apply only where Route B would build the graph: inside the
+    // fragment, and with the coloured places empty, since otherwise the pipeline below decides
+    // the property. A name-alignment property (NU-055) skips the second test: nothing below
+    // decides it, and its refusal order puts the arrival and environment refusals before a
+    // marked coloured place.
+    const routeBBuilds = (f: NameFragment | null): f is NameFragment =>
+      f !== null
+      && (nameAlignment || !this._initialMarking.placesWithTokens().some(p => f.isColoured(p.name)));
+    // An arrival into a coloured place declines whether or not the mints are declared.
+    const anyFragment = classify(
+      this.net, this._fragmentMode, this._carrierPlaces, everyTransition(this.net), nameAlignment,
+    );
+    const arrivalReason = routeBBuilds(anyFragment) ? this.colouredArrivalReason() : null;
+    // [NU-052]: the shared-input refusal reads whether conflict priority is in effect, not the
+    // selected mode; on a net with a reapable transition Route B turns the pruning off itself.
+    const envReason = arrivalReason ?? (
+      routeBBuilds(fragment)
+        ? routeBEnvObservation(
+            this.net, fragment, this._property, this._sinkPlaces, this._conditionalSinks,
+            this._environmentPlaces, this._environmentMode, this.routeBPriority(),
+            quiescenceVacuous,
+          )
+        : null);
+    if (envReason !== null) {
+      report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
+      report.push(`  Declined under environment injection: ${envReason}`);
+      return routeBResult({ type: 'unknown', reason: envReason });
+    }
+    const outcome = verifyViaNameScg(
+      this.net, this._initialMarking, this._property, this._sinkPlaces,
+      this._environmentPlaces, this._environmentMode, this._nuMaxClasses,
+      this._fragmentMode, this._carrierPlaces, mints, priority,
+      this._conditionalSinks, run.deadline, this.reapableSet, this.lateSet,
+    );
+    // Route B truncating to unknown on a bounded quiescence ν-net is not the
+    // final word: defer to the scalable Route A coloured IC3/PDR encoder
+    // (NU-053) below instead of returning unknown here.
+    if (
+      !nameAlignment &&
+      outcome !== null &&
+      outcome.verdict.type === 'unknown' &&
+      !isReachabilitySafety(this._property) &&
+      nuBounded
+    ) {
+      return { kind: 'passed', why: outcome.verdict.reason, deferred: true, marked: null };
+    }
+    if (outcome !== null) {
+      report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
+      report.push(`  Name-partition state classes: ${outcome.classCount}`);
+      report.push(outcome.note);
+      // NU-055: the reason of a Route B unknown, a refusal (an uncoloured or marked coloured
+      // place) or a truncation, since no other route follows to state it.
+      if (nameAlignment && outcome.verdict.type === 'unknown') report.push(`  UNKNOWN: ${outcome.verdict.reason}`);
+      // NU-010, NU-051: the actions whose writes the verdict trusts.
+      const contracts = fragment === null ? '' : contractNote(fragment.mints, fragment.relays);
+      if (contracts !== '') report.push(contracts.trimEnd());
+      if (outcome.transitions.length > 0) {
+        report.push(`  Counterexample trace: ${outcome.trace.length} states, ${outcome.transitions.length} transitions`);
+      }
+      // VER-006 binds every route that can return `proven`, not only the SMT
+      // encoding. Under `ignore` the name-partition graph treats an environment
+      // place as an ordinary empty one, so a bound that holds only because
+      // injection never happens is exactly the vacuous proof the guard exists to
+      // refuse, and Route B returns here without passing the guard on the solver
+      // path below.
+      let routeBVerdict = outcome.verdict;
+      if (
+        routeBVerdict.type === 'proven' && this.ignoresEnvironment
+      ) {
+        report.push(`  Downgraded to UNKNOWN: ${IGNORE_MODE_VACUITY_REASON}`);
+        routeBVerdict = { type: 'unknown', reason: IGNORE_MODE_VACUITY_REASON };
+      } else if (quiescenceVacuous) {
+        report.push(QUIESCENCE_VACUITY_NOTE); // VER-006 AC6, as on the solver path
+      }
+      return routeBResult(routeBVerdict, outcome.trace, outcome.transitions);
+    }
+    // NU-055: outside the fragment no other route decides a name-alignment property.
+    if (isNameAlignment(this._property)) {
+      const reason = nameAlignmentDecline(this._property, this._fragmentMode, this._undeclaredPointer);
+      report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
+      report.push(`  Declined: ${reason}`);
+      return routeBResult({ type: 'unknown', reason });
+    }
+    // Route B builds no graph outside its fragment, nor on a net whose coloured place starts
+    // marked; the two are told apart for the reason.
+    const marked = this.markedColoured(fragment);
+    return marked === null
+      ? { kind: 'passed', why: fragmentDecline(this._fragmentMode, this._undeclaredPointer), deferred: false, marked }
+      : { kind: 'passed', why: markedColouredDecline(marked), deferred: false, marked };
+  }
+
+  /**
+   * The first coloured place of `fragment`, in its colour order, that the initial marking marks;
+   * `null` when there is none or `fragment` is `null`.
+   */
+  private markedColoured(fragment: NameFragment | null): string | null {
+    if (fragment === null) return null;
+    const marked = new Set(this._initialMarking.placesWithTokens().map(p => p.name));
+    return fragment.colouredOrder.find(p => marked.has(p)) ?? null;
+  }
+
+  /**
+   * The ν guard ([NU-040], [NU-050]) on a verdict of the SMT pipeline. The identity on a net
+   * without match transitions and on an `unknown`.
    *
-   * - Quiescence-based properties (deadlock / joined-or-dead-lettered): the
-   *   name-blind over-approximation over-fires joins, so it sees fewer quiescent
-   *   states and may miss a real stranded marking — downgraded to unknown
-   *   (exact quiescence reasoning is deferred to the SCG name-partition quotient).
-   * - Reachability-safety with unbounded fresh names (no budget declared):
-   *   reachability over unbounded fresh names is undecidable — unknown.
-   * - Bounded reachability-safety in the name-coloured fragment (`exact`): name
-   *   equality is encoded exactly via bounded name-colouring, so the verdict is
-   *   sound *and* complete within the budget — no spurious different-name
-   *   counterexample. The verdict is kept and the exact-path note is appended.
-   * - Bounded reachability-safety outside that fragment: `proven` is sound; a
-   *   `violated` may be spurious — the verdict is kept and the over-approximation
-   *   caveat is appended to the report.
+   * - `exact` (Route A's name-coloured encoding): the verdict is kept with the exact-path note.
+   *   Name equality is encoded by colouring, so no counterexample equates two names. A net with
+   *   a coloured plan has no key drain: the plan refuses a drained coloured place.
+   * - A name-blind `proven` of a net with a key drain is `unknown` whatever the property: the
+   *   flat net empties a key place the executor drains one name from, so it does not
+   *   over-approximate the net.
+   * - A name-blind verdict of a quiescence property is `unknown` (the over-fired joins hide
+   *   stranded markings), and so is one with no budget place (unbounded fresh names are
+   *   undecidable).
+   * - Otherwise a `proven` is kept, and a `violated` is decided by {@link nameBlindViolated}.
    */
   private applyNuGuard(
     result: SmtVerificationResult,
-    hasMatch: boolean,
-    nuBounded: boolean,
+    nu: NuGuard,
+    flatNet: FlatNet,
     exact: boolean,
   ): SmtVerificationResult {
-    if (!hasMatch || result.verdict.type === 'unknown') return result;
+    if (!nu.hasMatch || result.verdict.type === 'unknown') return result;
     // Coloured path FIRST (NU-050 #1 / NU-053, Route A): name equality is encoded by
     // name-colouring over the colour-slot bound, so no counterexample equates two distinct
     // names. This holds for reachability-safety AND quiescence (deadlock / joined-or-dead-
@@ -2662,6 +2718,11 @@ export class SmtVerifier {
         'relay contracts named above.\n';
       return { ...result, report: result.report + note };
     }
+    // [NU-050]: a key drain consumes one name's tokens at run time and every token of the place
+    // in the flat net, which can therefore miss a marking the net reaches.
+    if (result.verdict.type === 'proven' && nu.keyDrains.length > 0) {
+      return downgradeToUnknown(result, keyDrainReason(nu.keyDrains));
+    }
     // NU-010: an undeclared mint that alone keeps the net off the ν routes is named.
     const withPointer = (reason: string): string =>
       this._undeclaredPointer === null ? reason : `${reason}; ${this._undeclaredPointer}`;
@@ -2675,7 +2736,7 @@ export class SmtVerifier {
         ),
       );
     }
-    if (!nuBounded) {
+    if (!nu.nuBounded) {
       return downgradeToUnknown(
         result,
         withPointer(
@@ -2686,14 +2747,136 @@ export class SmtVerifier {
         ),
       );
     }
-    // Bounded reachability-safety outside the name-coloured fragment: the matched
-    // transitions are over-approximated, so a violated may be spurious.
-    const note =
-      "\nNote: matched (ν-join) transitions are over-approximated (name equality assumed " +
-      "satisfiable). 'proven' is sound; a 'violated' counterexample may be spurious pending " +
-      'the exact ν-analysis (NU-050).\n';
-    return { ...result, report: result.report + note };
+    // Bounded reachability-safety, outside the name-coloured fragment, on a net without a key
+    // drain: the flat net over-approximates the net, so `proven` is sound.
+    if (result.verdict.type === 'proven') return { ...result, report: result.report + NAME_BLIND_PROVEN_NOTE };
+    return this.nameBlindViolated(result, nu, flatNet);
   }
+
+  /**
+   * [NU-050]: decides a `violated` of the name-blind pipeline on a net with match transitions,
+   * which may join two different names. Route B decides it when it can (s22): its result, with
+   * the line saying what it made of the counterexample and its section, replaces this one.
+   * Otherwise the `violated` stands only when the counterexample fires no matched transition
+   * (s23). A counterexample with no confirmed firing sequence counts as one that fires a
+   * matched transition.
+   *
+   * Route B has not run before in the call: its trigger in {@link runPipeline} is false for a
+   * reachability-safety property with a budget place, the only verdict {@link applyNuGuard}
+   * leaves a name-blind `violated` for.
+   *
+   * The graph reads conflict priority where {@link routeBPriority} allows it ([NU-052]), which a
+   * budget place does not change, so the in-flight split prepared its pruners. A total-budget
+   * stop or a cancellation in Route B is Route B not deciding, and its reason names the step in
+   * force when the stop was detected, as the top-level stop does ([VER-013]).
+   */
+  private nameBlindViolated(result: SmtVerificationResult, nu: NuGuard, flatNet: FlatNet): SmtVerificationResult {
+    const section: string[] = [];
+    let routeB: RouteBAttempt;
+    try {
+      routeB = this.routeB(nu.run, nu.start, section, false, nu.nuBounded, this.routeBPriority());
+    } catch (e) {
+      if (!(e instanceof VerificationStopped)) throw e;
+      routeB = { kind: 'passed', why: e.reasonDuring(nu.run.phase), deferred: false, marked: null };
+    }
+    let why: string;
+    if (routeB.kind === 'passed') {
+      why = routeB.why;
+    } else if (routeB.result.verdict.type === 'unknown') {
+      // An injection refusal, a truncation, or a `proven` VER-006 refuses under `ignore`.
+      why = routeB.result.verdict.reason;
+    } else {
+      const line = routeB.result.verdict.type === 'violated'
+        ? 'ν-net: the exact Route B confirms the name-blind counterexample; its own ' +
+          'counterexample replaces it (NU-050).'
+        : 'ν-net: the exact Route B refutes the name-blind counterexample (NU-050).';
+      // The name-blind RESULT block gives way to Route B's section; its run stays named.
+      const cut = result.report.lastIndexOf('=== RESULT ===');
+      const prior = (cut < 0 ? result.report : result.report.slice(0, cut)).trimEnd();
+      const steps = result.counterexampleTransitions;
+      const run = steps.length > 0 ? `\n  Name-blind firing sequence: ${steps.join(' -> ')}` : '';
+      return { ...routeB.result, report: `${prior}${run}\n${line}\n${routeB.result.report}` };
+    }
+    const fired = firedMatched(result, flatNet);
+    if (fired === null) {
+      const matched = [...this.net.transitions].filter(t => t.matchSpec !== null).map(t => t.name);
+      return downgradeToUnknown(
+        result,
+        `the name-blind counterexample was not replayed, so it may fire the matched transition(s) ` +
+          `${quoted(matched)}, whose name equality the encoding does not check, and Route B did not ` +
+          `decide: ${why} (NU-050)`,
+      );
+    }
+    if (fired.length > 0) {
+      return downgradeToUnknown(
+        result,
+        `the name-blind counterexample fires the matched transition(s) ${quoted(fired)}, whose name ` +
+          `equality the encoding does not check, and Route B did not decide: ${why} (NU-050)`,
+      );
+    }
+    return { ...result, report: result.report + NAME_BLIND_UNMATCHED_NOTE };
+  }
+}
+
+/**
+ * The per-call state the ν guard reads ({@link SmtVerifier.applyNuGuard}): set once by
+ * {@link SmtVerifier.runPipeline} before any route runs.
+ */
+interface NuGuard {
+  readonly hasMatch: boolean;
+  /** A budget place is declared (NU-040). */
+  readonly nuBounded: boolean;
+  /** The key drains of the net ([NU-050]); empty without match transitions. */
+  readonly keyDrains: readonly KeyDrain[];
+  readonly run: RunState;
+  readonly start: number;
+}
+
+/**
+ * What {@link SmtVerifier.routeB} did: answered with a result, or passed, saying why. A pass
+ * that is `deferred` sends a truncated quiescence property on to Route A (NU-053); `marked`
+ * names the coloured place marked in the initial marking when that alone kept Route B from
+ * building its graph ({@link markedColouredDecline}).
+ */
+type RouteBAttempt =
+  | { readonly kind: 'answered'; readonly result: SmtVerificationResult }
+  | { readonly kind: 'passed'; readonly why: string; readonly deferred: boolean; readonly marked: string | null };
+
+/** The note on a kept name-blind `proven` of a net with match transitions and no key drain. */
+const NAME_BLIND_PROVEN_NOTE =
+  '\nNote: matched (ν-join) transitions are over-approximated (name equality assumed ' +
+  "satisfiable) and no match key is drained, so 'Proven' is sound (NU-050).\n";
+
+/** The phase name of Route B in a stop reason ([VER-013]). */
+const ROUTE_B_PHASE = 'Route B (ν name-partition graph)';
+
+/** The note on a kept name-blind `violated` whose run fires no matched transition. */
+const NAME_BLIND_UNMATCHED_NOTE =
+  '\nNote: the counterexample fires no matched (ν-join) transition, so name equality does not ' +
+  'bear on it (NU-050).\n';
+
+/**
+ * The matched transitions the counterexample of `result` fires, deduplicated in firing order;
+ * `null` when it has no confirmed firing sequence ([NU-050] s23). A step is the name of a flat
+ * transition of `flatNet`.
+ */
+function firedMatched(result: SmtVerificationResult, flatNet: FlatNet): string[] | null {
+  if (result.counterexampleConfirmed !== true) return null;
+  const matched = new Map<string, string>();
+  for (const ft of flatNet.transitions) {
+    if (ft.source.matchSpec !== null) matched.set(ft.name, ft.source.name);
+  }
+  const fired: string[] = [];
+  for (const step of result.counterexampleTransitions) {
+    const name = matched.get(step);
+    if (name !== undefined && !fired.includes(name)) fired.push(name);
+  }
+  return fired;
+}
+
+/** `names`, each in single quotes, comma-separated. */
+function quoted(names: readonly string[]): string {
+  return names.map(n => `'${n}'`).join(', ');
 }
 
 /** The per-call state of one {@link SmtVerifier.verify} run. */
@@ -2762,7 +2945,7 @@ function witnessResult(
 /**
  * Whether a property is a reachability-safety property — one whose violation is
  * a reachable bad marking. For these the matched-transition over-approximation
- * is sound for `proven`. Quiescence-based properties (deadlock,
+ * is sound for `proven` on a net without a key drain. Quiescence-based properties (deadlock,
  * terminates-at-sink, joined-or-dead-lettered) are not: their violation involves
  * the absence of enabled transitions, which the name-blind over-approximation
  * distorts (NU-050).
@@ -3173,25 +3356,44 @@ const EXTENDED_FRAGMENT_DECLINE =
   'a coloured place it does not declare as a relay target)';
 
 /**
+ * What the report says after Route B declines a net under EXTENDED ([NU-051]): the name-blind
+ * pipeline decides it, which is not an over-approximation on a net with a key drain ([NU-050]).
+ */
+const NAME_BLIND_INSTEAD = 'verified via the name-blind pipeline instead (NU-050).';
+
+/**
+ * Why Route B builds no graph for a net in its fragment whose coloured `place` is marked in the
+ * initial marking.
+ */
+function markedColouredDecline(place: string): string {
+  return `coloured place '${place}' holds a token in the initial marking, which Route B does not model`;
+}
+
+/**
+ * Why Route B declines a net outside the fragment of `mode`. Names the undeclared mints when
+ * declaring them is all that is missing (NU-010), and EXTENDED under BASE (NU-055 AC3).
+ */
+function fragmentDecline(mode: FragmentMode, undeclaredPointer: string | null): string {
+  if (undeclaredPointer !== null) return undeclaredPointer;
+  return mode === 'base'
+    ? 'net outside the BASE fragment, which colours the match keys alone (a non-match transition ' +
+      'consumes a coloured place, a join writes a coloured place, or a non-mint writes one); carrier ' +
+      "places and relay targets are coloured only under the EXTENDED fragment (fragmentMode('extended'), " +
+      'NU-051, NU-054)'
+    : EXTENDED_FRAGMENT_DECLINE;
+}
+
+/**
  * Why Route B declined the name-alignment `property` (NU-055): the net is outside the fragment
- * of `mode`. Names the undeclared mints when declaring them is all that is missing (NU-010), and
- * EXTENDED under BASE (AC3). Never says the property was verified another way: nothing else
- * decides it.
+ * of `mode` ({@link fragmentDecline}). Never says the property was verified another way: nothing
+ * else decides it.
  */
 function nameAlignmentDecline(
   property: NameAligned | QuiescentNameAligned,
   mode: FragmentMode,
   undeclaredPointer: string | null,
 ): string {
-  const why = undeclaredPointer !== null
-    ? undeclaredPointer
-    : mode === 'base'
-      ? 'net outside the BASE fragment, which colours the match keys alone (a non-match transition ' +
-        'consumes a coloured place, a join writes a coloured place, or a non-mint writes one); carrier ' +
-        "places and relay targets are coloured only under the EXTENDED fragment (fragmentMode('extended'), " +
-        'NU-051, NU-054)'
-      : EXTENDED_FRAGMENT_DECLINE;
-  return `${why}; ${routeBOnlyReason(property)}, so the verdict is unknown`;
+  return `${fragmentDecline(mode, undeclaredPointer)}; ${routeBOnlyReason(property)}, so the verdict is unknown`;
 }
 
 /** Every transition name of `net`. */

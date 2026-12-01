@@ -1197,7 +1197,7 @@
       "specIds": [
         {
           "id": "VER-004",
-          "fragment": "necessity of the guard-free side condition: concrete counterexample where a guarded consume-all arc made the untimed abstraction unsound (historical evidence; discharged by the IO-006 guard removal)"
+          "fragment": "necessity of the guard-free side condition: concrete counterexample where a guarded consume-all arc makes the untimed abstraction unsound. The IO-006 guard removal discharges it for every flat row; a key drain of a ν-net (an atLeast or all input on a match key, guarded by the chosen name) is this counterexample on a buildable net (nu050_keyDrain_not_overapprox), and the verifier refuses a name-blind Proven there (NU-050, NU_050_fallback line 1)"
         }
       ]
     },
@@ -1207,7 +1207,7 @@
       "specIds": [
         {
           "id": "VER-004",
-          "fragment": "abstraction soundness alpha(R(N)) subset R(N-hat) on the untimed flat fragment, under the GuardFreeConsumeAll (vacuous since the IO-006 guard removal) and UnitOutput side conditions; the CHC encoder is modelled, not extracted"
+          "fragment": "abstraction soundness alpha(R(N)) subset R(N-hat) on the untimed flat fragment, under the GuardFreeConsumeAll and UnitOutput side conditions; the CHC encoder is modelled, not extracted. GuardFreeConsumeAll holds of every flat row, which carries no guard since the IO-006 guard removal, but not of every net: a key drain of a ν-net (an atLeast or all input on a match key) is a consume-all arc guarded by the chosen name, and there the flat net does not over-approximate the net, so the verifier refuses a name-blind Proven (NU-050, NU_050_fallback line 1, nu050_keyDrain_not_overapprox)"
         }
       ]
     },
@@ -2694,6 +2694,16 @@
       ]
     },
     {
+      "name": "nu050_keyDrain_not_overapprox",
+      "module": "Libpetri/Spec/Req/NU_050_fallback.lean",
+      "specIds": [
+        {
+          "id": "NU-050",
+          "fragment": "A key drain: an atLeast or all input of a matched transition on one of its key places. The executor takes only the chosen name's tokens and leaves the other names' tokens, the flat net empties the place, so a marking the executor reaches can be unreachable in the flat net and a name-blind Proven can be false (the net of AC5: the reference ν executor marks X, the flat net never does)."
+        }
+      ]
+    },
+    {
       "name": "NU_050_timed_covers_reference",
       "module": "Libpetri/Spec/Req/NU_050_timed.lean",
       "specIds": [
@@ -2730,6 +2740,16 @@
         {
           "id": "NU-051",
           "fragment": "AC8, Route A half: a coloured consumer whose timeout forwards another input, or writes a unit token, into a coloured place is refused by the shipped Route A plan"
+        }
+      ]
+    },
+    {
+      "name": "NU_051_routeA_keyDrain",
+      "module": "Libpetri/Spec/Req/NU_051.lean",
+      "specIds": [
+        {
+          "id": "NU-051",
+          "fragment": "Key drain exclusion, Route A: the shipped plan refuses a consume-all arc (atLeast or all) on a coloured place, and every match key is coloured, so Route A builds no coloured plan for a net with a key drain"
         }
       ]
     },

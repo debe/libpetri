@@ -481,7 +481,7 @@ NOTE (CONC-002): the counterexample starts 'start' again while its earlier firin
 
 Completeness does not hold: a counterexample in the untimed abstraction may be a run the timing forbids. Such a `Violated` stands, because the untimed claim is the contract; [VER-003]'s `counterexampleTiming` says what the counterexample means for the timed net, and the opt-in check of [VER-023] asks the timed state-class graph, without ever changing the verdict.
 
-The encoding is additionally **value-blind**: it carries token counts, not token values. Every value-dependent choice — which XOR branch an action writes to, which token a correlated input picks — is therefore over-approximated as freely available, which is also sound for safety properties. (There is no value-predicate construct left to approximate: guards were removed in [IO-006].)
+The encoding is additionally **value-blind**: it carries token counts, not token values. Every value-dependent choice — which XOR branch an action writes to, which token a correlated input picks — is therefore over-approximated as freely available, which is also sound for safety properties, with one exception: an `atLeast` or `all` input on a match key takes only the chosen name's tokens, which the count encoding cannot express ([NU-050]). (There is no value-predicate construct left to approximate: guards were removed in [IO-006].)
 
 **ν-net carve-out.** The over-approximation is relaxed for the one *decidable*
 predicate. A matched transition's name equality ([NU-020]) MAY be encoded
@@ -1267,8 +1267,8 @@ integer arithmetic** (`y ≥ 0`, the zero weights, every row, the demand) before
 believed; a model that fails the check is discarded. `unsat`, `unknown` and any transport
 failure hand over to the next phase of the dispatch. The phase is skipped under `Ignore` with
 environment places registered ([VER-006] AC4) and for the quiescence properties, whose
-violation is not a linear demand. A ν-net's verdict receives the [NU-050] over-approximation
-note like any other flat proof.
+violation is not a linear demand. On a ν-net a structural `Proven` is a name-blind verdict like
+any other flat proof, and the verifier refuses it on a net with a key drain ([NU-050]).
 
 The verifier *shall* accept a weighting `y` for a demand `d` in the exact re-check only when `y_p ≥ 0` on every flat place, `y_p = 0` on every consume-all, reset and injected environment place, `Σ_p C[p][t]·y_p ≤ 0` for every flat transition `t`, and `Σ_p d_p·y_p ≥ 1 + Σ_p M0_p·y_p`, and *shall* accept every weighting that meets these conditions when every weight, and the sum of the absolute values of the terms of each of these sums, is at most `2^127 − 2`.
 A weighting whose sums overflow the implementation's integer arithmetic is rejected; that costs a proof and never makes one.
@@ -1287,7 +1287,7 @@ A property with a demand is a `PlaceBound`, `BranchPlaceBound`, `MutualExclusion
 The verifier *shall not* run the bound phase on a property without a demand, while the phase is disabled, or under `Ignore` with environment places registered.
 The verifier *shall* run the bound phase at most once in one verification call.
 The verifier *shall* send the `bound` query of each demand at most once in one verification call.
-The verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.
+*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.
 *When* the bound phase is enabled and the verifier runs the colour-slot bound or the fixpoint query on a property with a demand, not under `Ignore` with environment places registered, it *shall* have run the bound phase earlier in the same call.
 *When* the bound phase is enabled and the verifier runs the enumeration of [VER-017] on a property with a demand, and the enumeration route applies to a net with no drained forward, it *shall* have run the bound phase earlier in the same call, and *shall not* run the bound phase after the enumeration.
 *When* the bound phase runs ahead of the enumeration and does not prove the property, the next phase the verifier runs *shall* be the enumeration.
@@ -1322,9 +1322,9 @@ after 300 s answers `proven` in under a second.
 
 **On ν-nets the phase also runs before the name-coloured encoding ([NU-053]).** The state
 equation is written over the flat, name-blind net, whose firing rule ignores which name a token
-carries; every marking the ν semantics reaches is reachable there too, so a weighting that
-separates the violation on the flat net separates it on the ν-net, and a structural `Proven` is
-sound. A net with an exact coloured plan therefore tries the bound first, under the same
+carries. On a net without a key drain ([NU-050]) every marking the ν semantics reaches is
+reachable there too, so a weighting that separates the violation on the flat net separates it on
+the ν-net, and a structural `Proven` is sound. A net with an exact coloured plan, which has no key drain, therefore tries the bound first, under the same
 conditions as the flat path (enabled, a reachability-safety property, not `Ignore` with
 environment places, the total budget and cancellation of [VER-013] respected), with the same
 phase name. `Proven` returns as on the flat path — method `structural`, the lines of AC1 — and
@@ -2320,7 +2320,7 @@ That result is `=== RESULT ===`, `VIOLATED: <property>`,
 AC7. A run of 0 steps is the empty firing sequence of [VER-003] AC8: one marking, no transition
 and no `Firing sequence` line.
 
-*When* the phase returns `Violated` on a net with match transitions, the result *shall* pass the ν guard of [NU-050] as a name-blind verdict and carry the guard's note that the counterexample may be spurious.
+*When* the phase returns `Violated` on a net with match transitions, the result *shall* be a `Violated` of the name-blind pipeline of [NU-050], which Route B decides when it can and which otherwise stays `Violated` only when its run fires no matched transition.
 
 *When* the phase returns `Violated`, the counterexample-timing step of [VER-023] *shall* apply to the result as to every result of the pipeline.
 
@@ -2379,7 +2379,8 @@ up to 120 s, so a depth above 8 is opt-in.
 5. **ν gates.** On a net with match transitions the phase does not run for a quiescence property,
    nor for a reachability-safety property with no budget place declared. With a budget place, a
    reachability-safety property and an encoding that stays flat (modelled injection,
-   [VER-006] AC7) it runs, and its `Violated` carries the ν guard's note.
+   [VER-006] AC7) it runs, and its `Violated` is decided as a name-blind `Violated` of
+   [NU-050] (NU-050 AC6).
 6. **Name alignment.** Called directly with a name-alignment property, the phase sends no query
    and ends inconclusive with the reason of [NU-055].
 7. **Each fall-through.** With a stub solver ([VER-013]), an `unsat` reply, an `unknown` reply, a

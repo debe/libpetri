@@ -106,11 +106,14 @@ fires the transition it would have pre-empted, so no firing can be pruned for it
 ⟦s5|*While* the mode is `NONE`, conflict priority *shall not* apply to any call, and the verifier
 *shall* hand the in-flight split ([VER-004]) the `QuiescentCount` demand alone.⟧
 
+Route B takes every property of a net with a ν-join: first in the dispatch, or, for a
+reachability-safety property with a declared budget place, to decide a `Violated` of the
+name-blind pipeline ([NU-050]). So a declared budget place does not keep conflict priority off.
+
 ⟦s6|*While* the mode is `CONFLICT`, conflict priority *shall* apply to a call exactly when no
 transition of the net is read as reapable ([VER-002]) and either the property is a
-name-alignment one ([NU-055]) or the net has a ν-join and the property is not a
-reachability-safety one with a declared budget place ([NU-050]), and the verifier *shall*
-verify every other call as under `NONE`.⟧
+name-alignment one ([NU-055]) or the net has a ν-join, and the verifier *shall* verify every
+other call as under `NONE`.⟧
 
 ⟦s7|*While* conflict priority applies to a call and `assumeAtomicFiring` is set, the verifier
 *shall* keep conflict priority on.⟧

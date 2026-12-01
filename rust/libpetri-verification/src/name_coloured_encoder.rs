@@ -5,8 +5,10 @@
 //! one integer, and a matched (ν-join) transition is encoded name-blind — it
 //! fires whenever the input *counts* allow, regardless of whether the consumed
 //! tokens actually share a correlation name. That over-approximation is sound
-//! for `Proven` on reachability-safety bounds but can report a **spurious**
-//! `Violated` whose counterexample silently equates two *distinct* names.
+//! for `Proven` on reachability-safety bounds, unless a join drains a match key
+//! (`atLeast` / `all`, which the executor reads per name and the count empties,
+//! [NU-050]), but can report a **spurious** `Violated` whose counterexample silently
+//! equates two *distinct* names.
 //!
 //! This module removes that imprecision for the bounded fragment. The decidability
 //! lever ([NU-040]) is a bounded live-name count: a budget place gates minting, and a
@@ -29,8 +31,8 @@
 //!
 //! ## Supported fragment
 //!
-//! [`build_plan`] returns `None` (and the verifier falls back to the sound
-//! over-approximation) unless the net is in the budget-bounded coloured fragment:
+//! [`build_plan`] returns `None` (and the verifier falls back to the name-blind
+//! pipeline under the rules of [NU-050]) unless the net is in the budget-bounded coloured fragment:
 //! - coloured places = the correlated inputs of every matched transition, plus (in
 //!   EXTENDED mode, [NU-051]) the declared carrier places and the joins' relay
 //!   targets ([NU-054]);
@@ -377,7 +379,7 @@ pub fn build_plan(
     // any free slot behind the freshness guard. The weighting is re-checked against every
     // flat row before `k` is read (`checked`, Lean `colourSlotBoundLP`). An infeasible
     // program means the coloured set is not structurally token-bounded (a genuine colour
-    // leak), so fall back to the sound over-approximation, as on any other answer
+    // leak), so fall back to the name-blind pipeline ([NU-050]), as on any other answer
     // without a re-checked weighting.
     let bound = slot_bound_lp::checked(flat, initial, &coloured, lp(&coloured));
     on_slot_bound(&bound);
@@ -1395,7 +1397,7 @@ mod tests {
         // [NU-053] S2: the mint fans its colour into a, b AND carrier c, but the
         // refunding join only re-collects a, b — c is never consumed, so the colour
         // outlives its refunded budget and the real net can hold more than k live
-        // colours. build_plan must reject this (None → sound over-approximation)
+        // colours. build_plan must reject this (None → the name-blind pipeline)
         // rather than certify an exact plan the quiescence gate would trust for a
         // false `Proven`. Contrast extended_carrier_relay_admitted: there the fork's
         // carrier branch is relayed back into a join input (atomic re-collection).

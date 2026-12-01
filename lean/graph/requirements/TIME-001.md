@@ -17,14 +17,14 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_001.lean"]
-    n10636["Libpetri.Spec.Time001.decValid"]
-    n10666["Libpetri.Spec.TimingContract"]
-    n10669["Libpetri.Spec.TimingContract.earliest"]
-    n10673["Libpetri.Spec.TimingContract.mk"]
-    n20641["Libpetri.Spec.refTimingFactory"]
-    n20643["Libpetri.Spec.refTimingMsg"]
-    n20644["Libpetri.Spec.refTimingQ"]
-    n21038["Libpetri.Spec.time001_fire_after_earliest"]
+    n10659["Libpetri.Spec.Time001.decValid"]
+    n10689["Libpetri.Spec.TimingContract"]
+    n10692["Libpetri.Spec.TimingContract.earliest"]
+    n10696["Libpetri.Spec.TimingContract.mk"]
+    n20724["Libpetri.Spec.refTimingFactory"]
+    n20726["Libpetri.Spec.refTimingMsg"]
+    n20727["Libpetri.Spec.refTimingQ"]
+    n21121["Libpetri.Spec.time001_fire_after_earliest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -42,23 +42,23 @@ flowchart TD
   c133 --> c94
   c147 --> c98
   c147 --> c133
-  n10636 --> c66
-  n10669 --> c66
-  n10669 --> n10666
-  n10673 --> c66
-  n10673 --> n10666
-  n20641 --> n10636
-  n20641 --> n20643
-  n20643 --> c66
-  n20644 --> n10673
-  n20644 --> n20641
-  n21038 --> c147
-  n21038 --> n10669
-  n21038 --> n20644
+  n10659 --> c66
+  n10692 --> c66
+  n10692 --> n10689
+  n10696 --> c66
+  n10696 --> n10689
+  n20724 --> n10659
+  n20724 --> n20726
+  n20726 --> c66
+  n20727 --> n10696
+  n20727 --> n20724
+  n21121 --> c147
+  n21121 --> n10692
+  n21121 --> n20727
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21038 root
+  class n21121 root
   class c0,c28,c54,c66,c94,c98,c133,c147 collapsed
 ```
 
@@ -69,15 +69,15 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_001.lean"]
-    n10636["Libpetri.Spec.Time001.decValid"]
-    n10666["Libpetri.Spec.TimingContract"]
-    n10671["Libpetri.Spec.TimingContract.hasDeadline"]
-    n10672["Libpetri.Spec.TimingContract.latest"]
-    n10673["Libpetri.Spec.TimingContract.mk"]
-    n20641["Libpetri.Spec.refTimingFactory"]
-    n20643["Libpetri.Spec.refTimingMsg"]
-    n20644["Libpetri.Spec.refTimingQ"]
-    n21044["Libpetri.Spec.time001_reap_past_latest"]
+    n10659["Libpetri.Spec.Time001.decValid"]
+    n10689["Libpetri.Spec.TimingContract"]
+    n10694["Libpetri.Spec.TimingContract.hasDeadline"]
+    n10695["Libpetri.Spec.TimingContract.latest"]
+    n10696["Libpetri.Spec.TimingContract.mk"]
+    n20724["Libpetri.Spec.refTimingFactory"]
+    n20726["Libpetri.Spec.refTimingMsg"]
+    n20727["Libpetri.Spec.refTimingQ"]
+    n21127["Libpetri.Spec.time001_reap_past_latest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -92,26 +92,26 @@ flowchart TD
   c98 --> c66
   c98 --> c94
   c147 --> c98
-  n10636 --> c66
-  n10671 --> c66
-  n10671 --> n10666
-  n10672 --> c66
-  n10672 --> n10666
-  n10673 --> c66
-  n10673 --> n10666
-  n20641 --> n10636
-  n20641 --> n20643
-  n20643 --> c66
-  n20644 --> n10673
-  n20644 --> n20641
-  n21044 --> c147
-  n21044 --> n10671
-  n21044 --> n10672
-  n21044 --> n20644
+  n10659 --> c66
+  n10694 --> c66
+  n10694 --> n10689
+  n10695 --> c66
+  n10695 --> n10689
+  n10696 --> c66
+  n10696 --> n10689
+  n20724 --> n10659
+  n20724 --> n20726
+  n20726 --> c66
+  n20727 --> n10696
+  n20727 --> n20724
+  n21127 --> c147
+  n21127 --> n10694
+  n21127 --> n10695
+  n21127 --> n20727
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21044 root
+  class n21127 root
   class c0,c28,c54,c66,c94,c98,c147 collapsed
 ```
 
@@ -132,7 +132,7 @@ flowchart TD
     n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_001.lean"]
-    n21047["Libpetri.Spec.time001_valid_iff"]
+    n21130["Libpetri.Spec.time001_valid_iff"]
   end
   n2436 --> n2442
   n2436 --> n2444
@@ -145,11 +145,11 @@ flowchart TD
   n2446 --> n2435
   n2448 --> n2435
   n2462 --> n2435
-  n21047 --> n2436
+  n21130 --> n2436
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21047 root
+  class n21130 root
 ```
 
 Axioms used:

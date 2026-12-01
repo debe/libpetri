@@ -168,6 +168,55 @@ public final class NameFragment {
     }
 
     /**
+     * A <b>key drain</b> ([NU-050]): an {@code atLeast} or {@code all} input ({@code arc} is
+     * {@code at_least} or {@code all}) of the matched transition {@code transition} on its key
+     * place {@code place}. The executor takes every token of the chosen name from the place and
+     * leaves the other names' tokens; the name-blind encoding empties the place. On a net with
+     * one, the flat net does not over-approximate the &nu; net, so a name-blind {@code Proven}
+     * can be false.
+     */
+    public record KeyDrain(String transition, String place, String arc) {}
+
+    /**
+     * The key drains of {@code net}: per matched transition in net order, each input, in input
+     * order, that consumes all on one of the transition's key places. Empty on a net without one.
+     */
+    public static List<KeyDrain> keyDrains(PetriNet net) {
+        List<KeyDrain> out = List.of();
+        for (var t : net.transitions()) {
+            if (t.matchSpec() == null) continue;
+            for (var in : t.inputSpecs()) {
+                String arc = switch (in) {
+                    case Arc.In.AtLeast _ -> "at_least";
+                    case Arc.In.All _ -> "all";
+                    case Arc.In.One _, Arc.In.Exactly _ -> null;
+                };
+                if (arc == null) continue;
+                var place = in.place().name();
+                if (t.matchSpec().keys().stream().anyMatch(k -> k.place().name().equals(place))) {
+                    if (out.isEmpty()) out = new ArrayList<>();
+                    out.add(new KeyDrain(t.name(), place, arc));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Why a name-blind {@code Proven} of a net with the key {@code drains} is refused ([NU-050]):
+     * names the transition and the key place of every drain.
+     */
+    public static String keyDrainReason(List<KeyDrain> drains) {
+        var out = new StringBuilder();
+        for (var d : drains) {
+            out.append(out.isEmpty() ? "ν-join '" : ", ν-join '").append(d.transition())
+               .append("' drains match key '").append(d.place()).append("' (").append(d.arc()).append(')');
+        }
+        return out.append(": at run time it consumes one name's tokens, the name-blind encoding consumes "
+            + "every token, so the encoding does not over-approximate the net (NU-050)").toString();
+    }
+
+    /**
      * The sentence a Route B decline adds when {@link #undeclaredMints} names transitions: which
      * transitions to declare, and with what.
      */
@@ -202,6 +251,23 @@ public final class NameFragment {
 
     public boolean isColoured(String place) {
         return coloured.contains(place);
+    }
+
+    /**
+     * The first coloured place, in colour order, that holds a token in {@code marking}, or
+     * {@code null} when every coloured place is empty. Route B models no initial colour
+     * assignment, so it declines a net whose initial marking marks one ([NU-050]).
+     */
+    public String firstMarked(MarkingState marking) {
+        var marked = marking.placesWithTokens();
+        for (var name : colouredOrder) {
+            for (var p : marked) {
+                if (p.name().equals(name)) {
+                    return name;
+                }
+            }
+        }
+        return null;
     }
 
     Role role(String transition) {
@@ -382,9 +448,11 @@ public final class NameFragment {
                 for (var key : t.matchSpec().keys()) {
                     var place = key.place().name();
                     // One/Exactly consume a fixed count of the matched name, which
-                    // the SCG step removes faithfully. All/AtLeast consume ALL
-                    // matching tokens at runtime — the fixed-count step would
-                    // under-consume — so drop those to the sound over-approximation.
+                    // the SCG step removes faithfully. All/AtLeast (a key drain,
+                    // keyDrains) consume every token of the matched name at run time,
+                    // which the fixed-count step cannot express, so the net is out of
+                    // the fragment. The name-blind fallback does not over-approximate
+                    // it either: it empties the place, so its Proven is refused (NU-050).
                     Integer required = fixedRequiredCount(t, place);
                     if (required == null) {
                         return null;

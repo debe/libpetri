@@ -25,8 +25,8 @@ integer arithmetic** (`y ≥ 0`, the zero weights, every row, the demand) before
 believed; a model that fails the check is discarded.⟧ ⟦s4|`unsat`, `unknown` and any transport
 failure hand over to the next phase of the dispatch.⟧ ⟦s5|The phase is skipped under `Ignore` with
 environment places registered ([VER-006] AC4) and for the quiescence properties, whose
-violation is not a linear demand.⟧ A ν-net's verdict receives the [NU-050] over-approximation
-note like any other flat proof.
+violation is not a linear demand.⟧ On a ν-net a structural `Proven` is a name-blind verdict like
+any other flat proof, and the verifier refuses it on a net with a key drain ([NU-050]).
 
 ⟦s6|The verifier *shall* accept a weighting `y` for a demand `d` in the exact re-check only when `y_p ≥ 0` on every flat place, `y_p = 0` on every consume-all, reset and injected environment place, `Σ_p C[p][t]·y_p ≤ 0` for every flat transition `t`, and `Σ_p d_p·y_p ≥ 1 + Σ_p M0_p·y_p`, and *shall* accept every weighting that meets these conditions when every weight, and the sum of the absolute values of the terms of each of these sums, is at most `2^127 − 2`.⟧
 ⟦s7|A weighting whose sums overflow the implementation's integer arithmetic is rejected; that costs a proof and never makes one.⟧
@@ -45,7 +45,7 @@ note like any other flat proof.
 ⟦s15|The verifier *shall not* run the bound phase on a property without a demand, while the phase is disabled, or under `Ignore` with environment places registered.⟧
 ⟦s16|The verifier *shall* run the bound phase at most once in one verification call.⟧
 ⟦s17|The verifier *shall* send the `bound` query of each demand at most once in one verification call.⟧
-⟦s18|The verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.⟧
+⟦s18|*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.⟧
 ⟦s19|*When* the bound phase is enabled and the verifier runs the colour-slot bound or the fixpoint query on a property with a demand, not under `Ignore` with environment places registered, it *shall* have run the bound phase earlier in the same call.⟧
 ⟦s20|*When* the bound phase is enabled and the verifier runs the enumeration of [VER-017] on a property with a demand, and the enumeration route applies to a net with no drained forward, it *shall* have run the bound phase earlier in the same call, and *shall not* run the bound phase after the enumeration.⟧
 ⟦s21|*When* the bound phase runs ahead of the enumeration and does not prove the property, the next phase the verifier runs *shall* be the enumeration.⟧
@@ -80,9 +80,9 @@ after 300 s answers `proven` in under a second.
 
 **On ν-nets the phase also runs before the name-coloured encoding ([NU-053]).** The state
 equation is written over the flat, name-blind net, whose firing rule ignores which name a token
-carries; every marking the ν semantics reaches is reachable there too, so a weighting that
-separates the violation on the flat net separates it on the ν-net, and a structural `Proven` is
-sound. A net with an exact coloured plan therefore tries the bound first, under the same
+carries. On a net without a key drain ([NU-050]) every marking the ν semantics reaches is
+reachable there too, so a weighting that separates the violation on the flat net separates it on
+the ν-net, and a structural `Proven` is sound. A net with an exact coloured plan, which has no key drain, therefore tries the bound first, under the same
 conditions as the flat path (enabled, a reachability-safety property, not `Ignore` with
 environment places, the total budget and cancellation of [VER-013] respected), with the same
 phase name. `Proven` returns as on the flat path — method `structural`, the lines of AC1 — and

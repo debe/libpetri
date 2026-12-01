@@ -22,11 +22,11 @@ flowchart TD
     n137["Libpetri.InSpec.mk"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22632["Libpetri.Transition"]
-    n22633["Libpetri.Transition.inhibitors"]
-    n22634["Libpetri.Transition.inputs"]
-    n22635["Libpetri.Transition.mk"]
-    n22638["Libpetri.Transition.reads"]
+    n22715["Libpetri.Transition"]
+    n22716["Libpetri.Transition.inhibitors"]
+    n22717["Libpetri.Transition.inputs"]
+    n22718["Libpetri.Transition.mk"]
+    n22721["Libpetri.Transition.reads"]
   end
   subgraph g1["Libpetri/Compile.lean"]
     n22["Libpetri.ConsumeOp"]
@@ -36,7 +36,7 @@ flowchart TD
     n26["Libpetri.ConsumeOp.one"]
     n27["Libpetri.ConsumeOp.reset"]
     n34["Libpetri.DistinctInputPlaces"]
-    n22697["Libpetri.canEnable"]
+    n22780["Libpetri.canEnable"]
   end
   subgraph g2["Libpetri/Conservation.lean"]
     n28["Libpetri.ConsumeResult"]
@@ -44,19 +44,19 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22770["Libpetri.execOp"]
-    n22773["Libpetri.execOpsFrom"]
+    n22853["Libpetri.execOp"]
+    n22856["Libpetri.execOpsFrom"]
   end
   subgraph g3["Libpetri/Conservation/Pop.lean"]
-    n22631["Libpetri.TokenBag"]
-    n22654["Libpetri.addBag"]
-    n22760["Libpetri.emptyBag"]
-    n22877["Libpetri.popN"]
+    n22714["Libpetri.TokenBag"]
+    n22737["Libpetri.addBag"]
+    n22843["Libpetri.emptyBag"]
+    n22960["Libpetri.popN"]
   end
   subgraph g4["Libpetri/RetrodictExec.lean"]
-    n22699["🔒 Libpetri.canEnable_insufficient_for_totality"]
-    n22744["Libpetri.demoPool"]
-    n22962["Libpetri.tDup"]
+    n22782["🔒 Libpetri.canEnable_insufficient_for_totality"]
+    n22827["Libpetri.demoPool"]
+    n23045["Libpetri.tDup"]
   end
   subgraph g5["Libpetri/Ring/Core.lean"]
     n2730["Libpetri.Pool"]
@@ -74,7 +74,7 @@ flowchart TD
     n2850["Libpetri.Pool.tail"]
   end
   subgraph g6["Libpetri/RingArith.lean"]
-    n22920["Libpetri.ringPos"]
+    n23003["Libpetri.ringPos"]
   end
   n9 --> n8
   n10 --> n8
@@ -95,16 +95,16 @@ flowchart TD
   n27 --> n22
   n27 --> n2723
   n29 --> n28
-  n29 --> n22631
+  n29 --> n22714
   n30 --> n28
-  n30 --> n22631
+  n30 --> n22714
   n31 --> n28
   n31 --> n2730
-  n31 --> n22631
+  n31 --> n22714
   n32 --> n28
   n32 --> n2730
   n34 --> n138
-  n34 --> n22634
+  n34 --> n22717
   n132 --> n21
   n135 --> n8
   n135 --> n134
@@ -141,58 +141,58 @@ flowchart TD
   n2845 --> n2745
   n2845 --> n2774
   n2845 --> n2798
-  n2845 --> n22920
+  n2845 --> n23003
   n2850 --> n2723
   n2850 --> n2730
-  n22631 --> n21
-  n22631 --> n2723
-  n22633 --> n2723
-  n22633 --> n22632
-  n22634 --> n134
-  n22634 --> n22632
-  n22635 --> n134
-  n22635 --> n2723
-  n22635 --> n22632
-  n22638 --> n2723
-  n22638 --> n22632
-  n22654 --> n22631
-  n22697 --> n14
-  n22697 --> n135
-  n22697 --> n138
-  n22697 --> n2746
-  n22697 --> n22633
-  n22697 --> n22634
-  n22697 --> n22638
-  n22699 --> n34
-  n22699 --> n22697
-  n22699 --> n22744
-  n22699 --> n22760
-  n22699 --> n22773
-  n22699 --> n22962
-  n22744 --> n2796
-  n22760 --> n22631
-  n22770 --> n23
-  n22770 --> n24
-  n22770 --> n25
-  n22770 --> n26
-  n22770 --> n27
-  n22770 --> n29
-  n22770 --> n30
-  n22770 --> n31
-  n22770 --> n32
-  n22770 --> n22654
-  n22770 --> n22877
-  n22773 --> n22770
-  n22877 --> n2751
-  n22877 --> n2826
-  n22962 --> n13
-  n22962 --> n137
-  n22962 --> n22635
+  n22714 --> n21
+  n22714 --> n2723
+  n22716 --> n2723
+  n22716 --> n22715
+  n22717 --> n134
+  n22717 --> n22715
+  n22718 --> n134
+  n22718 --> n2723
+  n22718 --> n22715
+  n22721 --> n2723
+  n22721 --> n22715
+  n22737 --> n22714
+  n22780 --> n14
+  n22780 --> n135
+  n22780 --> n138
+  n22780 --> n2746
+  n22780 --> n22716
+  n22780 --> n22717
+  n22780 --> n22721
+  n22782 --> n34
+  n22782 --> n22780
+  n22782 --> n22827
+  n22782 --> n22843
+  n22782 --> n22856
+  n22782 --> n23045
+  n22827 --> n2796
+  n22843 --> n22714
+  n22853 --> n23
+  n22853 --> n24
+  n22853 --> n25
+  n22853 --> n26
+  n22853 --> n27
+  n22853 --> n29
+  n22853 --> n30
+  n22853 --> n31
+  n22853 --> n32
+  n22853 --> n22737
+  n22853 --> n22960
+  n22856 --> n22853
+  n22960 --> n2751
+  n22960 --> n2826
+  n23045 --> n13
+  n23045 --> n137
+  n23045 --> n22718
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22699 root
-  class n22699 locked
+  class n22782 root
+  class n22782 locked
 ```
 
 Axioms used:

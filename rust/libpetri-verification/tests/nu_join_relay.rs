@@ -180,7 +180,7 @@ fn chain_without_the_declaration_falls_back() {
     assert!(r.report.contains("EXTENDED) declined"), "{}", r.report);
     assert!(
         r.report.contains("a join writes a coloured place it does not declare as a relay target); \
-             verified via sound over-approximation instead."),
+             verified via the name-blind pipeline instead (NU-050)."),
         "{}",
         r.report
     );

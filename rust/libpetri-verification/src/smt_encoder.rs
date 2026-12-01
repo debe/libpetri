@@ -715,8 +715,9 @@ pub(crate) fn encode_property_violation(
         }
         // BranchPlaceBound is the ν-net budget lever (NU-040): a count bound,
         // encoded identically to PlaceBound. Sound under the matched-transition
-        // over-approximation — the real net fires fewer joins, so it cannot
-        // exceed a bound the over-approximation respects.
+        // over-approximation on a net without a key drain (NU-050): the real net
+        // fires fewer joins, so it cannot exceed a bound the over-approximation
+        // respects.
         SmtProperty::PlaceBound { place, bound }
         | SmtProperty::BranchPlaceBound { place, bound } => {
             if let Some(&pid) = flat.place_index.get(place) {

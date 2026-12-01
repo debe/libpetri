@@ -93,8 +93,8 @@ does not reintroduce them (see the note under [IO-006]).
   fragment.
 - Name alignment ([NU-055]) is the one ν property that compares names rather than
   counting tokens; only Route B decides it, and no other route gives it a verdict.
-- The sound **over-approximation baseline** (the name-blind CHC encoding) cannot
-  decide two cases soundly: a ν-net with no declared budget (unbounded fresh
+- The **name-blind pipeline** (the name-blind CHC encoding and the phases before it)
+  cannot decide two cases soundly: a ν-net with no declared budget (unbounded fresh
   names), and any **quiescence-based** property (deadlock-freedom,
   joined-or-dead-lettered) on a ν-net — whose violation turns on the *absence* of
   an enabled join, which over-firing distorts. The verifier routes exactly those
@@ -104,13 +104,14 @@ does not reintroduce them (see the note under [IO-006]).
 - The [NU-050] carve-out (**Route A: bounded name-colouring**) is
   implemented for the **mint → matched-join fragment** of a budget-declared
   ν-net: there, reachability-safety properties are decided over `k` colour slots,
-  with no counterexample that equates two different names, so neither `Proven` nor
-  `Violated` carries the over-approximation caveat. The verdict rests on the mint and
-  relay contracts ([NU-010], [NU-051]). A
-  budget-declared ν-net **outside** that fragment falls back to the sound
-  over-approximation: a reachability-safety `Proven` is sound (the real net fires
-  strictly fewer joins) and a `Violated` is flagged as possibly spurious pending
-  the fuller [NU-050] analysis.
+  with no counterexample that equates two different names. The verdict rests on the
+  mint and relay contracts ([NU-010], [NU-051]). A
+  budget-declared ν-net **outside** that fragment falls back to the name-blind
+  pipeline under the rules of [NU-050]: its `Proven` stands only on a net without a
+  **key drain** (an `atLeast` or `all` input of a matched transition on one of its
+  key places, which the flat net empties while the executor keeps the other names'
+  tokens), and its `Violated` goes to Route B, or stands only when its run fires no
+  matched transition; every other case is `Unknown`.
 - The [NU-050] **Route B** exact analysis (the **SCG name-partition quotient**) is
   implemented in all four bindings (Rust is the source of truth; Python inherits
   it through `verify`; Java and TypeScript port it byte-faithfully, sharing the

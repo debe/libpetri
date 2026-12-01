@@ -5,6 +5,14 @@
 ### Changed
 
 - **The Python binding is no longer marked beta.** PyPI classifier `Development Status :: 5 - Production/Stable`; README, spec index and libpetri.org list it as Production.
+- **`CONFLICT` priority keeps conflict pruning on for a budgeted ν-join net ([NU-052]; Java, TypeScript, Rust, Python).** Every budgeted reachability-safety call is split in flight for all routes, so its scripts, report lines and possibly its verdict can differ even when Route B never runs.
+- **The EXTENDED decline note says the net is verified via the name-blind pipeline ([NU-050], [NU-051]; Java, TypeScript, Rust, Python)**, not a sound over-approximation, and names a coloured place marked in the initial marking, as does the `Unknown` reason.
+
+### Fixed
+
+- **No false `Proven` on a ν-net whose join drains a match key ([NU-050]; Java, TypeScript, Rust, Python).** An `at_least` or `all` input on a key place of a matched transition takes one name's tokens at run time, but the name-blind encoding empties the place. Every name-blind `Proven` of such a net (IC3/PDR, linear bound) is now `Unknown`, with a reason naming each join and key place.
+- **No false `Violated` from the name-blind pipeline on a ν-net ([NU-050], [VER-025]; Java, TypeScript, Rust, Python).** With a budget place, a name-blind counterexample is decided by Route B: its `Proven` or `Violated` is the answer, with its own trace. When Route B cannot decide (including a total-budget stop or a cancellation, [VER-013]), the `Violated` stands only if the run fires no matched transition; otherwise `Unknown`, naming the matched transitions. The "may be spurious" note is gone.
+- **Python: the `verify()` docstring describes the NU-050 name-blind fallback** after an EXTENDED decline, not a sound over-approximation.
 
 ## Java 11.1.0 / TypeScript 10.1.0 / Rust 12.1.0 / Python 8.1.0 — 2026-11-26
 

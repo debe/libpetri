@@ -157,7 +157,7 @@ That result is `=== RESULT ===`, `VIOLATED: <property>`,
 AC7. A run of 0 steps is the empty firing sequence of [VER-003] AC8: one marking, no transition
 and no `Firing sequence` line.
 
-⟦s18|*When* the phase returns `Violated` on a net with match transitions, the result *shall* pass the ν guard of [NU-050] as a name-blind verdict and carry the guard's note that the counterexample may be spurious.⟧
+⟦s18|*When* the phase returns `Violated` on a net with match transitions, the result *shall* be a `Violated` of the name-blind pipeline of [NU-050], which Route B decides when it can and which otherwise stays `Violated` only when its run fires no matched transition.⟧
 
 ⟦s19|*When* the phase returns `Violated`, the counterexample-timing step of [VER-023] *shall* apply to the result as to every result of the pipeline.⟧
 
@@ -216,7 +216,8 @@ up to 120 s, so a depth above 8 is opt-in.
 5. **ν gates.** On a net with match transitions the phase does not run for a quiescence property,
    nor for a reachability-safety property with no budget place declared. With a budget place, a
    reachability-safety property and an encoding that stays flat (modelled injection,
-   [VER-006] AC7) it runs, and its `Violated` carries the ν guard's note.
+   [VER-006] AC7) it runs, and its `Violated` is decided as a name-blind `Violated` of
+   [NU-050] (NU-050 AC6).
 6. **Name alignment.** Called directly with a name-alignment property, the phase sends no query
    and ends inconclusive with the reason of [NU-055].
 7. **Each fall-through.** With a stub solver ([VER-013]), an `unsat` reply, an `unknown` reply, a

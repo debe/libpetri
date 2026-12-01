@@ -88,10 +88,10 @@ public sealed interface SmtProperty {
      *
      * <p>Encodes identically to {@link PlaceBound} (a linear-integer count
      * bound), but names the &nu;-net intent: the live correlation pool is
-     * bounded, keeping the well-structured transition system finite. The
-     * matched-transition over-approximation is sound for this safety bound —
-     * a {@code Proven} verdict holds for the real net, which fires strictly
-     * fewer joins than the over-approximation.
+     * bounded, keeping the well-structured transition system finite. On a net
+     * without a key drain ([NU-050]) the matched-transition over-approximation is
+     * sound for this safety bound: a {@code Proven} verdict holds for the real net,
+     * which fires strictly fewer joins than the over-approximation.
      */
     record BranchPlaceBound(Place<?> place, int bound) implements SmtProperty {}
 

@@ -228,17 +228,33 @@ pub(crate) fn stopped_by() -> Option<Stop> {
     })
 }
 
-fn reason_of(scope: &Scope) -> Option<String> {
-    scope.stopped_in.as_ref().map(|(stop, phase)| match stop {
+/// The reason of `stop`, charged to `phase`.
+fn reason_in(scope: &Scope, stop: Stop, phase: &str) -> String {
+    match stop {
         Stop::Budget => reason_for(scope.budget_ms.unwrap_or(0), phase),
         Stop::Cancelled => cancelled_reason(phase),
-    })
+    }
+}
+
+fn reason_of(scope: &Scope) -> Option<String> {
+    scope.stopped_in.as_ref().map(|(stop, phase)| reason_in(scope, *stop, phase))
 }
 
 /// The stop reason, once the budget ran out in some step or the verification
 /// was cancelled.
 pub(crate) fn stopped_reason() -> Option<String> {
     SCOPE.with(|s| s.borrow().as_ref().and_then(reason_of))
+}
+
+/// Whether `reason` already reports the stop, charged to any step: it holds
+/// `total verification budget of <N> ms exhausted during ` or `verification
+/// cancelled during `. False before a stop.
+pub(crate) fn reports_stop(reason: &str) -> bool {
+    SCOPE.with(|s| {
+        s.borrow().as_ref().is_some_and(|scope| {
+            scope.stopped_in.as_ref().is_some_and(|(stop, _)| reason.contains(reason_in(scope, *stop, "").as_str()))
+        })
+    })
 }
 
 /// `total verification budget of <N> ms exhausted during <phase>` — the
@@ -312,6 +328,21 @@ mod tests {
             stopped_reason().as_deref(),
             Some("verification cancelled during net preparation")
         );
+    }
+
+    #[test]
+    fn a_stop_is_recognised_in_a_reason_charged_to_any_step() {
+        assert!(!reports_stop("total verification budget of 0 ms exhausted during Route B"));
+        let _g = enter(Some(0), None);
+        assert!(step("fixpoint"));
+        // The recorded step stays the one running when the stop was noticed.
+        assert_eq!(
+            stopped_reason().as_deref(),
+            Some("total verification budget of 0 ms exhausted during net preparation")
+        );
+        assert!(reports_stop("J did not decide: total verification budget of 0 ms exhausted during Route B"));
+        assert!(!reports_stop("total verification budget of 0 ms exhausted; z3 not started"));
+        assert!(!reports_stop("verification cancelled during Route B"));
     }
 
     #[test]

@@ -209,7 +209,7 @@ theorem ReachA.rec' {net : FlatNet} {a0 : AMarking}
 row that deposits `k ≥ 2` tokens in one place is outside it; `Novel/ForwardDeposit.lean` is
 Proposition 1 for such rows (`rows_reachability_simulated`, `forward_reachability_simulated`),
 with the integer post `fireAD`. -/
-@[evidence cites "VER-004" "abstraction soundness alpha(R(N)) subset R(N-hat) on the untimed flat fragment, under the GuardFreeConsumeAll (vacuous since the IO-006 guard removal) and UnitOutput side conditions; the CHC encoder is modelled, not extracted"]
+@[evidence cites "VER-004" "abstraction soundness alpha(R(N)) subset R(N-hat) on the untimed flat fragment, under the GuardFreeConsumeAll and UnitOutput side conditions; the CHC encoder is modelled, not extracted. GuardFreeConsumeAll holds of every flat row, which carries no guard since the IO-006 guard removal, but not of every net: a key drain of a ν-net (an atLeast or all input on a match key) is a consume-all arc guarded by the chosen name, and there the flat net does not over-approximate the net, so the verifier refuses a name-blind Proven (NU-050, NU_050_fallback line 1, nu050_keyDrain_not_overapprox)"]
 theorem proposition_one
     {net : FlatNet} {m0 m : CMarking}
     (hWF : WellFormed net) (h : ReachC net m0 m) :
@@ -248,7 +248,7 @@ def mGuarded : CMarking := fun p => if p == 0 then [1, 2] else []
 
 theorem guarded_all_is_enabled : enabledC mGuarded tGuardedAll = true := by decide
 
-/-- **Finding 1 — now discharged by deleting guards from the implementations.**
+/-- **Finding 1: a guarded consume-all arc. Discharged for flat rows by deleting guards, back on ν-nets as the key drain.**
 
 The executor consumed only the guard-matching token, so place 0 still held one
 token after the firing. The encoder emits `m'_0 = post[0] = 0` for every
@@ -258,12 +258,17 @@ therefore *smaller* than the
 concrete one — an under-approximation, which is precisely how a
 `PlaceBound(p₀, 0)` query gets a false `Proven`.
 
-This theorem is retained as the evidence that motivated removing input guards
-(`IO-006`, tombstoned 2026-02, finally carried through in Rust and TypeScript).
-No net that can be built today reaches this state, so `GuardFreeConsumeAll` is
-now vacuous — but the obligation it names is real, and would return the moment a
-per-token predicate is reintroduced without teaching the flattener about it. -/
-@[evidence cites "VER-004" "necessity of the guard-free side condition: concrete counterexample where a guarded consume-all arc made the untimed abstraction unsound (historical evidence; discharged by the IO-006 guard removal)"]
+This theorem motivated removing input guards (`IO-006`, tombstoned 2026-02,
+carried through in Rust and TypeScript). The removal discharges `GuardFreeConsumeAll`
+for every flat row, not for every net: the per-token predicate has returned as the
+ν match key. A matched transition with an `atLeast` or `all` input on one of its key
+places, a **key drain** ([NU-050]), takes every token of the chosen name at run time,
+which is this guarded consume-all with the chosen name as the guard, while the
+flattener empties the place. `nu050_keyDrain_not_overapprox` (`NU_050_fallback.lean`)
+is this counterexample on a buildable ν-net. The flattener is not taught about it;
+instead the verifier refuses every name-blind `Proven` of a net with a key drain
+(`NU_050_fallback`, line 1). -/
+@[evidence cites "VER-004" "necessity of the guard-free side condition: concrete counterexample where a guarded consume-all arc makes the untimed abstraction unsound. The IO-006 guard removal discharges it for every flat row; a key drain of a ν-net (an atLeast or all input on a match key, guarded by the chosen name) is this counterexample on a buildable net (nu050_keyDrain_not_overapprox), and the verifier refuses a name-blind Proven there (NU-050, NU_050_fallback line 1)"]
 theorem guard_hypothesis_is_necessary :
     alphaFireC mGuarded tGuardedAll (fun _ => 0) 0 = 1
     ∧ fireA (alpha mGuarded) tGuardedAll [] 0 = 0 := by

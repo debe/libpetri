@@ -21,9 +21,11 @@ before the fix and shown gone on the shipped one. `4d7a9d9` (off-key join) is in
   the net takes Route B) every reachable class has `P = 0`, so `placeBound(P, 0)` is `Proven`,
   while one injection into `E` lets the executor reach `P = 1` (over the net's own rows,
   `nuRows`). The pre-fix dispatcher returned that `Proven`; `routeBFinal` downgrades every
-  `Proven` under `Ignore`. `routeBFinal` models one `if` of `smt_verifier.rs::verify_net` (the
-  Route B arm's [VER-006] downgrade), nothing else of it; `verify_net` as a whole is deliberately
-  not pinned (`fidelity.toml`), and this module does not ask for it to be.
+  `Proven` under `Ignore`. `routeBFinal` models one `if` of `smt_verifier.rs::route_b_section`
+  (the [VER-006] downgrade of a Route B `Proven`, for both call sites of Route B in `verify_net`)
+  and the same test in `smt_verifier.rs::name_blind_violated` (a Route B `Proven` under `Ignore`
+  does not decide a name-blind `Violated`, [NU-050]), nothing else of either. Both are pinned
+  (`fidelity.toml`).
 * **`89aaeec` — Route B read a frozen environment count** (`env_count_frozen`,
   `env_count_witness`). Under `AlwaysAvailable` the graph never consumes an environment place and
   injects nothing, so its count stays at the initial value (`env_count_frozen`, for any net none
@@ -179,8 +181,9 @@ end WF
 
 /-! ## `662ec39`: [VER-006] binds Route B -/
 
-/-- The dispatcher's Route B arm. Before `662ec39` (`fixed = false`) it returned Route B's verdict
-as is; since, a `Proven` under `Ignore` with environment places is downgraded to `Unknown`. -/
+/-- The dispatcher's Route B arm (`route_b_section`, and the `decides` test of
+`name_blind_violated`). Before `662ec39` (`fixed = false`) it returned Route B's verdict as is;
+since, a `Proven` under `Ignore` with environment places is downgraded to `Unknown`. -/
 def routeBFinal (fixed ignores : Bool) (v : Decide.Verdict) : Decide.Verdict :=
   if fixed && ignores && v == .proven then .unknown else v
 

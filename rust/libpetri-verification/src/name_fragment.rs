@@ -259,7 +259,7 @@ pub fn undeclared_mints_pointer(undeclared: &[String]) -> String {
 /// Both modes reject a net where any coloured place carries a reset, read, or
 /// inhibitor arc: those arcs would be silently misclassified `Ordinary` and the
 /// name layer would drift from the base marking (a soundness guard; rejection
-/// just falls back to the sound over-approximation).
+/// falls back to the name-blind pipeline under the rules of [NU-050]).
 ///
 /// A transition that writes a coloured place without consuming one is read as a
 /// **mint** only when it is named in `mints`, the declared mint transitions
@@ -400,9 +400,10 @@ pub(crate) fn classify(
             for key in ms.keys() {
                 let place = key.place_name();
                 // One/Exactly consume a fixed count of the matched name, which the
-                // SCG step removes faithfully. All/AtLeast consume ALL matching
-                // tokens at runtime — the fixed-count step would under-consume — so
-                // drop those to the sound over-approximation.
+                // SCG step removes faithfully. All/AtLeast consume every token of the
+                // matched name at run time, which the fixed-count step would not. The
+                // name-blind pipeline does not decide such a key drain either: it
+                // empties the place, every name included ([`key_drains`], [NU-050]).
                 let required = match t.input_specs().iter().find(|s| s.place_name() == place) {
                     Some(In::One { .. }) => 1,
                     Some(In::Exactly { count, .. }) => *count,
@@ -425,7 +426,7 @@ pub(crate) fn classify(
                 // In::Exactly{count:1}). More than one coloured input, or any
                 // higher / All / AtLeast count, would over-count the name layer
                 // relative to the base marking (which adds exactly one token per
-                // output place) — reject to the sound over-approximation.
+                // output place); reject to the name-blind pipeline ([NU-050]).
                 FragmentMode::Extended => {
                     if coloured_inputs.len() != 1 {
                         return None;
@@ -474,6 +475,59 @@ pub(crate) fn classify(
         mints: mint_names,
         relays: relay_names,
     })
+}
+
+/// An input of a matched transition that drains one of its own match keys: `atLeast(n)`
+/// or `all` on a key place ([NU-050]). The executor takes only the matched name's tokens
+/// there, while the name-blind pipeline empties the place, so the flat net does not
+/// over-approximate a net with one. Neither ν route takes such a net.
+#[cfg_attr(not(feature = "z3"), allow(dead_code))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct KeyDrain<'n> {
+    pub transition: &'n str,
+    pub place: &'n str,
+    /// `all` when true, else `at_least`.
+    pub all: bool,
+}
+
+/// Every [`KeyDrain`] of `net`, in transition then input order.
+#[cfg_attr(not(feature = "z3"), allow(dead_code))]
+pub(crate) fn key_drains(net: &PetriNet) -> Vec<KeyDrain<'_>> {
+    let mut out = Vec::new();
+    for t in net.transitions() {
+        let Some(ms) = t.match_spec() else { continue };
+        for spec in t.input_specs() {
+            let all = match spec {
+                In::All { .. } => true,
+                In::AtLeast { .. } => false,
+                In::One { .. } | In::Exactly { .. } => continue,
+            };
+            let place = spec.place_name();
+            if ms.keys().iter().any(|k| k.place_name() == place) {
+                out.push(KeyDrain { transition: t.name(), place, all });
+            }
+        }
+    }
+    out
+}
+
+/// Why a name-blind `Proven` of a net with the key `drains` is refused ([NU-050]): names
+/// the transition and the key place of each. `drains` is not empty.
+#[cfg_attr(not(feature = "z3"), allow(dead_code))]
+pub(crate) fn key_drain_reason(drains: &[KeyDrain<'_>]) -> String {
+    let mut out = String::new();
+    for (i, d) in drains.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        let kind = if d.all { "all" } else { "at_least" };
+        out.push_str(&format!("ν-join '{}' drains match key '{}' ({kind})", d.transition, d.place));
+    }
+    out.push_str(
+        ": at run time it consumes one name's tokens, the name-blind encoding consumes every \
+         token, so the encoding does not over-approximate the net (NU-050)",
+    );
+    out
 }
 
 /// Every transition of `net`, as the declared mints of a test that exercises
@@ -525,9 +579,10 @@ mod tests {
         PetriNet::builder("join_net").transition(join).build()
     }
 
-    /// java-1: an AtLeast correlated input consumes ALL matching tokens at
-    /// runtime, which the fixed-count SCG step cannot model faithfully — classify
-    /// must reject it so the verifier falls back to the sound over-approximation.
+    /// java-1: an AtLeast correlated input consumes every token of the matched name
+    /// at run time, which the fixed-count SCG step cannot model faithfully, so
+    /// classify rejects it. The name-blind pipeline does not decide it either: it is
+    /// a key drain ([`key_drains`], [NU-050]).
     #[test]
     fn at_least_correlated_input_is_rejected() {
         assert!(classify(&join_net(true), FragmentMode::Base, &no_carriers(), &crate::name_fragment::all_mints(&join_net(true)), false).is_none());
@@ -537,6 +592,40 @@ mod tests {
     #[test]
     fn one_correlated_inputs_are_accepted() {
         assert!(classify(&join_net(false), FragmentMode::Base, &no_carriers(), &crate::name_fragment::all_mints(&join_net(false)), false).is_some());
+    }
+
+    /// [NU-050]: a key drain is an `at_least` or `all` input of a matched transition on
+    /// one of its own match keys; `one`, `exactly` and an off-key drain are not.
+    #[test]
+    fn key_drains_name_at_least_and_all_on_a_match_key() {
+        use libpetri_core::input::all;
+        assert!(key_drains(&join_net(false)).is_empty());
+        let net = join_net(true);
+        assert_eq!(key_drains(&net), [KeyDrain { transition: "join", place: "branchA", all: false }]);
+        assert_eq!(
+            key_drain_reason(&key_drains(&net)),
+            "ν-join 'join' drains match key 'branchA' (at_least): at run time it consumes one name's \
+             tokens, the name-blind encoding consumes every token, so the encoding does not \
+             over-approximate the net (NU-050)"
+        );
+        let a = Place::<String>::new("A");
+        let b = Place::<String>::new("B");
+        let side = Place::<()>::new("side");
+        let join = Transition::builder("J")
+            .input(all(&a))
+            .input(exactly(2, &b))
+            .input(at_least(1, &side))
+            .match_spec(
+                MatchSpec::builder()
+                    .key(&a, |s: &String| NameId::new(s.clone()))
+                    .key(&b, |s: &String| NameId::new(s.clone()))
+                    .build(),
+            )
+            .action(fork())
+            .build();
+        let unmatched = Transition::builder("U").input(at_least(1, &a)).action(fork()).build();
+        let net = PetriNet::builder("drains").transitions([join, unmatched]).build();
+        assert_eq!(key_drains(&net), [KeyDrain { transition: "J", place: "A", all: true }]);
     }
 
     // === EXTENDED coloured-consumer fragment ([NU-051]) ===

@@ -53,7 +53,7 @@ caps, which `bounded_premise_violation` checks before any route ([VER-006] AC3,
 Not modelled: the SMT-LIB text (P4), the reply's text (a model is the selector values it defines,
 `Witness.Answer.sat`; a reply with an `(error …)` line is the answer `failure`), the transport and
 its budget clamp (an outcome `inconclusive` stands for each), the budget arithmetic
-`max(1, floor(timeoutMs / 8))` (`elapsed` is any number), the report text, and the ν guard and the
+`max(1, floor(timeoutMs / 8))` (`elapsed` is any number), the report text, and the name-blind `Violated` rule of [NU-050] and the
 counterexample-timing step that the result passes through afterwards ([VER-023]). Nor the stop
 `trim_run` polls before every candidate ([VER-013]: total budget and cancellation, both abstract
 here): a stop ends the phase without a run (`WitnessOutcome::Stopped`), which `witness_decision`

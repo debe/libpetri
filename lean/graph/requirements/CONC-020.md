@@ -16,7 +16,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12738["Libpetri.Spec.cites_conc020_parts"]
+    n12761["Libpetri.Spec.cites_conc020_parts"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -40,8 +40,8 @@ flowchart TD
   c162["📁 Libpetri/Spec/Req/CONC_023.lean (6 declarations, collapsed)"]
   c163["📁 Libpetri/Spec/Req/CONC_024.lean (13 declarations, collapsed)"]
   c235["📁 Libpetri/Spec/Req/EXEC_002.lean (31 declarations, collapsed)"]
-  c327["📁 Libpetri/Spec/Req/PERF_042.lean (31 declarations, collapsed)"]
-  c328["📁 Libpetri/Spec/Req/TIME_001.lean (9 declarations, collapsed)"]
+  c328["📁 Libpetri/Spec/Req/PERF_042.lean (31 declarations, collapsed)"]
+  c329["📁 Libpetri/Spec/Req/TIME_001.lean (9 declarations, collapsed)"]
   c1 --> c105
   c2 --> c1
   c2 --> c3
@@ -62,20 +62,20 @@ flowchart TD
   c160 --> c145
   c161 --> c145
   c162 --> c235
-  c163 --> c328
+  c163 --> c329
   c235 --> c66
   c235 --> c103
-  c328 --> c66
-  n12738 --> c160
-  n12738 --> c161
-  n12738 --> c162
-  n12738 --> c163
-  n12738 --> c327
+  c329 --> c66
+  n12761 --> c160
+  n12761 --> c161
+  n12761 --> c162
+  n12761 --> c163
+  n12761 --> c328
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12738 root
-  class c0,c1,c2,c3,c4,c66,c91,c99,c100,c101,c103,c105,c106,c108,c109,c133,c145,c160,c161,c162,c163,c235,c327,c328 collapsed
+  class n12761 root
+  class c0,c1,c2,c3,c4,c66,c91,c99,c100,c101,c103,c105,c106,c108,c109,c133,c145,c160,c161,c162,c163,c235,c328,c329 collapsed
 ```
 
 ### `Libpetri.Spec.cites_precompiled_refines`
@@ -85,7 +85,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12748["Libpetri.Spec.cites_precompiled_refines"]
+    n12771["Libpetri.Spec.cites_precompiled_refines"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -109,11 +109,11 @@ flowchart TD
   c105 --> c0
   c105 --> c108
   c106 --> c105
-  n12748 --> c99
+  n12771 --> c99
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12748 root
+  class n12771 root
   class c0,c1,c2,c3,c4,c99,c100,c101,c105,c106,c108 collapsed
 ```
 

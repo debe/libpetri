@@ -20,51 +20,51 @@ flowchart TD
     n4206["Libpetri.Reference.qEmittedTo"]
   end
   subgraph g1["Libpetri/Spec/Glossary.lean"]
-    n6080["Libpetri.Spec.CountMarking"]
-    n8756["Libpetri.Spec.Marked"]
+    n6084["Libpetri.Spec.CountMarking"]
+    n8766["Libpetri.Spec.Marked"]
   end
   subgraph g2["Libpetri/Spec/GlossaryQueue.lean"]
-    n7139["Libpetri.Spec.EmittedTo"]
-    n8757["Libpetri.Spec.MarkingOps"]
-    n8758["Libpetri.Spec.MarkingOps.add"]
-    n8759["Libpetri.Spec.MarkingOps.count"]
-    n8760["Libpetri.Spec.MarkingOps.empty"]
-    n8762["Libpetri.Spec.MarkingOps.ok"]
-    n8764["Libpetri.Spec.MarkingOps.removeFirst"]
-    n8765["Libpetri.Spec.MarkingOps.view"]
-    n8766["Libpetri.Spec.MarkingOps.σ"]
-    n9985["Libpetri.Spec.QueueMarking"]
+    n7143["Libpetri.Spec.EmittedTo"]
+    n8767["Libpetri.Spec.MarkingOps"]
+    n8768["Libpetri.Spec.MarkingOps.add"]
+    n8769["Libpetri.Spec.MarkingOps.count"]
+    n8770["Libpetri.Spec.MarkingOps.empty"]
+    n8772["Libpetri.Spec.MarkingOps.ok"]
+    n8774["Libpetri.Spec.MarkingOps.removeFirst"]
+    n8775["Libpetri.Spec.MarkingOps.view"]
+    n8776["Libpetri.Spec.MarkingOps.σ"]
+    n10008["Libpetri.Spec.QueueMarking"]
   end
   subgraph g3["Libpetri/Spec/Req/CORE_070.lean"]
-    n5783["Libpetri.Spec.CORE_070"]
-    n5784["Libpetri.Spec.CORE_070_adds"]
-    n5785["Libpetri.Spec.CORE_070_derivation"]
+    n5787["Libpetri.Spec.CORE_070"]
+    n5788["Libpetri.Spec.CORE_070_adds"]
+    n5789["Libpetri.Spec.CORE_070_derivation"]
   end
-  n5783 --> n8756
-  n5783 --> n8758
-  n5783 --> n8759
-  n5783 --> n8760
-  n5783 --> n8762
-  n5783 --> n8764
-  n5783 --> n8765
-  n5784 --> n5783
-  n5784 --> n7139
-  n5785 --> n5784
-  n7139 --> n4206
-  n8756 --> n6080
-  n8758 --> n8766
-  n8759 --> n8766
-  n8760 --> n8766
-  n8762 --> n8766
-  n8764 --> n8766
-  n8765 --> n8766
-  n8765 --> n9985
-  n8766 --> n8757
-  n9985 --> n3335
+  n5787 --> n8766
+  n5787 --> n8768
+  n5787 --> n8769
+  n5787 --> n8770
+  n5787 --> n8772
+  n5787 --> n8774
+  n5787 --> n8775
+  n5788 --> n5787
+  n5788 --> n7143
+  n5789 --> n5788
+  n7143 --> n4206
+  n8766 --> n6084
+  n8768 --> n8776
+  n8769 --> n8776
+  n8770 --> n8776
+  n8772 --> n8776
+  n8774 --> n8776
+  n8775 --> n8776
+  n8775 --> n10008
+  n8776 --> n8767
+  n10008 --> n3335
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5785 root
+  class n5789 root
 ```
 
 ### `Libpetri.Spec.CORE_070_ringStore`
@@ -74,13 +74,13 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_070.lean"]
-    n5783["Libpetri.Spec.CORE_070"]
-    n5811["Libpetri.Spec.CORE_070_ringStore"]
-    n14314["Libpetri.Spec.core070_le_max"]
-    n14319["Libpetri.Spec.core070_onePerPlace"]
-    n14320["Libpetri.Spec.core070_onePerPlace_wf"]
-    n14323["Libpetri.Spec.core070_proj_of_cnt_zero"]
-    n14325["Libpetri.Spec.core070_ringMarking"]
+    n5787["Libpetri.Spec.CORE_070"]
+    n5815["Libpetri.Spec.CORE_070_ringStore"]
+    n14337["Libpetri.Spec.core070_le_max"]
+    n14342["Libpetri.Spec.core070_onePerPlace"]
+    n14343["Libpetri.Spec.core070_onePerPlace_wf"]
+    n14346["Libpetri.Spec.core070_proj_of_cnt_zero"]
+    n14348["Libpetri.Spec.core070_ringMarking"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
   c91["📁 Libpetri/Reference/Queue.lean (1 declarations, collapsed)"]
@@ -94,22 +94,22 @@ flowchart TD
   c106 --> c105
   c145 --> c91
   c145 --> c106
-  n5783 --> c133
-  n5783 --> c145
-  n5811 --> n5783
-  n5811 --> n14314
-  n5811 --> n14320
-  n5811 --> n14323
-  n5811 --> n14325
-  n14314 --> c0
-  n14319 --> c105
-  n14320 --> n14319
-  n14323 --> c105
-  n14325 --> c145
+  n5787 --> c133
+  n5787 --> c145
+  n5815 --> n5787
+  n5815 --> n14337
+  n5815 --> n14343
+  n5815 --> n14346
+  n5815 --> n14348
+  n14337 --> c0
+  n14342 --> c105
+  n14343 --> n14342
+  n14346 --> c105
+  n14348 --> c145
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5811 root
+  class n5815 root
   class c0,c91,c105,c106,c108,c133,c145 collapsed
 ```
 

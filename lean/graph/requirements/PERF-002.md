@@ -30,28 +30,28 @@ flowchart TD
     n3455["Libpetri.Reference.Trans.core"]
   end
   subgraph g3["Libpetri/Spec/Glossary.lean"]
-    n6080["Libpetri.Spec.CountMarking"]
-    n8052["Libpetri.Spec.InhibitorArc"]
-    n8756["Libpetri.Spec.Marked"]
-    n10031["Libpetri.Spec.ReadArc"]
-    n17292["Libpetri.Spec.inPlaces"]
-    n17445["Libpetri.Spec.instDecidableMarked"]
-    n20732["Libpetri.Spec.requiredCount"]
+    n6084["Libpetri.Spec.CountMarking"]
+    n8061["Libpetri.Spec.InhibitorArc"]
+    n8766["Libpetri.Spec.Marked"]
+    n10054["Libpetri.Spec.ReadArc"]
+    n17344["Libpetri.Spec.inPlaces"]
+    n17503["Libpetri.Spec.instDecidableMarked"]
+    n20815["Libpetri.Spec.requiredCount"]
   end
   subgraph g4["Libpetri/Spec/GlossaryEnable.lean"]
-    n7146["Libpetri.Spec.EnableCheck"]
-    n7149["Libpetri.Spec.EnableCheck.mk"]
-    n7150["Libpetri.Spec.EnableCheck.presence"]
-    n8053["Libpetri.Spec.InhibitorMask"]
-    n8767["Libpetri.Spec.MaskCheck"]
-    n9431["Libpetri.Spec.NeedsMask"]
-    n20154["Libpetri.Spec.presenceOf"]
+    n7150["Libpetri.Spec.EnableCheck"]
+    n7153["Libpetri.Spec.EnableCheck.mk"]
+    n7154["Libpetri.Spec.EnableCheck.presence"]
+    n8062["Libpetri.Spec.InhibitorMask"]
+    n8777["Libpetri.Spec.MaskCheck"]
+    n9456["Libpetri.Spec.NeedsMask"]
+    n20235["Libpetri.Spec.presenceOf"]
   end
   subgraph g5["Libpetri/Spec/Req/CONC_004.lean"]
-    n5081["Libpetri.Spec.CONC_004"]
-    n5090["Libpetri.Spec.CONC_004_reference"]
-    n20350["Libpetri.Spec.refEnableCheck"]
-    n20354["Libpetri.Spec.refEnableCheck_presence"]
+    n5085["Libpetri.Spec.CONC_004"]
+    n5094["Libpetri.Spec.CONC_004_reference"]
+    n20431["Libpetri.Spec.refEnableCheck"]
+    n20435["Libpetri.Spec.refEnableCheck_presence"]
   end
   n9 --> n8
   n10 --> n8
@@ -70,45 +70,45 @@ flowchart TD
   n1960 --> n1955
   n3455 --> n1955
   n3455 --> n3454
-  n5081 --> n7150
-  n5081 --> n8767
-  n5090 --> n5081
-  n5090 --> n20354
-  n7149 --> n3454
-  n7149 --> n6080
-  n7149 --> n7146
-  n7150 --> n3454
-  n7150 --> n7146
-  n8052 --> n1956
-  n8052 --> n3455
-  n8053 --> n8052
-  n8756 --> n6080
-  n8767 --> n8053
-  n8767 --> n9431
-  n9431 --> n10031
-  n9431 --> n17292
-  n10031 --> n1960
-  n10031 --> n3455
-  n17292 --> n1939
-  n17292 --> n1957
-  n17292 --> n3455
-  n17445 --> n8756
-  n20154 --> n17445
-  n20350 --> n1937
-  n20350 --> n1956
-  n20350 --> n1960
-  n20350 --> n7149
-  n20350 --> n17292
-  n20350 --> n20154
-  n20350 --> n20732
-  n20354 --> n7150
-  n20354 --> n8767
-  n20354 --> n20350
-  n20732 --> n14
+  n5085 --> n7154
+  n5085 --> n8777
+  n5094 --> n5085
+  n5094 --> n20435
+  n7153 --> n3454
+  n7153 --> n6084
+  n7153 --> n7150
+  n7154 --> n3454
+  n7154 --> n7150
+  n8061 --> n1956
+  n8061 --> n3455
+  n8062 --> n8061
+  n8766 --> n6084
+  n8777 --> n8062
+  n8777 --> n9456
+  n9456 --> n10054
+  n9456 --> n17344
+  n10054 --> n1960
+  n10054 --> n3455
+  n17344 --> n1939
+  n17344 --> n1957
+  n17344 --> n3455
+  n17503 --> n8766
+  n20235 --> n17503
+  n20431 --> n1937
+  n20431 --> n1956
+  n20431 --> n1960
+  n20431 --> n7153
+  n20431 --> n17344
+  n20431 --> n20235
+  n20431 --> n20815
+  n20435 --> n7154
+  n20435 --> n8777
+  n20435 --> n20431
+  n20815 --> n14
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5090 root
+  class n5094 root
 ```
 
 Axioms used:

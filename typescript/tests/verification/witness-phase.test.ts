@@ -806,7 +806,7 @@ describeZ3('SmtVerifier bounded witness phase (VER-025) — end to end', () => {
     expect(result.counterexampleTransitions).toEqual(['t']);
   }, 60_000);
 
-  it('on a budgeted ν-net the run is name-blind: violated with the may-be-spurious note', async () => {
+  it('on a budgeted ν-net the run is name-blind: Route B decides it (NU-050)', async () => {
     // Environment injection keeps the net off the name-coloured encoding (VER-006).
     const built = verificationNets['nuScatterGather']!();
     const P = (name: string) => built.places.get(name)!;
@@ -821,8 +821,17 @@ describeZ3('SmtVerifier bounded witness phase (VER-025) — end to end', () => {
       .verify();
     expect(result.verdict.type, result.report).toBe('violated');
     expect(result.report).toContain(status('a run of 3 steps reaches a violation (replayed; depth 8)'));
-    expect(result.counterexampleTransitions).toEqual(['inject(source)', 'fork', 'join']);
-    expect(result.report).toContain("a 'violated' counterexample may be spurious pending the exact ν-analysis (NU-050)");
+    // The run fires `join`, which may join two names, so Route B decides it: here it confirms,
+    // with its own counterexample.
+    expect(result.report).toContain(
+      '  Name-blind firing sequence: inject(source) -> fork -> join\n' +
+      'ν-net: the exact Route B confirms the name-blind counterexample; its own counterexample ' +
+      'replaces it (NU-050).\n' +
+      '=== ν-net Route B: name-aware state-class graph (NU-050) ===\n',
+    );
+    expect(result.route).toBe('nu-scg');
+    expect(result.counterexampleTransitions).toEqual(['fork', 'join']);
+    expect(result.report).not.toContain('may be spurious pending');
     expect(result.report).not.toContain('name-colouring over k colour slots');
   }, 60_000);
 

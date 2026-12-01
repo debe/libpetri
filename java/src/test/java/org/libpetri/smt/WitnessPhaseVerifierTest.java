@@ -34,8 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The ν-net: {@code accept: E → source}, {@code fork: source + budget → branchA + branchB}
  * (the mint), {@code join: branchA + branchB → merged} matched by name,
  * {@code finish: 2 merged → done}. {@code E} is an environment place under {@code bounded(2)},
- * so the name-coloured encoding declines and the name-blind flat encoding decides: the case no
- * earlier phase searches for a counterexample.
+ * so the name-coloured encoding declines and the name-blind flat encoding runs: the case no
+ * earlier phase searches for a counterexample. A name-blind {@code Violated} on a ν-net goes to
+ * Route B ([NU-050]), which decides this net, so the verdict and its run are Route B's and the
+ * phase's run is named in the report.
  */
 @EnabledIf("z3Available")
 class WitnessPhaseVerifierTest {
@@ -47,7 +49,10 @@ class WitnessPhaseVerifierTest {
     private static final String HEADER = "  Bounded witness phase (VER-025):\n";
     private static final String NO_RUN =
         "    Status: no run of at most 8 steps reaches a violation (not a proof)\n";
-    private static final String NU_NOTE = "a 'Violated' counterexample may be spurious";
+    /** [NU-050]: Route B decides the name-blind run, which it has not tried on this budgeted net. */
+    private static final String CONFIRMED =
+        "ν-net: the exact Route B confirms the name-blind counterexample; its own counterexample "
+        + "replaces it (NU-050).\n=== ν-net Route B: name-aware state-class graph (NU-050) ===\n";
 
     private static final Place<Object> E = Place.of("E", Object.class);
     private static final Place<Object> SOURCE = Place.of("source", Object.class);
@@ -108,13 +113,11 @@ class WitnessPhaseVerifierTest {
         assertTrue(r.isViolated(), r.report());
         assertTrue(r.report().contains(
             HEADER + "    Status: a run of 8 steps reaches a violation (replayed; depth 8)\n"), r.report());
-        assertEquals(Boolean.TRUE, r.counterexampleConfirmed(), r.report());
-        assertEquals(SmtVerificationResult.Route.SMT, r.route(), r.report());
-        assertEquals(8, r.counterexampleTransitions().size(), r.report());
-        assertEquals(2, r.counterexampleTransitions().stream().filter("inject(E)"::equals).count(), r.report());
-        assertEquals(9, r.counterexampleTrace().size(), r.report());
-        // The run is one of the name-blind abstraction: it carries the ν guard's note.
-        assertTrue(r.report().contains(NU_NOTE), r.report());
+        // The run fires the join on tokens of any names, so Route B decides it ([NU-050]).
+        assertTrue(r.report().contains("\n  Name-blind firing sequence: inject(E) -> inject(E) -> "), r.report());
+        assertTrue(r.report().contains(CONFIRMED), r.report());
+        assertEquals(SmtVerificationResult.Route.NU_SCG, r.route(), r.report());
+        assertTrue(r.counterexampleTransitions().contains("join"), r.report());
         // No fixpoint query was needed.
         assertFalse(r.report().contains("Status: SAT (counterexample found)"), r.report());
     }
@@ -132,7 +135,7 @@ class WitnessPhaseVerifierTest {
         // Trimmed: the solver pads to twelve steps, the run needs nine.
         assertTrue(raised.report().contains(
             HEADER + "    Status: a run of 9 steps reaches a violation (replayed; depth 12)\n"), raised.report());
-        assertEquals(9, raised.counterexampleTransitions().size(), raised.report());
+        assertTrue(raised.report().contains(CONFIRMED), raised.report());
         assertEquals("finish", raised.counterexampleTransitions().getLast(), raised.report());
     }
 
@@ -159,9 +162,12 @@ class WitnessPhaseVerifierTest {
         assertTrue(r.isViolated(), r.report());
         assertTrue(r.report().contains(
             HEADER + "    Status: a run of 0 steps reaches a violation (replayed; depth 8)\n"), r.report());
+        assertFalse(r.report().contains("Name-blind firing sequence"), r.report());
+        assertTrue(r.report().contains(CONFIRMED), r.report());
+        // Route B's run is the empty one too.
+        assertEquals(SmtVerificationResult.Route.NU_SCG, r.route(), r.report());
         assertEquals(1, r.counterexampleTrace().size(), r.report());
         assertTrue(r.counterexampleTransitions().isEmpty(), r.report());
-        assertEquals(Boolean.TRUE, r.counterexampleConfirmed(), r.report());
     }
 
     /** {@code counterexampleReplay} governs the replay after the fixpoint query, not this one. */
@@ -169,8 +175,9 @@ class WitnessPhaseVerifierTest {
     void theReplayOptOutDoesNotSwitchThePhaseOff() {
         var r = nu(SmtProperty.placeBound(MERGED, 1), 3).counterexampleReplay(false).verify();
         assertTrue(r.isViolated(), r.report());
-        assertTrue(r.report().contains(HEADER), r.report());
-        assertEquals(Boolean.TRUE, r.counterexampleConfirmed(), r.report());
+        assertTrue(r.report().contains(
+            HEADER + "    Status: a run of 8 steps reaches a violation (replayed; depth 8)\n"), r.report());
+        assertTrue(r.report().contains(CONFIRMED), r.report());
     }
 
     /**

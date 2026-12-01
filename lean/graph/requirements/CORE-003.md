@@ -17,16 +17,16 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_003.lean"]
-    n5290["Libpetri.Spec.CORE_003_bare"]
-    n5291["Libpetri.Spec.CORE_003_engine_unchecked"]
-    n6028["Libpetri.Spec.CompatibleMarking"]
-    n10683["Libpetri.Spec.TokenCompatible"]
-    n13467["Libpetri.Spec.core003_M"]
-    n13468["Libpetri.Spec.core003_M_compatible"]
-    n13469["Libpetri.Spec.core003_compatB"]
-    n13470["Libpetri.Spec.core003_compat_iff"]
-    n13473["Libpetri.Spec.core003_has"]
-    n17468["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
+    n5294["Libpetri.Spec.CORE_003_bare"]
+    n5295["Libpetri.Spec.CORE_003_engine_unchecked"]
+    n6032["Libpetri.Spec.CompatibleMarking"]
+    n10706["Libpetri.Spec.TokenCompatible"]
+    n13490["Libpetri.Spec.core003_M"]
+    n13491["Libpetri.Spec.core003_M_compatible"]
+    n13492["Libpetri.Spec.core003_compatB"]
+    n13493["Libpetri.Spec.core003_compat_iff"]
+    n13496["Libpetri.Spec.core003_has"]
+    n17526["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -39,23 +39,23 @@ flowchart TD
   c94 --> c28
   c94 --> c54
   c145 --> c91
-  n5290 --> n6028
-  n5291 --> n5290
-  n5291 --> n13468
-  n6028 --> c145
-  n6028 --> n10683
-  n13467 --> c145
-  n13468 --> n6028
-  n13468 --> n13467
-  n13468 --> n17468
-  n13470 --> n10683
-  n13470 --> n13469
-  n13470 --> n13473
-  n17468 --> n13470
+  n5294 --> n6032
+  n5295 --> n5294
+  n5295 --> n13491
+  n6032 --> c145
+  n6032 --> n10706
+  n13490 --> c145
+  n13491 --> n6032
+  n13491 --> n13490
+  n13491 --> n17526
+  n13493 --> n10706
+  n13493 --> n13492
+  n13493 --> n13496
+  n17526 --> n13493
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5291 root
+  class n5295 root
   class c0,c28,c54,c91,c94,c145 collapsed
 ```
 
@@ -92,29 +92,29 @@ flowchart TD
     n3455["Libpetri.Reference.Trans.core"]
   end
   subgraph g3["Libpetri/Spec/Ears.lean"]
-    n10259["Libpetri.Spec.StepShall"]
+    n10282["Libpetri.Spec.StepShall"]
   end
   subgraph g4["Libpetri/Spec/Glossary.lean"]
-    n10031["Libpetri.Spec.ReadArc"]
-    n10098["Libpetri.Spec.ResetArc"]
-    n17292["Libpetri.Spec.inPlaces"]
+    n10054["Libpetri.Spec.ReadArc"]
+    n10121["Libpetri.Spec.ResetArc"]
+    n17344["Libpetri.Spec.inPlaces"]
   end
   subgraph g5["Libpetri/Spec/GlossaryQueue.lean"]
-    n6112["Libpetri.Spec.Delivered"]
-    n7139["Libpetri.Spec.EmittedTo"]
-    n9974["Libpetri.Spec.QFireRel"]
-    n9985["Libpetri.Spec.QueueMarking"]
+    n6116["Libpetri.Spec.Delivered"]
+    n7143["Libpetri.Spec.EmittedTo"]
+    n9997["Libpetri.Spec.QFireRel"]
+    n10008["Libpetri.Spec.QueueMarking"]
   end
   subgraph g6["Libpetri/Spec/Req/CORE_003.lean"]
-    n5298["Libpetri.Spec.CORE_003_lines123"]
-    n6027["Libpetri.Spec.CompatibleDeposit"]
-    n6028["Libpetri.Spec.CompatibleMarking"]
-    n10683["Libpetri.Spec.TokenCompatible"]
-    n13475["Libpetri.Spec.core003_lines123_of_CORE_010"]
-    n13476["Libpetri.Spec.core003_mem_emittedTo"]
+    n5302["Libpetri.Spec.CORE_003_lines123"]
+    n6031["Libpetri.Spec.CompatibleDeposit"]
+    n6032["Libpetri.Spec.CompatibleMarking"]
+    n10706["Libpetri.Spec.TokenCompatible"]
+    n13498["Libpetri.Spec.core003_lines123_of_CORE_010"]
+    n13499["Libpetri.Spec.core003_mem_emittedTo"]
   end
   subgraph g7["Libpetri/Spec/Req/CORE_010.lean"]
-    n5303["Libpetri.Spec.CORE_010"]
+    n5307["Libpetri.Spec.CORE_010"]
   end
   n1939 --> n1936
   n1957 --> n1936
@@ -129,48 +129,48 @@ flowchart TD
   n3333 --> n3330
   n3455 --> n1955
   n3455 --> n3454
-  n5298 --> n3118
-  n5298 --> n3331
-  n5298 --> n3333
-  n5298 --> n6027
-  n5298 --> n6028
-  n5298 --> n9974
-  n5298 --> n10031
-  n5298 --> n10259
-  n5298 --> n17292
-  n5303 --> n3118
-  n5303 --> n3331
-  n5303 --> n3333
-  n5303 --> n7139
-  n5303 --> n9974
-  n5303 --> n10031
-  n5303 --> n10098
-  n5303 --> n10259
-  n5303 --> n17292
-  n6027 --> n10683
-  n6028 --> n9985
-  n6028 --> n10683
-  n6112 --> n3330
-  n7139 --> n4206
-  n9974 --> n3454
-  n9974 --> n6112
-  n9974 --> n9985
-  n9985 --> n3335
-  n10031 --> n1960
-  n10031 --> n3455
-  n10098 --> n1961
-  n10098 --> n3455
-  n13475 --> n5298
-  n13475 --> n5303
-  n13475 --> n13476
-  n13476 --> n7139
-  n17292 --> n1939
-  n17292 --> n1957
-  n17292 --> n3455
+  n5302 --> n3118
+  n5302 --> n3331
+  n5302 --> n3333
+  n5302 --> n6031
+  n5302 --> n6032
+  n5302 --> n9997
+  n5302 --> n10054
+  n5302 --> n10282
+  n5302 --> n17344
+  n5307 --> n3118
+  n5307 --> n3331
+  n5307 --> n3333
+  n5307 --> n7143
+  n5307 --> n9997
+  n5307 --> n10054
+  n5307 --> n10121
+  n5307 --> n10282
+  n5307 --> n17344
+  n6031 --> n10706
+  n6032 --> n10008
+  n6032 --> n10706
+  n6116 --> n3330
+  n7143 --> n4206
+  n9997 --> n3454
+  n9997 --> n6116
+  n9997 --> n10008
+  n10008 --> n3335
+  n10054 --> n1960
+  n10054 --> n3455
+  n10121 --> n1961
+  n10121 --> n3455
+  n13498 --> n5302
+  n13498 --> n5307
+  n13498 --> n13499
+  n13499 --> n7143
+  n17344 --> n1939
+  n17344 --> n1957
+  n17344 --> n3455
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13475 root
+  class n13498 root
 ```
 
 Axioms used:

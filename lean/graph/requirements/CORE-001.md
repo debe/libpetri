@@ -22,12 +22,12 @@ flowchart TD
     n4443["Libpetri.Reference.refPlacesByNameType_same"]
   end
   subgraph g1["Libpetri/Spec/ConsistencyStructure.lean"]
-    n13455["Libpetri.Spec.core001_place"]
+    n13478["Libpetri.Spec.core001_place"]
   end
   subgraph g2["Libpetri/Spec/Req/CORE_002.lean"]
-    n5274["Libpetri.Spec.CORE_002"]
-    n5275["Libpetri.Spec.CORE_002_byName"]
-    n5276["Libpetri.Spec.CORE_002_byNameType"]
+    n5278["Libpetri.Spec.CORE_002"]
+    n5279["Libpetri.Spec.CORE_002_byName"]
+    n5280["Libpetri.Spec.CORE_002_byNameType"]
   end
   n3306 --> n3305
   n3307 --> n3305
@@ -41,19 +41,19 @@ flowchart TD
   n4441 --> n3310
   n4443 --> n3308
   n4443 --> n4441
-  n5274 --> n3308
-  n5274 --> n3311
-  n5274 --> n3313
-  n5275 --> n4440
-  n5275 --> n5274
-  n5276 --> n4443
-  n5276 --> n5274
-  n13455 --> n5275
-  n13455 --> n5276
+  n5278 --> n3308
+  n5278 --> n3311
+  n5278 --> n3313
+  n5279 --> n4440
+  n5279 --> n5278
+  n5280 --> n4443
+  n5280 --> n5278
+  n13478 --> n5279
+  n13478 --> n5280
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13455 root
+  class n13478 root
 ```
 
 Axioms used:

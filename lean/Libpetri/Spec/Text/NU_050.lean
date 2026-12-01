@@ -24,9 +24,10 @@ The exactness goal MAY be realized by either of two routes:
   ([NU-010], [NU-051]).⟧ It applies to the **mint → matched-join fragment**: coloured
   places (the matched inputs) are produced only by minting forks and consumed only by
   matched joins, each mint is declared ([NU-010]), **a colour-slot bound exists**
-  ([NU-053]), and coloured places carry no inhibitor/read/reset arc. A net outside this
-  fragment, including one with no colour-slot bound, falls back to the sound
-  over-approximation (criterion #1 then holds only where the exact route was taken).
+  ([NU-053]), and coloured places carry no inhibitor, read, reset or consume-all arc. A net outside this
+  fragment, including one with no colour-slot bound, falls back to the name-blind
+  pipeline under the rules of *The name-blind fallback* below (criterion #1 then holds only
+  where the exact route was taken).
 - **Route B — SCG name-partition** (implemented). A **state-class-graph quotient
   partitioned by name relations**: each correlation token carries an abstract,
   interchangeable name-*symbol*, a matched join fires only on a name shared by
@@ -112,6 +113,46 @@ while the projections and the actions keep the contracts above.
 
 ⟦s20|*If* in addition no transition of the net is reapable, *then* a `Proven` of the coloured encoding of a quiescence property *shall* hold of every marking the untimed executor reaches and rests at.⟧
 
+**The name-blind fallback.** Where neither route decides, the verifier answers through the
+*name-blind pipeline* ([VER-001]): every phase of the SMT pipeline that reads the flat net, the
+linear bound of [VER-015], the bounded witness phase of [VER-025] and the fixpoint query without
+the name-coloured encoding among them. It reads a matched transition as its counts. Elsewhere
+this spec calls it the sound over-approximation; it is sound through the two rules below, and it
+over-approximates the ν semantics only on a net without a key drain.
+
+A matched transition takes its off-key inputs first in first out, whatever their names
+([NU-020]), and a fixed count of the chosen name from each key input that is `one` or
+`exactly(n)`, so the flat net can fire it from the same counts and leaves the same counts. An
+input of a matched transition that is `atLeast(n)` or `all` on one of its key places, a **key
+drain**, is different: the executor takes every token of the chosen name from the place and leaves
+the tokens of other names there, while the flat net empties the place. The flat net then loses
+tokens the executor keeps, so a marking the executor reaches can be unreachable in the flat net,
+and a name-blind `Proven` can be false. Neither route takes a net with a key drain: Route B's
+fragment classifier gives a key drain no role ([NU-051]), and Route A's fragment has no
+consume-all arc on a coloured place, which every key place is.
+
+⟦s21|*If* the name-blind pipeline proves a property of a net with a key drain, *then* the verifier *shall* answer `Unknown` instead, with a reason that names the transition and the key place of every key drain of the net.⟧
+
+A name-blind `Violated` can be spurious too: its run may fire a matched transition on tokens of
+two different names, which the executor never does (criterion #1). A run that fires no matched
+transition is a run of the net whatever the names, since every other transition takes its inputs
+first in first out.
+
+On a net with match transitions, the name-blind pipeline decides only a reachability-safety
+property with a declared budget place. For any other property, or without a budget place, Route B
+is tried before the pipeline runs, and every verdict of the pipeline is `Unknown` with the reason
+of its case: the property depends on quiescence, which a join that fires on any names distorts,
+or the fresh names are unbounded ([NU-040]). For a `Proven` of a net with a key drain, the
+key-drain reason above comes first. The two rules below are for the case the pipeline decides.
+
+⟦s22|*When* the name-blind pipeline answers `Violated` for a reachability-safety property of a net with match transitions and a declared budget place, and Route B has not been tried in the verification call, the verifier *shall* try Route B, and *shall* answer Route B's verdict, with Route B's counterexample, when Route B answers `Proven` or `Violated`.⟧
+
+⟦s23|*If* the name-blind pipeline answers `Violated` for a reachability-safety property of a net with match transitions and a declared budget place, and Route B does not answer `Proven` or `Violated` in the verification call, *then* the verifier *shall* answer `Unknown`, with a reason that names the matched transitions the counterexample fires, unless the counterexample fires no matched transition.⟧ A `Violated` without a counterexample counts as one that fires a matched transition. The reason also says why Route B did not decide.
+
+Neither rule applies to a verdict of Route A's coloured encoding or of Route B. Under `Ignore`
+with environment places registered, a `Proven` of Route B is downgraded as [VER-006] says, so
+Route B does not decide there.
+
 **Acceptance Criteria:**
 1. (**NU-050 #1**) A property whose counterexample requires two *different* names
    to be equal is not reported on the exact path, unlike the value-blind
@@ -125,8 +166,22 @@ while the projections and the actions keep the contracts above.
    and late: the join is never enabled, so its deadline does not hold back the watchdog.
 4. A join at `delayed(10)` is count-enabled from 1 ms and first shares a name at 5 ms. Route B
    lets it fire at 15 ms at the earliest.
+5. **A key drain.** `F1: go1, budget → A, B` and `F2: go2, budget → A, ready` are declared mints;
+   `J` takes `atLeast(1)` from `A`, one token from `B` and one from `ready`, keys `A` and `B` by
+   name and marks `done`; `G: A, done → X`. From one token on `go1`, one on `go2` and two on
+   `budget`, under EXTENDED, with no carrier place and atomic firing: `placeBound(X, 0)` is never
+   `Proven`. With `budget` declared a budget place it is `Unknown`, with a reason that names `J`
+   and `A`. The executor marks `X` (`F1`, `F2`, `J` on the name of `F1`, `G` on the token of `F2`
+   that `J` left on `A`), and the flat net never does.
+6. **A refuted counterexample.** `F1: job, budget → A` and `F2: job2, budget → B` are declared
+   mints, and `J: A, B → budget, done` keys `A` and `B` by name. `job` and `job2` are
+   environment places under `AlwaysAvailable` or `Bounded(1)`, `budget` starts with two tokens,
+   EXTENDED, no carrier place. With and without `budget` declared a budget place,
+   `placeBound(done, 0)` is `Proven` by Route B: the two mints never share a name, so `J` never
+   fires, and the name-blind run that fires `J` on two names is not reported.
 
-**Depends on:** [VER-004], [VER-006], [VER-012], [NU-001], [NU-010], [NU-020], [NU-040], [NU-051], [NU-053], [TIME-001], [TIME-012], [TIME-013]
+**Depends on:** [VER-001], [VER-004], [VER-006], [VER-012], [VER-015], [NU-001], [NU-010], [NU-020], [NU-040], [NU-051], [NU-053], [TIME-001], [TIME-012], [TIME-013]
 **Test derivation:** Encode a join whose spurious untimed counterexample equates
 two distinct correlation ids; verify the exact carve-out (Route A bounded
-name-colouring) eliminates it, while a same-name join still reaches its merge."#
+name-colouring) eliminates it, while a same-name join still reaches its merge. Run the nets of
+AC5 and AC6 in every implementation, the Python binding included."#

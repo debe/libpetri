@@ -259,8 +259,8 @@ public final class SubnetDef<P> implements Subnet.Open {
      * consuming one as a fresh mint only when it is declared ([NU-010]): named in
      * {@link org.libpetri.smt.SmtVerifier#mintTransitions mintTransitions}, or consuming a
      * declared budget place. An undeclared one keeps the net off both routes, and the verifier
-     * answers through the name-blind over-approximation, which is sound but often
-     * {@code Unknown} or a spurious {@code Violated}. A subnet is verified in the BASE fragment
+     * answers through the name-blind pipeline, which often answers {@code Unknown} where a
+     * &nu; route would decide ([NU-050]). A subnet is verified in the BASE fragment
      * unless the caller says otherwise ([NU-051]), and BASE does not see carrier places, so a
      * relay that copies a name from a carrier into a match key looks like such a write.
      * Declaring the relay as a mint would be wrong: it copies a live name, and a copy joins.

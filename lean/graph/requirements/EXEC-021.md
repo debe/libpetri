@@ -13,10 +13,10 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesExec.lean"]
-    n5955["Libpetri.Spec.ClashExec.some_of_map"]
-    n10663["Libpetri.Spec.TimeoutValidated"]
-    n12794["Libpetri.Spec.clashExec_timeoutValidated_conflict"]
-    n21494["Libpetri.Spec.timeoutRejected"]
+    n5959["Libpetri.Spec.ClashExec.some_of_map"]
+    n10686["Libpetri.Spec.TimeoutValidated"]
+    n12817["Libpetri.Spec.clashExec_timeoutValidated_conflict"]
+    n21577["Libpetri.Spec.timeoutRejected"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -52,16 +52,16 @@ flowchart TD
   c241 --> c80
   c241 --> c131
   c274 --> c133
-  n5955 --> c140
-  n10663 --> n21494
-  n12794 --> c241
-  n12794 --> n5955
-  n12794 --> n10663
-  n21494 --> c140
+  n5959 --> c140
+  n10686 --> n21577
+  n12817 --> c241
+  n12817 --> n5959
+  n12817 --> n10686
+  n21577 --> c140
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12794 root
+  class n12817 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235,c241,c274 collapsed
 ```
 
