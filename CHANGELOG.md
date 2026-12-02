@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Java 12.0.0 / TypeScript 10.3.0 / Rust 12.3.0 / Python 8.3.0 — 2026-12-02
 
 ### Breaking
 
