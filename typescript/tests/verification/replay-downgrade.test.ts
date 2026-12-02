@@ -72,7 +72,8 @@ describeZ3('SmtVerifier replay downgrade (unchainable counterexample seam)', () 
     if (result.verdict.type === 'unknown') {
       expect(result.verdict.reason).toBe(
         'counterexample replay found no firing chain to the violation under the ' +
-          'abstract semantics, so VIOLATED is withheld',
+          'abstract semantics, so VIOLATED is withheld [attempts: witness phase unknown at witnessDepth=8; ' +
+          'IC3/PDR query refused]',
       );
     }
     // The replay APPLIED and refuted the trace: `false`, not the `null` that

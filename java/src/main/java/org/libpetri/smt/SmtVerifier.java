@@ -174,6 +174,28 @@ public final class SmtVerifier {
      */
     private static final String NAME_BLIND_INSTEAD = "verified via the name-blind pipeline instead (NU-050).";
 
+    // The steps an attempt names ([VER-003], [VER-013]), the same in every implementation.
+    private static final String NET_PREPARATION = "net preparation";
+    private static final String ROUTE_B_PHASE = "Route B (ν name-partition graph)";
+    private static final String LINEAR_BOUND = "linear bound";
+    private static final String ENUMERATION = "state-space enumeration";
+    private static final String FLATTENING = "flattening";
+    private static final String STRUCTURAL_PRE_CHECK = "structural pre-check";
+    private static final String STATE_EQUATION_PHASE = "state-equation phase";
+    private static final String FIRING_BOUND_PHASE = "firing-bound phase";
+    private static final String COLOUR_SLOT_BOUND = "colour-slot bound";
+    private static final String WITNESS_PHASE = "witness phase";
+    private static final String IC3_QUERY = "IC3/PDR query";
+
+    /** The label of the linear bound's report lines ([VER-015]). */
+    private static final String LINEAR_BOUND_LABEL = "Linear state-equation bound";
+
+    /** The label of the colour-slot bound's report line ([NU-053]), with its separator. */
+    private static final String SLOT_BOUND_LABEL = "Colour-slot bound: ";
+
+    /** The reason of a phase that handed over and wrote no line saying why ([VER-003]). */
+    private static final String HANDED_OVER = "handed over without a verdict";
+
     /** Why Route B declined a net under the BASE fragment ([NU-054]). */
     private static final String BASE_DECLINED =
         "net outside the BASE fragment, which colours the match keys alone (a non-match transition "
@@ -207,6 +229,7 @@ public final class SmtVerifier {
     private int witnessDepth = BoundedRun.DEFAULT_WITNESS_DEPTH;
     private CertificateCheck certificateChecker = CertificateChecker::check;
     private Z3Solver solver = null;
+    private Map<String, String> solverEnvironment = null;
     private Set<MarkingState> replayStateSetOverride = null;
     private int replayNodeBudget = AbstractReplayer.DEFAULT_NODE_BUDGET;
     private Duration totalBudget = null;
@@ -259,6 +282,21 @@ public final class SmtVerifier {
     /** The per-call holder of the running route; written and read on the verifying thread only. */
     private static final class RunningRoute {
         SmtVerificationResult.Route route = SmtVerificationResult.Route.UNAVAILABLE;
+        /**
+         * The phases that ran, in the order they started ([VER-003]): what the result's
+         * {@code attempts} lists. Also says whether Route B ran in the call, which its fallbacks
+         * read ([NU-050]).
+         */
+        final List<Draft> attempts = new ArrayList<>();
+        /** A stop a phase caught and answered for, which still ends the call ([VER-013]). */
+        VerificationDeadline.Stopped stop;
+        /** When the pipeline started, for the elapsed time of a Route B result. */
+        Instant start = Instant.now();
+    }
+
+    /** The call's {@link RunningRoute}, or a throwaway one outside {@link #verify()}. */
+    private static RunningRoute running() {
+        return RUNNING_ROUTE.isBound() ? RUNNING_ROUTE.get() : new RunningRoute();
     }
 
     private SmtVerifier(PetriNet net) {
@@ -1373,6 +1411,24 @@ public final class SmtVerifier {
     }
 
     /**
+     * Test seam: resolves the z3 executable against {@code env} instead of the process environment
+     * ({@link Z3Solver#resolve(Map)}), so a test can point {@code LIBPETRI_Z3} at a missing file.
+     * Package-private, not API.
+     */
+    SmtVerifier solverEnvironment(Map<String, String> env) {
+        this.solverEnvironment = Map.copyOf(env);
+        return this;
+    }
+
+    /** The solver this verification runs: the test seams first, else {@link Z3Solver#resolve()}. */
+    private Z3Solver resolveSolver() throws Z3Solver.Z3Unavailable {
+        if (solver != null) {
+            return solver;
+        }
+        return solverEnvironment != null ? Z3Solver.resolve(solverEnvironment) : Z3Solver.resolve();
+    }
+
+    /**
      * True if a usable {@code z3} executable resolves: {@code LIBPETRI_Z3} if set, else
      * {@code z3} on {@code PATH}, at or above {@link Z3Solver#MIN_VERSION} (VER-013).
      * Without one every SMT path returns {@code Unknown}; the test suites use this to
@@ -1481,20 +1537,21 @@ public final class SmtVerifier {
             }
             return ScopedValue.where(VerificationDeadline.carrier(), bound)
                 .where(RUNNING_ROUTE, running)
-                .call(() -> finish(withCounterexampleTiming(pipeline(report), report)));
+                .call(() -> closeAttempts(
+                    finish(withCounterexampleTiming(routeBOnUnknown(pipeline(report)), report)), running, running.stop));
         } catch (VerificationDeadline.Stopped e) {
             String reason = e.reason();
             report.append("\n=== RESULT ===\n\n");
             report.append("UNKNOWN: ").append(reason).append("\n");
             String why = e instanceof VerificationDeadline.Cancelled
                 ? "n/a (verification cancelled)" : "n/a (total verification budget exhausted)";
-            return buildResult(
+            return closeAttempts(buildResult(
                 new SmtVerificationResult.Verdict.Unknown(reason), report.toString(),
                 List.of(), List.of(), List.of(), List.of(),
                 Duration.between(entered, Instant.now()),
                 new SmtVerificationResult.SmtStatistics(
                     net.places().size(), net.transitions().size(), 0, why),
-                running.route);
+                running.route), running, e);
         }
     }
 
@@ -1556,6 +1613,7 @@ public final class SmtVerifier {
         OutputActionCheck.requireOutputProducingActions(callerNet);
         prepare();
         var start = Instant.now();
+        running().start = start;
         report.append("=== IC3/PDR SAFETY VERIFICATION ===\n\n");
         report.append("Net: ").append(net.name()).append("\n");
         String propDesc = propertyDescription();
@@ -1632,6 +1690,7 @@ public final class SmtVerifier {
         if (absentPlace != null) {
             String reason = "property names a place that does not resolve in the net ('"
                 + absentPlace + "'); refusing to certify (the encoding would be vacuously proven)";
+            record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED, reason);
             report.append("=== RESULT ===\n\n");
             report.append("UNKNOWN: ").append(reason).append("\n");
             return buildResult(
@@ -1650,6 +1709,8 @@ public final class SmtVerifier {
         // reaches, so no route answers.
         String outsidePremises = boundedPremiseViolation(net, initialMarking, environmentPlaces, environmentMode);
         if (outsidePremises != null) {
+            record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED,
+                outsidePremises);
             report.append("=== RESULT ===\n\n");
             report.append("UNKNOWN: ").append(outsidePremises).append("\n");
             return buildResult(
@@ -1665,6 +1726,8 @@ public final class SmtVerifier {
         // [VER-004]: every route fires a transition atomically. A net whose in-flight actions
         // matter and that the split cannot express gets no answer from any of them.
         if (inFlightRefusal != null) {
+            record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED,
+                inFlightRefusal);
             report.append("=== RESULT ===\n\n");
             report.append("UNKNOWN: ").append(inFlightRefusal).append("\n");
             return buildResult(
@@ -1693,11 +1756,13 @@ public final class SmtVerifier {
         // declared to mint keeps the net off both ν routes. Name it where a route declines or the
         // ν guard answers Unknown.
         String undeclaredPointer = null;
+        String undeclaredFirst = null;
         if (hasMatch || nameAlignment) {
             var undeclared = NameFragment.undeclaredMints(
                 net, fragmentMode, carrierPlaces, declaredMints(), nameAlignment);
             if (!undeclared.isEmpty()) {
                 undeclaredPointer = NameFragment.undeclaredMintsPointer(undeclared);
+                undeclaredFirst = undeclared.getFirst();
             }
         }
 
@@ -1723,7 +1788,7 @@ public final class SmtVerifier {
         // name-blind pipeline, whose verdicts the ν guard decides (NU-050). A name-alignment
         // property (NU-055) never falls through: Route B alone decides it.
         if (nameAlignment || (hasMatch && (!isReachabilitySafety(property) || !nuBounded))) {
-            var run = routeB(report, start, conditional, nameAlignment, nuBounded, undeclaredPointer);
+            var run = routeB(report, start, conditional, nameAlignment, nuBounded, undeclaredPointer, undeclaredFirst);
             if (run.result() != null) {
                 return run.result();
             }
@@ -1732,8 +1797,9 @@ public final class SmtVerifier {
                     + "Route A coloured IC3/PDR (NU-053).\n");
             } else if (nameAlignment) {
                 // NU-055: outside the fragment no other route decides a name-alignment property.
-                return routeBDeclined(
-                    report, "Declined", nameAlignmentDecline(property, fragmentMode, undeclaredPointer), start);
+                String decline = nameAlignmentDecline(property, fragmentMode, undeclaredPointer);
+                recordRouteBDecline(decline, undeclaredFirst);
+                return routeBDeclined(report, "Declined", decline, start);
             } else if (undeclaredPointer != null) {
                 // EXTENDED was requested but Route B built no graph: the net is outside the
                 // coloured-consumer fragment (classify returned null), or a coloured place starts
@@ -1749,7 +1815,7 @@ public final class SmtVerifier {
             }
         }
         var nu = new NuFallback(hasMatch, nuBounded, hasMatch ? NameFragment.keyDrains(net) : List.of(),
-            undeclaredPointer, conditional, start);
+            undeclaredPointer, undeclaredFirst, conditional, start);
 
         boolean enumerationRoute = !hasMatch
                 && environmentPlaces.isEmpty()
@@ -1767,18 +1833,21 @@ public final class SmtVerifier {
                 && linearBound
                 && isReachabilitySafety(property)
                 && org.libpetri.analysis.BranchOutcomes.drainedForward(net).isEmpty()) {
-            enter("linear bound", SmtVerificationResult.Route.SMT);
+            enter(LINEAR_BOUND, SmtVerificationResult.Route.SMT);
             earlyFlatNet = flatNet();
             Z3Solver early = null;
             try {
-                early = solver != null ? solver : Z3Solver.resolve();
+                early = resolveSolver();
             } catch (Z3Solver.Z3Unavailable e) {
                 report.append("Linear state-equation bound (VER-015): skipped, z3 unavailable (")
                       .append(e.getMessage()).append(")\n");
+                record(LINEAR_BOUND, SmtVerificationResult.Route.STRUCTURAL, RouteAttempt.Outcome.DECLINED,
+                    "skipped, z3 unavailable (" + e.getMessage() + ")");
             }
             if (early != null) {
                 boundTried = true;
                 report.append("Linear state-equation bound (VER-015), before the state-space enumeration:\n");
+                int from = report.length();
                 String proof = linearBoundProof(earlyFlatNet, early, report);
                 if (proof != null) {
                     report.append("  P-invariants: not computed (proven before the encoding is built)\n");
@@ -1788,15 +1857,17 @@ public final class SmtVerifier {
                     report.append("  Linear state-equation bound: y >= 0 with y.C <= 0 gives y.M <= y.M0 on every\n");
                     report.append("  reachable marking, and the violating markings exceed it (VER-015).\n");
                     report.append("  ").append(proof).append("\n");
-                    return buildResult(
+                    return recordEnd(LINEAR_BOUND, false, buildResult(
                         new SmtVerificationResult.Verdict.Proven("structural", null),
                         report.toString(), List.of(), List.of(), List.of(), List.of(),
                         Duration.between(start, Instant.now()),
                         new SmtVerificationResult.SmtStatistics(
                             earlyFlatNet.placeCount(), earlyFlatNet.transitionCount(), 0,
                             "n/a (linear state-equation bound)"),
-                        SmtVerificationResult.Route.STRUCTURAL);
+                        SmtVerificationResult.Route.STRUCTURAL));
                 }
+                recordUnknown(LINEAR_BOUND, SmtVerificationResult.Route.STRUCTURAL,
+                    handOverReason(report, from, LINEAR_BOUND_LABEL));
                 report.append("\n");
             }
         }
@@ -1808,7 +1879,7 @@ public final class SmtVerifier {
         // route) and for nets with environment places, whose injection the graph does not
         // model; on truncation the SMT pipeline below runs unchanged.
         if (enumerationRoute) {
-            enter("state-space enumeration", SmtVerificationResult.Route.ENUMERATION);
+            enter(ENUMERATION, SmtVerificationResult.Route.ENUMERATION);
             boolean stubborn = stubbornEnumeration();
             ScgVerifier.Outcome enumerated;
             // Under arrivals(k) the graph is of the closed net, which depends on the environment
@@ -1869,7 +1940,7 @@ public final class SmtVerifier {
                           .append(" states, ").append(decided.transitions().size())
                           .append(" transitions\n");
                 }
-                return buildResult(
+                return recordEnd(ENUMERATION, false, buildResult(
                     decided.verdict(), report.toString(), List.of(), List.of(),
                     decided.trace(), decided.transitions(),
                     // The graph path IS a firing sequence, so a violation is ordered and
@@ -1880,11 +1951,14 @@ public final class SmtVerifier {
                     new SmtVerificationResult.SmtStatistics(
                         net.places().size(), net.transitions().size(), 0,
                         "n/a (state-space enumeration)"),
-                    SmtVerificationResult.Route.ENUMERATION);
+                    SmtVerificationResult.Route.ENUMERATION));
             }
             report.append("Bounded state-space enumeration truncated at ")
                   .append(enumerationMaxClasses)
                   .append(" classes (VER-017); verifying via the SMT pipeline.\n");
+            record(ENUMERATION, SmtVerificationResult.Route.ENUMERATION, RouteAttempt.Outcome.TRUNCATED,
+                "truncated at " + enumerationMaxClasses + " classes (VER-017)").limit =
+                new RouteAttempt.Limit("enumerationMaxClasses", enumerationMaxClasses);
         }
 
         // [IO-014]: a timeout forward of an All / AtLeast input deposits the whole drained
@@ -1900,6 +1974,7 @@ public final class SmtVerifier {
         var drained = org.libpetri.analysis.BranchOutcomes.drainedForward(net);
         if (drained.isPresent()) {
             String reason = drained.get().reason();
+            record(FLATTENING, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED, reason);
             report.append("=== RESULT ===\n\n");
             report.append("UNKNOWN: ").append(reason).append("\n");
             return buildResult(
@@ -1913,7 +1988,7 @@ public final class SmtVerifier {
         }
 
         // Phase 1: Flatten
-        enter("flattening", SmtVerificationResult.Route.SMT);
+        enter(FLATTENING, SmtVerificationResult.Route.SMT);
         report.append("Phase 1: Flattening net...\n");
         FlatNet flatNet = earlyFlatNet != null ? earlyFlatNet : flatNet();
         report.append("  Places: ").append(flatNet.placeCount()).append("\n");
@@ -1942,7 +2017,7 @@ public final class SmtVerifier {
                 && sinkPlaces.isEmpty()
                 && conditional.isEmpty()
                 && environmentPlaces.isEmpty();
-        enter("structural pre-check", SmtVerificationResult.Route.SMT);
+        enter(STRUCTURAL_PRE_CHECK, SmtVerificationResult.Route.SMT);
         var structResult = structuralCandidate ? StructuralCheck.check(flatNet, initialMarking) : null;
         String structResultStr = switch (structResult) {
             case null -> "n/a (not a deadlock-freedom proof candidate)";
@@ -1951,20 +2026,23 @@ public final class SmtVerifier {
             case StructuralCheck.Result.Inconclusive(var reason) -> "inconclusive (" + reason + ")";
         };
         report.append("  Result: ").append(structResultStr).append("\n\n");
+        if (structuralCandidate && !(structResult instanceof StructuralCheck.Result.NoPotentialDeadlock)) {
+            recordUnknown(STRUCTURAL_PRE_CHECK, SmtVerificationResult.Route.STRUCTURAL, structResultStr);
+        }
 
         if (structuralCandidate && structResult instanceof StructuralCheck.Result.NoPotentialDeadlock) {
             report.append("=== RESULT ===\n\n");
             report.append("PROVEN (structural): Deadlock-freedom verified by Commoner's theorem.\n");
             report.append("  All siphons contain initially marked traps.\n");
             report.append("  Certificate check: not applicable (structural proof)\n");
-            return buildResult(
+            return recordEnd(STRUCTURAL_PRE_CHECK, false, buildResult(
                 new SmtVerificationResult.Verdict.Proven("structural", null),
                 report.toString(), List.of(), List.of(), List.of(), List.of(),
                 Duration.between(start, Instant.now()),
                 new SmtVerificationResult.SmtStatistics(
                     flatNet.placeCount(), flatNet.transitionCount(), 0, structResultStr),
                 SmtVerificationResult.Route.STRUCTURAL
-            );
+            ));
         }
 
         // Phase 3: P-invariants
@@ -2077,9 +2155,11 @@ public final class SmtVerifier {
         // encoding work so a missing or too-old solver is reported as such.
         Z3Solver z3;
         try {
-            z3 = solver != null ? solver : Z3Solver.resolve();
+            z3 = resolveSolver();
         } catch (Z3Solver.Z3Unavailable e) {
             String reason = e.getMessage();
+            record(IC3_QUERY, SmtVerificationResult.Route.SMT, RouteAttempt.Outcome.DECLINED,
+                "z3 unavailable (" + reason + ")");
             report.append("  Solver: z3 unavailable (").append(reason).append(")\n");
             report.append("  Status: UNKNOWN (").append(reason).append(")\n\n");
             report.append("=== RESULT ===\n\n");
@@ -2117,7 +2197,8 @@ public final class SmtVerifier {
                 && linearBound
                 && isReachabilitySafety(property)
                 && !ignoresEnvironment()) {
-            enter("linear bound", SmtVerificationResult.Route.SMT);
+            enter(LINEAR_BOUND, SmtVerificationResult.Route.SMT);
+            int from = report.length();
             String proof = linearBoundProof(flatNet, z3, report);
             if (proof != null) {
                 report.append("  Certificate check: not applicable (structural proof)\n\n");
@@ -2126,12 +2207,14 @@ public final class SmtVerifier {
                 report.append("  Linear state-equation bound: y >= 0 with y.C <= 0 gives y.M <= y.M0 on every\n");
                 report.append("  reachable marking, and the violating markings exceed it (VER-015).\n");
                 report.append("  ").append(proof).append("\n");
-                return applyNuGuard(buildResult(
+                return guarded(LINEAR_BOUND, SmtVerificationResult.Route.STRUCTURAL, false, buildResult(
                     new SmtVerificationResult.Verdict.Proven("structural", null),
                     report.toString(), invariants, List.of(), List.of(), List.of(),
                     Duration.between(start, Instant.now()), stats,
                     SmtVerificationResult.Route.STRUCTURAL), nu, false, flatNet);
             }
+            recordUnknown(LINEAR_BOUND, SmtVerificationResult.Route.STRUCTURAL,
+                handOverReason(report, from, LINEAR_BOUND_LABEL));
         }
 
         // State-equation phase ([VER-018]), then the firing bound ([VER-019]): flat path only.
@@ -2141,18 +2224,23 @@ public final class SmtVerifier {
         // which is safe only because this requires !hasMatch, where that guard is the identity.
         boolean flatPhases = !hasMatch && !ignoresEnvironment();
         if (flatPhases && stateEquationPhase) {
-            enter("state-equation phase", SmtVerificationResult.Route.SMT);
+            enter(STATE_EQUATION_PHASE, SmtVerificationResult.Route.SMT);
+            int from = report.length();
             var decided = stateEquationDecision(flatNet, z3, report, propDesc, conditional, invariants, stats, start);
             if (decided != null) {
-                return decided;
+                return recordEnd(STATE_EQUATION_PHASE, false, decided);
             }
+            recordUnknown(STATE_EQUATION_PHASE, SmtVerificationResult.Route.SMT,
+                handOverReason(report, from, "Status", "Certificate check"));
         }
         if (flatPhases && firingBound) {
-            enter("firing-bound phase", SmtVerificationResult.Route.SMT);
+            enter(FIRING_BOUND_PHASE, SmtVerificationResult.Route.SMT);
+            int from = report.length();
             var decided = firingBoundDecision(flatNet, z3, report, propDesc, conditional, invariants, stats, start);
             if (decided != null) {
-                return decided;
+                return recordEnd(FIRING_BOUND_PHASE, false, decided);
             }
+            recordUnknown(FIRING_BOUND_PHASE, SmtVerificationResult.Route.SMT, handOverReason(report, from, "Status"));
         }
 
         // ν-net exact refinement (NU-050 #1, Route A). For a budget-bounded ν-net in
@@ -2166,18 +2254,27 @@ public final class SmtVerifier {
         //
         // Built only after the linear bound, which never needs it: a structural Proven skips
         // the plan and its slot-bound simplex. Nothing above reads the plan.
+        // [VER-003]: the colour-slot bound is listed only when it set no k.
+        var slotDeclined = new String[1];
         var colouredAttempt = colouredAttempt(flatNet, invariants, coloured -> {
             // The simplex is a solver-free loop under [VER-013]: its own step, and a checkpoint
             // before every pivot. A stop already due ends the query here, charged to the step
             // before.
-            enter("colour-slot bound", SmtVerificationResult.Route.SMT);
+            enter(COLOUR_SLOT_BOUND, SmtVerificationResult.Route.SMT);
             return SlotBoundLp.solve(flatNet, initialMarking, coloured);
         }, slot -> {
             String line = slot.reportLine();
             if (line != null) {
+                if (!(slot instanceof SlotBoundLp.SlotBound.Bound)) {
+                    String text = line.strip();
+                    slotDeclined[0] = text.startsWith(SLOT_BOUND_LABEL) ? text.substring(SLOT_BOUND_LABEL.length()) : text;
+                }
                 report.append(line).append("\n");
             }
         });
+        if (slotDeclined[0] != null) {
+            record(COLOUR_SLOT_BOUND, SmtVerificationResult.Route.SMT, RouteAttempt.Outcome.DECLINED, slotDeclined[0]);
+        }
         NameColouredEncoder.ColouredPlan colouredPlan = colouredAttempt.plan();
 
         SmtEncoder.SmtEncoding encoding;
@@ -2194,6 +2291,7 @@ public final class SmtVerifier {
                 // silently certifies.
                 String reason = "property names a place that does not resolve in the net; "
                     + "refusing to certify (the encoding would be vacuously proven)";
+                record(IC3_QUERY, SmtVerificationResult.Route.SMT, RouteAttempt.Outcome.REFUSED, reason).byName = true;
                 report.append("  Status: UNKNOWN (unresolved property place)\n\n");
                 report.append("=== RESULT ===\n\n");
                 report.append("UNKNOWN: ").append(reason).append("\n");
@@ -2214,6 +2312,7 @@ public final class SmtVerifier {
             if (unresolved != null) {
                 String reason = "property names a place that does not resolve in the net ('"
                     + unresolved + "'); refusing to certify (the encoding would be vacuously proven)";
+                record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED, reason);
                 report.append("  Status: UNKNOWN (unresolved property place)\n\n");
                 report.append("=== RESULT ===\n\n");
                 report.append("UNKNOWN: ").append(reason).append("\n");
@@ -2230,10 +2329,10 @@ public final class SmtVerifier {
             // included, ahead of the fixpoint search. Unlike [VER-018] and [VER-019] it runs on a
             // ν-net, so its Violated returns through the guard like the fixpoint one below.
             if (witnessPhaseApplies(hasMatch)) {
-                enter("witness phase", SmtVerificationResult.Route.SMT);
+                enter(WITNESS_PHASE, SmtVerificationResult.Route.SMT);
                 var decided = witnessDecision(flatNet, z3, report, propDesc, conditional, invariants, stats, start);
                 if (decided != null) {
-                    return applyNuGuard(decided, nu, false, flatNet);
+                    return guarded(WITNESS_PHASE, SmtVerificationResult.Route.SMT, false, decided, nu, false, flatNet);
                 }
             }
             // C3: request the refutation proof the replay decoder reads.
@@ -2249,8 +2348,20 @@ public final class SmtVerifier {
             report.append("  State equation: not applied (name-coloured encoding)\n");
         }
         String phase = colouredPlan != null ? "horn-coloured" : "horn";
-        enter("IC3/PDR query", SmtVerificationResult.Route.SMT);
-        var queryResult = SpacerRunner.run(z3, timeout, encoding.smt2(), phase);
+        enter(IC3_QUERY, SmtVerificationResult.Route.SMT);
+        boolean coloured = colouredPlan != null;
+        Instant queryStarted = Instant.now();
+        SpacerRunner.QueryResult queryResult;
+        try {
+            queryResult = SpacerRunner.run(z3, timeout, encoding.smt2(), phase);
+        } catch (VerificationDeadline.Stopped stopped) {
+            // Recorded first: the stop restamps this entry, keeping byName ([VER-003]).
+            recordUnknown(IC3_QUERY, SmtVerificationResult.Route.SMT, stopped.reason()).byName = coloured;
+            throw stopped;
+        }
+        if (queryResult instanceof SpacerRunner.QueryResult.Unknown(var why) && why.equals(SOLVER_UNKNOWN)) {
+            queryResult = new SpacerRunner.QueryResult.Unknown(solverUnknownReason(queryStarted));
+        }
 
         var smtResult = switch (queryResult) {
             case SpacerRunner.QueryResult.Proven(var formula) -> {
@@ -2279,8 +2390,8 @@ public final class SmtVerifier {
                 // re-validate the IC3 certificate in a second z3 run before the
                 // PROVEN verdict is trusted. The coloured (NameColouredEncoder)
                 // path is not covered, and structural early proofs return before
-                // this phase. Any failure downgrades to UNKNOWN; the checker and
-                // this block never propagate an exception.
+                // this phase. Any failure downgrades to UNKNOWN; only a stop of the
+                // call ([VER-013]) propagates, after the query's verdict is taken back.
                 if (colouredPlan != null) {
                     report.append("  Certificate check: not applicable (name-coloured encoding)\n\n");
                 } else if (!certificateCheck) {
@@ -2296,6 +2407,12 @@ public final class SmtVerifier {
                             certOutcome = certificateChecker.run(
                                 formula, flatNet, initialMarking, property, sinkPlaces,
                                 invariants, z3, timeout, conditional, stateEquation);
+                        } catch (VerificationDeadline.Stopped stopped) {
+                            // The query's verdict is taken back whatever stops the call here
+                            // ([VER-003]); the stop then charges the certificate check.
+                            record(IC3_QUERY, SmtVerificationResult.Route.SMT, RouteAttempt.Outcome.REFUSED,
+                                stopped.reason());
+                            throw stopped;
                         } catch (RuntimeException e) {
                             // A checker that throws must not fail the pipeline — but a
                             // DEFECT there is not a verification outcome: laundering it
@@ -2474,7 +2591,11 @@ public final class SmtVerifier {
                 );
             }
         };
-        return applyNuGuard(smtResult, nu, colouredPlan != null, flatNet);
+        if (queryResult instanceof SpacerRunner.QueryResult.Unknown(var why)) {
+            recordUnknown(IC3_QUERY, SmtVerificationResult.Route.SMT, why).byName = coloured;
+            return smtResult;
+        }
+        return guarded(IC3_QUERY, SmtVerificationResult.Route.SMT, coloured, smtResult, nu, coloured, flatNet);
     }
 
     /**
@@ -2607,6 +2728,7 @@ public final class SmtVerifier {
             return null;
         }
         Z3Process.Reply reply;
+        Instant started = Instant.now();
         try {
             reply = z3.run(script, "bound", timeout, List.of());
         } catch (Z3Process.Z3ProcessException e) {
@@ -2639,7 +2761,8 @@ public final class SmtVerifier {
                 return null;
             }
             default -> {
-                report.append("  Linear state-equation bound: inconclusive (Z3 answered unknown)\n");
+                report.append("  Linear state-equation bound: inconclusive (")
+                    .append(solverUnknownReason(started)).append(")\n");
                 return null;
             }
         }
@@ -2898,11 +3021,15 @@ public final class SmtVerifier {
         switch (outcome) {
             case BoundedRun.WitnessOutcome.Inconclusive inconclusive -> {
                 report.append("    Status: inconclusive (").append(inconclusive.reason()).append(")\n");
+                recordUnknown(WITNESS_PHASE, SmtVerificationResult.Route.SMT,
+                    "inconclusive (" + inconclusive.reason() + ")");
                 return null;
             }
             case BoundedRun.WitnessOutcome.NoRun _ -> {
-                report.append("    Status: no run of at most ").append(witnessDepth)
-                    .append(" steps reaches a violation (not a proof)\n");
+                String reason = "no run of at most " + witnessDepth + " steps reaches a violation (not a proof)";
+                report.append("    Status: ").append(reason).append("\n");
+                recordUnknown(WITNESS_PHASE, SmtVerificationResult.Route.SMT, reason).limit =
+                    new RouteAttempt.Limit("witnessDepth", witnessDepth);
                 return null;
             }
             case BoundedRun.WitnessOutcome.Violated violated -> {
@@ -3504,7 +3631,7 @@ public final class SmtVerifier {
      */
     private record NuFallback(
         boolean hasMatch, boolean nuBounded, List<NameFragment.KeyDrain> keyDrains, String undeclared,
-        List<RestSet.ConditionalSinks> conditional, Instant start
+        String undeclaredFirst, List<RestSet.ConditionalSinks> conditional, Instant start
     ) {}
 
     /**
@@ -3531,7 +3658,7 @@ public final class SmtVerifier {
      * </ul>
      */
     private SmtVerificationResult applyNuGuard(
-            SmtVerificationResult result, NuFallback nu, boolean exact, FlatNet flatNet
+            SmtVerificationResult result, NuFallback nu, boolean exact, FlatNet flatNet, Draft entry
     ) {
         if (!nu.hasMatch() || result.verdict() instanceof SmtVerificationResult.Verdict.Unknown) {
             return result;
@@ -3575,7 +3702,7 @@ public final class SmtVerifier {
                 + "\nNote: matched (ν-join) transitions are over-approximated (name equality assumed "
                 + "satisfiable) and no match key is drained, so 'Proven' is sound (NU-050).\n");
         }
-        return nameBlindViolated(result, nu, flatNet);
+        return nameBlindViolated(result, nu, flatNet, entry);
     }
 
     /**
@@ -3591,15 +3718,31 @@ public final class SmtVerifier {
      * leaves a name-blind {@code Violated} for.
      */
     private SmtVerificationResult nameBlindViolated(
-            SmtVerificationResult result, NuFallback nu, FlatNet flatNet
+            SmtVerificationResult result, NuFallback nu, FlatNet flatNet, Draft entry
     ) {
+        var fired = firedMatched(result, flatNet);
+        var matched = new ArrayList<String>();
+        for (var t : net.transitions()) {
+            if (t.matchSpec() != null) matched.add(t.name());
+        }
+        // [VER-003]: the phase's entry comes before Route B's, as the hand-over did.
+        entry.outcome = RouteAttempt.Outcome.REFUSED;
+        entry.reason = fired == null
+            ? "the name-blind counterexample was not replayed, so it may fire the matched transition(s) "
+                + quoted(matched) + "; handed to Route B (NU-050)"
+            : fired.isEmpty()
+                ? "the name-blind counterexample fires no matched transition; handed to Route B (NU-050)"
+                : "the name-blind counterexample fires the matched transition(s) " + quoted(fired)
+                    + "; handed to Route B (NU-050)";
+        entry.transition = fired == null || fired.isEmpty() ? null : fired.getFirst();
         RouteBRun run;
         try {
-            run = routeB(new StringBuilder(), nu.start(), nu.conditional(), false, nu.nuBounded(), nu.undeclared());
+            run = routeB(new StringBuilder(), nu.start(), nu.conditional(), false, nu.nuBounded(), nu.undeclared(),
+                nu.undeclaredFirst());
         } catch (VerificationDeadline.Stopped stopped) {
             // [VER-013]: out of budget or cancelled before Route B decided. The name-blind
             // verdict is decided below as one Route B did not decide.
-            run = new RouteBRun(null, false, stopped.reason(), null);
+            run = new RouteBRun(null, false, routeBStopped(stopped), null);
         }
         String why = run.undecided();
         if (why == null) {
@@ -3617,12 +3760,7 @@ public final class SmtVerifier {
                     : "\nν-net: the exact Route B refutes the name-blind counterexample (NU-050).\n")
                 + decided.report());
         }
-        var fired = firedMatched(result, flatNet);
         if (fired == null) {
-            var matched = new ArrayList<String>();
-            for (var t : net.transitions()) {
-                if (t.matchSpec() != null) matched.add(t.name());
-            }
             return downgradeToUnknown(result, "the name-blind counterexample was not replayed, so it may fire "
                 + "the matched transition(s) " + quoted(matched) + ", whose name equality the encoding does not "
                 + "check, and Route B did not decide: " + why + " (NU-050)");
@@ -3693,6 +3831,372 @@ public final class SmtVerifier {
             new SmtVerificationResult.Verdict.Unknown(reason), result.route(), report,
             result.invariants(), List.of(), List.of(), List.of(), null, result.elapsed(),
             result.statistics());
+    }
+
+    // ==================== [VER-003] attempts ====================
+
+    /** A phase's entry while the call runs, frozen into a {@link RouteAttempt} when it returns. */
+    private static final class Draft {
+        final String phase;
+        final SmtVerificationResult.Route route;
+        RouteAttempt.Outcome outcome;
+        String reason;
+        RouteAttempt.Limit limit;
+        String transition;
+        String place;
+        boolean byName;
+
+        Draft(String phase, SmtVerificationResult.Route route, RouteAttempt.Outcome outcome, String reason) {
+            this.phase = phase;
+            this.route = route;
+            this.outcome = outcome;
+            this.reason = reason;
+        }
+
+        RouteAttempt freeze() {
+            return new RouteAttempt(phase, route, outcome, reason, limit, transition, place, byName);
+        }
+
+        /**
+         * {@code <phase> <outcome>}, then {@code  at <limit name>=<limit value>} when the entry has a
+         * limit: one item of the list an {@code Unknown} reason ends with.
+         */
+        String summary() {
+            String head = phase + " " + outcome.name().toLowerCase(Locale.ROOT);
+            return limit == null ? head : head + " at " + limit.name() + "=" + limit.value();
+        }
+    }
+
+    /** Records a phase that ran ([VER-003]) and returns its entry, for the optional fields. */
+    private static Draft record(
+            String phase, SmtVerificationResult.Route route, RouteAttempt.Outcome outcome, String reason) {
+        var entry = new Draft(phase, route, outcome, reason);
+        running().attempts.add(entry);
+        return entry;
+    }
+
+    /**
+     * Records a phase that ran to its end without a verdict, with the per-query timeout as its limit
+     * when that is what stopped its solver ([VER-013] s6).
+     */
+    private Draft recordUnknown(String phase, SmtVerificationResult.Route route, String reason) {
+        var entry = record(phase, route, RouteAttempt.Outcome.UNKNOWN, reason);
+        if (isTimeout(reason)) {
+            entry.limit = new RouteAttempt.Limit("timeoutMs", timeoutMillis());
+        }
+        return entry;
+    }
+
+    /** Records the phase whose {@code result} ends the call, decided on the result's route, and returns it. */
+    private static SmtVerificationResult recordEnd(String phase, boolean byName, SmtVerificationResult result) {
+        var entry = result.verdict() instanceof SmtVerificationResult.Verdict.Unknown(var reason)
+            ? record(phase, result.route(), RouteAttempt.Outcome.UNKNOWN, reason)
+            : record(phase, result.route(), RouteAttempt.Outcome.DECIDED,
+                decidedReason(result.verdict(), result.counterexampleTransitions().size()));
+        entry.byName = byName;
+        return result;
+    }
+
+    /**
+     * {@link #applyNuGuard} on {@code raw}, the answer of {@code phase}, with the phase's entry:
+     * {@code Decided} on the guarded verdict, or {@code Refused} when the phase or the guard took
+     * the verdict back, naming the key drain ([NU-050] s21) or the first undeclared mint ([NU-010])
+     * the refusal names. A verdict the guard hands to Route B keeps the entry {@code Refused}
+     * ({@link #nameBlindViolated}).
+     */
+    private SmtVerificationResult guarded(
+            String phase, SmtVerificationResult.Route route, boolean byName, SmtVerificationResult raw,
+            NuFallback nu, boolean exact, FlatNet flatNet) {
+        var entry = raw.verdict() instanceof SmtVerificationResult.Verdict.Unknown(var why)
+            ? record(phase, route, RouteAttempt.Outcome.REFUSED, why)
+            : record(phase, route, RouteAttempt.Outcome.DECIDED,
+                decidedReason(raw.verdict(), raw.counterexampleTransitions().size()));
+        entry.byName = byName;
+        var result = applyNuGuard(raw, nu, exact, flatNet, entry);
+        if (result.verdict() instanceof SmtVerificationResult.Verdict.Unknown(var reason)) {
+            if (entry.outcome == RouteAttempt.Outcome.DECIDED) {
+                entry.outcome = RouteAttempt.Outcome.REFUSED;
+                entry.reason = reason;
+                if (!nu.keyDrains().isEmpty() && reason.equals(NameFragment.keyDrainReason(nu.keyDrains()))) {
+                    entry.transition = nu.keyDrains().getFirst().transition();
+                    entry.place = nu.keyDrains().getFirst().place();
+                } else if (nu.undeclared() != null && reason.endsWith(nu.undeclared())) {
+                    entry.transition = nu.undeclaredFirst();
+                }
+            }
+        } else if (result.route() != SmtVerificationResult.Route.NU_SCG) {
+            entry.outcome = RouteAttempt.Outcome.DECIDED;
+            entry.reason = decidedReason(result.verdict(), result.counterexampleTransitions().size());
+            entry.limit = null;
+            entry.transition = null;
+            entry.place = null;
+        }
+        return result;
+    }
+
+    /**
+     * Records a Route B run that built its graph ([VER-003]): {@code Decided}, or why not, with the
+     * class bound and the first place the truncation reason names ([NU-050]). A graph that decided
+     * but whose {@code Proven} the [VER-006] {@code Ignore} refusal took back ({@code verdict}) is
+     * {@code Refused}.
+     */
+    private void recordRouteB(SmtVerificationResult.Verdict verdict, NuScgVerifier.Outcome outcome) {
+        Draft entry;
+        if (verdict instanceof SmtVerificationResult.Verdict.Unknown(var why)) {
+            var kind = switch (outcome.end()) {
+                case DECIDED -> RouteAttempt.Outcome.REFUSED;
+                case TRUNCATED -> RouteAttempt.Outcome.TRUNCATED;
+                case DECLINED -> RouteAttempt.Outcome.DECLINED;
+            };
+            entry = record(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG, kind, why);
+            if (kind == RouteAttempt.Outcome.TRUNCATED) {
+                entry.limit = new RouteAttempt.Limit(NuScgVerifier.MAX_CLASSES_OPTION, nuMaxClasses);
+                entry.place = outcome.place();
+            } else if (kind == RouteAttempt.Outcome.DECLINED) {
+                entry.place = outcome.place();
+            }
+        } else {
+            entry = record(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG, RouteAttempt.Outcome.DECIDED,
+                decidedReason(verdict, outcome.transitions().size()));
+        }
+        entry.byName = true;
+    }
+
+    /** Records a Route B run that declined before building its graph ([VER-003]). */
+    private static void recordRouteBDecline(String reason, String transition) {
+        var entry = record(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG, RouteAttempt.Outcome.DECLINED, reason);
+        entry.byName = true;
+        entry.transition = transition;
+    }
+
+    /**
+     * The reason of a {@code Decided} attempt ([VER-003]): a {@code Proven}'s method, or the length
+     * of a {@code Violated}'s counterexample.
+     */
+    private static String decidedReason(SmtVerificationResult.Verdict verdict, int firings) {
+        return switch (verdict) {
+            case SmtVerificationResult.Verdict.Proven proven -> proven.method();
+            case SmtVerificationResult.Verdict.Violated _ -> "counterexample of " + firings + " firing(s)";
+            case SmtVerificationResult.Verdict.Unknown unknown -> unknown.reason();
+        };
+    }
+
+    /**
+     * What a phase that handed over said about it: the text after {@code <label>: } on the last line
+     * it wrote since {@code from} that opens with one of {@code labels}, else {@link #HANDED_OVER}.
+     */
+    private static String handOverReason(StringBuilder report, int from, String... labels) {
+        var lines = report.substring(from).lines().toList();
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            String line = lines.get(i).stripLeading();
+            for (String label : labels) {
+                if (line.startsWith(label + ": ")) {
+                    return line.substring(label.length() + 2);
+                }
+            }
+        }
+        return HANDED_OVER;
+    }
+
+    /**
+     * Whether a solver failure is the per-query timeout: an {@code unknown} at the soft timeout
+     * ({@link #SOFT_TIMEOUT_REASON}), the {@code -T} backstop's line or the watchdog's kill ([VER-013]
+     * s6, {@link Z3Process#failureReason}).
+     */
+    private static boolean isTimeout(String reason) {
+        return reason.contains("z3 hard timeout after") || reason.contains("and was killed")
+            || reason.contains(SOFT_TIMEOUT_REASON);
+    }
+
+    /** The solver's own {@code unknown}, as {@link SpacerRunner} reports it. */
+    private static final String SOLVER_UNKNOWN = "Z3 answered unknown";
+
+    /**
+     * A solver's {@code unknown} that came back at or after the query's soft timeout ({@code -t}),
+     * which is how z3 reports reaching it ([VER-013] s6). An {@code unknown} before it is the
+     * solver's own.
+     */
+    private static final String SOFT_TIMEOUT_REASON = "Z3 answered unknown at the query timeout";
+
+    /**
+     * Why a solver answered {@code unknown}, {@code started} when its query did: the query timeout
+     * when the query ran for the timeout or longer ({@link #SOFT_TIMEOUT_REASON}). A query a total
+     * budget clamped below the timeout ends earlier, and the budget's stop says so.
+     */
+    private String solverUnknownReason(Instant started) {
+        return Duration.between(started, Instant.now()).compareTo(timeout) >= 0 ? SOFT_TIMEOUT_REASON : SOLVER_UNKNOWN;
+    }
+
+    /** The route of the step a stop is charged to, for its {@code stopped} entry ([VER-003]). */
+    private static SmtVerificationResult.Route stepRoute(String phase) {
+        return switch (phase) {
+            case NET_PREPARATION -> SmtVerificationResult.Route.UNAVAILABLE;
+            case ROUTE_B_PHASE -> SmtVerificationResult.Route.NU_SCG;
+            case LINEAR_BOUND, STRUCTURAL_PRE_CHECK -> SmtVerificationResult.Route.STRUCTURAL;
+            case ENUMERATION -> SmtVerificationResult.Route.ENUMERATION;
+            default -> SmtVerificationResult.Route.SMT;
+        };
+    }
+
+    /**
+     * [NU-050] s27, s28: an {@code Unknown} the pipeline would answer for a reachability-safety
+     * property of a net with match transitions, a declared budget place and no key drain goes to
+     * Route B, when Route B has not run in the call (its up-front slot, or
+     * {@link #nameBlindViolated}), no refusal came before every route and the call is not stopped
+     * ([VER-013]). Route B's {@code Proven} (unless {@code Ignore} refuses it, [VER-006]) or
+     * {@code Violated} is the answer; otherwise the {@code Unknown} stays, its reason extended by
+     * why Route B did not decide, and so does its route. A stop due as Route B starts is the call's
+     * stop.
+     */
+    private SmtVerificationResult routeBOnUnknown(SmtVerificationResult result) {
+        if (!(result.verdict() instanceof SmtVerificationResult.Verdict.Unknown(var reason))) {
+            return result;
+        }
+        var running = running();
+        boolean hasMatch = net.transitions().stream().anyMatch(t -> t.matchSpec() != null);
+        boolean tried = running.attempts.stream().anyMatch(a -> a.phase.equals(ROUTE_B_PHASE));
+        boolean refusedUpFront = running.attempts.stream()
+            .anyMatch(a -> a.phase.equals(NET_PREPARATION) && a.outcome == RouteAttempt.Outcome.REFUSED);
+        if (!hasMatch
+                || budgetPlaces.isEmpty()
+                || !isReachabilitySafety(property)
+                || NameAlignment.isNameAlignment(property)
+                || !NameFragment.keyDrains(net).isEmpty()
+                || tried
+                || refusedUpFront
+                || running.stop != null) {
+            return result;
+        }
+        enter(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG);
+        var undeclared = NameFragment.undeclaredMints(net, fragmentMode, carrierPlaces, declaredMints(), false);
+        RouteBRun run;
+        try {
+            run = routeB(new StringBuilder(), running.start, conditionalSinkList(), false, true,
+                undeclared.isEmpty() ? null : NameFragment.undeclaredMintsPointer(undeclared),
+                undeclared.isEmpty() ? null : undeclared.getFirst());
+        } catch (VerificationDeadline.Stopped stopped) {
+            run = new RouteBRun(null, false, routeBStopped(stopped), null);
+        }
+        if (run.undecided() == null) {
+            var decided = run.result();
+            String head = result.report();
+            return withReport(decided, head + (head.endsWith("\n") ? "" : "\n")
+                + "ν-net: the exact Route B decides the query the pipeline left Unknown (NU-050).\n"
+                + decided.report());
+        }
+        String unknown = reason + "; Route B did not decide: " + run.undecided() + " (NU-050)";
+        String head = result.report();
+        return new SmtVerificationResult(
+            new SmtVerificationResult.Verdict.Unknown(unknown),
+            result.route(),
+            head + (head.endsWith("\n") ? "" : "\n")
+                + "ν-net: Route B, tried for the query the pipeline left Unknown, did not decide (NU-050): "
+                + run.undecided() + "\nUNKNOWN: " + unknown + "\n",
+            result.invariants(), result.discoveredInvariants(),
+            result.counterexampleTrace(), result.counterexampleTransitions(), result.counterexampleConfirmed(),
+            result.counterexampleTiming(), Duration.between(running.start, Instant.now()), result.statistics());
+    }
+
+    /**
+     * A stop caught around a Route B run ([VER-013]): kept on the call, and when the graph build was
+     * under way, Route B's entry is the stopped one ([VER-003]). Returns the stop's reason.
+     */
+    private static String routeBStopped(VerificationDeadline.Stopped stopped) {
+        running().stop = stopped;
+        if (stopped.deadline().phase().equals(ROUTE_B_PHASE)) {
+            var entry = record(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG, RouteAttempt.Outcome.STOPPED,
+                stopped.reason());
+            entry.byName = true;
+            if (stopped instanceof VerificationDeadline.Exhausted) {
+                entry.limit = new RouteAttempt.Limit("totalBudgetMs", stopped.deadline().budgetMs());
+            }
+        }
+        return stopped.reason();
+    }
+
+    /**
+     * {@code result} with the phases of the call ([VER-003]). On an {@code Unknown}, a {@code stop}
+     * ([VER-013]) marks the step it was charged to {@code stopped}: the last entry when that is the
+     * step, a new one otherwise. A call that was not stopped and ran more than one phase ends its
+     * reason with every attempt, {@code  [attempts: <phase> <outcome>[ at <limit>=<value>]; ...]},
+     * and so does the report's last {@code UNKNOWN:} line where it repeats the reason.
+     */
+    private static SmtVerificationResult closeAttempts(
+            SmtVerificationResult result, RunningRoute running, VerificationDeadline.Stopped stop) {
+        var attempts = running.attempts;
+        var verdict = result.verdict();
+        String report = result.report();
+        if (verdict instanceof SmtVerificationResult.Verdict.Unknown(var reason)) {
+            if (stop != null) {
+                String phase = stop.deadline().phase();
+                var limit = stop instanceof VerificationDeadline.Exhausted
+                    ? new RouteAttempt.Limit("totalBudgetMs", stop.deadline().budgetMs()) : null;
+                var last = attempts.isEmpty() ? null : attempts.getLast();
+                if (last != null && last.phase.equals(phase)) {
+                    last.outcome = RouteAttempt.Outcome.STOPPED;
+                    last.reason = stop.reason();
+                    last.limit = limit;
+                } else {
+                    var entry = new Draft(phase, stepRoute(phase), RouteAttempt.Outcome.STOPPED, stop.reason());
+                    entry.limit = limit;
+                    entry.byName = phase.equals(ROUTE_B_PHASE);
+                    attempts.add(entry);
+                }
+            } else if (attempts.size() >= 2) {
+                var items = new ArrayList<String>(attempts.size());
+                for (var a : attempts) {
+                    items.add(a.summary());
+                }
+                String suffix = " [attempts: " + String.join("; ", items) + "]";
+                String line = "UNKNOWN: " + reason + "\n";
+                int at = report.lastIndexOf(line);
+                if (at >= 0) {
+                    int end = at + line.length() - 1;
+                    report = report.substring(0, end) + suffix + report.substring(end);
+                }
+                verdict = new SmtVerificationResult.Verdict.Unknown(reason + suffix);
+            }
+        }
+        var frozen = new ArrayList<RouteAttempt>(attempts.size());
+        for (var a : attempts) {
+            frozen.add(a.freeze());
+        }
+        var closed = new SmtVerificationResult(verdict, result.route(), report, result.invariants(),
+            result.discoveredInvariants(), result.counterexampleTrace(), result.counterexampleTransitions(),
+            result.counterexampleConfirmed(), result.counterexampleTiming(), result.elapsed(), result.statistics(),
+            frozen);
+        assert attemptsViolation(closed) == null : attemptsViolation(closed) + "\n" + closed.attempts() + "\n" + report;
+        return closed;
+    }
+
+    /**
+     * What breaks the [VER-003] rules for {@code attempts} in {@code result}, if anything: at least
+     * one entry, none with an empty reason, exactly one {@code decided} exactly when the verdict is
+     * {@code Proven} or {@code Violated}, on the result's route, and no entry after a
+     * {@code stopped} one. {@code null} when none.
+     */
+    static String attemptsViolation(SmtVerificationResult result) {
+        var attempts = result.attempts();
+        if (attempts.isEmpty()) {
+            return "no attempt";
+        }
+        if (attempts.stream().anyMatch(a -> a.reason().isEmpty())) {
+            return "an attempt with an empty reason";
+        }
+        var decided = attempts.stream().filter(a -> a.outcome() == RouteAttempt.Outcome.DECIDED).toList();
+        int expected = result.verdict() instanceof SmtVerificationResult.Verdict.Unknown ? 0 : 1;
+        if (decided.size() != expected) {
+            return decided.size() + " decided attempt(s) for " + result.verdict();
+        }
+        if (!decided.isEmpty() && decided.getFirst().route() != result.route()) {
+            return "decided on " + decided.getFirst().route() + ", result on " + result.route();
+        }
+        for (int i = 0; i < attempts.size() - 1; i++) {
+            if (attempts.get(i).outcome() == RouteAttempt.Outcome.STOPPED) {
+                return "an attempt after a stopped one";
+            }
+        }
+        return null;
     }
 
     /**
@@ -3908,9 +4412,9 @@ public final class SmtVerifier {
      */
     private RouteBRun routeB(
             StringBuilder report, Instant start, List<RestSet.ConditionalSinks> conditional,
-            boolean nameAlignment, boolean nuBounded, String undeclaredPointer
+            boolean nameAlignment, boolean nuBounded, String undeclaredPointer, String undeclaredFirst
     ) {
-        enter("Route B (ν name-partition graph)", SmtVerificationResult.Route.NU_SCG);
+        enter(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG);
         // [VER-006] AC8: under modelled injection the graph holds an environment place as
         // an inexhaustible input with a frozen count and no injected names, so a verdict
         // that observes either is vacuous. Decline before building it, and do not defer to
@@ -3941,19 +4445,26 @@ public final class SmtVerifier {
                 priority, quiescenceVacuous)
             : null;
         if (envObservation != null) {
+            recordRouteBDecline(envObservation, null);
             return new RouteBRun(routeBDeclined(report, "Declined under environment injection", envObservation, start),
                 false, envObservation, null);
         }
+        // [NU-050]: the truncation reason advises a budget place only when none is declared.
         var outcome = NuScgVerifier.verifyReaping(
             net, initialMarking, property, sinkPlaces, environmentPlaces, environmentMode, nuMaxClasses,
-            fragmentMode, carrierPlaces, mints, priority, conditional, reapableSet(), lateSet());
+            fragmentMode, carrierPlaces, mints, priority, conditional, reapableSet(), lateSet(), !budgetPlaces.isEmpty());
         if (outcome == null) {
             // Route B builds no graph outside its fragment, nor on a net whose coloured place
             // starts marked; the two are told apart for the reason.
             String marked = fragment == null ? null : fragment.firstMarked(initialMarking);
-            return new RouteBRun(null, false, marked != null ? markedColouredDecline(marked)
+            String why = marked != null ? markedColouredDecline(marked)
                 : undeclaredPointer != null ? undeclaredPointer
-                : fragmentMode == FragmentMode.BASE ? BASE_DECLINED : EXTENDED_DECLINED, marked);
+                : fragmentMode == FragmentMode.BASE ? BASE_DECLINED : EXTENDED_DECLINED;
+            // A name-alignment decline is recorded where the pipeline words it ([NU-055]).
+            if (!nameAlignment) {
+                recordRouteBDecline(why, marked != null ? null : undeclaredFirst);
+            }
+            return new RouteBRun(null, false, why, marked);
         }
         // Route B truncating to Unknown on a bounded quiescence ν-net is not the final
         // word: defer to the scalable Route A coloured IC3/PDR encoder (NU-053) below
@@ -3962,6 +4473,7 @@ public final class SmtVerifier {
                 && outcome.verdict() instanceof SmtVerificationResult.Verdict.Unknown(var why)
                 && !isReachabilitySafety(property)
                 && nuBounded) {
+            recordRouteB(outcome.verdict(), outcome);
             return new RouteBRun(null, true, why, null);
         }
         report.append("=== ν-net Route B: name-aware state-class graph (NU-050) ===\n");
@@ -3997,6 +4509,7 @@ public final class SmtVerifier {
         if (quiescenceVacuous) {
             report.append("  ").append(QUIESCENCE_VACUITY_NOTE).append("\n");
         }
+        recordRouteB(routeBVerdict, outcome);
         return new RouteBRun(routeBResult(routeBVerdict, report, outcome.trace(), outcome.transitions(), start),
             false, routeBVerdict instanceof SmtVerificationResult.Verdict.Unknown(var why) ? why : null, null);
     }

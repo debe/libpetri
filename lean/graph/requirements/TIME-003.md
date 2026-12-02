@@ -63,7 +63,7 @@ flowchart TD
     n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_003.lean"]
-    n21160["Libpetri.Spec.time003_construction"]
+    n21164["Libpetri.Spec.time003_construction"]
   end
   n2436 --> n2442
   n2436 --> n2444
@@ -77,11 +77,11 @@ flowchart TD
   n2448 --> n2435
   n2460 --> n2436
   n2462 --> n2435
-  n21160 --> n2460
+  n21164 --> n2460
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21160 root
+  class n21164 root
 ```
 
 ### `Libpetri.Spec.time003_construction_examples`
@@ -102,8 +102,8 @@ flowchart TD
     n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_003.lean"]
-    n21160["Libpetri.Spec.time003_construction"]
-    n21161["Libpetri.Spec.time003_construction_examples"]
+    n21164["Libpetri.Spec.time003_construction"]
+    n21165["Libpetri.Spec.time003_construction_examples"]
   end
   n2436 --> n2442
   n2436 --> n2444
@@ -117,12 +117,12 @@ flowchart TD
   n2448 --> n2435
   n2460 --> n2436
   n2462 --> n2435
-  n21160 --> n2460
-  n21161 --> n21160
+  n21164 --> n2460
+  n21165 --> n21164
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21161 root
+  class n21165 root
 ```
 
 ### `Libpetri.Spec.time003_interval`
@@ -145,7 +145,7 @@ flowchart TD
     n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_003.lean"]
-    n21168["Libpetri.Spec.time003_interval"]
+    n21172["Libpetri.Spec.time003_interval"]
   end
   n2442 --> n2435
   n2444 --> n2435
@@ -173,14 +173,14 @@ flowchart TD
   n2450 --> n2448
   n2450 --> n2462
   n2462 --> n2435
-  n21168 --> n2445
-  n21168 --> n2447
-  n21168 --> n2449
-  n21168 --> n2450
+  n21172 --> n2445
+  n21172 --> n2447
+  n21172 --> n2449
+  n21172 --> n2450
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21168 root
+  class n21172 root
 ```
 
 Axioms used:

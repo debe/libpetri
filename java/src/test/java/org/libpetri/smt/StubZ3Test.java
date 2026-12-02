@@ -158,7 +158,9 @@ class StubZ3Test {
             """);
         var result = verify(frozenNet(), solver, SmtProperty.unreachable(java.util.Set.of(P1)),
             Duration.ofSeconds(5), Map.of(P0, 1, BLOCKER, 1));
-        assertEquals(SmtVerifier.REPLAY_NO_CHAIN_REASON, unknownReason(result), "the C2 reason, verbatim");
+        // [VER-003]: the reason ends with every phase that ran.
+        assertEquals(SmtVerifier.REPLAY_NO_CHAIN_REASON + " [attempts: linear bound unknown; witness phase unknown "
+            + "at witnessDepth=8; IC3/PDR query refused]", unknownReason(result), "the C2 reason, verbatim");
         assertEquals(Boolean.FALSE, result.counterexampleConfirmed());
     }
 
@@ -186,7 +188,8 @@ class StubZ3Test {
         String reason = unknownReason(result);
         assertTrue(reason.startsWith("certificate check could not run:")
                 && reason.contains("stderr")
-                && reason.endsWith("PROVEN is withheld without an independently validated certificate"),
+                && reason.endsWith("PROVEN is withheld without an independently validated certificate "
+                    + "[attempts: linear bound unknown; witness phase unknown; IC3/PDR query refused]"),
             "the C2 could-not-run reason: " + reason);
         assertTrue(result.report().contains("  Certificate check: FAILED"), result.report());
     }
@@ -217,8 +220,8 @@ class StubZ3Test {
             cat > /dev/null
             echo '(error "line 1: invalid command")'
             """);
-        assertEquals("Z3 error: (error \"line 1: invalid command\")",
-            unknownReason(verify(solver, SmtProperty.placeBound(P1, 1))));
+        assertEquals("Z3 error: (error \"line 1: invalid command\") [attempts: linear bound unknown; witness phase "
+            + "unknown; IC3/PDR query unknown]", unknownReason(verify(solver, SmtProperty.placeBound(P1, 1))));
     }
 
     @Test
@@ -226,8 +229,66 @@ class StubZ3Test {
         // With a 5 s budget the backstop is -T:6; the reason names it.
         var solver = stub("timeout", VERSION_OK, "cat > /dev/null\necho 'timeout'\n");
         var result = verify(solver, SmtProperty.placeBound(P1, 1));
-        assertEquals("z3 hard timeout after 6s", unknownReason(result));
+        // [VER-003]: each phase the timeout stopped names it as its limit.
+        assertEquals("z3 hard timeout after 6s [attempts: linear bound unknown at timeoutMs=5000; witness phase "
+            + "unknown at timeoutMs=5000; IC3/PDR query unknown at timeoutMs=5000]", unknownReason(result));
         assertTrue(result.report().contains("  Status: UNKNOWN (z3 hard timeout after 6s)\n"), result.report());
+    }
+
+    /** The stub verifier with the bounded witness phase ([VER-025]) off, which would consume a reply. */
+    private static SmtVerifier noWitness(Z3Solver solver, Duration timeout) {
+        return SmtVerifier.forNet(chainNet())
+            .enumerationMaxClasses(0)
+            .initialMarking(m -> m.tokens(P0, 1))
+            .property(SmtProperty.placeBound(P1, 1))
+            .environmentMode(EnvironmentAnalysisMode.ignore())
+            .stateEquationPhase(false)
+            .firingBound(false)
+            .witnessDepth(0)
+            .solver(solver)
+            .timeout(timeout);
+    }
+
+    @Test
+    void ver003_anUnknownAtTheSoftTimeoutNamesTheQueryTimeout() throws IOException {
+        // z3 answers `unknown` once -t runs out. The stub answers it after the timeout has passed;
+        // one that answers it at once gives the solver's own `unknown`, no limit.
+        var late = noWitness(stub("soft-timeout", VERSION_OK, "cat > /dev/null\nsleep 0.4\necho 'unknown'\n"),
+            Duration.ofMillis(200)).verify();
+        assertEquals("Z3 answered unknown at the query timeout [attempts: linear bound unknown at timeoutMs=200; "
+            + "IC3/PDR query unknown at timeoutMs=200]", unknownReason(late));
+        var early = noWitness(stub("solver-unknown", VERSION_OK, "cat > /dev/null\necho 'unknown'\n"),
+            Duration.ofSeconds(5)).verify();
+        assertEquals("Z3 answered unknown [attempts: linear bound unknown; IC3/PDR query unknown]",
+            unknownReason(early));
+    }
+
+    @Test
+    void ver003_aTotalBudgetSpentInTheCertificateCheckRefusesTheQueryThenStops() throws IOException {
+        // The fixpoint query answers `sat` with a model at once; the certificate run never returns.
+        var solver = stub("certificate-wedged", VERSION_OK, """
+            script=$(cat)
+            case "$script" in
+              *"set-logic HORN"*)
+                echo 'sat'
+                echo '(define-fun Reachable ((x!0 Int) (x!1 Int)) Bool (<= x!1 1))'
+                ;;
+              *)
+                exec sleep 30
+                ;;
+            esac
+            """);
+        var result = noWitness(solver, Duration.ofSeconds(20))
+            .linearBound(false)
+            .totalBudget(Duration.ofMillis(1_500))
+            .verify();
+        assertEquals("total verification budget of 1500 ms exhausted during certificate check",
+            unknownReason(result));
+        assertEquals(List.of("IC3/PDR query refused", "certificate check stopped"), result.attempts().stream()
+            .map(a -> a.phase() + " " + a.outcome().name().toLowerCase(java.util.Locale.ROOT)).toList());
+        // The refused query names the stop, as in Rust and TypeScript.
+        assertEquals("total verification budget of 1500 ms exhausted during certificate check",
+            result.attempts().getFirst().reason());
     }
 
     @Test
@@ -237,7 +298,9 @@ class StubZ3Test {
         var solver = stub("wedged", VERSION_OK, "exec sleep 30\n");
         var result = verify(chainNet(), solver, SmtProperty.placeBound(P1, 1),
             Duration.ofMillis(200), Map.of(P0, 1));
-        assertEquals("z3 did not exit within 2200 ms and was killed", unknownReason(result));
+        assertEquals("z3 did not exit within 2200 ms and was killed [attempts: linear bound unknown at "
+            + "timeoutMs=200; witness phase unknown at timeoutMs=200; IC3/PDR query unknown at timeoutMs=200]",
+            unknownReason(result));
     }
 
     @Test

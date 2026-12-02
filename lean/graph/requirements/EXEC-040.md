@@ -13,19 +13,19 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesTime.lean"]
-    n10597["Libpetri.Spec.TReach"]
-    n12879["Libpetri.Spec.clashT_X"]
-    n12880["Libpetri.Spec.clashT_at"]
-    n12883["Libpetri.Spec.clashT_inv"]
-    n12884["Libpetri.Spec.clashT_invR"]
-    n12885["Libpetri.Spec.clashT_invR_reach"]
-    n12887["Libpetri.Spec.clashT_inv_step"]
-    n12888["Libpetri.Spec.clashT_m0"]
-    n12889["Libpetri.Spec.clashT_mem"]
-    n12890["Libpetri.Spec.clashT_reaped"]
-    n12891["Libpetri.Spec.clashT_s0"]
-    n12892["Libpetri.Spec.clashT_u"]
-    n16656["Libpetri.Spec.exec040_rest_reaped_enabled"]
+    n10599["Libpetri.Spec.TReach"]
+    n12881["Libpetri.Spec.clashT_X"]
+    n12882["Libpetri.Spec.clashT_at"]
+    n12885["Libpetri.Spec.clashT_inv"]
+    n12886["Libpetri.Spec.clashT_invR"]
+    n12887["Libpetri.Spec.clashT_invR_reach"]
+    n12889["Libpetri.Spec.clashT_inv_step"]
+    n12890["Libpetri.Spec.clashT_m0"]
+    n12891["Libpetri.Spec.clashT_mem"]
+    n12892["Libpetri.Spec.clashT_reaped"]
+    n12893["Libpetri.Spec.clashT_s0"]
+    n12894["Libpetri.Spec.clashT_u"]
+    n16658["Libpetri.Spec.exec040_rest_reaped_enabled"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -43,31 +43,31 @@ flowchart TD
   c133 --> c94
   c147 --> c98
   c147 --> c133
-  n10597 --> c98
-  n12879 --> c98
-  n12879 --> n12892
-  n12880 --> n12891
-  n12883 --> c98
-  n12883 --> n12888
-  n12884 --> c98
-  n12884 --> n12888
-  n12885 --> n10597
-  n12885 --> n12884
-  n12885 --> n12887
-  n12887 --> n12883
+  n10599 --> c98
+  n12881 --> c98
+  n12881 --> n12894
+  n12882 --> n12893
+  n12885 --> c98
+  n12885 --> n12890
+  n12886 --> c98
+  n12886 --> n12890
+  n12887 --> n10599
+  n12887 --> n12886
   n12887 --> n12889
-  n12889 --> n12879
-  n12890 --> n12880
-  n12891 --> n12879
-  n12891 --> n12888
-  n12892 --> c94
-  n16656 --> c147
-  n16656 --> n12885
-  n16656 --> n12890
+  n12889 --> n12885
+  n12889 --> n12891
+  n12891 --> n12881
+  n12892 --> n12882
+  n12893 --> n12881
+  n12893 --> n12890
+  n12894 --> c94
+  n16658 --> c147
+  n16658 --> n12887
+  n16658 --> n12892
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16656 root
+  class n16658 root
   class c0,c28,c54,c66,c94,c98,c133,c147 collapsed
 ```
 

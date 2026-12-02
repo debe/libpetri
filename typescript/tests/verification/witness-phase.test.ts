@@ -581,7 +581,13 @@ echo '(define-fun Reachable ((x!0 Int) (x!1 Int)) Bool true)'`);
     const phaseLines = status('no run of at most 8 steps reaches a violation (not a proof)');
     expect(withPhase.report).toContain(phaseLines);
     expect(withPhase.report.replace(phaseLines, '')).toBe(without.report);
-    expect(without.verdict).toEqual(withPhase.verdict);
+    // [VER-003]: the reason of the call that ran the phase ends with both attempts.
+    expect(without.verdict.type).toBe('unknown');
+    const reason = without.verdict.type === 'unknown' ? without.verdict.reason : '';
+    expect(withPhase.verdict).toEqual({
+      type: 'unknown',
+      reason: `${reason} [attempts: witness phase unknown at witnessDepth=8; IC3/PDR query unknown]`,
+    });
     expect(without.route).toBe(withPhase.route);
     expect(verifier().witnessDepth(0).encodeScripts().witness).toBeNull();
   });

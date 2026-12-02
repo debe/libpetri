@@ -33,7 +33,7 @@ flowchart TD
     n8774["Libpetri.Spec.MarkingOps.removeFirst"]
     n8775["Libpetri.Spec.MarkingOps.view"]
     n8776["Libpetri.Spec.MarkingOps.σ"]
-    n10008["Libpetri.Spec.QueueMarking"]
+    n10010["Libpetri.Spec.QueueMarking"]
   end
   subgraph g3["Libpetri/Spec/Req/CORE_070.lean"]
     n5787["Libpetri.Spec.CORE_070"]
@@ -58,9 +58,9 @@ flowchart TD
   n8772 --> n8776
   n8774 --> n8776
   n8775 --> n8776
-  n8775 --> n10008
+  n8775 --> n10010
   n8776 --> n8767
-  n10008 --> n3335
+  n10010 --> n3335
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -76,11 +76,11 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_070.lean"]
     n5787["Libpetri.Spec.CORE_070"]
     n5815["Libpetri.Spec.CORE_070_ringStore"]
-    n14337["Libpetri.Spec.core070_le_max"]
-    n14342["Libpetri.Spec.core070_onePerPlace"]
-    n14343["Libpetri.Spec.core070_onePerPlace_wf"]
-    n14346["Libpetri.Spec.core070_proj_of_cnt_zero"]
-    n14348["Libpetri.Spec.core070_ringMarking"]
+    n14339["Libpetri.Spec.core070_le_max"]
+    n14344["Libpetri.Spec.core070_onePerPlace"]
+    n14345["Libpetri.Spec.core070_onePerPlace_wf"]
+    n14348["Libpetri.Spec.core070_proj_of_cnt_zero"]
+    n14350["Libpetri.Spec.core070_ringMarking"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
   c91["📁 Libpetri/Reference/Queue.lean (1 declarations, collapsed)"]
@@ -97,15 +97,15 @@ flowchart TD
   n5787 --> c133
   n5787 --> c145
   n5815 --> n5787
-  n5815 --> n14337
-  n5815 --> n14343
-  n5815 --> n14346
+  n5815 --> n14339
+  n5815 --> n14345
   n5815 --> n14348
-  n14337 --> c0
-  n14342 --> c105
-  n14343 --> n14342
-  n14346 --> c105
-  n14348 --> c145
+  n5815 --> n14350
+  n14339 --> c0
+  n14344 --> c105
+  n14345 --> n14344
+  n14348 --> c105
+  n14350 --> c145
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

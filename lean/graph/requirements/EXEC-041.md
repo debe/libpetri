@@ -14,12 +14,12 @@ Theorems carrying this ID:
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesExec.lean"]
     n5959["Libpetri.Spec.ClashExec.some_of_map"]
-    n12809["Libpetri.Spec.clashExec_closedRest_bothCauses"]
-    n14540["Libpetri.Spec.cxCfg"]
-    n14543["Libpetri.Spec.cxCfgEnv"]
-    n14549["Libpetri.Spec.cxM0"]
-    n14550["Libpetri.Spec.cxQuiet"]
-    n14553["Libpetri.Spec.cxRunClosedRest"]
+    n12811["Libpetri.Spec.clashExec_closedRest_bothCauses"]
+    n14542["Libpetri.Spec.cxCfg"]
+    n14545["Libpetri.Spec.cxCfgEnv"]
+    n14551["Libpetri.Spec.cxM0"]
+    n14552["Libpetri.Spec.cxQuiet"]
+    n14555["Libpetri.Spec.cxRunClosedRest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
@@ -49,20 +49,20 @@ flowchart TD
   c235 --> c103
   c235 --> c147
   n5959 --> c140
-  n12809 --> c80
-  n12809 --> n5959
-  n12809 --> n14543
-  n12809 --> n14549
-  n12809 --> n14553
-  n14540 --> c140
-  n14543 --> n14540
-  n14549 --> c91
-  n14550 --> c140
-  n14553 --> n14550
+  n12811 --> c80
+  n12811 --> n5959
+  n12811 --> n14545
+  n12811 --> n14551
+  n12811 --> n14555
+  n14542 --> c140
+  n14545 --> n14542
+  n14551 --> c91
+  n14552 --> c140
+  n14555 --> n14552
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12809 root
+  class n12811 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c133,c140,c147,c235 collapsed
 ```
 

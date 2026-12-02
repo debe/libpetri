@@ -524,7 +524,8 @@ class SmtVerifierTest {
         // The reason reads as every implementation words it.
         assertEquals(new SmtVerificationResult.Verdict.Unknown(
             "environment places present but not modeled (mode=ignore); a proof would be vacuous — use "
-                + "alwaysAvailable() or bounded(k) to model external injection"), result.verdict(), result.report());
+                + "alwaysAvailable() or bounded(k) to model external injection [attempts: witness phase unknown at "
+                + "witnessDepth=8; IC3/PDR query refused]"), result.verdict(), result.report());
     }
 
     /**

@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Breaking
+
+- **Java (major, 12.0.0): `SmtVerificationResult` gains the record component `attempts` ([VER-003]).** A constructor with the old eleven arguments remains and sets `attempts` to an empty list; deconstruction patterns and canonical-constructor calls with all components must add it.
+
+### Added
+
+**Every verification result lists the phases that ran ([VER-003]; Java, TypeScript, Rust, Python).** One entry per route or phase, in order, with outcome (`decided`, `declined`, `truncated`, `stopped`, `unknown`, `refused`), reason, and where it applies the limit reached (name and value), transition and place. `by_name` is true when the deciding attempt read names exactly (Route B, or Route A on the name-coloured encoding).
+
+- Java: `SmtVerificationResult.attempts()` of `RouteAttempt` (`Outcome`, `Limit`), and `byName()`.
+- TypeScript: optional `attempts` of `RouteAttempt` (`AttemptOutcome`, `AttemptLimit`), and `byName(result)`.
+- Rust: `VerificationResult::attempts` of `RouteAttempt` (`AttemptOutcome`, `AttemptLimit`), and `by_name()`.
+- Python: `VerificationResult.attempts` of `RouteAttempt` (`limit` is a `(name, value)` tuple or `None`), and `by_name`.
+
+### Changed
+
+- **An `Unknown` reason names every attempt, not only the last ([VER-003]; all languages).**
+- **A solver `unknown` at the query timeout says so: `Z3 answered unknown at the query timeout` ([VER-003], [VER-013]; all languages).** The fixpoint query and the linear bound read an `unknown` that arrives at or after the timeout as the timeout, and their attempt carries the `timeout_ms` limit (`timeoutMs` in Java and TypeScript).
+- **The Route B truncation reason names the limit and its value, for example `nu_max_classes=50` ([NU-050], [VER-012]; all languages; `nuMaxClasses` in Java and TypeScript).** It advises declaring a budget place only when none is declared; with one declared, it names the places with the highest token count in the explored classes instead.
+
+### Fixed
+
+- **A budgeted reachability-safety `Unknown` on a ν-net tries Route B ([NU-050], [NU-053], [VER-015]; all languages).** When Route A or the name-blind pipeline ends `Unknown` and Route B has not run in the call, Route B runs once within the total budget. Its `Proven` or `Violated` decides; its `Unknown` keeps the `Unknown` with both reasons.
+
 ## Java 11.2.0 / TypeScript 10.2.0 / Rust 12.2.0 / Python 8.2.0 — 2026-12-01
 
 ### Added

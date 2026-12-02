@@ -22,11 +22,11 @@ flowchart TD
     n137["Libpetri.InSpec.mk"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
+    n22719["Libpetri.Transition"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
   end
   subgraph g1["Libpetri/Compile.lean"]
     n22["Libpetri.ConsumeOp"]
@@ -35,8 +35,8 @@ flowchart TD
     n25["Libpetri.ConsumeOp.n"]
     n26["Libpetri.ConsumeOp.one"]
     n27["Libpetri.ConsumeOp.reset"]
-    n22791["Libpetri.compileConsumeOps"]
-    n22946["Libpetri.opOfSpec"]
+    n22795["Libpetri.compileConsumeOps"]
+    n22950["Libpetri.opOfSpec"]
   end
   subgraph g2["Libpetri/Conservation.lean"]
     n28["Libpetri.ConsumeResult"]
@@ -44,24 +44,24 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22796["Libpetri.consumeForFiring"]
-    n22799["🔒 Libpetri.consumeForFiring_eq_program"]
-    n22853["Libpetri.execOp"]
-    n22856["Libpetri.execOpsFrom"]
-    n22857["🔒 Libpetri.execOpsFrom_append"]
-    n22958["Libpetri.peekReads"]
+    n22800["Libpetri.consumeForFiring"]
+    n22803["🔒 Libpetri.consumeForFiring_eq_program"]
+    n22857["Libpetri.execOp"]
+    n22860["Libpetri.execOpsFrom"]
+    n22861["🔒 Libpetri.execOpsFrom_append"]
+    n22962["Libpetri.peekReads"]
   end
   subgraph g3["Libpetri/Conservation/Pop.lean"]
-    n22714["Libpetri.TokenBag"]
-    n22737["Libpetri.addBag"]
-    n22843["Libpetri.emptyBag"]
-    n22960["Libpetri.popN"]
+    n22718["Libpetri.TokenBag"]
+    n22741["Libpetri.addBag"]
+    n22847["Libpetri.emptyBag"]
+    n22964["Libpetri.popN"]
   end
   subgraph g4["Libpetri/RetrodictExec.lean"]
-    n22827["Libpetri.demoPool"]
-    n22970["Libpetri.preFixReads"]
-    n22988["🔒 Libpetri.read_reset_order_diverges"]
-    n23047["Libpetri.tReadReset"]
+    n22831["Libpetri.demoPool"]
+    n22974["Libpetri.preFixReads"]
+    n22992["🔒 Libpetri.read_reset_order_diverges"]
+    n23051["Libpetri.tReadReset"]
   end
   subgraph g5["Libpetri/Ring/Core.lean"]
     n2730["Libpetri.Pool"]
@@ -80,7 +80,7 @@ flowchart TD
     n2850["Libpetri.Pool.tail"]
   end
   subgraph g6["Libpetri/RingArith.lean"]
-    n23003["Libpetri.ringPos"]
+    n23007["Libpetri.ringPos"]
   end
   n9 --> n8
   n10 --> n8
@@ -97,12 +97,12 @@ flowchart TD
   n27 --> n22
   n27 --> n2723
   n29 --> n28
-  n29 --> n22714
+  n29 --> n22718
   n30 --> n28
-  n30 --> n22714
+  n30 --> n22718
   n31 --> n28
   n31 --> n2730
-  n31 --> n22714
+  n31 --> n22718
   n32 --> n28
   n32 --> n2730
   n132 --> n21
@@ -144,82 +144,82 @@ flowchart TD
   n2845 --> n2745
   n2845 --> n2774
   n2845 --> n2798
-  n2845 --> n23003
+  n2845 --> n23007
   n2850 --> n2723
   n2850 --> n2730
-  n22714 --> n21
-  n22714 --> n2723
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
+  n22718 --> n21
   n22718 --> n2723
-  n22718 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22737 --> n22714
-  n22791 --> n27
-  n22791 --> n22717
-  n22791 --> n22722
-  n22791 --> n22946
-  n22796 --> n22717
-  n22796 --> n22721
-  n22796 --> n22722
-  n22796 --> n22856
-  n22796 --> n22946
-  n22796 --> n22958
-  n22799 --> n22791
-  n22799 --> n22796
-  n22799 --> n22857
-  n22827 --> n2796
-  n22843 --> n22714
-  n22853 --> n23
-  n22853 --> n24
-  n22853 --> n25
-  n22853 --> n26
-  n22853 --> n27
-  n22853 --> n29
-  n22853 --> n30
-  n22853 --> n31
-  n22853 --> n32
-  n22853 --> n22737
-  n22853 --> n22960
-  n22856 --> n22853
-  n22857 --> n22856
-  n22946 --> n9
-  n22946 --> n10
-  n22946 --> n12
-  n22946 --> n13
-  n22946 --> n23
-  n22946 --> n24
-  n22946 --> n25
-  n22946 --> n26
-  n22946 --> n135
-  n22946 --> n138
-  n22958 --> n2800
-  n22958 --> n22737
-  n22958 --> n22843
-  n22960 --> n2751
-  n22960 --> n2826
-  n22970 --> n22717
-  n22970 --> n22721
-  n22970 --> n22722
-  n22970 --> n22856
-  n22970 --> n22946
-  n22970 --> n22958
-  n22988 --> n22796
-  n22988 --> n22827
-  n22988 --> n22970
-  n22988 --> n23047
-  n23047 --> n13
-  n23047 --> n137
-  n23047 --> n22718
+  n22722 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22741 --> n22718
+  n22795 --> n27
+  n22795 --> n22721
+  n22795 --> n22726
+  n22795 --> n22950
+  n22800 --> n22721
+  n22800 --> n22725
+  n22800 --> n22726
+  n22800 --> n22860
+  n22800 --> n22950
+  n22800 --> n22962
+  n22803 --> n22795
+  n22803 --> n22800
+  n22803 --> n22861
+  n22831 --> n2796
+  n22847 --> n22718
+  n22857 --> n23
+  n22857 --> n24
+  n22857 --> n25
+  n22857 --> n26
+  n22857 --> n27
+  n22857 --> n29
+  n22857 --> n30
+  n22857 --> n31
+  n22857 --> n32
+  n22857 --> n22741
+  n22857 --> n22964
+  n22860 --> n22857
+  n22861 --> n22860
+  n22950 --> n9
+  n22950 --> n10
+  n22950 --> n12
+  n22950 --> n13
+  n22950 --> n23
+  n22950 --> n24
+  n22950 --> n25
+  n22950 --> n26
+  n22950 --> n135
+  n22950 --> n138
+  n22962 --> n2800
+  n22962 --> n22741
+  n22962 --> n22847
+  n22964 --> n2751
+  n22964 --> n2826
+  n22974 --> n22721
+  n22974 --> n22725
+  n22974 --> n22726
+  n22974 --> n22860
+  n22974 --> n22950
+  n22974 --> n22962
+  n22992 --> n22800
+  n22992 --> n22831
+  n22992 --> n22974
+  n22992 --> n23051
+  n23051 --> n13
+  n23051 --> n137
+  n23051 --> n22722
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22799,n22988 root
-  class n22799,n22857,n22988 locked
+  class n22803,n22992 root
+  class n22803,n22861,n22992 locked
 ```
 
 Axioms used:

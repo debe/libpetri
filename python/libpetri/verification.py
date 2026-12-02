@@ -19,6 +19,7 @@ from .model import (
 SmtProperty = _ext.SmtProperty
 EnvironmentAnalysisMode = _ext.EnvironmentAnalysisMode
 VerificationResult = _ext.VerificationResult
+RouteAttempt = _ext.RouteAttempt
 PropertyResult = _ext.PropertyResult
 SubnetVerificationResult = _ext.SubnetVerificationResult
 StateSpaceCache = _ext.StateSpaceCache
@@ -1077,6 +1078,7 @@ __all__ = [
     "PortStep",
     "EnvironmentAnalysisMode",
     "PropertyResult",
+    "RouteAttempt",
     "SmtProperty",
     "SubnetVerificationResult",
     "VerificationHarness",

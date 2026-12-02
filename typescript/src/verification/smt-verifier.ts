@@ -8,7 +8,8 @@ import type { NameAligned, QuiescentNameAligned, SmtProperty } from './smt-prope
 import { deadlockFree, propertyDescription } from './smt-property.js';
 import { describeSinks, type ConditionalSinks } from './rest-set.js';
 import type {
-  CounterexampleTiming, SmtVerificationResult, SmtStatistics, Verdict, VerificationRoute,
+  AttemptLimit, AttemptOutcome, CounterexampleTiming, RouteAttempt, SmtVerificationResult, SmtStatistics, Verdict,
+  VerificationRoute,
 } from './smt-verification-result.js';
 import type { PInvariant } from './invariant/p-invariant.js';
 import type { FlatNet } from './encoding/flat-net.js';
@@ -17,7 +18,7 @@ import { type EnvironmentAnalysisMode, alwaysAvailable } from './analysis/enviro
 import { IncidenceMatrix } from './encoding/incidence-matrix.js';
 import { canonicalInvariantOrder, computePInvariants, computePSemiflows, isCoveredByInvariants, strengthenWithSemiflows, validateInvariantsExact } from './invariant/p-invariant-computer.js';
 import { structuralCheck } from './invariant/structural-check.js';
-import { runZ3Spacer } from './z3/spacer-runner.js';
+import { runZ3Spacer, SOFT_TIMEOUT_REASON, solverUnknownReason } from './z3/spacer-runner.js';
 import { checkCertificate, vcScript, type CertificateCheckOutcome } from './z3/certificate-checker.js';
 import { encodeNet, quiescenceUnreachable, resolveEnvInjection, type SmtEncoding } from './z3/smt-encoder.js';
 import {
@@ -33,7 +34,7 @@ import {
 import { failureReason, formatZ3Version, resolveZ3, runZ3Text, timeoutBudget, Z3Unavailable, type Z3Solver } from './z3/z3-process.js';
 import { buildColouredPlan, encodeColoured, type ColouredPlan } from './z3/name-coloured-encoder.js';
 import { slotBoundReportLine, solveSlotBound, type LpAnswer, type SlotBound } from './z3/slot-bound-lp.js';
-import { verifyViaNameScg } from './nu-scg-verifier.js';
+import { MAX_CLASSES_OPTION, routeBRun, type RouteBEnd } from './nu-scg-verifier.js';
 import { isNameAlignment, routeBOnlyReason } from './name-alignment.js';
 import { verifyViaStateClassGraph, decideOverStateSpace, isUntimed, NOTE_ENUMERATED } from './scg-verifier.js';
 import { prefixNote } from './graph-decision.js';
@@ -62,7 +63,7 @@ import { requireOutputProducingActions } from '../core/internal/output-action-ch
 import { deadArcMessage, findDeadArcs } from '../core/internal/dead-arcs.js';
 import { StateClassGraph } from './analysis/state-class-graph.js';
 import { drainedForward, drainedForwardReason } from './analysis/branch-outcomes.js';
-import { Deadline, VerificationCancelled, VerificationStopped } from './total-budget.js';
+import { Deadline, TotalBudgetExhausted, VerificationCancelled, VerificationStopped } from './total-budget.js';
 import { lateTransitions, noReapingAssumptionNote, noReapingRouteBNote, reapAwareNote, reapableTransitions } from './reaping.js';
 
 /**
@@ -179,6 +180,8 @@ export class SmtVerifier {
    * the ν routes ([NU-010]); `null` otherwise. Set per run by {@link runPipeline}.
    */
   private _undeclaredPointer: string | null = null;
+  /** The first of the undeclared mints {@link _undeclaredPointer} names, or `null` ([VER-003]). */
+  private _undeclaredFirst: string | null = null;
   /** Quiescence read strictly, as if no transition were reaped ([TIME-013]); see {@link assumeNoReaping}. */
   private _assumeNoReaping = false;
   /**
@@ -1228,13 +1231,15 @@ export class SmtVerifier {
     this.prepare();
     const start = performance.now();
     const report: string[] = [];
-    const run: RunState = { deadline, phase: 'net preparation', route: 'unavailable' };
+    const run: RunState = { deadline, phase: NET_PREPARATION, route: 'unavailable', attempts: [], stop: null };
     let result: SmtVerificationResult;
     try {
       result = await this.runPipeline(run, start, report);
+      result = this.routeBOnUnknown(result, run, start);
     } catch (e) {
       if (!(e instanceof VerificationStopped)) throw e;
-      const reason = e.reasonDuring(run.phase);
+      run.stop = stopOf(e, run.phase);
+      const reason = run.stop.reason;
       report.push('');
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${reason}`);
@@ -1257,7 +1262,7 @@ export class SmtVerifier {
     if (result.route === 'nu-scg' && reaping !== null && routeBReaping !== null && reaping !== routeBReaping) {
       result = { ...result, report: result.report.replace(reaping, routeBReaping) };
     }
-    return this.withRestartNote(this.withCounterexampleTiming(result, run, start));
+    return this.withRestartNote(this.withCounterexampleTiming(closeAttempts(result, run), run, start));
   }
 
   /**
@@ -1337,6 +1342,7 @@ export class SmtVerifier {
     // declaration would silently leave a real mint undeclared. Fail loudly.
     const unknownMint = unknownMintReason(this.net, this._mintTransitions);
     if (unknownMint !== null) {
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', unknownMint);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${unknownMint}`);
       return buildResult(
@@ -1363,6 +1369,7 @@ export class SmtVerifier {
       const reason =
         `property names a place that does not resolve in the net ('${absent}'); ` +
         'refusing to certify (the encoding would be vacuously proven)';
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', reason);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${reason}`);
       return buildResult(
@@ -1386,6 +1393,7 @@ export class SmtVerifier {
     const outsidePremises = boundedPremiseViolation(
       this.net, this._initialMarking, this._environmentPlaces, this._environmentMode);
     if (outsidePremises != null) {
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', outsidePremises);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${outsidePremises}`);
       return buildResult(
@@ -1405,6 +1413,7 @@ export class SmtVerifier {
     // VER-004: every route fires a transition atomically. A net whose in-flight actions
     // matter and that the split cannot express gets no answer from any of them.
     if (this._inFlightRefusal !== null) {
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', this._inFlightRefusal);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${this._inFlightRefusal}`);
       return buildResult(
@@ -1450,11 +1459,15 @@ export class SmtVerifier {
     // declared to mint keeps the net off both ν routes. Name it where a route declines or the ν
     // guard answers unknown.
     this._undeclaredPointer = null;
+    this._undeclaredFirst = null;
     if (hasMatch || nameAlignment) {
       const undeclared = undeclaredMints(
         this.net, this._fragmentMode, this._carrierPlaces, this.declaredMints(), nameAlignment,
       );
-      if (undeclared.length > 0) this._undeclaredPointer = undeclaredMintsPointer(undeclared);
+      if (undeclared.length > 0) {
+        this._undeclaredPointer = undeclaredMintsPointer(undeclared);
+        this._undeclaredFirst = undeclared[0]!;
+      }
     }
 
     // ν-net Route B (NU-050): the name-aware state-class-graph name-partition
@@ -1516,7 +1529,7 @@ export class SmtVerifier {
       isReachabilitySafety(this._property) &&
       drainedForward(this.net) === null
     ) {
-      this.enter(run, 'linear bound', 'smt');
+      this.enter(run, LINEAR_BOUND, 'smt');
       earlyFlatNet = this.flatNet();
       let solver: Z3Solver | null = null;
       try {
@@ -1525,10 +1538,12 @@ export class SmtVerifier {
         rethrowIfProgrammingError(e);
         const reason = e instanceof Z3Unavailable ? e.message : String(e?.message ?? e);
         report.push(`Linear state-equation bound (VER-015): skipped, z3 unavailable (${reason})`);
+        this.record(run, LINEAR_BOUND, 'structural', 'declined', `skipped, z3 unavailable (${reason})`);
       }
       if (solver !== null) {
         boundTried = true;
         report.push('Linear state-equation bound (VER-015), before the state-space enumeration:');
+        const from = report.length;
         const proof = await this.linearBoundProof(earlyFlatNet, solver, report);
         if (proof != null) {
           report.push('  P-invariants: not computed (proven before the encoding is built)');
@@ -1539,7 +1554,7 @@ export class SmtVerifier {
           report.push('  Linear state-equation bound: y >= 0 with y.C <= 0 gives y.M <= y.M0 on every');
           report.push('  reachable marking, and the violating markings exceed it (VER-015).');
           report.push(`  ${proof}`);
-          return buildResult(
+          return this.recordEnd(run, LINEAR_BOUND, buildResult(
             { type: 'proven', method: 'structural', inductiveInvariant: null },
             report.join('\n'), [], [], [], [],
             performance.now() - start,
@@ -1551,8 +1566,9 @@ export class SmtVerifier {
             },
             null,
             'structural',
-          );
+          ));
         }
+        this.recordUnknown(run, LINEAR_BOUND, 'structural', handOverReason(report, from, [LINEAR_BOUND_LABEL]));
         report.push('');
       }
     }
@@ -1564,7 +1580,7 @@ export class SmtVerifier {
     // their exact route) and for nets with environment places, whose injection the
     // graph does not model; on truncation the SMT pipeline below runs unchanged.
     if (enumerationRoute) {
-      this.enter(run, 'state-space enumeration', 'enumeration');
+      this.enter(run, ENUMERATION, 'enumeration');
       const { enumerated, cacheLine } = this.enumerate(run.deadline);
       if (enumerated.kind === 'decided') {
         if (cacheLine !== null) report.push(cacheLine);
@@ -1576,7 +1592,7 @@ export class SmtVerifier {
         if (enumerated.transitions.length > 0) {
           report.push(`  Counterexample trace: ${enumerated.trace.length} states, ${enumerated.transitions.length} transitions`);
         }
-        return buildResult(
+        return this.recordEnd(run, ENUMERATION, buildResult(
           enumerated.verdict, report.join('\n'), [], [], enumerated.trace, enumerated.transitions,
           performance.now() - start,
           {
@@ -1589,13 +1605,16 @@ export class SmtVerifier {
           // confirmed by construction; there is nothing left to replay.
           enumerated.verdict.type === 'violated' ? true : null,
           'enumeration',
-        );
+        ));
       }
       if (cacheLine !== null) report.push(cacheLine);
       report.push(
         `Bounded state-space enumeration truncated at ${this._enumerationMaxClasses} classes ` +
         '(VER-017); verifying via the SMT pipeline.',
       );
+      const max = this._enumerationMaxClasses;
+      this.record(run, ENUMERATION, 'enumeration', 'truncated', `truncated at ${max} classes (VER-017)`).limit =
+        { name: 'enumerationMaxClasses', value: max };
     }
 
     // [IO-014]: a timeout forward of an `all` / `atLeast` input deposits the whole drained
@@ -1610,6 +1629,7 @@ export class SmtVerifier {
     const drained = drainedForward(this.net);
     if (drained !== null) {
       const reason = drainedForwardReason(drained);
+      this.record(run, 'flattening', 'unavailable', 'refused', reason);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: ${reason}`);
       return buildResult(
@@ -1657,7 +1677,7 @@ export class SmtVerifier {
       this._sinkPlaces.size === 0 &&
       this._conditionalSinks.length === 0 &&
       this._environmentPlaces.size === 0;
-    this.enter(run, 'structural pre-check');
+    this.enter(run, STRUCTURAL_PRE_CHECK);
     const structResult = structuralCandidate ? structuralCheck(flatNet, this._initialMarking, run.deadline) : null;
     let structResultStr: string;
     switch (structResult?.type) {
@@ -1675,20 +1695,23 @@ export class SmtVerifier {
         break;
     }
     report.push(`  Result: ${structResultStr}\n`);
+    if (structuralCandidate && structResult?.type !== 'no-potential-deadlock') {
+      this.recordUnknown(run, STRUCTURAL_PRE_CHECK, 'structural', structResultStr);
+    }
 
     if (structuralCandidate && structResult?.type === 'no-potential-deadlock') {
       report.push('=== RESULT ===\n');
       report.push('PROVEN (structural): Deadlock-freedom verified by Commoner\'s theorem.');
       report.push('  All siphons contain initially marked traps.');
       report.push('  Certificate check: not applicable (structural proof)');
-      return buildResult(
+      return this.recordEnd(run, STRUCTURAL_PRE_CHECK, buildResult(
         { type: 'proven', method: 'structural', inductiveInvariant: null },
         report.join('\n'), [], [], [], [],
         performance.now() - start,
         { places: flatNet.places.length, transitions: flatNet.transitions.length, invariantsFound: 0, structuralResult: structResultStr },
         null,
         'structural',
-      );
+      ));
     }
 
     // Phase 3: P-invariants
@@ -1804,6 +1827,7 @@ export class SmtVerifier {
       const reason = e instanceof Z3Unavailable ? e.message : String(e?.message ?? e);
       report.push(`  Solver: z3 unavailable (${reason})`);
       report.push(`  Status: UNKNOWN (${reason})\n`);
+      this.record(run, IC3_QUERY, 'smt', 'declined', `z3 unavailable (${reason})`);
       report.push('=== RESULT ===\n');
       report.push(`UNKNOWN: Could not determine ${propDesc}`);
       report.push(`  Reason: ${reason}`);
@@ -1837,7 +1861,8 @@ export class SmtVerifier {
       isReachabilitySafety(this._property) &&
       !this.ignoresEnvironment
     ) {
-      this.enter(run, 'linear bound');
+      this.enter(run, LINEAR_BOUND);
+      const from = report.length;
       const proof = await this.linearBoundProof(flatNet, solver, report);
       if (proof != null) {
         report.push('  Certificate check: not applicable (structural proof)');
@@ -1847,7 +1872,7 @@ export class SmtVerifier {
         report.push('  Linear state-equation bound: y >= 0 with y.C <= 0 gives y.M <= y.M0 on every');
         report.push('  reachable marking, and the violating markings exceed it (VER-015).');
         report.push(`  ${proof}`);
-        return this.applyNuGuard(buildResult(
+        return this.guarded(run, LINEAR_BOUND, 'structural', buildResult(
           { type: 'proven', method: 'structural', inductiveInvariant: null },
           report.join('\n'), invariants, [], [], [],
           performance.now() - start,
@@ -1856,6 +1881,7 @@ export class SmtVerifier {
           'structural',
         ), nu, flatNet, false);
       }
+      this.recordUnknown(run, LINEAR_BOUND, 'structural', handOverReason(report, from, [LINEAR_BOUND_LABEL]));
     }
 
     // State-equation phase (VER-018), then the firing bound (VER-019): flat path only. Not
@@ -1865,14 +1891,18 @@ export class SmtVerifier {
     if (!hasMatch && !this.ignoresEnvironment) {
       const phase: PhaseContext = { flatNet, solver, report, propDesc, invariants, stats, start };
       if (this._stateEquationPhase) {
-        this.enter(run, 'state-equation phase');
+        this.enter(run, STATE_EQUATION_PHASE);
+        const from = report.length;
         const decided = await this.stateEquationDecision(phase);
-        if (decided != null) return decided;
+        if (decided != null) return this.recordEnd(run, STATE_EQUATION_PHASE, decided);
+        this.recordUnknown(run, STATE_EQUATION_PHASE, 'smt', handOverReason(report, from, ['Status', 'Certificate check']));
       }
       if (this._firingBound) {
-        this.enter(run, 'firing-bound phase');
+        this.enter(run, FIRING_BOUND_PHASE);
+        const from = report.length;
         const decided = await this.firingBoundDecision(phase);
-        if (decided != null) return decided;
+        if (decided != null) return this.recordEnd(run, FIRING_BOUND_PHASE, decided);
+        this.recordUnknown(run, FIRING_BOUND_PHASE, 'smt', handOverReason(report, from, ['Status']));
       }
     }
 
@@ -1886,6 +1916,8 @@ export class SmtVerifier {
     //
     // Built only after the linear bound, which never needs it: a structural Proven skips
     // the plan and its slot-bound simplex. Nothing above reads the plan.
+    // [VER-003]: the colour-slot bound is listed only when it set no `k`.
+    let slotDeclined: string | null = null;
     const colouredAttempt = this.colouredAttempt(
       flatNet,
       invariants,
@@ -1893,7 +1925,7 @@ export class SmtVerifier {
         // The simplex is a solver-free loop under VER-013: its own step, and a poll before
         // every pivot. A stop already due is charged to the step before; one that comes
         // during the solve is charged to this step.
-        this.enter(run, 'colour-slot bound');
+        this.enter(run, COLOUR_SLOT_BOUND);
         const poll = Deadline.poller(run.deadline, 1);
         return solveSlotBound(flatNet, this._initialMarking, coloured, () => {
           poll();
@@ -1902,9 +1934,13 @@ export class SmtVerifier {
       },
       bound => {
         const line = slotBoundReportLine(bound);
-        if (line !== null) report.push(line);
+        if (line !== null) {
+          if (bound.type !== 'bound') slotDeclined = line.trimStart().replace(/^Colour-slot bound: /, '');
+          report.push(line);
+        }
       },
     );
+    if (slotDeclined !== null) this.record(run, COLOUR_SLOT_BOUND, 'smt', 'declined', slotDeclined);
     const colouredPlan: ColouredPlan | null = colouredAttempt.plan;
 
     let encoding: SmtEncoding;
@@ -1924,6 +1960,7 @@ export class SmtVerifier {
         const reason =
           'property names a place that does not resolve in the net; refusing to certify ' +
           '(the encoding would be vacuously proven)';
+        this.record(run, IC3_QUERY, 'smt', 'refused', reason).byName = true;
         report.push('  Status: UNKNOWN (unresolved property place)\n');
         report.push('=== RESULT ===\n');
         report.push(`UNKNOWN: ${reason}`);
@@ -1939,6 +1976,7 @@ export class SmtVerifier {
         const reason =
           `property names a place that does not resolve in the net ('${unresolved}'); ` +
           'refusing to certify (the encoding would be vacuously proven)';
+        this.record(run, NET_PREPARATION, 'unavailable', 'refused', reason);
         report.push('  Status: UNKNOWN (unresolved property place)\n');
         report.push('=== RESULT ===\n');
         report.push(`UNKNOWN: ${reason}`);
@@ -1948,11 +1986,11 @@ export class SmtVerifier {
       // included, before the fixpoint search. Through the ν guard: the run is name-blind,
       // so on a ν-net Route B decides it, or it must fire no matched transition (NU-050).
       if (this.witnessPhaseApplies(hasMatch)) {
-        this.enter(run, 'witness phase');
+        this.enter(run, WITNESS_PHASE);
         const decided = await this.witnessDecision(
           { flatNet, solver, report, propDesc, invariants, stats, start }, run,
         );
-        if (decided != null) return this.applyNuGuard(decided, nu, flatNet, false);
+        if (decided != null) return this.guarded(run, WITNESS_PHASE, 'smt', decided, nu, flatNet, false);
       }
       // C3: request the refutation proof the replay decoder reads.
       encoding = encodeNet(flatNet, this._initialMarking, this._property, invariants, {
@@ -1968,19 +2006,32 @@ export class SmtVerifier {
     if (this._stateEquation && colouredPlan != null) {
       report.push('  State equation: not applied (name-coloured encoding)');
     }
-    this.enter(run, 'IC3/PDR query');
+    this.enter(run, IC3_QUERY);
     const queryResult = await runZ3Spacer(
       solver, this._timeoutMs, encoding.smt2, colouredPlan != null ? 'horn-coloured' : 'horn',
     );
+    const exact = colouredPlan != null;
+    // [VER-003]: the query's entry on a verdict, settled once the checks below have spoken.
+    const decidedEntry = (): Attempt => {
+      const entry = this.record(run, IC3_QUERY, 'smt', 'decided', HANDED_OVER);
+      entry.byName = exact;
+      return entry;
+    };
+    const refuse = (entry: Attempt, reason: string): void => {
+      entry.outcome = 'refused';
+      entry.reason = reason;
+    };
 
     switch (queryResult.type) {
       case 'proven': {
+        const ic3 = decidedEntry();
         // Guard against silent vacuous proofs (VER-006): in `ignore` mode the
         // encoding does not model env injection, so env-gated transitions never
         // fire and ANY safety bound is trivially "proven". Refuse to certify —
         // downgrade to UNKNOWN with actionable guidance.
         if (this.ignoresEnvironment) {
           const reason = IGNORE_MODE_VACUITY_REASON;
+          refuse(ic3, reason);
           report.push(`  Status: UNSAT, but vacuous under ignore mode\n`);
           report.push('=== RESULT ===\n');
           report.push(`UNKNOWN: ${reason}`);
@@ -2008,8 +2059,12 @@ export class SmtVerifier {
           );
           const reason = certificateDowngradeReason(certificate);
           if (reason != null) {
-            // A check the total budget cut short is the budget's verdict, not the certificate's.
-            run.deadline?.check();
+            // The query's verdict is taken back whatever stops the call here ([VER-003]).
+            // A check the total budget cut short is the budget's verdict, not the
+            // certificate's: the refusal then names the stop, as in Rust and Java.
+            const stop = run.deadline?.stopped() ?? null;
+            refuse(ic3, stop != null ? stop.reasonDuring(run.phase) : reason);
+            if (stop != null) throw stop;
             report.push('  Certificate check: FAILED');
             if (certificate.type !== 'passed' && certificate.invariant != null) {
               report.push('  Uncertified invariant:');
@@ -2044,15 +2099,16 @@ export class SmtVerifier {
         report.push('  NOTE: Verification ignores timing constraints.');
         report.push('  An untimed proof is STRONGER than a timed one (timing only restricts behavior).');
 
-        return this.applyNuGuard(buildResult(
+        return this.settled(ic3, this.applyNuGuard(buildResult(
           { type: 'proven', method: 'IC3/PDR', inductiveInvariant: formula },
           report.join('\n'), invariants, discoveredInvariants, [], [],
           performance.now() - start,
           stats,
-        ), nu, flatNet, colouredPlan != null);
+        ), nu, flatNet, exact, ic3), nu);
       }
 
       case 'violated': {
+        const ic3 = decidedEntry();
         report.push('  Status: SAT (counterexample found)\n');
 
         const decoded = decode(queryResult.answer, flatNet, encoding.counterCount);
@@ -2110,6 +2166,7 @@ export class SmtVerifier {
             report.push('');
             report.push('=== RESULT ===\n');
             report.push(`UNKNOWN: ${assessment.reason}`);
+            refuse(ic3, assessment.reason);
             // The replay APPLIED and refuted the trace, so `false` — not `null`,
             // which is reserved for "the replay did not apply".
             return buildResult(
@@ -2132,16 +2189,18 @@ export class SmtVerifier {
         report.push('\n  WARNING: This counterexample is in UNTIMED semantics.');
         report.push('  It may be spurious if timing constraints prevent this sequence.');
 
-        return this.applyNuGuard(buildResult(
+        return this.settled(ic3, this.applyNuGuard(buildResult(
           { type: 'violated' },
           report.join('\n'), invariants, [], trace as MarkingState[], transitions as string[],
           performance.now() - start,
           stats,
           confirmed,
-        ), nu, flatNet, colouredPlan != null);
+        ), nu, flatNet, exact, ic3), nu);
       }
 
       case 'unknown': {
+        // Recorded first: a stop found below restamps this entry, keeping `byName` ([VER-003]).
+        this.recordUnknown(run, IC3_QUERY, 'smt', queryResult.reason).byName = exact;
         // A query the total budget clamped answers unknown for the budget's reason (VER-013).
         run.deadline?.check();
         report.push(`  Status: UNKNOWN (${queryResult.reason})\n`);
@@ -2226,6 +2285,7 @@ export class SmtVerifier {
     const script = encodeLinearBound(flatNet, this._initialMarking, this._property);
     if (script == null) return null;
     let reply;
+    const startedAt = performance.now();
     try {
       reply = await runZ3Text(solver, script, 'bound', this._timeoutMs, []);
     } catch (e: any) {
@@ -2251,7 +2311,7 @@ export class SmtVerifier {
         report.push('  Linear state-equation bound: none separates the violation');
         return null;
       case 'unknown':
-        report.push('  Linear state-equation bound: inconclusive (Z3 answered unknown)');
+        report.push(`  Linear state-equation bound: inconclusive (${solverUnknownReason(startedAt, this._timeoutMs)})`);
         return null;
       default:
         report.push(`  Linear state-equation bound: inconclusive (${failureReason(reply, timeoutBudget(this._timeoutMs))})`);
@@ -2430,10 +2490,14 @@ export class SmtVerifier {
     switch (outcome.kind) {
       case 'inconclusive':
         report.push(`    Status: inconclusive (${outcome.reason})`);
+        this.recordUnknown(run, WITNESS_PHASE, 'smt', `inconclusive (${outcome.reason})`);
         return null;
-      case 'none':
-        report.push(`    Status: no run of at most ${depth} steps reaches a violation (not a proof)`);
+      case 'none': {
+        const reason = `no run of at most ${depth} steps reaches a violation (not a proof)`;
+        report.push(`    Status: ${reason}`);
+        this.recordUnknown(run, WITNESS_PHASE, 'smt', reason).limit = { name: 'witnessDepth', value: depth };
         return null;
+      }
       case 'violated':
         report.push(`    Status: a run of ${outcome.steps.length} steps reaches a violation (replayed; depth ${depth})`);
         return witnessResult(phase, outcome.states, outcome.steps);
@@ -2605,16 +2669,20 @@ export class SmtVerifier {
           )
         : null);
     if (envReason !== null) {
+      this.recordRouteBDecline(run, envReason, null);
       report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
       report.push(`  Declined under environment injection: ${envReason}`);
       return routeBResult({ type: 'unknown', reason: envReason });
     }
-    const outcome = verifyViaNameScg(
+    const ran = routeBRun(
       this.net, this._initialMarking, this._property, this._sinkPlaces,
       this._environmentPlaces, this._environmentMode, this._nuMaxClasses,
       this._fragmentMode, this._carrierPlaces, mints, priority,
       this._conditionalSinks, run.deadline, this.reapableSet, this.lateSet,
+      // [NU-050]: the truncation reason advises a budget place only when none is declared.
+      nuBounded,
     );
+    const outcome = ran?.outcome ?? null;
     // Route B truncating to unknown on a bounded quiescence ν-net is not the
     // final word: defer to the scalable Route A coloured IC3/PDR encoder
     // (NU-053) below instead of returning unknown here.
@@ -2625,6 +2693,7 @@ export class SmtVerifier {
       !isReachabilitySafety(this._property) &&
       nuBounded
     ) {
+      this.recordRouteB(run, outcome.verdict, ran!.end, outcome.transitions.length);
       return { kind: 'passed', why: outcome.verdict.reason, deferred: true, marked: null };
     }
     if (outcome !== null) {
@@ -2655,11 +2724,13 @@ export class SmtVerifier {
       } else if (quiescenceVacuous) {
         report.push(QUIESCENCE_VACUITY_NOTE); // VER-006 AC6, as on the solver path
       }
+      this.recordRouteB(run, routeBVerdict, ran!.end, outcome.transitions.length);
       return routeBResult(routeBVerdict, outcome.trace, outcome.transitions);
     }
     // NU-055: outside the fragment no other route decides a name-alignment property.
     if (isNameAlignment(this._property)) {
       const reason = nameAlignmentDecline(this._property, this._fragmentMode, this._undeclaredPointer);
+      this.recordRouteBDecline(run, reason, this._undeclaredFirst);
       report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
       report.push(`  Declined: ${reason}`);
       return routeBResult({ type: 'unknown', reason });
@@ -2667,9 +2738,11 @@ export class SmtVerifier {
     // Route B builds no graph outside its fragment, nor on a net whose coloured place starts
     // marked; the two are told apart for the reason.
     const marked = this.markedColoured(fragment);
-    return marked === null
-      ? { kind: 'passed', why: fragmentDecline(this._fragmentMode, this._undeclaredPointer), deferred: false, marked }
-      : { kind: 'passed', why: markedColouredDecline(marked), deferred: false, marked };
+    const why = marked === null
+      ? fragmentDecline(this._fragmentMode, this._undeclaredPointer)
+      : markedColouredDecline(marked);
+    this.recordRouteBDecline(run, why, marked === null ? this._undeclaredFirst : null);
+    return { kind: 'passed', why, deferred: false, marked };
   }
 
   /**
@@ -2680,6 +2753,182 @@ export class SmtVerifier {
     if (fragment === null) return null;
     const marked = new Set(this._initialMarking.placesWithTokens().map(p => p.name));
     return fragment.colouredOrder.find(p => marked.has(p)) ?? null;
+  }
+
+  /** Records a phase that ran ([VER-003]) and returns its entry, for the optional fields. */
+  private record(
+    run: RunState, phase: string, route: VerificationRoute, outcome: AttemptOutcome, reason: string,
+  ): Attempt {
+    const entry = newAttempt(phase, route, outcome, reason);
+    run.attempts.push(entry);
+    return entry;
+  }
+
+  /**
+   * Records a phase that ran to its end without a verdict, with the per-query timeout as its limit
+   * when that is what stopped its solver ([VER-013] s6).
+   */
+  private recordUnknown(run: RunState, phase: string, route: VerificationRoute, reason: string): Attempt {
+    const entry = this.record(run, phase, route, 'unknown', reason);
+    if (isTimeout(reason)) entry.limit = { name: 'timeoutMs', value: this._timeoutMs };
+    return entry;
+  }
+
+  /** Records the phase whose `result` ends the call: `decided` on the result's route. */
+  private recordEnd(run: RunState, phase: string, result: SmtVerificationResult): SmtVerificationResult {
+    if (result.verdict.type === 'unknown') {
+      this.record(run, phase, result.route, 'unknown', result.verdict.reason);
+    } else {
+      this.record(run, phase, result.route, 'decided', decidedReason(result.verdict, result.counterexampleTransitions.length));
+    }
+    return result;
+  }
+
+  /**
+   * A phase's verdict through the ν guard ({@link applyNuGuard}): records the phase `decided`
+   * before the guard runs, so a name-blind `violated` it hands to Route B is listed ahead of
+   * Route B ([VER-003]), then settles the entry on the answer, unless Route B's result replaced
+   * the phase's.
+   */
+  private guarded(
+    run: RunState, phase: string, route: VerificationRoute, result: SmtVerificationResult, nu: NuGuard,
+    flatNet: FlatNet, exact: boolean,
+  ): SmtVerificationResult {
+    const entry = this.record(run, phase, route, 'decided', decidedReason(result.verdict, result.counterexampleTransitions.length));
+    entry.byName = exact;
+    return this.settled(entry, this.applyNuGuard(result, nu, flatNet, exact, entry), nu);
+  }
+
+  /**
+   * Settles `entry` once the verdict of `result` is final ([VER-003]): `decided` with the verdict's
+   * reason, or `refused` when a check after the phase took its verdict back, naming the key drain
+   * ([NU-050] s21) or the first undeclared mint ([NU-010]) the refusal names. A result Route B
+   * decided leaves the entry as {@link nameBlindViolated} set it.
+   */
+  private settled(entry: Attempt, result: SmtVerificationResult, nu: NuGuard): SmtVerificationResult {
+    if (result.route === 'nu-scg') return result;
+    if (result.verdict.type !== 'unknown') {
+      entry.outcome = 'decided';
+      entry.reason = decidedReason(result.verdict, result.counterexampleTransitions.length);
+      entry.limit = null;
+      entry.transition = null;
+      entry.place = null;
+      return result;
+    }
+    if (entry.outcome !== 'decided') return result;
+    const reason = result.verdict.reason;
+    entry.outcome = 'refused';
+    entry.reason = reason;
+    const drain = nu.keyDrains[0];
+    if (drain !== undefined && reason === keyDrainReason(nu.keyDrains)) {
+      entry.transition = drain.transition;
+      entry.place = drain.place;
+    } else if (this._undeclaredPointer !== null && reason.endsWith(this._undeclaredPointer)) {
+      entry.transition = this._undeclaredFirst;
+    }
+    return result;
+  }
+
+  /**
+   * Records a Route B run that built its graph ([VER-003]): `decided`, or why not, with the class
+   * bound and the first place the truncation reason names ([NU-050]). A graph that decided but
+   * whose `proven` the [VER-006] `ignore` refusal took back is `refused`.
+   */
+  private recordRouteB(run: RunState, verdict: Verdict, end: RouteBEnd, firings: number): void {
+    const outcome: AttemptOutcome = verdict.type !== 'unknown'
+      ? 'decided'
+      : end.kind === 'decided' ? 'refused' : end.kind === 'truncated' ? 'truncated' : 'declined';
+    const entry = this.record(run, ROUTE_B_PHASE, 'nu-scg', outcome, decidedReason(verdict, firings));
+    entry.byName = true;
+    if (outcome === 'truncated' && end.kind === 'truncated') {
+      entry.limit = { name: MAX_CLASSES_OPTION, value: this._nuMaxClasses };
+      entry.place = end.topPlace;
+    } else if (outcome === 'declined' && end.kind === 'declined') {
+      entry.place = end.place;
+    }
+  }
+
+  /** Records a Route B run that declined before building its graph ([VER-003]). */
+  private recordRouteBDecline(run: RunState, reason: string, transition: string | null): void {
+    const entry = this.record(run, ROUTE_B_PHASE, 'nu-scg', 'declined', reason);
+    entry.byName = true;
+    entry.transition = transition;
+  }
+
+  /**
+   * A stop caught around a Route B run ([VER-013]): kept on `run`, and when the graph build was
+   * under way, Route B's entry is the stopped one ([VER-003]). Returns the stop's reason.
+   */
+  private routeBStopped(run: RunState, e: VerificationStopped): string {
+    const stop = stopOf(e, run.phase);
+    run.stop = stop;
+    if (stop.phase === ROUTE_B_PHASE) {
+      const entry = this.record(run, ROUTE_B_PHASE, 'nu-scg', 'stopped', stop.reason);
+      entry.limit = stop.limit;
+      entry.byName = true;
+    }
+    return stop.reason;
+  }
+
+  /**
+   * [NU-050] s27, s28: an `unknown` the pipeline would answer for a reachability-safety property
+   * of a net with match transitions, a declared budget place and no key drain goes to Route B,
+   * when Route B has not run in the call (its up-front slot, or {@link nameBlindViolated}), no
+   * refusal came before every route and the call is not stopped ([VER-013]). Route B's `proven`
+   * (unless `ignore` refuses it, [VER-006]) or `violated` is the answer; otherwise the `unknown`
+   * stays, its reason extended by why Route B did not decide, and so does its route. A stop found
+   * as Route B starts is the stop's `unknown`.
+   */
+  private routeBOnUnknown(result: SmtVerificationResult, run: RunState, start: number): SmtVerificationResult {
+    if (result.verdict.type !== 'unknown') return result;
+    const hasMatch = [...this.net.transitions].some(t => t.matchSpec !== null);
+    const tried = run.attempts.some(a => a.phase === ROUTE_B_PHASE);
+    const refusedUpFront = run.attempts.some(a => a.phase === NET_PREPARATION && a.outcome === 'refused');
+    if (
+      !hasMatch
+      || this._budgetPlaces.size === 0
+      || !isReachabilitySafety(this._property)
+      || isNameAlignment(this._property)
+      || keyDrains(this.net).length > 0
+      || tried
+      || refusedUpFront
+      || run.stop !== null
+    ) {
+      return result;
+    }
+    const reason = result.verdict.reason;
+    const section: string[] = [];
+    let routeB: RouteBAttempt;
+    try {
+      routeB = this.routeB(run, start, section, false, true, this.routeBPriority());
+    } catch (e) {
+      if (!(e instanceof VerificationStopped)) throw e;
+      const starting = run.phase !== ROUTE_B_PHASE;
+      const stop = this.routeBStopped(run, e);
+      if (starting) {
+        return {
+          ...result,
+          verdict: { type: 'unknown', reason: stop },
+          report: `${result.report}\n=== RESULT ===\n\nUNKNOWN: ${stop}`,
+        };
+      }
+      routeB = { kind: 'passed', why: stop, deferred: false, marked: null };
+    }
+    if (routeB.kind === 'answered' && routeB.result.verdict.type !== 'unknown') {
+      const line = 'ν-net: the exact Route B decides the query the pipeline left Unknown (NU-050).';
+      return { ...routeB.result, report: `${result.report.trimEnd()}\n${line}\n${routeB.result.report}` };
+    }
+    const why = routeB.kind === 'passed'
+      ? routeB.why
+      : routeB.result.verdict.type === 'unknown' ? routeB.result.verdict.reason : '';
+    const unknown = `${reason}; Route B did not decide: ${why} (NU-050)`;
+    const line = `ν-net: Route B, tried for the query the pipeline left Unknown, did not decide (NU-050): ${why}`;
+    return {
+      ...result,
+      verdict: { type: 'unknown', reason: unknown },
+      report: `${result.report.trimEnd()}\n${line}\nUNKNOWN: ${unknown}`,
+      elapsedMs: performance.now() - start,
+    };
   }
 
   /**
@@ -2702,6 +2951,7 @@ export class SmtVerifier {
     nu: NuGuard,
     flatNet: FlatNet,
     exact: boolean,
+    entry: Attempt,
   ): SmtVerificationResult {
     if (!nu.hasMatch || result.verdict.type === 'unknown') return result;
     // Coloured path FIRST (NU-050 #1 / NU-053, Route A): name equality is encoded by
@@ -2750,7 +3000,7 @@ export class SmtVerifier {
     // Bounded reachability-safety, outside the name-coloured fragment, on a net without a key
     // drain: the flat net over-approximates the net, so `proven` is sound.
     if (result.verdict.type === 'proven') return { ...result, report: result.report + NAME_BLIND_PROVEN_NOTE };
-    return this.nameBlindViolated(result, nu, flatNet);
+    return this.nameBlindViolated(result, nu, flatNet, entry);
   }
 
   /**
@@ -2770,14 +3020,27 @@ export class SmtVerifier {
    * stop or a cancellation in Route B is Route B not deciding, and its reason names the step in
    * force when the stop was detected, as the top-level stop does ([VER-013]).
    */
-  private nameBlindViolated(result: SmtVerificationResult, nu: NuGuard, flatNet: FlatNet): SmtVerificationResult {
+  private nameBlindViolated(
+    result: SmtVerificationResult, nu: NuGuard, flatNet: FlatNet, entry: Attempt,
+  ): SmtVerificationResult {
+    const fired = firedMatched(result, flatNet);
+    const matched = (): string[] => [...this.net.transitions].filter(t => t.matchSpec !== null).map(t => t.name);
+    // [VER-003]: the phase's entry comes before Route B's, as the hand-over did.
+    entry.outcome = 'refused';
+    entry.reason = fired === null
+      ? `the name-blind counterexample was not replayed, so it may fire the matched transition(s) ${quoted(matched())}; ` +
+        'handed to Route B (NU-050)'
+      : fired.length === 0
+        ? 'the name-blind counterexample fires no matched transition; handed to Route B (NU-050)'
+        : `the name-blind counterexample fires the matched transition(s) ${quoted(fired)}; handed to Route B (NU-050)`;
+    entry.transition = fired?.[0] ?? null;
     const section: string[] = [];
     let routeB: RouteBAttempt;
     try {
       routeB = this.routeB(nu.run, nu.start, section, false, nu.nuBounded, this.routeBPriority());
     } catch (e) {
       if (!(e instanceof VerificationStopped)) throw e;
-      routeB = { kind: 'passed', why: e.reasonDuring(nu.run.phase), deferred: false, marked: null };
+      routeB = { kind: 'passed', why: this.routeBStopped(nu.run, e), deferred: false, marked: null };
     }
     let why: string;
     if (routeB.kind === 'passed') {
@@ -2797,13 +3060,11 @@ export class SmtVerifier {
       const run = steps.length > 0 ? `\n  Name-blind firing sequence: ${steps.join(' -> ')}` : '';
       return { ...routeB.result, report: `${prior}${run}\n${line}\n${routeB.result.report}` };
     }
-    const fired = firedMatched(result, flatNet);
     if (fired === null) {
-      const matched = [...this.net.transitions].filter(t => t.matchSpec !== null).map(t => t.name);
       return downgradeToUnknown(
         result,
         `the name-blind counterexample was not replayed, so it may fire the matched transition(s) ` +
-          `${quoted(matched)}, whose name equality the encoding does not check, and Route B did not ` +
+          `${quoted(matched())}, whose name equality the encoding does not check, and Route B did not ` +
           `decide: ${why} (NU-050)`,
       );
     }
@@ -2887,6 +3148,142 @@ interface RunState {
   phase: string;
   /** The route that step belongs to. */
   route: VerificationRoute;
+  /**
+   * The phases that ran, in the order they started ([VER-003]): what the result's `attempts`
+   * lists. Also says whether Route B ran in the call, which its fallbacks read ([NU-050]).
+   */
+  readonly attempts: Attempt[];
+  /** The stop of the total budget or a cancellation ([VER-013]), once one was caught. */
+  stop: Stop | null;
+}
+
+/** A stop caught during a run ([VER-013]): its reason, the step it is charged to, its limit. */
+interface Stop {
+  readonly reason: string;
+  readonly phase: string;
+  readonly limit: AttemptLimit | null;
+}
+
+/** A {@link RouteAttempt} while the run still settles it. */
+type Attempt = { -readonly [K in keyof RouteAttempt]: RouteAttempt[K] };
+
+/** The stop `e` caught while `run` was in `phase`. */
+function stopOf(e: VerificationStopped, phase: string): Stop {
+  return {
+    reason: e.reasonDuring(phase),
+    phase,
+    limit: e instanceof TotalBudgetExhausted ? { name: 'totalBudgetMs', value: e.budgetMs } : null,
+  };
+}
+
+// The steps an attempt names ([VER-003], [VER-013]), the same in every implementation.
+const NET_PREPARATION = 'net preparation';
+const LINEAR_BOUND = 'linear bound';
+const ENUMERATION = 'state-space enumeration';
+const STRUCTURAL_PRE_CHECK = 'structural pre-check';
+const STATE_EQUATION_PHASE = 'state-equation phase';
+const FIRING_BOUND_PHASE = 'firing-bound phase';
+const COLOUR_SLOT_BOUND = 'colour-slot bound';
+const WITNESS_PHASE = 'witness phase';
+const IC3_QUERY = 'IC3/PDR query';
+
+/** The label of the linear bound's report lines ([VER-015]). */
+const LINEAR_BOUND_LABEL = 'Linear state-equation bound';
+
+/** The reason of a phase that handed over and wrote no line saying why ([VER-003]). */
+const HANDED_OVER = 'handed over without a verdict';
+
+/** A new attempt with no limit, transition or place, not name-exact. */
+function newAttempt(phase: string, route: VerificationRoute, outcome: AttemptOutcome, reason: string): Attempt {
+  return { phase, route, outcome, reason, limit: null, transition: null, place: null, byName: false };
+}
+
+/** The reason of a `decided` attempt ([VER-003]): a `proven`'s method, or the length of a `violated`'s counterexample. */
+function decidedReason(verdict: Verdict, firings: number): string {
+  switch (verdict.type) {
+    case 'proven': return verdict.method;
+    case 'violated': return `counterexample of ${firings} firing(s)`;
+    case 'unknown': return verdict.reason;
+  }
+}
+
+/**
+ * What a phase that handed over said about it: the text after `<label>: ` on the last line it
+ * wrote since `from` that opens with one of `labels`, else {@link HANDED_OVER}.
+ */
+function handOverReason(report: readonly string[], from: number, labels: readonly string[]): string {
+  const lines = report.slice(from).join('\n').split('\n').reverse();
+  for (const raw of lines) {
+    const line = raw.trimStart();
+    for (const label of labels) {
+      if (line.startsWith(`${label}: `)) return line.slice(label.length + 2);
+    }
+  }
+  return HANDED_OVER;
+}
+
+/**
+ * Whether a solver failure is the per-query timeout: an `unknown` at the soft timeout
+ * ({@link SOFT_TIMEOUT_REASON}), the `-T` backstop's line or the watchdog's kill ([VER-013] s6).
+ */
+function isTimeout(reason: string): boolean {
+  return reason.includes('z3 hard timeout after') || reason.includes('and was killed')
+    || reason.includes(SOFT_TIMEOUT_REASON);
+}
+
+/** The route of the step a stop is charged to, for its `stopped` entry ([VER-003]). */
+function stepRoute(phase: string): VerificationRoute {
+  switch (phase) {
+    case NET_PREPARATION: return 'unavailable';
+    case ROUTE_B_PHASE: return 'nu-scg';
+    case LINEAR_BOUND:
+    case STRUCTURAL_PRE_CHECK: return 'structural';
+    case ENUMERATION: return 'enumeration';
+    default: return 'smt';
+  }
+}
+
+/**
+ * `<phase> <outcome>`, then ` at <limit name>=<limit value>` when the entry has a limit: one item
+ * of the list an `unknown` reason ends with ([VER-003]).
+ */
+function attemptSummary(a: RouteAttempt): string {
+  return a.limit === null ? `${a.phase} ${a.outcome}` : `${a.phase} ${a.outcome} at ${a.limit.name}=${a.limit.value}`;
+}
+
+/**
+ * `result` with the attempts of `run` ([VER-003]), closed for an `unknown`. A stop ([VER-013])
+ * marks the step it was charged to `stopped`: the last entry when that is the step, a new one
+ * otherwise. A call that was not stopped and ran more than one phase ends its reason with every
+ * attempt, ` [attempts: <phase> <outcome>[ at <limit>=<value>]; ...]`, and so does the report's
+ * last `UNKNOWN:` line where it repeats the reason.
+ */
+function closeAttempts(result: SmtVerificationResult, run: RunState): SmtVerificationResult {
+  const attempts = run.attempts;
+  let { verdict, report } = result;
+  if (verdict.type === 'unknown') {
+    const stop = run.stop;
+    if (stop !== null) {
+      const last = attempts[attempts.length - 1];
+      if (last !== undefined && last.phase === stop.phase) {
+        last.outcome = 'stopped';
+        last.reason = stop.reason;
+        last.limit = stop.limit;
+      } else {
+        const entry = newAttempt(stop.phase, stepRoute(stop.phase), 'stopped', stop.reason);
+        entry.limit = stop.limit;
+        entry.byName = stop.phase === ROUTE_B_PHASE;
+        attempts.push(entry);
+      }
+    } else if (attempts.length >= 2) {
+      const suffix = ` [attempts: ${attempts.map(attemptSummary).join('; ')}]`;
+      const line = `UNKNOWN: ${verdict.reason}`;
+      const at = report.endsWith(line) ? report.length - line.length : report.lastIndexOf(`${line}\n`);
+      if (at >= 0) report = report.slice(0, at + line.length) + suffix + report.slice(at + line.length);
+      verdict = { type: 'unknown', reason: verdict.reason + suffix };
+    }
+  }
+  return { ...result, verdict, report, attempts: attempts.map(a => ({ ...a })) };
 }
 
 /** What the pre-fixpoint phases of VER-018/019/025 read from `verify()`. */

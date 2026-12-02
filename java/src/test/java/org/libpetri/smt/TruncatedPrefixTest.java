@@ -81,7 +81,7 @@ class TruncatedPrefixTest {
             .nuMaxClasses(50)
             .verify();
         var unknown = assertInstanceOf(SmtVerificationResult.Verdict.Unknown.class, r.verdict(), r.report());
-        assertTrue(unknown.reason().startsWith("ν name-aware state-class graph truncated at 50 classes"),
+        assertTrue(unknown.reason().startsWith("ν name-aware state-class graph truncated at nuMaxClasses=50 classes"),
             unknown.reason());
     }
 

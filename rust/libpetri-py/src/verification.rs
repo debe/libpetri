@@ -6,7 +6,7 @@ use libpetri::verification::environment::EnvironmentAnalysisMode;
 use libpetri::verification::harness::{SubnetVerifyExt, SubnetVerifyOptions, VerificationHarness};
 use libpetri::verification::marking_state::MarkingState;
 use libpetri::verification::property::SmtProperty;
-use libpetri::verification::result::{Verdict, VerificationResult, VerificationRoute};
+use libpetri::verification::result::{RouteAttempt, Verdict, VerificationResult, VerificationRoute};
 #[cfg(feature = "z3")]
 use libpetri::verification::smt_verifier::SemiflowMode;
 use libpetri::verification::state_space_cache::StateSpaceCache;
@@ -149,10 +149,79 @@ pub struct PyVerificationResult {
     transitions: usize,
     invariants_found: usize,
     structural_result: String,
+    attempts: Vec<PyRouteAttempt>,
+    by_name: bool,
+}
+
+/// VER-003 AC4: a route as the string every implementation reports it under.
+fn route_str(route: VerificationRoute) -> &'static str {
+    match route {
+        VerificationRoute::Smt => "smt",
+        VerificationRoute::Enumeration => "enumeration",
+        VerificationRoute::NuScg => "nu-scg",
+        VerificationRoute::Structural => "structural",
+        VerificationRoute::Unavailable => "unavailable",
+    }
+}
+
+/// One phase of the verifier's dispatch that ran (VER-003): its step name (`phase`),
+/// the route it belongs to, what became of it (`outcome`: `"decided"`, `"declined"`,
+/// `"truncated"`, `"stopped"`, `"unknown"` or `"refused"`), why, and, where they apply,
+/// the configured limit it reached (`(name, value)`), a transition and a place.
+/// `by_name` is true when the phase reads names exactly (Route B, or the fixpoint
+/// query on the name-coloured encoding, NU-053). Canonical definition:
+/// `libpetri_verification::result::RouteAttempt`.
+#[pyclass(module = "_libpetri", name = "RouteAttempt", frozen, skip_from_py_object)]
+#[derive(Clone)]
+pub struct PyRouteAttempt {
+    phase: String,
+    route: String,
+    outcome: String,
+    reason: String,
+    limit: Option<(String, u64)>,
+    transition: Option<String>,
+    place: Option<String>,
+    by_name: bool,
+}
+
+impl PyRouteAttempt {
+    fn from_rust(attempt: &RouteAttempt) -> Self {
+        Self {
+            phase: attempt.phase.clone(),
+            route: route_str(attempt.route).to_string(),
+            outcome: attempt.outcome.as_str().to_string(),
+            reason: attempt.reason.clone(),
+            limit: attempt.limit.as_ref().map(|l| (l.name.clone(), l.value)),
+            transition: attempt.transition.clone(),
+            place: attempt.place.clone(),
+            by_name: attempt.by_name,
+        }
+    }
+}
+
+#[pymethods]
+impl PyRouteAttempt {
+    #[getter] fn phase(&self) -> String { self.phase.clone() }
+    #[getter] fn route(&self) -> String { self.route.clone() }
+    #[getter] fn outcome(&self) -> String { self.outcome.clone() }
+    #[getter] fn reason(&self) -> String { self.reason.clone() }
+    /// The configured limit the phase reached, as `(name, value)`: `nu_max_classes`,
+    /// `enumeration_max_classes`, `timeout_ms`, `total_budget_ms` or `witness_depth`.
+    #[getter] fn limit(&self) -> Option<(String, u64)> { self.limit.clone() }
+    #[getter] fn transition(&self) -> Option<String> { self.transition.clone() }
+    #[getter] fn place(&self) -> Option<String> { self.place.clone() }
+    #[getter] fn by_name(&self) -> bool { self.by_name }
+
+    fn __repr__(&self) -> String {
+        // Step names, outcomes and routes hold no quote.
+        format!("RouteAttempt(phase='{}', outcome='{}', route='{}')", self.phase, self.outcome, self.route)
+    }
 }
 
 impl PyVerificationResult {
     fn from_rust(result: VerificationResult) -> Self {
+        let by_name = result.by_name();
+        let attempts = result.attempts.iter().map(PyRouteAttempt::from_rust).collect();
         let (verdict, method, reason) = match result.verdict {
             Verdict::Proven {
                 method,
@@ -164,20 +233,9 @@ impl PyVerificationResult {
 
         let counterexample_trace = result.counterexample_trace.iter().map(marking_entries).collect();
 
-        // VER-003 AC4: the deciding route, as the string every implementation
-        // reports it under.
-        let route = match result.route {
-            VerificationRoute::Smt => "smt",
-            VerificationRoute::Enumeration => "enumeration",
-            VerificationRoute::NuScg => "nu-scg",
-            VerificationRoute::Structural => "structural",
-            VerificationRoute::Unavailable => "unavailable",
-        }
-        .to_string();
-
         Self {
             verdict,
-            route,
+            route: route_str(result.route).to_string(),
             method,
             reason,
             report: result.report,
@@ -192,17 +250,31 @@ impl PyVerificationResult {
             transitions: result.statistics.transitions,
             invariants_found: result.statistics.invariants_found,
             structural_result: result.statistics.structural_result,
+            attempts,
+            by_name,
         }
     }
 
     #[cfg(not(feature = "z3"))]
     fn unknown(reason: impl Into<String>) -> Self {
+        let reason = reason.into();
         Self {
             verdict: "unknown".to_string(),
             // No route ran at all (VER-003): the wheel carries no SMT surface.
             route: "unavailable".to_string(),
             method: None,
-            reason: Some(reason.into()),
+            attempts: vec![PyRouteAttempt {
+                phase: "net preparation".to_string(),
+                route: "unavailable".to_string(),
+                outcome: "refused".to_string(),
+                reason: reason.clone(),
+                limit: None,
+                transition: None,
+                place: None,
+                by_name: false,
+            }],
+            by_name: false,
+            reason: Some(reason),
             report: String::new(),
             discovered_invariants: Vec::new(),
             counterexample_transitions: Vec::new(),
@@ -257,6 +329,13 @@ impl PyVerificationResult {
     #[getter] fn transitions(&self) -> usize { self.transitions }
     #[getter] fn invariants_found(&self) -> usize { self.invariants_found }
     #[getter] fn structural_result(&self) -> String { self.structural_result.clone() }
+    /// Every phase that ran, in the order they started (VER-003). Never empty;
+    /// exactly one is `"decided"` when the verdict is `"proven"` or `"violated"`, on
+    /// this result's `route`, and none when it is `"unknown"`.
+    #[getter] fn attempts(&self) -> Vec<PyRouteAttempt> { self.attempts.clone() }
+    /// `True` exactly when the deciding attempt reads names exactly: Route B, or the
+    /// fixpoint query on the name-coloured encoding (VER-003, NU-053).
+    #[getter] fn by_name(&self) -> bool { self.by_name }
 
     /// `True` if the verdict is `"proven"`.
     fn is_proven(&self) -> bool { self.verdict == "proven" }
@@ -1195,6 +1274,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PySmtProperty>()?;
     m.add_class::<PyEnvironmentAnalysisMode>()?;
     m.add_class::<PyVerificationResult>()?;
+    m.add_class::<PyRouteAttempt>()?;
     m.add_class::<PyStateSpaceCache>()?;
     m.add_class::<PyCancelToken>()?;
     m.add_class::<PyPropertyResult>()?;

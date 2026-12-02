@@ -101,7 +101,11 @@ class MintDeclarationTest {
         var result = verifier(forkJoin()).verify();
         assertTrue(result.report().contains("ν-net Route B declined: " + pointer + "."), result.report());
         var unknown = assertInstanceOf(SmtVerificationResult.Verdict.Unknown.class, result.verdict(), result.report());
-        assertTrue(unknown.reason().endsWith("; " + pointer), unknown.reason());
+        // [VER-003]: the reason ends with every phase that ran.
+        assertTrue(unknown.reason().endsWith("; " + pointer
+            + " [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"), unknown.reason());
+        assertEquals("fork", result.attempts().get(0).transition(), result.attempts().toString());
+        assertEquals("fork", result.attempts().get(1).transition(), result.attempts().toString());
         var declared = verifier(forkJoin()).mintTransitions("fork").verify();
         assertTrue(declared.isProven(), declared.report());
         assertFalse(declared.report().contains("Route B declined"), declared.report());

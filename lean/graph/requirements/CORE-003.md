@@ -20,13 +20,13 @@ flowchart TD
     n5294["Libpetri.Spec.CORE_003_bare"]
     n5295["Libpetri.Spec.CORE_003_engine_unchecked"]
     n6032["Libpetri.Spec.CompatibleMarking"]
-    n10706["Libpetri.Spec.TokenCompatible"]
-    n13490["Libpetri.Spec.core003_M"]
-    n13491["Libpetri.Spec.core003_M_compatible"]
-    n13492["Libpetri.Spec.core003_compatB"]
-    n13493["Libpetri.Spec.core003_compat_iff"]
-    n13496["Libpetri.Spec.core003_has"]
-    n17526["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
+    n10708["Libpetri.Spec.TokenCompatible"]
+    n13492["Libpetri.Spec.core003_M"]
+    n13493["Libpetri.Spec.core003_M_compatible"]
+    n13494["Libpetri.Spec.core003_compatB"]
+    n13495["Libpetri.Spec.core003_compat_iff"]
+    n13498["Libpetri.Spec.core003_has"]
+    n17528["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -41,17 +41,17 @@ flowchart TD
   c145 --> c91
   n5294 --> n6032
   n5295 --> n5294
-  n5295 --> n13491
+  n5295 --> n13493
   n6032 --> c145
-  n6032 --> n10706
-  n13490 --> c145
-  n13491 --> n6032
-  n13491 --> n13490
-  n13491 --> n17526
-  n13493 --> n10706
+  n6032 --> n10708
+  n13492 --> c145
+  n13493 --> n6032
   n13493 --> n13492
-  n13493 --> n13496
-  n17526 --> n13493
+  n13493 --> n17528
+  n13495 --> n10708
+  n13495 --> n13494
+  n13495 --> n13498
+  n17528 --> n13495
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -92,26 +92,26 @@ flowchart TD
     n3455["Libpetri.Reference.Trans.core"]
   end
   subgraph g3["Libpetri/Spec/Ears.lean"]
-    n10282["Libpetri.Spec.StepShall"]
+    n10284["Libpetri.Spec.StepShall"]
   end
   subgraph g4["Libpetri/Spec/Glossary.lean"]
-    n10054["Libpetri.Spec.ReadArc"]
-    n10121["Libpetri.Spec.ResetArc"]
-    n17344["Libpetri.Spec.inPlaces"]
+    n10056["Libpetri.Spec.ReadArc"]
+    n10123["Libpetri.Spec.ResetArc"]
+    n17346["Libpetri.Spec.inPlaces"]
   end
   subgraph g5["Libpetri/Spec/GlossaryQueue.lean"]
     n6116["Libpetri.Spec.Delivered"]
     n7143["Libpetri.Spec.EmittedTo"]
-    n9997["Libpetri.Spec.QFireRel"]
-    n10008["Libpetri.Spec.QueueMarking"]
+    n9999["Libpetri.Spec.QFireRel"]
+    n10010["Libpetri.Spec.QueueMarking"]
   end
   subgraph g6["Libpetri/Spec/Req/CORE_003.lean"]
     n5302["Libpetri.Spec.CORE_003_lines123"]
     n6031["Libpetri.Spec.CompatibleDeposit"]
     n6032["Libpetri.Spec.CompatibleMarking"]
-    n10706["Libpetri.Spec.TokenCompatible"]
-    n13498["Libpetri.Spec.core003_lines123_of_CORE_010"]
-    n13499["Libpetri.Spec.core003_mem_emittedTo"]
+    n10708["Libpetri.Spec.TokenCompatible"]
+    n13500["Libpetri.Spec.core003_lines123_of_CORE_010"]
+    n13501["Libpetri.Spec.core003_mem_emittedTo"]
   end
   subgraph g7["Libpetri/Spec/Req/CORE_010.lean"]
     n5307["Libpetri.Spec.CORE_010"]
@@ -134,43 +134,43 @@ flowchart TD
   n5302 --> n3333
   n5302 --> n6031
   n5302 --> n6032
-  n5302 --> n9997
-  n5302 --> n10054
-  n5302 --> n10282
-  n5302 --> n17344
+  n5302 --> n9999
+  n5302 --> n10056
+  n5302 --> n10284
+  n5302 --> n17346
   n5307 --> n3118
   n5307 --> n3331
   n5307 --> n3333
   n5307 --> n7143
-  n5307 --> n9997
-  n5307 --> n10054
-  n5307 --> n10121
-  n5307 --> n10282
-  n5307 --> n17344
-  n6031 --> n10706
-  n6032 --> n10008
-  n6032 --> n10706
+  n5307 --> n9999
+  n5307 --> n10056
+  n5307 --> n10123
+  n5307 --> n10284
+  n5307 --> n17346
+  n6031 --> n10708
+  n6032 --> n10010
+  n6032 --> n10708
   n6116 --> n3330
   n7143 --> n4206
-  n9997 --> n3454
-  n9997 --> n6116
-  n9997 --> n10008
-  n10008 --> n3335
-  n10054 --> n1960
-  n10054 --> n3455
-  n10121 --> n1961
-  n10121 --> n3455
-  n13498 --> n5302
-  n13498 --> n5307
-  n13498 --> n13499
-  n13499 --> n7143
-  n17344 --> n1939
-  n17344 --> n1957
-  n17344 --> n3455
+  n9999 --> n3454
+  n9999 --> n6116
+  n9999 --> n10010
+  n10010 --> n3335
+  n10056 --> n1960
+  n10056 --> n3455
+  n10123 --> n1961
+  n10123 --> n3455
+  n13500 --> n5302
+  n13500 --> n5307
+  n13500 --> n13501
+  n13501 --> n7143
+  n17346 --> n1939
+  n17346 --> n1957
+  n17346 --> n3455
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13498 root
+  class n13500 root
 ```
 
 Axioms used:

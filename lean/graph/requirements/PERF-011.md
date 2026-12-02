@@ -13,7 +13,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12766["Libpetri.Spec.cites_inline_sync"]
+    n12768["Libpetri.Spec.cites_inline_sync"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
@@ -46,11 +46,11 @@ flowchart TD
   c235 --> c147
   c236 --> c80
   c236 --> c131
-  n12766 --> c236
+  n12768 --> c236
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12766 root
+  class n12768 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235,c236 collapsed
 ```
 

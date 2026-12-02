@@ -58,7 +58,8 @@ describeZ3('SmtVerifier certificate downgrade (corrupted answer seam)', () => {
         /^certificate check failed: safety \(VC3\) was not UNSAT - solver returned SATISFIABLE/,
       );
       expect(result.verdict.reason).toMatch(
-        /the IC3 certificate could not be independently re-validated against the unstrengthened step relation, so PROVEN is withheld$/,
+        // [VER-003]: the reason ends with every phase that ran.
+        /the IC3 certificate could not be independently re-validated against the unstrengthened step relation, so PROVEN is withheld \[attempts: linear bound unknown; witness phase unknown at witnessDepth=8; IC3\/PDR query refused\]$/,
       );
     }
     expect(result.report).toContain('  Certificate check: FAILED');

@@ -96,7 +96,16 @@ fn a_route_b_decline_for_an_undeclared_mint_points_at_mint_transitions() {
     let Verdict::Unknown { reason } = &result.verdict else {
         panic!("expected Unknown, got {:?}\n{}", result.verdict, result.report);
     };
-    assert!(reason.ends_with(&format!("; {pointer}")), "{reason}");
+    // [VER-003]: the reason ends with every phase that ran.
+    assert!(
+        reason.ends_with(&format!(
+            "; {pointer} [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"
+        )),
+        "{reason}"
+    );
+    let decline = &result.attempts[0];
+    assert_eq!(decline.transition.as_deref(), Some("fork"), "{:?}", result.attempts);
+    assert_eq!(result.attempts[1].transition.as_deref(), Some("fork"), "{:?}", result.attempts);
     // Declared, Route B decides it.
     let declared = verifier(&net).mint_transition("fork").verify();
     assert!(declared.is_proven(), "{}", declared.report);

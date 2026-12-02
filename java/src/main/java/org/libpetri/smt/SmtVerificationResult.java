@@ -52,6 +52,11 @@ import java.util.List;
  *     is the contract ([VER-004]).
  * @param elapsed                  wall-clock time for verification
  * @param statistics               solver statistics
+ * @param attempts                 every phase that ran, in the order they started ([VER-003]).
+ *     Never empty on a result {@link SmtVerifier#verify()} returns. Exactly one entry is
+ *     {@link RouteAttempt.Outcome#DECIDED} when the verdict is {@code Proven} or {@code Violated},
+ *     and its route is {@code route}; none is when it is {@code Unknown}. {@code null} is read as
+ *     the empty list.
  */
 public record SmtVerificationResult(
     Verdict verdict,
@@ -64,8 +69,35 @@ public record SmtVerificationResult(
     Boolean counterexampleConfirmed,
     CounterexampleTiming counterexampleTiming,
     Duration elapsed,
-    SmtStatistics statistics
+    SmtStatistics statistics,
+    List<RouteAttempt> attempts
 ) {
+
+    public SmtVerificationResult {
+        attempts = attempts == null ? List.of() : List.copyOf(attempts);
+    }
+
+    /**
+     * The result without {@code attempts} (empty): the component list before [VER-003] listed the
+     * phases, kept so code that built a result by hand still compiles.
+     */
+    public SmtVerificationResult(
+        Verdict verdict,
+        Route route,
+        String report,
+        List<PInvariant> invariants,
+        List<String> discoveredInvariants,
+        List<MarkingState> counterexampleTrace,
+        List<String> counterexampleTransitions,
+        Boolean counterexampleConfirmed,
+        CounterexampleTiming counterexampleTiming,
+        Duration elapsed,
+        SmtStatistics statistics
+    ) {
+        this(verdict, route, report, invariants, discoveredInvariants, counterexampleTrace,
+            counterexampleTransitions, counterexampleConfirmed, counterexampleTiming, elapsed, statistics,
+            List.of());
+    }
 
     /**
      * The result without a {@code counterexampleTiming} ({@code null}): the component list
@@ -218,5 +250,13 @@ public record SmtVerificationResult(
      */
     public boolean isViolated() {
         return verdict instanceof Verdict.Violated;
+    }
+
+    /**
+     * True exactly when the decided attempt reads names exactly: Route B, or the fixpoint query on
+     * the name-coloured encoding of [NU-053] ([VER-003]).
+     */
+    public boolean byName() {
+        return attempts.stream().anyMatch(a -> a.outcome() == RouteAttempt.Outcome.DECIDED && a.byName());
     }
 }

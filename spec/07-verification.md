@@ -367,6 +367,14 @@ The verification result includes:
   "Timed" means at least one transition is not `immediate`, the test of [VER-017] condition 3.
   The field never changes a verdict: the untimed claim of [VER-004] is the contract.
 - **Statistics**: Number of places, transitions, invariants found, elapsed time
+- **Attempts** (`attempts`): one entry per phase of the dispatch that ran and could answer the
+  property, and per refusal, in the order they started. An entry names the phase as the total
+  budget of [VER-013] names its step, the route it belongs to, its outcome (`decided`,
+  `declined`, `truncated`, `stopped`, `unknown` or `refused`) and a reason, and where they
+  apply the limit it reached (the option's name and value), a transition and a place.
+  `by_name` says whether the verdict was decided name-exactly: by Route B ([VER-012]) or by the
+  fixpoint query on the name-coloured encoding of [NU-053]. An `Unknown` thus says which routes
+  ran and why each gave up, not only why the last one did.
 
 The verifier *shall* return `Proven` with a proof method that is not empty, `Violated`, or `Unknown` with a reason that is not empty.
 
@@ -393,6 +401,16 @@ The verifier *shall* report a `counterexampleTiming` exactly when the verdict is
 *When* the verdict is `Violated` and some transition of the net is not `immediate`, the verifier *shall* report `TIMED_EXACT` if Route B decided it, and `UNTIMED_ABSTRACTION` if another route decided it while the timed check of [VER-023] is off.
 
 *When* the verdict is `Proven` or `Violated`, the verifier *shall* name the route that decided it, which is not `Unavailable`.
+
+The verifier *shall* report at least one attempt, each with a reason that is not empty, in the order the phases started.
+
+*When* the verdict is `Proven` or `Violated`, exactly one attempt *shall* be `decided`, with the route the result names; *when* the verdict is `Unknown`, no attempt *shall* be `decided`.
+
+*When* an attempt ends at a configured limit (a class bound, the query timeout, the total budget or the witness depth), the attempt *shall* name the option that sets the limit and its value.
+
+*When* the verdict is `Unknown`, the call is not stopped ([VER-013]) and more than one attempt ran, the reason *shall* name the phase and the outcome of every attempt, in order.
+
+The verifier *shall* report `by_name` true exactly when the `decided` attempt is Route B's or that of the fixpoint query on the name-coloured encoding of [NU-053].
 
 **Acceptance Criteria:**
 1. Proven verdict includes the proof method.
@@ -430,6 +448,13 @@ The verifier *shall* report a `counterexampleTiming` exactly when the verdict is
    marking violates the property (empty firing sequence)`. At an initial violation off the
    name-coloured encoding, a `Violated` with no trace at all is not conforming, since no one can
    replay it.
+9. **Every phase that ran is listed.** On the net of [NU-050] AC7 with `budget` declared a budget
+   place, `deadlockFree` lists Route B `truncated` at `nu_max_classes` 50 (`nuMaxClasses` in Java
+   and TypeScript) with the place `spill`, then the fixpoint query `decided`, and `by_name` is
+   true. The query of [NU-050] AC8 lists the fixpoint query `declined` for the missing solver,
+   then Route B `decided`, and `by_name` is true. The query of [NU-050] AC9 lists the fixpoint
+   query `declined`, then Route B `truncated`, `by_name` is false, and the `Unknown` reason names
+   both.
 
 **Implementation notes:**
 - Java: `SmtVerificationResult.counterexampleTiming()`, a nullable
@@ -442,6 +467,13 @@ The verifier *shall* report a `counterexampleTiming` exactly when the verdict is
   `#[non_exhaustive]` enum (`UntimedNet`, `UntimedAbstraction`, `TimedExact`, `TimedConfirmed`,
   `SpuriousUnderTiming`, `TimedUndecided`).
 - Python: `counterexample_timing`, a string spelled as in TypeScript, or `None`.
+- Attempts: Rust `VerificationResult::attempts: Vec<RouteAttempt>` with the `#[non_exhaustive]`
+  enum `AttemptOutcome` and the method `VerificationResult::by_name()`; Java
+  `SmtVerificationResult.attempts()`, a `List<RouteAttempt>` (record `RouteAttempt`, enum
+  `RouteAttempt.Outcome`), and `byName()`; TypeScript `SmtVerificationResult.attempts`
+  (`RouteAttempt`, the string-literal union `AttemptOutcome`) and `byName(result)`; Python
+  `attempts`, a list of `RouteAttempt`, and `by_name`. Outcomes are spelled in lower case
+  outside Java.
 
 **Test derivation:** Verify a violated property; inspect counterexample trace for validity. A
 violated property on an all-`immediate` net reports `UNTIMED_NET`; the same net with one
@@ -1287,7 +1319,7 @@ A property with a demand is a `PlaceBound`, `BranchPlaceBound`, `MutualExclusion
 The verifier *shall not* run the bound phase on a property without a demand, while the phase is disabled, or under `Ignore` with environment places registered.
 The verifier *shall* run the bound phase at most once in one verification call.
 The verifier *shall* send the `bound` query of each demand at most once in one verification call.
-*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.
+*Except* to decide a name-blind `Violated` or an `Unknown` of a reachability-safety property ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.
 *When* the bound phase is enabled and the verifier runs the colour-slot bound or the fixpoint query on a property with a demand, not under `Ignore` with environment places registered, it *shall* have run the bound phase earlier in the same call.
 *When* the bound phase is enabled and the verifier runs the enumeration of [VER-017] on a property with a demand, and the enumeration route applies to a net with no drained forward, it *shall* have run the bound phase earlier in the same call, and *shall not* run the bound phase after the enumeration.
 *When* the bound phase runs ahead of the enumeration and does not prove the property, the next phase the verifier runs *shall* be the enumeration.
@@ -2644,8 +2676,8 @@ cancellation. *If* the Route B build stops early, *then* it *shall not* report t
    of [VER-017] ("Verdicts from a truncated graph"): a safety property violated by any stored
    class, or a quiescence property violated by an **expanded** class with no successor, is
    `Violated` with the shortest witness in the explored graph and a report line naming the
-   truncation; otherwise the verdict is `Unknown`. A truncated graph never yields `Proven`, and a
-   reachability-safety `Unknown` from Route B is still final (the dispatcher has no fallback for
+   truncation; otherwise the verdict is `Unknown`, with the reason [NU-050] gives a truncation. A
+   truncated graph never yields `Proven`, and a reachability-safety `Unknown` from Route B is still final (the dispatcher has no fallback for
    it), so the prefix check is what turns a shallow violation into a verdict. PNID Fig. 11(b)
    (`research/net-metrics/validation/pnid/`), `placeBound(order_clerk, 2)` at a class bound of
    50: `Violated` with the depth-3 trace `create_order ×3`.
@@ -2722,8 +2754,8 @@ to the same cardinality contract the executor uses rather than restating it.
 - The counterexample path is read from per-class labelled successor lists, not by scanning every
   edge for each dequeued class.
 - Solver-free (no Z3); the verifier prefers Route A's bounded name-colouring for
-  budget-declared untimed reachability-safety and uses this route for quiescence,
-  budget-less, and timed ν-nets.
+  budget-declared reachability-safety, tries this route once when that leaves the query
+  `Unknown` ([NU-050]), and uses it first for quiescence and budget-less ν-nets.
 
 **Depends on:** [VER-010], [VER-011], [VER-017], [NU-020], [NU-050], [IO-007]
 

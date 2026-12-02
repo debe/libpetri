@@ -482,7 +482,7 @@ fn run_per_property(
     _env_place_names: &[String],
     _options: &SubnetVerifyOptions,
 ) -> Vec<(SmtProperty, SmtVerificationResult)> {
-    use crate::result::{Verdict, VerificationStatistics};
+    use crate::result::{AttemptOutcome, RouteAttempt, Verdict, VerificationStatistics};
 
     properties
         .iter()
@@ -514,6 +514,13 @@ fn run_per_property(
                     invariants_found: 0,
                     structural_result: "skipped (no z3 feature)".into(),
                 },
+                // [VER-003]: the call was refused before every route.
+                attempts: vec![RouteAttempt::new(
+                    "net preparation",
+                    crate::result::VerificationRoute::Unavailable,
+                    AttemptOutcome::Refused,
+                    "z3 feature not enabled".into(),
+                )],
             };
             (property.clone(), result)
         })

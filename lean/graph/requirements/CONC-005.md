@@ -23,18 +23,18 @@ flowchart TD
     n2720["Libpetri.PBState.mk"]
     n2721["Libpetri.PBState.presence"]
     n2722["Libpetri.PBState.ring"]
-    n22709["Libpetri.TId"]
-    n22741["🔒 Libpetri.all_congr'"]
-    n22781["🔒 Libpetri.canEnable_congr"]
-    n22797["🔒 Libpetri.consumeForFiring_cnt_frame"]
-    n22811["Libpetri.consumesFrom"]
-    n22812["🔒 Libpetri.consumesFrom_iff"]
-    n22814["Libpetri.consumptionPlaces"]
-    n22867["Libpetri.fireConsume"]
-    n22869["🔒 Libpetri.fireConsume_dirty_sound"]
-    n22893["Libpetri.instDecidableConsumesFrom"]
-    n22901["Libpetri.instDecidableTouches"]
-    n23052["Libpetri.touches"]
+    n22713["Libpetri.TId"]
+    n22745["🔒 Libpetri.all_congr'"]
+    n22785["🔒 Libpetri.canEnable_congr"]
+    n22801["🔒 Libpetri.consumeForFiring_cnt_frame"]
+    n22815["Libpetri.consumesFrom"]
+    n22816["🔒 Libpetri.consumesFrom_iff"]
+    n22818["Libpetri.consumptionPlaces"]
+    n22871["Libpetri.fireConsume"]
+    n22873["🔒 Libpetri.fireConsume_dirty_sound"]
+    n22897["Libpetri.instDecidableConsumesFrom"]
+    n22905["Libpetri.instDecidableTouches"]
+    n23056["Libpetri.touches"]
   end
   c0["📁 Libpetri/Basic.lean (16 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (13 declarations, collapsed)"]
@@ -50,44 +50,44 @@ flowchart TD
   c105 --> c108
   n154 --> c0
   n2718 --> n2717
-  n2718 --> n22709
+  n2718 --> n22713
   n2719 --> n2717
-  n2719 --> n22709
+  n2719 --> n22713
   n2720 --> c105
   n2720 --> n2717
-  n2720 --> n22709
+  n2720 --> n22713
   n2721 --> c0
   n2721 --> n2717
   n2722 --> c105
   n2722 --> n2717
-  n22781 --> c1
-  n22781 --> n22741
-  n22781 --> n23052
-  n22797 --> c2
-  n22797 --> n22812
-  n22811 --> n22814
-  n22812 --> n22811
-  n22814 --> c0
-  n22867 --> c2
-  n22867 --> n154
-  n22867 --> n2718
-  n22867 --> n2719
-  n22867 --> n2720
-  n22867 --> n2721
-  n22867 --> n2722
-  n22867 --> n22893
-  n22867 --> n22901
-  n22869 --> n22781
-  n22869 --> n22797
-  n22869 --> n22867
-  n22893 --> n22811
-  n22901 --> n23052
-  n23052 --> c0
+  n22785 --> c1
+  n22785 --> n22745
+  n22785 --> n23056
+  n22801 --> c2
+  n22801 --> n22816
+  n22815 --> n22818
+  n22816 --> n22815
+  n22818 --> c0
+  n22871 --> c2
+  n22871 --> n154
+  n22871 --> n2718
+  n22871 --> n2719
+  n22871 --> n2720
+  n22871 --> n2721
+  n22871 --> n2722
+  n22871 --> n22897
+  n22871 --> n22905
+  n22873 --> n22785
+  n22873 --> n22801
+  n22873 --> n22871
+  n22897 --> n22815
+  n22905 --> n23056
+  n23056 --> c0
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22869 root
-  class n22741,n22781,n22797,n22812,n22869 locked
+  class n22873 root
+  class n22745,n22785,n22801,n22816,n22873 locked
   class c0,c1,c2,c3,c105,c108 collapsed
 ```
 
@@ -108,13 +108,13 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22721["Libpetri.Transition.reads"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22725["Libpetri.Transition.reads"]
   end
   subgraph g1["Libpetri/Compile.lean"]
-    n22780["Libpetri.canEnable"]
+    n22784["Libpetri.canEnable"]
   end
   subgraph g2["Libpetri/Enablement.lean"]
     n37["Libpetri.EnabledSync"]
@@ -125,9 +125,9 @@ flowchart TD
     n2720["Libpetri.PBState.mk"]
     n2721["Libpetri.PBState.presence"]
     n2722["Libpetri.PBState.ring"]
-    n22709["Libpetri.TId"]
-    n23064["Libpetri.updateEnablement"]
-    n23067["🔒 Libpetri.updateEnablement_sync"]
+    n22713["Libpetri.TId"]
+    n23068["Libpetri.updateEnablement"]
+    n23071["🔒 Libpetri.updateEnablement_sync"]
   end
   subgraph g3["Libpetri/Ring/Core.lean"]
     n2730["Libpetri.Pool"]
@@ -145,53 +145,53 @@ flowchart TD
   n37 --> n2718
   n37 --> n2719
   n37 --> n2722
-  n37 --> n22780
+  n37 --> n22784
   n135 --> n8
   n135 --> n134
   n138 --> n134
   n138 --> n2723
-  n154 --> n22715
+  n154 --> n22719
   n2718 --> n2717
-  n2718 --> n22709
+  n2718 --> n22713
   n2719 --> n2717
-  n2719 --> n22709
+  n2719 --> n22713
   n2720 --> n2717
   n2720 --> n2723
   n2720 --> n2730
-  n2720 --> n22709
+  n2720 --> n22713
   n2721 --> n2717
   n2721 --> n2723
   n2722 --> n2717
   n2722 --> n2730
   n2746 --> n2723
   n2746 --> n2730
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
-  n22780 --> n14
-  n22780 --> n135
-  n22780 --> n138
-  n22780 --> n2746
-  n22780 --> n22716
-  n22780 --> n22717
-  n22780 --> n22721
-  n23064 --> n154
-  n23064 --> n2718
-  n23064 --> n2719
-  n23064 --> n2720
-  n23064 --> n2721
-  n23064 --> n2722
-  n23064 --> n22780
-  n23067 --> n37
-  n23067 --> n23064
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22784 --> n14
+  n22784 --> n135
+  n22784 --> n138
+  n22784 --> n2746
+  n22784 --> n22720
+  n22784 --> n22721
+  n22784 --> n22725
+  n23068 --> n154
+  n23068 --> n2718
+  n23068 --> n2719
+  n23068 --> n2720
+  n23068 --> n2721
+  n23068 --> n2722
+  n23068 --> n22784
+  n23071 --> n37
+  n23071 --> n23068
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23067 root
-  class n23067 locked
+  class n23071 root
+  class n23071 locked
 ```
 
 Axioms used:

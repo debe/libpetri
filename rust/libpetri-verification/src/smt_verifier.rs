@@ -1,5 +1,5 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use libpetri_core::petri_net::{PetriNet, require_output_producing_actions};
 use libpetri_core::place::PlaceRef;
@@ -20,7 +20,7 @@ use crate::marking_state::{MarkingState, MarkingStateBuilder};
 use crate::name_coloured_encoder;
 use crate::name_fragment::{self, FragmentMode, NameFragment};
 use crate::net_flattener::{self, FlatNet};
-use crate::nu_scg_verifier::{self, NuScgOutcome};
+use crate::nu_scg_verifier::{self, NuScgOutcome, RouteBEnd};
 use crate::open_net::close_arrivals_between;
 use crate::p_invariant::{self, PInvariant};
 use crate::priority_semantics::PrioritySemantics;
@@ -32,7 +32,8 @@ use crate::slot_bound_lp;
 use crate::state_class_graph::{StateClassGraph, StateClassGraphOptions};
 use crate::state_space_cache::{StateSpaceCache, StateSpaceKey, StateSpaceLookup};
 use crate::result::{
-    CounterexampleTiming, Verdict, VerificationResult, VerificationRoute, VerificationStatistics,
+    AttemptLimit, AttemptOutcome, CounterexampleTiming, RouteAttempt, Verdict, VerificationResult,
+    VerificationRoute, VerificationStatistics,
 };
 use crate::smt_encoder;
 use crate::state_equation_phase::{self, StateEquationOutcome, StateEquationPhaseOptions};
@@ -194,6 +195,10 @@ pub struct SmtVerifier<'a> {
     /// The transitions a closure added to model the environment ([VER-006] `Arrivals`):
     /// they run no action, so the in-flight split leaves them atomic.
     environment_steps: HashSet<String>,
+    /// The phases that ran, in the order they started ([VER-003]): what the result's
+    /// `attempts` lists. Also says whether Route B ran in the call, which its
+    /// fallbacks read ([NU-050]).
+    attempts: Vec<RouteAttempt>,
     /// Test seam: replaces the extracted certificate fed to the certificate
     /// check, so tests can prove end-to-end that a corrupt certificate
     /// downgrades the verdict.
@@ -282,6 +287,7 @@ impl<'a> SmtVerifier<'a> {
             in_flight_refusal: None,
             declaration_refusal: None,
             environment_steps: HashSet::new(),
+            attempts: Vec::new(),
             #[cfg(test)]
             certificate_override: None,
             #[cfg(test)]
@@ -1111,6 +1117,7 @@ impl<'a> SmtVerifier<'a> {
             in_flight_refusal: self.in_flight_refusal,
             declaration_refusal: self.declaration_refusal,
             environment_steps: self.environment_steps,
+            attempts: self.attempts,
             #[cfg(test)]
             certificate_override: self.certificate_override,
             #[cfg(test)]
@@ -1140,9 +1147,20 @@ impl<'a> SmtVerifier<'a> {
     }
 
     /// [`verify`](Self::verify) on `self.net` as given: the terminal rewrite
-    /// has already been applied, or there was none.
-    fn verify_net(self) -> VerificationResult {
+    /// has already been applied, or there was none. The result lists every phase that
+    /// ran ([VER-003]); an `Unknown` the pipeline left on a budgeted reachability-safety
+    /// query goes to Route B first ([NU-050], [`Self::route_b_on_unknown`]).
+    fn verify_net(mut self) -> VerificationResult {
         let start = Instant::now();
+        let result = self.pipeline(start);
+        let mut result = self.route_b_on_unknown(result, start);
+        result.attempts = std::mem::take(&mut self.attempts);
+        result
+    }
+
+    /// The routes of [`verify_net`](Self::verify_net) up to its first answer, each
+    /// phase that runs recorded in `self.attempts`.
+    fn pipeline(&mut self, start: Instant) -> VerificationResult {
         let mut report = String::new();
         // [VER-013]: step `$phase` on `$route`; `Unknown` once a total budget ran out.
         let mut route = VerificationRoute::Unavailable;
@@ -1157,7 +1175,7 @@ impl<'a> SmtVerifier<'a> {
 
         // [VER-013]: a call cancelled before it started, or with its total budget
         // already spent, returns the stop's reason before any other exit.
-        step!("net preparation", VerificationRoute::Unavailable, net_statistics(self.net));
+        step!(NET_PREPARATION, VerificationRoute::Unavailable, net_statistics(self.net));
 
         // Before ANY route. Each of them answers a property naming an absent place
         // vacuously — the ν name-partition graph and the enumeration graph find no
@@ -1170,6 +1188,7 @@ impl<'a> SmtVerifier<'a> {
                 "property names a place that does not resolve in the net ('{name}'); \
                  refusing to certify (the encoding would be vacuously proven)"
             );
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
             let elapsed_ms = start.elapsed().as_millis() as u64;
             return build_result(
@@ -1216,6 +1235,7 @@ impl<'a> SmtVerifier<'a> {
         // mint undeclared or let two fork branches mint independent names. Fail loudly,
         // in either fragment mode, before any route.
         if let Some(reason) = self.declaration_refusal.clone() {
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             let elapsed_ms = start.elapsed().as_millis() as u64;
             report.push_str(&format!("Property: {}\n", describe(self.property.description())));
             report.push_str(&format!("UNKNOWN: {reason}\n"));
@@ -1245,6 +1265,7 @@ impl<'a> SmtVerifier<'a> {
             &self.env_places,
             &self.env_mode,
         ) {
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             let elapsed_ms = start.elapsed().as_millis() as u64;
             report.push_str(&format!("Property: {}\n", describe(self.property.description())));
             report.push_str(&format!("UNKNOWN: {reason}\n"));
@@ -1268,6 +1289,7 @@ impl<'a> SmtVerifier<'a> {
         // actions matter and that the split cannot express gets no answer from any of
         // them.
         if let Some(reason) = self.in_flight_refusal.clone() {
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             let elapsed_ms = start.elapsed().as_millis() as u64;
             report.push_str(&format!("Property: {}\n", describe(self.property.description())));
             report.push_str(&format!("UNKNOWN: {reason}\n"));
@@ -1304,19 +1326,8 @@ impl<'a> SmtVerifier<'a> {
         // [NU-010]: a transition that writes a coloured place without consuming one and is
         // not declared to mint keeps the net off both ν routes. Name it where a route
         // declines or the ν guard answers Unknown.
-        let undeclared_pointer: Option<String> = if has_match || name_alignment {
-            let carriers: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
-            let undeclared = name_fragment::undeclared_mints_for(
-                self.net,
-                self.fragment_mode,
-                &carriers,
-                &self.declared_mints(),
-                name_alignment,
-            );
-            (!undeclared.is_empty()).then(|| name_fragment::undeclared_mints_pointer(&undeclared))
-        } else {
-            None
-        };
+        let undeclared = self.undeclared_mints(has_match, name_alignment);
+        let undeclared_pointer = undeclared.pointer();
 
         // ν-net Route B ([NU-050]): the name-aware state-class-graph name-partition
         // quotient decides ν-join correlation EXACTLY — including name×time and
@@ -1345,26 +1356,41 @@ impl<'a> SmtVerifier<'a> {
             let mut marked_coloured: Option<String> = None;
             match route_b {
                 RouteB::Declined(reason) => {
+                    self.record_route_b_decline(reason.clone(), None);
                     let property = describe(self.property.description());
                     return self.route_b_declined(report, &property, "Declined under environment injection", reason, start);
                 }
-                RouteB::Ran { mut outcome, quiescence_vacuous } if !defer_to_route_a => {
+                RouteB::Ran { mut outcome, quiescence_vacuous, end } if !defer_to_route_a => {
                     let property = describe(self.property.description());
                     self.route_b_section(&mut outcome, quiescence_vacuous, name_alignment, &property, &mut report);
+                    self.record_route_b(&outcome, &end);
                     return self.route_b_result(outcome, report, start);
                 }
-                RouteB::Ran { .. } => report.push_str(
-                    "ν-net Route B inconclusive (name-partition truncated); deferring to \
-                     Route A coloured IC3/PDR ([NU-053]).\n",
+                RouteB::Ran { outcome, end, .. } => {
+                    self.record_route_b(&outcome, &end);
+                    report.push_str(
+                        "ν-net Route B inconclusive (name-partition truncated); deferring to \
+                         Route A coloured IC3/PDR ([NU-053]).\n",
+                    );
+                }
+                RouteB::Outside if !name_alignment => self.record_route_b_decline(
+                    fragment_decline(self.fragment_mode, undeclared_pointer.as_deref()),
+                    undeclared.first(),
                 ),
                 RouteB::Outside => {}
-                RouteB::MarkedColoured(place) => marked_coloured = Some(place),
+                RouteB::MarkedColoured(place) => {
+                    if !name_alignment {
+                        self.record_route_b_decline(marked_coloured_decline(&place), None);
+                    }
+                    marked_coloured = Some(place);
+                }
             }
             // [NU-055]: outside the fragment no other route decides a name-alignment
             // property.
             if name_alignment {
                 let reason =
                     name_alignment_decline(&self.property, self.fragment_mode, undeclared_pointer.as_deref());
+                self.record_route_b_decline(reason.clone(), undeclared.first());
                 let property = describe(self.property.description());
                 return self.route_b_declined(report, &property, "Declined", reason, start);
             }
@@ -1403,19 +1429,28 @@ impl<'a> SmtVerifier<'a> {
             && is_reachability_safety(&self.property)
             && branch_outcomes::drained_forward(self.net).is_none()
         {
-            step!("linear bound", VerificationRoute::Smt, net_statistics(self.net));
+            step!(LINEAR_BOUND, VerificationRoute::Smt, net_statistics(self.net));
             let flat = self.flatten();
             let property = canonical_property(&flat, &self.property);
             if unresolved_property_place(&flat, &property).is_none() {
                 match Z3Solver::resolve() {
-                    Err(reason) => report.push_str(&format!(
-                        "Linear state-equation bound (VER-015): skipped, z3 unavailable ({reason})\n"
-                    )),
+                    Err(reason) => {
+                        report.push_str(&format!(
+                            "Linear state-equation bound (VER-015): skipped, z3 unavailable ({reason})\n"
+                        ));
+                        self.record(
+                            LINEAR_BOUND,
+                            VerificationRoute::Structural,
+                            AttemptOutcome::Declined,
+                            format!("skipped, z3 unavailable ({reason})"),
+                        );
+                    }
                     Ok(solver) => {
                         bound_tried = true;
                         report.push_str(
                             "Linear state-equation bound (VER-015), before the state-space enumeration:\n",
                         );
+                        let from = report.len();
                         if let Some(rendered) = self.linear_bound_proof(
                             &flat,
                             &property,
@@ -1433,7 +1468,7 @@ impl<'a> SmtVerifier<'a> {
                             report.push_str(&format!("  {rendered}\n"));
                             let elapsed_ms = start.elapsed().as_millis() as u64;
                             report.push_str(&format!("\nElapsed: {}ms\n", elapsed_ms));
-                            return build_result(
+                            let result = build_result(
                                 Verdict::Proven {
                                     method: "structural".into(),
                                     inductive_invariant: None,
@@ -1444,7 +1479,11 @@ impl<'a> SmtVerifier<'a> {
                                 flat_statistics(&flat, 0, "n/a (linear state-equation bound)"),
                                 Diagnostics::none(),
                             );
+                            self.record_end(LINEAR_BOUND, false, &result);
+                            return result;
                         }
+                        let reason = hand_over_reason(&report, from, &[LINEAR_BOUND_LABEL]);
+                        self.record_unknown(LINEAR_BOUND, VerificationRoute::Structural, reason);
                         report.push('\n');
                     }
                 }
@@ -1460,7 +1499,7 @@ impl<'a> SmtVerifier<'a> {
         // places, whose injection the graph does not model; on truncation the SMT
         // pipeline below runs unchanged.
         if enumeration_route {
-            step!("state-space enumeration", VerificationRoute::Enumeration, net_statistics(self.net));
+            step!(ENUMERATION, VerificationRoute::Enumeration, net_statistics(self.net));
             let (enumerated, cache_line) = self.enumerate();
             match enumerated {
                 ScgOutcome::Decided {
@@ -1505,7 +1544,7 @@ impl<'a> SmtVerifier<'a> {
                     // ordered and confirmed by construction; there is nothing left
                     // to replay.
                     let confirmed = verdict.is_violated().then_some(true);
-                    return build_result(
+                    let result = build_result(
                         verdict,
                         VerificationRoute::Enumeration,
                         report,
@@ -1522,6 +1561,8 @@ impl<'a> SmtVerifier<'a> {
                             ..Diagnostics::none()
                         },
                     );
+                    self.record_end(ENUMERATION, false, &result);
+                    return result;
                 }
                 // The total budget or a cancellation stopped the build
                 // ([VER-013]), and the graph says nothing about the net.
@@ -1543,6 +1584,14 @@ impl<'a> SmtVerifier<'a> {
                          verifying via the SMT pipeline.\n",
                         self.enumeration_max_classes
                     ));
+                    let max = self.enumeration_max_classes;
+                    self.record(
+                        ENUMERATION,
+                        VerificationRoute::Enumeration,
+                        AttemptOutcome::Truncated,
+                        format!("truncated at {max} classes (VER-017)"),
+                    )
+                    .limit = Some(AttemptLimit::new("enumeration_max_classes", max as u64));
                 }
             }
         }
@@ -1559,6 +1608,7 @@ impl<'a> SmtVerifier<'a> {
         // The linear bound ahead of the enumeration skips such a net, so none ran before.
         if let Some(forward) = branch_outcomes::drained_forward(self.net) {
             let reason = forward.reason();
+            self.record("flattening", VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
             let elapsed_ms = start.elapsed().as_millis() as u64;
             return build_result(
@@ -1615,7 +1665,7 @@ impl<'a> SmtVerifier<'a> {
         // [VER-013]: the siphon/trap search, the semiflow enumeration and the
         // colour-slot simplex also poll the stop inside their loops; one that gives up
         // early is caught by the next step, since the stop is sticky.
-        step!("structural pre-check", VerificationRoute::Smt, flat_statistics(&flat, 0, "n/a"));
+        step!(STRUCTURAL_PRE_CHECK, VerificationRoute::Smt, flat_statistics(&flat, 0, "n/a"));
 
         // Phase 2: Structural pre-check
         report.push_str("=== Phase 2: Structural Analysis ===\n");
@@ -1643,6 +1693,9 @@ impl<'a> SmtVerifier<'a> {
             Some(StructuralCheckResult::Inconclusive) => "inconclusive",
         };
         report.push_str(&format!("Result: {structural_str}\n\n"));
+        if structural_candidate && structural_result != Some(StructuralCheckResult::NoPotentialDeadlock) {
+            self.record_unknown(STRUCTURAL_PRE_CHECK, VerificationRoute::Structural, structural_str.to_string());
+        }
 
         // If structural analysis proves deadlock-freedom and we're checking that property,
         // we can return early. Skipped when environment places are registered: the
@@ -1655,7 +1708,7 @@ impl<'a> SmtVerifier<'a> {
             let elapsed_ms = start.elapsed().as_millis() as u64;
             report.push_str("Deadlock freedom proven structurally (Commoner's theorem).\n");
             report.push_str(&cert_not_applicable("structural proof"));
-            return build_result(
+            let result = build_result(
                 Verdict::Proven {
                     method: "structural".into(),
                     inductive_invariant: None,
@@ -1666,6 +1719,8 @@ impl<'a> SmtVerifier<'a> {
                 flat_statistics(&flat, 0, structural_str),
                 Diagnostics::none(),
             );
+            self.record_end(STRUCTURAL_PRE_CHECK, false, &result);
+            return result;
         }
 
         step!(
@@ -1822,6 +1877,12 @@ no constraint the encoding does not already have; they may still differ in FORM)
             Err(reason) => {
                 report.push_str(&format!("  Solver: z3 unavailable ({reason})\n"));
                 report.push_str(&format!("Result: UNKNOWN ({reason})\n"));
+                self.record(
+                    IC3_QUERY,
+                    VerificationRoute::Smt,
+                    AttemptOutcome::Declined,
+                    format!("z3 unavailable ({reason})"),
+                );
                 let elapsed_ms = start.elapsed().as_millis() as u64;
                 return build_result(
                     Verdict::Unknown { reason },
@@ -1860,6 +1921,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 "property names a place that does not resolve in the net ('{name}'); \
                  refusing to certify (the encoding would be vacuously proven)"
             );
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone());
             report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
             let elapsed_ms = start.elapsed().as_millis() as u64;
             return build_result(
@@ -1895,7 +1957,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
             && !self.ignores_environment()
         {
             let stats = flat_statistics(&flat, invariants.len(), structural_str);
-            step!("linear bound", VerificationRoute::Smt, stats);
+            step!(LINEAR_BOUND, VerificationRoute::Smt, stats);
+            let from = report.len();
             if let Some(rendered) =
                 self.linear_bound_proof(&flat, &property, &env_injection, &solver, &mut report)
             {
@@ -1919,6 +1982,14 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     undeclared_pointer.as_deref(),
                     &mut report,
                 );
+                self.record_guarded(
+                    LINEAR_BOUND,
+                    VerificationRoute::Structural,
+                    false,
+                    &verdict,
+                    &key_drains,
+                    &undeclared,
+                );
                 let elapsed_ms = start.elapsed().as_millis() as u64;
                 report.push_str(&format!("\nElapsed: {}ms\n", elapsed_ms));
                 return build_result(
@@ -1933,6 +2004,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     },
                 );
             }
+            let reason = hand_over_reason(&report, from, &[LINEAR_BOUND_LABEL]);
+            self.record_unknown(LINEAR_BOUND, VerificationRoute::Structural, reason);
         }
 
         // State-equation phase ([VER-018]), then the firing bound ([VER-019]): flat path
@@ -1956,16 +2029,24 @@ no constraint the encoding does not already have; they may still differ in FORM)
         };
         let stats = || flat_statistics(&flat, invariants.len(), structural_str);
         if flat_phases && self.state_equation_phase {
-            step!("state-equation phase", VerificationRoute::Smt, stats());
+            step!(STATE_EQUATION_PHASE, VerificationRoute::Smt, stats());
+            let from = report.len();
             if let Some(result) = self.state_equation_decision(&phase_context, &mut report) {
+                self.record_end(STATE_EQUATION_PHASE, false, &result);
                 return result;
             }
+            let reason = hand_over_reason(&report, from, &["Status", "Certificate check"]);
+            self.record_unknown(STATE_EQUATION_PHASE, VerificationRoute::Smt, reason);
         }
         if flat_phases && self.firing_bound {
-            step!("firing-bound phase", VerificationRoute::Smt, stats());
+            step!(FIRING_BOUND_PHASE, VerificationRoute::Smt, stats());
+            let from = report.len();
             if let Some(result) = self.firing_bound_decision(&phase_context, &mut report) {
+                self.record_end(FIRING_BOUND_PHASE, false, &result);
                 return result;
             }
+            let reason = hand_over_reason(&report, from, &["Status"]);
+            self.record_unknown(FIRING_BOUND_PHASE, VerificationRoute::Smt, reason);
         }
 
         // ν-net refinement (NU-050 #1, Route A). For a budget-declared ν-net in the
@@ -1981,6 +2062,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
         //
         // Built only after the linear bound, which never needs it: a structural Proven
         // skips the plan and its slot-bound simplex. Nothing above reads the plan.
+        // [VER-003]: the colour-slot bound is listed only when it set no `k`.
+        let mut slot_declined: Option<String> = None;
         let (coloured_plan, coloured_encoding) = match self.coloured_attempt(
             &flat,
             &property,
@@ -1989,13 +2072,16 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 // The simplex is a solver-free loop under [VER-013]: its own step, and a
                 // poll before every pivot. A stop already due is charged to the step
                 // before and ends the query at the next step; skip the work.
-                if total_budget::step("colour-slot bound") {
+                if total_budget::step(COLOUR_SLOT_BOUND) {
                     return slot_bound_lp::LpAnswer::Stopped;
                 }
                 slot_bound_lp::solve(&flat, &self.initial_marking, coloured)
             },
             |bound| {
                 if let Some(line) = bound.report_line() {
+                    if bound.k().is_none() {
+                        slot_declined = Some(line.trim_start().trim_start_matches("Colour-slot bound: ").to_string());
+                    }
                     report.push_str(&line);
                     report.push('\n');
                 }
@@ -2006,20 +2092,22 @@ no constraint the encoding does not already have; they may still differ in FORM)
             Some((plan, encoding)) => (Some(plan), encoding),
             None => (None, None),
         };
+        if let Some(reason) = slot_declined {
+            self.record(COLOUR_SLOT_BOUND, VerificationRoute::Smt, AttemptOutcome::Declined, reason);
+        }
 
         // Bounded witness phase ([VER-025]): on the flat encoding, directly before its
         // fixpoint query. A run it replays is the verdict; anything else changes
         // nothing below.
         if coloured_plan.is_none() && self.witness_phase_applies(&property, has_match, nu_bounded) {
-            step!("witness phase", VerificationRoute::Smt, stats());
-            if let Some(result) =
-                self.witness_decision(&phase_context, has_match, undeclared_pointer.as_deref(), &mut report)
-            {
+            step!(WITNESS_PHASE, VerificationRoute::Smt, stats());
+            if let Some(result) = self.witness_decision(&phase_context, has_match, &undeclared, &mut report) {
                 return result;
             }
         }
 
-        step!("IC3/PDR query", VerificationRoute::Smt, stats());
+        step!(IC3_QUERY, VerificationRoute::Smt, stats());
+        let by_name = coloured_plan.is_some();
         let encoding = if let Some(plan) = &coloured_plan {
             report.push_str(&format!(
                 "  ν-encoding: name-coloured (colour-slot bound k={}; {} coloured place(s))\n",
@@ -2037,6 +2125,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     let reason = "property names a place that does not resolve in the net; \
                         refusing to certify (the encoding would be vacuously Proven)"
                         .to_string();
+                    self.record(IC3_QUERY, VerificationRoute::Smt, AttemptOutcome::Refused, reason.clone()).by_name =
+                        by_name;
                     report.push_str(&format!("Downgraded to UNKNOWN: {reason}\n"));
                     let elapsed_ms = start.elapsed().as_millis() as u64;
                     return build_result(
@@ -2086,6 +2176,10 @@ no constraint the encoding does not already have; they may still differ in FORM)
 
         let (mut verdict, decoded_trace, discovered_invariants) =
             process_z3_result(&z3_result, &mut report);
+        let solver_unknown = match &verdict {
+            Verdict::Unknown { reason } => Some(reason.clone()),
+            _ => None,
+        };
 
         // Guard against silent vacuous proofs (VER-006): in Ignore mode the encoding
         // does not model env injection, so env-gated transitions never fire and ANY
@@ -2106,6 +2200,15 @@ no constraint the encoding does not already have; they may still differ in FORM)
             undeclared_pointer.as_deref(),
             &mut report,
         );
+        // [VER-003]: the query's entry, settled once the checks below have spoken.
+        let ic3 = self.attempts.len();
+        match solver_unknown {
+            Some(reason) => {
+                self.record_unknown(IC3_QUERY, VerificationRoute::Smt, reason);
+            }
+            None => self.record_guarded(IC3_QUERY, VerificationRoute::Smt, by_name, &verdict, &key_drains, &undeclared),
+        }
+        self.attempts[ic3].by_name = by_name;
 
         if verdict.is_proven() && coloured_plan.is_none() && self.certificate_check {
             step!("certificate check", VerificationRoute::Smt, stats());
@@ -2144,7 +2247,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
         if verdict.is_violated() && has_match && coloured_plan.is_none() {
             let fired = (counterexample_confirmed == Some(true)).then_some(decoded_trace.transitions.as_slice());
             let prop_desc = describe(property.description());
-            match self.name_blind_violated(&flat, fired, &prop_desc, undeclared_pointer.as_deref(), &mut report) {
+            match self.name_blind_violated(&flat, fired, &prop_desc, &undeclared, ic3, &mut report) {
                 NameBlindViolated::Keep => {}
                 NameBlindViolated::RouteB(outcome) => return self.route_b_result(outcome, report, start),
                 NameBlindViolated::Unknown(reason) => {
@@ -2162,6 +2265,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
             report.push_str("\n  WARNING: This counterexample is in UNTIMED semantics.\n");
             report.push_str("  It may be spurious if timing constraints prevent this sequence.\n");
         }
+
+        self.settle(ic3, &verdict, decoded_trace.transitions.len());
 
         let elapsed_ms = start.elapsed().as_millis() as u64;
 
@@ -2507,6 +2612,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
         let env_inject = smt_encoder::resolve_env_injection(flat, env_injection);
         let script =
             linear_bound::encode_linear_bound(flat, &self.initial_marking, property, &env_inject)?;
+        let started = Instant::now();
         let reply = match solver.run(&script, "bound", self.timeout_ms, &[]) {
             Ok(reply) => reply,
             Err(reason) => {
@@ -2548,7 +2654,10 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 None
             }
             Some(_) => {
-                report.push_str("  Linear state-equation bound: inconclusive (Z3 answered unknown)\n");
+                report.push_str(&format!(
+                    "  Linear state-equation bound: inconclusive ({})\n",
+                    solver_unknown_reason(started, self.timeout_ms)
+                ));
                 None
             }
             None => {
@@ -2632,10 +2741,10 @@ no constraint the encoding does not already have; they may still differ in FORM)
     /// with the status in the report: no run within the depth is not a proof, so the
     /// fixpoint query still decides.
     fn witness_decision(
-        &self,
+        &mut self,
         cx: &PhaseContext<'_>,
         has_match: bool,
-        undeclared: Option<&str>,
+        undeclared: &Undeclared,
         report: &mut String,
     ) -> Option<VerificationResult> {
         let flat = cx.flat;
@@ -2664,12 +2773,14 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 total_budget::cut();
                 let reason = total_budget::stopped_reason().unwrap_or(reason);
                 report.push_str(&format!("    Status: inconclusive ({reason})\n"));
+                self.record_unknown(WITNESS_PHASE, VerificationRoute::Smt, format!("inconclusive ({reason})"));
                 None
             }
             WitnessOutcome::NoRun => {
-                report.push_str(&format!(
-                    "    Status: no run of at most {depth} steps reaches a violation (not a proof)\n"
-                ));
+                let reason = format!("no run of at most {depth} steps reaches a violation (not a proof)");
+                report.push_str(&format!("    Status: {reason}\n"));
+                self.record_unknown(WITNESS_PHASE, VerificationRoute::Smt, reason).limit =
+                    Some(AttemptLimit::new("witness_depth", depth as u64));
                 None
             }
             WitnessOutcome::Stopped => {
@@ -2679,6 +2790,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 let reason = total_budget::stopped_reason()
                     .unwrap_or_else(|| "verification stopped during witness phase".to_string());
                 report.push_str(&format!("    Status: inconclusive ({reason})\n"));
+                self.record_unknown(WITNESS_PHASE, VerificationRoute::Smt, format!("inconclusive ({reason})"));
                 None
             }
             WitnessOutcome::Violated { states, steps } => {
@@ -2686,10 +2798,17 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     "    Status: a run of {} steps reaches a violation (replayed; depth {depth})\n",
                     steps.len()
                 ));
+                let entry = self.attempts.len();
+                self.record(
+                    WITNESS_PHASE,
+                    VerificationRoute::Smt,
+                    AttemptOutcome::Decided,
+                    decided_reason(&Verdict::Violated, steps.len()),
+                );
                 // [NU-050]: on a net with match transitions the run is name-blind.
                 if has_match {
-                    match self.name_blind_violated(cx.flat, Some(&steps), &cx.prop_desc, undeclared, report) {
-                        NameBlindViolated::Keep => {}
+                    match self.name_blind_violated(cx.flat, Some(&steps), &cx.prop_desc, undeclared, entry, report) {
+                        NameBlindViolated::Keep => self.settle(entry, &Verdict::Violated, steps.len()),
                         NameBlindViolated::RouteB(outcome) => {
                             return Some(self.route_b_result(outcome, std::mem::take(report), cx.start));
                         }
@@ -3461,6 +3580,8 @@ fn build_result(
         counterexample_timing: None,
         elapsed_ms,
         statistics,
+        // Set once, by `verify_net`, from the phases it recorded.
+        attempts: Vec::new(),
     }
 }
 
@@ -3612,6 +3733,112 @@ const NAME_BLIND_INSTEAD: &str = "verified via the name-blind pipeline instead (
 /// The step Route B runs in ([VER-013]), the same name in every implementation.
 const ROUTE_B_PHASE: &str = "Route B (ν name-partition graph)";
 
+// The other steps an attempt names ([VER-003], [VER-013]), the same in every implementation.
+const NET_PREPARATION: &str = "net preparation";
+const LINEAR_BOUND: &str = "linear bound";
+const ENUMERATION: &str = "state-space enumeration";
+const STRUCTURAL_PRE_CHECK: &str = "structural pre-check";
+const STATE_EQUATION_PHASE: &str = "state-equation phase";
+const FIRING_BOUND_PHASE: &str = "firing-bound phase";
+const COLOUR_SLOT_BOUND: &str = "colour-slot bound";
+const WITNESS_PHASE: &str = "witness phase";
+const IC3_QUERY: &str = "IC3/PDR query";
+
+/// The label of the linear bound's report lines ([VER-015]).
+const LINEAR_BOUND_LABEL: &str = "Linear state-equation bound";
+
+/// The reason of a phase that handed over and wrote no line saying why ([VER-003]).
+const HANDED_OVER: &str = "handed over without a verdict";
+
+/// The undeclared mints that keep a net off both ν routes ([NU-010]), in the order the
+/// pointer names them, and the pointer.
+struct Undeclared {
+    names: Vec<String>,
+    pointer: Option<String>,
+}
+
+impl Undeclared {
+    fn pointer(&self) -> Option<String> {
+        self.pointer.clone()
+    }
+
+    fn first(&self) -> Option<&str> {
+        self.names.first().map(String::as_str)
+    }
+}
+
+/// The reason of a `Decided` attempt ([VER-003]): a `Proven`'s method, or the length
+/// of a `Violated`'s counterexample.
+fn decided_reason(verdict: &Verdict, firings: usize) -> String {
+    match verdict {
+        Verdict::Proven { method, .. } => method.clone(),
+        Verdict::Violated => format!("counterexample of {firings} firing(s)"),
+        Verdict::Unknown { reason } => reason.clone(),
+    }
+}
+
+/// What a phase that handed over said about it: the text after `<label>: ` on the last
+/// line it wrote since `from` that opens with one of `labels`, else [`HANDED_OVER`].
+fn hand_over_reason(report: &str, from: usize, labels: &[&str]) -> String {
+    report[from..]
+        .lines()
+        .rev()
+        .find_map(|line| {
+            let line = line.trim_start();
+            labels.iter().find_map(|label| line.strip_prefix(label).and_then(|rest| rest.strip_prefix(": ")))
+        })
+        .map_or_else(|| HANDED_OVER.to_string(), str::to_string)
+}
+
+/// Whether a solver failure is the per-query timeout: an `unknown` at the soft timeout
+/// ([`SOFT_TIMEOUT_REASON`]), the `-T` backstop's line or the watchdog's kill ([VER-013]
+/// s6, [`z3_process::failure_reason`]).
+fn is_timeout(reason: &str) -> bool {
+    reason.contains("z3 hard timeout after") || reason.contains("and was killed") || reason.contains(SOFT_TIMEOUT_REASON)
+}
+
+/// A solver's `unknown` that came back at or after the query's soft timeout (`-t`), which
+/// is how z3 reports reaching it ([VER-013] s6). An `unknown` before it is the solver's own.
+const SOFT_TIMEOUT_REASON: &str = "Z3 answered unknown at the query timeout";
+
+/// Why a solver answered `unknown`, `started` when its query did: the query timeout when
+/// the query ran for `timeout_ms` or longer ([`SOFT_TIMEOUT_REASON`]). A query a total
+/// budget clamped below `timeout_ms` ends earlier, and the budget's stop says so.
+fn solver_unknown_reason(started: Instant, timeout_ms: u64) -> &'static str {
+    if started.elapsed() >= Duration::from_millis(timeout_ms) {
+        SOFT_TIMEOUT_REASON
+    } else {
+        "Z3 answered unknown"
+    }
+}
+
+/// The limit of a stopped attempt: the total budget when it ran out, none on a
+/// cancellation ([VER-013]).
+fn stop_limit() -> Option<AttemptLimit> {
+    (total_budget::stopped_by() == Some(total_budget::Stop::Budget))
+        .then(|| AttemptLimit::new("total_budget_ms", total_budget::budget_ms().unwrap_or(0)))
+}
+
+/// The route of the step a stop is charged to, for its `stopped` entry ([VER-003]).
+fn step_route(phase: &str) -> VerificationRoute {
+    match phase {
+        NET_PREPARATION => VerificationRoute::Unavailable,
+        ROUTE_B_PHASE => VerificationRoute::NuScg,
+        LINEAR_BOUND | STRUCTURAL_PRE_CHECK => VerificationRoute::Structural,
+        ENUMERATION => VerificationRoute::Enumeration,
+        _ => VerificationRoute::Smt,
+    }
+}
+
+/// Drops the closing `Elapsed:` line of a report another section will follow.
+fn strip_elapsed(report: &mut String) {
+    if let Some(pos) = report.rfind("\nElapsed: ") {
+        if report.ends_with("ms\n") && !report[pos + 1..report.len() - 1].contains('\n') {
+            report.truncate(pos + 1);
+        }
+    }
+}
+
 /// Why Route B builds no graph for a net in its fragment whose coloured `place` is
 /// marked in the initial marking ([`RouteB::MarkedColoured`]).
 fn marked_coloured_decline(place: &str) -> String {
@@ -3635,9 +3862,9 @@ enum RouteB {
     MarkedColoured(String),
     /// Route B declined before building its graph ([VER-006] AC8, AC10), and why.
     Declined(String),
-    /// The graph's outcome, and whether the quiescence property holds vacuously
-    /// ([VER-006] AC6).
-    Ran { outcome: NuScgOutcome, quiescence_vacuous: bool },
+    /// The graph's outcome, whether the quiescence property holds vacuously
+    /// ([VER-006] AC6), and how the run ended ([VER-003]).
+    Ran { outcome: NuScgOutcome, quiescence_vacuous: bool, end: RouteBEnd },
 }
 
 /// How a name-blind `Violated` on a net with match transitions is decided ([NU-050],
@@ -3815,6 +4042,7 @@ enum Z3Result {
 /// Runs Z3 Spacer on the given SMT-LIB2 string through one `z3` process
 /// ([`crate::z3_process`]) and classifies the reply in verdict terms.
 fn run_z3_spacer(smt2: &str, solver: &Z3Solver, timeout_ms: u64, phase: &str) -> Z3Result {
+    let started = Instant::now();
     let reply = match solver.run(smt2, phase, timeout_ms, &["fp.engine=spacer"]) {
         Ok(reply) => reply,
         Err(reason) => return Z3Result::Unknown { reason },
@@ -3836,7 +4064,7 @@ fn run_z3_spacer(smt2: &str, solver: &Z3Solver, timeout_ms: u64, phase: &str) ->
             invariant_formula: extract_invariant_from_output(stdout),
         },
         Some(_) => Z3Result::Unknown {
-            reason: "Z3 answered unknown".to_string(),
+            reason: solver_unknown_reason(started, timeout_ms).to_string(),
         },
         // No verdict at all: the `-T` backstop, the watchdog, an `(error …)`
         // on either stream, in that order ([VER-013]).
@@ -4510,7 +4738,7 @@ impl<'a> SmtVerifier<'a> {
         if let Some(reason) = declined {
             return RouteB::Declined(reason);
         }
-        match nu_scg_verifier::verify_via_name_scg_reaping(
+        match nu_scg_verifier::route_b_run(
             self.net,
             &self.initial_marking,
             &self.property,
@@ -4525,8 +4753,10 @@ impl<'a> SmtVerifier<'a> {
             &self.conditional_sinks,
             &self.reapable_set(),
             &self.late_set(),
+            // [NU-050]: the truncation reason advises a budget place only when none is.
+            !self.budget_places.is_empty(),
         ) {
-            Some(outcome) => RouteB::Ran { outcome, quiescence_vacuous },
+            Some((outcome, end)) => RouteB::Ran { outcome, quiescence_vacuous, end },
             // Route B builds no graph outside its fragment, nor on a net whose coloured
             // place starts marked; the two are told apart for the reason.
             None => name_fragment::classify(self.net, self.fragment_mode, &carrier_set, &mint_set, name_alignment)
@@ -4643,11 +4873,12 @@ impl<'a> SmtVerifier<'a> {
     /// Route B finds it, and Route B itself once it runs. [`finish`] keeps the
     /// reason, which already reports the stop.
     fn name_blind_violated(
-        &self,
+        &mut self,
         flat: &FlatNet,
         fired: Option<&[String]>,
         property: &str,
-        undeclared: Option<&str>,
+        undeclared: &Undeclared,
+        entry: usize,
         report: &mut String,
     ) -> NameBlindViolated {
         #[cfg(test)]
@@ -4656,61 +4887,72 @@ impl<'a> SmtVerifier<'a> {
                 token.cancel();
             }
         }
-        let undecided = if total_budget::step(ROUTE_B_PHASE) {
-            None
-        } else {
-            Some(match self.run_route_b(false, self.route_b_priority()) {
-                RouteB::Ran { mut outcome, quiescence_vacuous } => {
-                    let decides = match &outcome.verdict {
-                        Verdict::Proven { .. } => !self.ignores_environment(),
-                        Verdict::Violated => true,
-                        Verdict::Unknown { .. } => false,
-                    };
-                    if decides {
-                        name_blind_sequence(fired, report);
-                        let line = if outcome.verdict.is_violated() {
-                            "ν-net: the exact Route B confirms the name-blind counterexample; its own \
-                             counterexample replaces it (NU-050).\n"
-                        } else {
-                            "ν-net: the exact Route B refutes the name-blind counterexample (NU-050).\n"
-                        };
-                        report.push_str(line);
-                        self.route_b_section(&mut outcome, quiescence_vacuous, false, property, report);
-                        return NameBlindViolated::RouteB(outcome);
-                    }
-                    match outcome.verdict {
-                        Verdict::Unknown { reason } => reason,
-                        _ => IGNORE_MODE_VACUITY_REASON.to_string(),
-                    }
-                }
-                RouteB::Declined(reason) => reason,
-                RouteB::Outside => fragment_decline(self.fragment_mode, undeclared),
-                RouteB::MarkedColoured(place) => marked_coloured_decline(&place),
-            })
-        };
-        let why = match total_budget::stopped_reason() {
-            Some(stop) => stop,
-            None => undecided.unwrap_or_else(|| "verification stopped".to_string()),
-        };
         let quoted = |names: &[&str]| names.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
-        match fired {
-            Some(steps) => {
-                let matched = matched_flat_labels(self.net, flat);
-                let mut names: Vec<&str> = Vec::new();
-                for step in steps {
-                    if let Some(&name) = matched.get(step.as_str()) {
-                        if !names.contains(&name) {
-                            names.push(name);
-                        }
+        // The matched transitions the run fires, in firing order; `None` when it was not
+        // replayed, which counts as one that may fire any of them.
+        let fired_matched: Option<Vec<&str>> = fired.map(|steps| {
+            let matched = matched_flat_labels(self.net, flat);
+            let mut names: Vec<&str> = Vec::new();
+            for step in steps {
+                if let Some(&name) = matched.get(step.as_str()) {
+                    if !names.contains(&name) {
+                        names.push(name);
                     }
                 }
-                if names.is_empty() {
-                    report.push_str(
-                        "Note: the counterexample fires no matched (ν-join) transition, so name \
-                         equality does not bear on it (NU-050).\n",
-                    );
-                    return NameBlindViolated::Keep;
-                }
+            }
+            names
+        });
+        let net = self.net;
+        let all_matched = || -> Vec<&str> {
+            net.transitions().iter().filter(|t| t.match_spec().is_some()).map(|t| t.name()).collect()
+        };
+        // [VER-003]: the phase's entry comes before Route B's, as the hand-over did.
+        let attempt = &mut self.attempts[entry];
+        attempt.outcome = AttemptOutcome::Refused;
+        attempt.reason = match &fired_matched {
+            Some(names) if names.is_empty() => {
+                "the name-blind counterexample fires no matched transition; handed to Route B (NU-050)".to_string()
+            }
+            Some(names) => format!(
+                "the name-blind counterexample fires the matched transition(s) {}; handed to Route B (NU-050)",
+                quoted(names)
+            ),
+            None => format!(
+                "the name-blind counterexample was not replayed, so it may fire the matched transition(s) {}; \
+                 handed to Route B (NU-050)",
+                quoted(&all_matched())
+            ),
+        };
+        attempt.transition = fired_matched.as_ref().and_then(|names| names.first()).map(|name| name.to_string());
+        let decided = if total_budget::step(ROUTE_B_PHASE) {
+            Err(total_budget::stopped_reason().unwrap_or_else(|| "verification stopped".to_string()))
+        } else {
+            self.route_b_decides(undeclared)
+        };
+        let why = match decided {
+            Ok((mut outcome, quiescence_vacuous)) => {
+                name_blind_sequence(fired, report);
+                let line = if outcome.verdict.is_violated() {
+                    "ν-net: the exact Route B confirms the name-blind counterexample; its own \
+                     counterexample replaces it (NU-050).\n"
+                } else {
+                    "ν-net: the exact Route B refutes the name-blind counterexample (NU-050).\n"
+                };
+                report.push_str(line);
+                self.route_b_section(&mut outcome, quiescence_vacuous, false, property, report);
+                return NameBlindViolated::RouteB(outcome);
+            }
+            Err(why) => why,
+        };
+        match fired_matched {
+            Some(names) if names.is_empty() => {
+                report.push_str(
+                    "Note: the counterexample fires no matched (ν-join) transition, so name \
+                     equality does not bear on it (NU-050).\n",
+                );
+                NameBlindViolated::Keep
+            }
+            Some(names) => {
                 name_blind_sequence(fired, report);
                 NameBlindViolated::Unknown(format!(
                     "the name-blind counterexample fires the matched transition(s) {}, whose name \
@@ -4718,22 +4960,273 @@ impl<'a> SmtVerifier<'a> {
                     quoted(&names)
                 ))
             }
-            None => {
-                let names: Vec<&str> = self
-                    .net
-                    .transitions()
-                    .iter()
-                    .filter(|t| t.match_spec().is_some())
-                    .map(|t| t.name())
-                    .collect();
-                NameBlindViolated::Unknown(format!(
-                    "the name-blind counterexample was not replayed, so it may fire the matched \
-                     transition(s) {}, whose name equality the encoding does not check, and Route B \
-                     did not decide: {why} (NU-050)",
-                    quoted(&names)
-                ))
+            None => NameBlindViolated::Unknown(format!(
+                "the name-blind counterexample was not replayed, so it may fire the matched \
+                 transition(s) {}, whose name equality the encoding does not check, and Route B \
+                 did not decide: {why} (NU-050)",
+                quoted(&all_matched())
+            )),
+        }
+    }
+
+    /// Runs Route B for a verdict the pipeline handed over ([NU-050] s22, s27), its step
+    /// already started, and records Route B's entry ([VER-003]). `Ok` with the outcome
+    /// and whether the quiescence property holds vacuously when Route B decides: a
+    /// `Violated`, or a `Proven` that no `Ignore` refuses ([VER-006]). `Err` with why not
+    /// otherwise, the stop reason first ([VER-013]).
+    fn route_b_decides(&mut self, undeclared: &Undeclared) -> Result<(NuScgOutcome, bool), String> {
+        let why = match self.run_route_b(false, self.route_b_priority()) {
+            RouteB::Ran { outcome, quiescence_vacuous, end } => match &outcome.verdict {
+                Verdict::Proven { .. } if self.ignores_environment() => {
+                    self.record(
+                        ROUTE_B_PHASE,
+                        VerificationRoute::NuScg,
+                        AttemptOutcome::Refused,
+                        IGNORE_MODE_VACUITY_REASON.to_string(),
+                    )
+                    .by_name = true;
+                    IGNORE_MODE_VACUITY_REASON.to_string()
+                }
+                Verdict::Unknown { reason } => {
+                    let reason = reason.clone();
+                    self.record_route_b(&outcome, &end);
+                    reason
+                }
+                _ => {
+                    self.record_route_b(&outcome, &end);
+                    return Ok((outcome, quiescence_vacuous));
+                }
+            },
+            RouteB::Declined(reason) => {
+                self.record_route_b_decline(reason.clone(), None);
+                reason
+            }
+            RouteB::Outside => {
+                let reason = fragment_decline(self.fragment_mode, undeclared.pointer.as_deref());
+                self.record_route_b_decline(reason.clone(), undeclared.first());
+                reason
+            }
+            RouteB::MarkedColoured(place) => {
+                let reason = marked_coloured_decline(&place);
+                self.record_route_b_decline(reason.clone(), None);
+                reason
+            }
+        };
+        Err(total_budget::stopped_reason().unwrap_or(why))
+    }
+
+    /// [NU-050] s27, s28: an `Unknown` the pipeline would answer for a
+    /// reachability-safety property of a net with match transitions, a declared budget
+    /// place and no key drain goes to Route B, when Route B has not run in the call
+    /// (its up-front slot, or [`Self::name_blind_violated`]), no refusal came before
+    /// every route and the call is not stopped ([VER-013]). Route B's `Proven` (unless
+    /// `Ignore` refuses it, [VER-006]) or `Violated` is the answer; otherwise the
+    /// `Unknown` stays, its reason extended by why Route B did not decide, and so does
+    /// its route. A stop found as Route B starts leaves the result to [`finish`].
+    fn route_b_on_unknown(&mut self, mut result: VerificationResult, start: Instant) -> VerificationResult {
+        let Verdict::Unknown { reason } = &result.verdict else {
+            return result;
+        };
+        let has_match = self.net.transitions().iter().any(|t| t.match_spec().is_some());
+        let tried = self.attempts.iter().any(|a| a.phase == ROUTE_B_PHASE);
+        let refused_up_front =
+            self.attempts.iter().any(|a| a.phase == NET_PREPARATION && a.outcome == AttemptOutcome::Refused);
+        if !has_match
+            || self.budget_places.is_empty()
+            || !is_reachability_safety(&self.property)
+            || self.property.is_name_alignment()
+            || !name_fragment::key_drains(self.net).is_empty()
+            || tried
+            || refused_up_front
+            || total_budget::stopped_reason().is_some()
+        {
+            return result;
+        }
+        let reason = reason.clone();
+        if total_budget::step(ROUTE_B_PHASE) {
+            return result;
+        }
+        let undeclared = self.undeclared_mints(has_match, false);
+        match self.route_b_decides(&undeclared) {
+            Ok((mut outcome, quiescence_vacuous)) => {
+                let mut report = std::mem::take(&mut result.report);
+                strip_elapsed(&mut report);
+                report.push_str("ν-net: the exact Route B decides the query the pipeline left Unknown (NU-050).\n");
+                let property = self.property_line();
+                self.route_b_section(&mut outcome, quiescence_vacuous, false, &property, &mut report);
+                self.route_b_result(outcome, report, start)
+            }
+            Err(why) => {
+                let reason = format!("{reason}; Route B did not decide: {why} (NU-050)");
+                strip_elapsed(&mut result.report);
+                result.report.push_str(&format!(
+                    "ν-net: Route B, tried for the query the pipeline left Unknown, did not decide (NU-050): \
+                     {why}\nUNKNOWN: {reason}\n"
+                ));
+                result.elapsed_ms = start.elapsed().as_millis() as u64;
+                result.report.push_str(&format!("\nElapsed: {}ms\n", result.elapsed_ms));
+                result.verdict = Verdict::Unknown { reason };
+                result
             }
         }
+    }
+
+    /// The `Property:` line of a report: the property, then its sink declarations
+    /// ([VER-002], [VER-014]) in declaration order.
+    fn property_line(&self) -> String {
+        let desc = self.property.description();
+        match describe_sinks(&self.sink_places, &self.conditional_sinks) {
+            Some(sinks) => format!("{desc} ({sinks})"),
+            None => desc,
+        }
+    }
+
+    /// The transitions that write a coloured place without consuming one and are not
+    /// declared to mint, which keep the net off both ν routes ([NU-010]). None unless
+    /// the net has match transitions or the property is a name-alignment one.
+    fn undeclared_mints(&self, has_match: bool, name_alignment: bool) -> Undeclared {
+        if !has_match && !name_alignment {
+            return Undeclared { names: Vec::new(), pointer: None };
+        }
+        let carriers: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
+        let names = name_fragment::undeclared_mints_for(
+            self.net,
+            self.fragment_mode,
+            &carriers,
+            &self.declared_mints(),
+            name_alignment,
+        );
+        let pointer = (!names.is_empty()).then(|| name_fragment::undeclared_mints_pointer(&names));
+        Undeclared { names, pointer }
+    }
+
+    /// Records a phase that ran ([VER-003]) and returns its entry, for the optional
+    /// fields.
+    fn record(
+        &mut self,
+        phase: &str,
+        route: VerificationRoute,
+        outcome: AttemptOutcome,
+        reason: String,
+    ) -> &mut RouteAttempt {
+        self.attempts.push(RouteAttempt::new(phase, route, outcome, reason));
+        self.attempts.last_mut().expect("an entry was just pushed")
+    }
+
+    /// Records a phase that ran to its end without a verdict, with the per-query
+    /// timeout as its limit when that is what stopped its solver ([VER-013] s6).
+    fn record_unknown(&mut self, phase: &str, route: VerificationRoute, reason: String) -> &mut RouteAttempt {
+        let limit = is_timeout(&reason).then(|| AttemptLimit::new("timeout_ms", self.timeout_ms));
+        let entry = self.record(phase, route, AttemptOutcome::Unknown, reason);
+        entry.limit = limit;
+        entry
+    }
+
+    /// Records the phase whose `result` ends the call, `Decided` on the result's route.
+    fn record_end(&mut self, phase: &str, by_name: bool, result: &VerificationResult) {
+        let firings = result.counterexample_transitions.len();
+        let entry = match &result.verdict {
+            Verdict::Unknown { reason } => self.record(phase, result.route, AttemptOutcome::Unknown, reason.clone()),
+            verdict => self.record(phase, result.route, AttemptOutcome::Decided, decided_reason(verdict, firings)),
+        };
+        entry.by_name = by_name;
+    }
+
+    /// Records a phase whose verdict passed the ν guard ([`apply_nu_guard`]) and the
+    /// [VER-006] `Ignore` refusal: `Decided` (its reason settled with the result,
+    /// [`Self::settle`]), or `Refused` naming the key drain ([NU-050] s21) or the first
+    /// undeclared mint ([NU-010]) the refusal names.
+    fn record_guarded(
+        &mut self,
+        phase: &str,
+        route: VerificationRoute,
+        by_name: bool,
+        verdict: &Verdict,
+        key_drains: &[name_fragment::KeyDrain<'_>],
+        undeclared: &Undeclared,
+    ) {
+        let Verdict::Unknown { reason } = verdict else {
+            self.record(phase, route, AttemptOutcome::Decided, decided_reason(verdict, 0)).by_name = by_name;
+            return;
+        };
+        let drain = key_drains.first().filter(|_| *reason == name_fragment::key_drain_reason(key_drains));
+        let mint = undeclared.pointer.as_deref().filter(|p| reason.ends_with(p)).and(undeclared.first());
+        let entry = self.record(phase, route, AttemptOutcome::Refused, reason.clone());
+        entry.by_name = by_name;
+        match drain {
+            Some(drain) => {
+                entry.transition = Some(drain.transition.to_string());
+                entry.place = Some(drain.place.to_string());
+            }
+            None => entry.transition = mint.map(str::to_string),
+        }
+    }
+
+    /// Settles the entry at `index` once the verdict is final: `Decided` with the
+    /// verdict's reason, or `Refused` when a check after the phase took its verdict
+    /// back (the certificate check, the replay).
+    fn settle(&mut self, index: usize, verdict: &Verdict, firings: usize) {
+        let entry = &mut self.attempts[index];
+        match verdict {
+            Verdict::Unknown { reason } => {
+                if entry.outcome == AttemptOutcome::Decided {
+                    // A stop of the call takes the verdict back: the refusal names the stop,
+                    // as in Java and TypeScript, not the downgrade it caused ([VER-003]).
+                    entry.outcome = AttemptOutcome::Refused;
+                    entry.reason = total_budget::stopped_reason().unwrap_or_else(|| reason.clone());
+                }
+            }
+            verdict => {
+                entry.outcome = AttemptOutcome::Decided;
+                entry.reason = decided_reason(verdict, firings);
+                entry.limit = None;
+                entry.transition = None;
+                entry.place = None;
+            }
+        }
+    }
+
+    /// Records a Route B run that built its graph ([VER-003]): `Decided`, or why not,
+    /// with the class bound and the first place the truncation reason names
+    /// ([NU-050]). A graph that decided but whose `Proven` the [VER-006] `Ignore`
+    /// refusal took back is `Refused`.
+    fn record_route_b(&mut self, outcome: &NuScgOutcome, end: &RouteBEnd) {
+        let (kind, reason) = match &outcome.verdict {
+            Verdict::Unknown { reason } => (
+                match end {
+                    RouteBEnd::Decided => AttemptOutcome::Refused,
+                    RouteBEnd::Truncated { .. } => AttemptOutcome::Truncated,
+                    RouteBEnd::Stopped => AttemptOutcome::Stopped,
+                    RouteBEnd::Declined { .. } => AttemptOutcome::Declined,
+                },
+                reason.clone(),
+            ),
+            verdict => (AttemptOutcome::Decided, decided_reason(verdict, outcome.transitions.len())),
+        };
+        let max_classes = self.nu_max_classes as u64;
+        let entry = self.record(ROUTE_B_PHASE, VerificationRoute::NuScg, kind, reason);
+        entry.by_name = true;
+        match (kind, end) {
+            (AttemptOutcome::Truncated, RouteBEnd::Truncated { top_place }) => {
+                entry.limit = Some(AttemptLimit::new(nu_scg_verifier::MAX_CLASSES_OPTION, max_classes));
+                entry.place = top_place.clone();
+            }
+            (AttemptOutcome::Stopped, _) => {
+                if let Some(stop) = total_budget::stopped_reason() {
+                    entry.reason = stop;
+                }
+                entry.limit = stop_limit();
+            }
+            (AttemptOutcome::Declined, RouteBEnd::Declined { place }) => entry.place = place.clone(),
+            _ => {}
+        }
+    }
+
+    /// Records a Route B run that declined before building its graph ([VER-003]).
+    fn record_route_b_decline(&mut self, reason: String, transition: Option<&str>) {
+        let entry = self.record(ROUTE_B_PHASE, VerificationRoute::NuScg, AttemptOutcome::Declined, reason);
+        entry.by_name = true;
+        entry.transition = transition.map(str::to_string);
     }
 
     /// The statistics of a Route B result: the graph uses no invariant.
@@ -4956,6 +5449,7 @@ fn finish(
             }
         }
     }
+    attempts_close(&mut result);
     // The report opens with the total budget, when one is set ([VER-013]), the
     // `Arrivals(k)` closure ([VER-006]), and the dead-arc warnings of [CORE-037],
     // read off the net as the caller passed it.
@@ -4986,7 +5480,73 @@ fn finish(
             result.report.push_str(&note);
         }
     }
+    debug_assert_eq!(attempts_violation(&result), None, "{:#?}\n{}", result.attempts, result.report);
     result
+}
+
+/// Closes the attempt list of an `Unknown` ([VER-003]). A stop ([VER-013]) marks the
+/// step it was charged to `stopped`: the last entry when that is the step, a new one
+/// otherwise. A call that was not stopped and ran more than one phase ends its reason
+/// with every attempt, ` [attempts: <phase> <outcome>[ at <limit>=<value>]; ...]`, and
+/// so does the report's last `UNKNOWN:` line where it repeats the reason.
+fn attempts_close(result: &mut VerificationResult) {
+    let Verdict::Unknown { reason } = &mut result.verdict else {
+        return;
+    };
+    match (total_budget::stopped_reason(), total_budget::stopped_phase()) {
+        (Some(stop), Some(phase)) => {
+            let limit = stop_limit();
+            match result.attempts.last_mut() {
+                Some(last) if last.phase == phase => {
+                    last.outcome = AttemptOutcome::Stopped;
+                    last.reason = stop;
+                    last.limit = limit;
+                }
+                _ => {
+                    let mut entry = RouteAttempt::new(&phase, step_route(&phase), AttemptOutcome::Stopped, stop);
+                    entry.limit = limit;
+                    entry.by_name = phase == ROUTE_B_PHASE;
+                    result.attempts.push(entry);
+                }
+            }
+        }
+        _ if result.attempts.len() >= 2 => {
+            let summary: Vec<String> = result.attempts.iter().map(RouteAttempt::summary).collect();
+            let suffix = format!(" [attempts: {}]", summary.join("; "));
+            let line = format!("UNKNOWN: {reason}\n");
+            if let Some(pos) = result.report.rfind(&line) {
+                result.report.insert_str(pos + line.len() - 1, &suffix);
+            }
+            reason.push_str(&suffix);
+        }
+        _ => {}
+    }
+}
+
+/// What breaks the [VER-003] rules for `attempts` in `result`, if anything: at least one
+/// entry, none with an empty reason, exactly one `Decided` exactly when the verdict is
+/// `Proven` or `Violated`, on the result's route, and no entry after a `stopped` one.
+fn attempts_violation(result: &VerificationResult) -> Option<String> {
+    let attempts = &result.attempts;
+    if attempts.is_empty() {
+        return Some("no attempt".into());
+    }
+    if attempts.iter().any(|a| a.reason.is_empty()) {
+        return Some("an attempt with an empty reason".into());
+    }
+    let decided: Vec<&RouteAttempt> = attempts.iter().filter(|a| a.outcome == AttemptOutcome::Decided).collect();
+    let verdict = matches!(result.verdict, Verdict::Proven { .. } | Verdict::Violated);
+    if decided.len() != usize::from(verdict) {
+        return Some(format!("{} decided attempt(s) for {:?}", decided.len(), result.verdict));
+    }
+    if decided.first().is_some_and(|a| a.route != result.route) {
+        return Some(format!("decided on {:?}, result on {:?}", decided[0].route, result.route));
+    }
+    let stopped = attempts.iter().position(|a| a.outcome == AttemptOutcome::Stopped);
+    if stopped.is_some_and(|i| i + 1 != attempts.len()) {
+        return Some("an attempt after a stopped one".into());
+    }
+    None
 }
 
 /// The timed check of [VER-023]: the **timed** state-class graph of the net the
@@ -10063,7 +10623,10 @@ mod tests {
         let empty = ignored(0).verify();
         assert!(empty.report.contains(WITNESS_NO_RUN_8), "{}", empty.report);
         assert!(
-            matches!(&empty.verdict, Verdict::Unknown { reason } if reason == IGNORE_MODE_VACUITY_REASON),
+            matches!(&empty.verdict, Verdict::Unknown { reason } if *reason == format!(
+                "{IGNORE_MODE_VACUITY_REASON} [attempts: witness phase unknown at witness_depth=8; \
+                 IC3/PDR query refused]"
+            )),
             "{:?}\n{}",
             empty.verdict,
             empty.report
@@ -11046,7 +11609,7 @@ mod tests {
             vec!["create_order", "create_order", "create_order"]
         );
         assert!(result.report.contains("Route B stopped at the first violating class"), "{}", result.report);
-        assert!(!result.report.contains("truncated at 50 classes"), "{}", result.report);
+        assert!(!result.report.contains("truncated at nu_max_classes=50 classes"), "{}", result.report);
     }
 
     /// [VER-012] AC3: a quiescence property is never violated by a frontier class.
@@ -11065,7 +11628,7 @@ mod tests {
         let Verdict::Unknown { reason } = &result.verdict else {
             panic!("expected Unknown, got {:?}\n{}", result.verdict, result.report);
         };
-        assert!(reason.contains("truncated at 50 classes"), "{reason}");
+        assert!(reason.contains("truncated at nu_max_classes=50 classes"), "{reason}");
         // No early stop for quiescence: the build fills the cap, as before.
         assert!(route_b_class_count(&result.report) >= 50, "{}", result.report);
     }

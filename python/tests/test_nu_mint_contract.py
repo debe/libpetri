@@ -226,7 +226,11 @@ def test_a_route_b_decline_for_an_undeclared_mint_points_at_mint_transitions() -
     result = _fork_join_verify()
     assert f"ν-net Route B declined: {pointer}." in result.report, result.report
     assert result.verdict == "unknown", result.report
-    assert result.reason.endswith(f"; {pointer}"), result.reason
+    # VER-003: the reason ends with every phase that ran.
+    assert result.reason.endswith(
+        f"; {pointer} [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"
+    ), result.reason
+    assert [a.transition for a in result.attempts] == ["fork", "fork"], result.attempts
     declared = _fork_join_verify(mint_transitions=["fork"])
     assert declared.verdict == "proven", declared.report
     assert "Route B declined" not in declared.report, declared.report

@@ -13,15 +13,15 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12759["Libpetri.Spec.citesToTest"]
-    n12769["Libpetri.Spec.cites_perf020_chain"]
-    n12772["Libpetri.Spec.cites_state_of_check"]
-    n20164["Libpetri.Spec.perf020Cfg"]
-    n20165["Libpetri.Spec.perf020Hop"]
-    n20166["Libpetri.Spec.perf020M0"]
-    n20167["Libpetri.Spec.perf020Names"]
-    n20168["Libpetri.Spec.perf020Run"]
-    n20169["Libpetri.Spec.perf020T"]
+    n12761["Libpetri.Spec.citesToTest"]
+    n12771["Libpetri.Spec.cites_perf020_chain"]
+    n12774["Libpetri.Spec.cites_state_of_check"]
+    n20168["Libpetri.Spec.perf020Cfg"]
+    n20169["Libpetri.Spec.perf020Hop"]
+    n20170["Libpetri.Spec.perf020M0"]
+    n20171["Libpetri.Spec.perf020Names"]
+    n20172["Libpetri.Spec.perf020Run"]
+    n20173["Libpetri.Spec.perf020T"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -50,25 +50,25 @@ flowchart TD
   c147 --> c133
   c235 --> c103
   c235 --> c147
-  n12759 --> c140
-  n12769 --> c80
-  n12769 --> n12772
-  n12769 --> n20164
-  n12769 --> n20166
-  n12769 --> n20168
-  n12772 --> c140
-  n20164 --> c140
-  n20164 --> n20169
-  n20165 --> n12759
-  n20165 --> n20167
-  n20166 --> c91
-  n20168 --> n20165
-  n20169 --> c94
-  n20169 --> n20167
+  n12761 --> c140
+  n12771 --> c80
+  n12771 --> n12774
+  n12771 --> n20168
+  n12771 --> n20170
+  n12771 --> n20172
+  n12774 --> c140
+  n20168 --> c140
+  n20168 --> n20173
+  n20169 --> n12761
+  n20169 --> n20171
+  n20170 --> c91
+  n20172 --> n20169
+  n20173 --> c94
+  n20173 --> n20171
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12769 root
+  class n12771 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c133,c140,c147,c235 collapsed
 ```
 

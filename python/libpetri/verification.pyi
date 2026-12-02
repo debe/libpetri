@@ -10,6 +10,7 @@ from .model import BuiltNet, BuiltSubnetDef, BuiltTransition, Place, PlaceLike
 
 SmtProperty: TypeAlias = _ext.SmtProperty
 VerificationResult: TypeAlias = _ext.VerificationResult
+RouteAttempt: TypeAlias = _ext.RouteAttempt
 PropertyResult: TypeAlias = _ext.PropertyResult
 SubnetVerificationResult: TypeAlias = _ext.SubnetVerificationResult
 StateSpaceCache: TypeAlias = _ext.StateSpaceCache

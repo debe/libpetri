@@ -26,24 +26,24 @@ flowchart TD
     n136["Libpetri.InSpec.guard"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22719["Libpetri.Transition.name"]
-    n22720["Libpetri.Transition.priority"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22743["Libpetri.alphaFireC"]
-    n22792["Libpetri.consumeAllAt"]
-    n22793["Libpetri.consumeCount"]
-    n22806["Libpetri.consumedAt"]
-    n22845["Libpetri.enabledC"]
-    n22866["Libpetri.fireA"]
-    n22932["Libpetri.matchCount"]
-    n22962["Libpetri.post"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22723["Libpetri.Transition.name"]
+    n22724["Libpetri.Transition.priority"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22747["Libpetri.alphaFireC"]
+    n22796["Libpetri.consumeAllAt"]
+    n22797["Libpetri.consumeCount"]
+    n22810["Libpetri.consumedAt"]
+    n22849["Libpetri.enabledC"]
+    n22870["Libpetri.fireA"]
+    n22936["Libpetri.matchCount"]
+    n22966["Libpetri.post"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ResetArc.lean"]
     n1150["Libpetri.Novel.ResetArc.OnlyReset"]
@@ -81,71 +81,71 @@ flowchart TD
   n138 --> n134
   n138 --> n2723
   n1150 --> n138
-  n1150 --> n22716
-  n1150 --> n22717
+  n1150 --> n22720
   n1150 --> n22721
-  n1152 --> n22743
+  n1150 --> n22725
+  n1152 --> n22747
   n1153 --> n1152
   n1155 --> n6
   n1158 --> n1150
   n1158 --> n1151
-  n1158 --> n22845
+  n1158 --> n22849
   n1159 --> n1155
   n1159 --> n1158
-  n1160 --> n22718
-  n1160 --> n22719
-  n1160 --> n22720
-  n1160 --> n22845
-  n1161 --> n22866
+  n1160 --> n22722
+  n1160 --> n22723
+  n1160 --> n22724
+  n1160 --> n22849
+  n1161 --> n22870
   n1162 --> n1161
   n1163 --> n1153
   n1163 --> n1159
   n1163 --> n1160
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22719 --> n22715
-  n22720 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22743 --> n0
-  n22743 --> n22722
-  n22743 --> n22806
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22793 --> n11
-  n22793 --> n14
-  n22793 --> n135
-  n22793 --> n22932
-  n22806 --> n22793
-  n22806 --> n23022
-  n22845 --> n14
-  n22845 --> n135
-  n22845 --> n22716
-  n22845 --> n22717
-  n22845 --> n22721
-  n22845 --> n22932
-  n22866 --> n0
-  n22866 --> n22722
-  n22866 --> n22792
-  n22866 --> n22962
-  n22866 --> n22967
-  n22932 --> n6
-  n22932 --> n136
-  n22932 --> n138
-  n22962 --> n2723
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22723 --> n22719
+  n22724 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22747 --> n0
+  n22747 --> n22726
+  n22747 --> n22810
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22797 --> n11
+  n22797 --> n14
+  n22797 --> n135
+  n22797 --> n22936
+  n22810 --> n22797
+  n22810 --> n23026
+  n22849 --> n14
+  n22849 --> n135
+  n22849 --> n22720
+  n22849 --> n22721
+  n22849 --> n22725
+  n22849 --> n22936
+  n22870 --> n0
+  n22870 --> n22726
+  n22870 --> n22796
+  n22870 --> n22966
+  n22870 --> n22971
+  n22936 --> n6
+  n22936 --> n136
+  n22936 --> n138
+  n22966 --> n2723
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

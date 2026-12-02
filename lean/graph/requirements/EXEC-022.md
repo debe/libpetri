@@ -15,36 +15,36 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/EVT_010.lean"]
     n6424["Libpetri.Spec.EVT_010"]
     n6441["Libpetri.Spec.EVT_010_rust"]
-    n15573["Libpetri.Spec.evt010_AgreesAto"]
-    n15574["Libpetri.Spec.evt010_AtoFirst"]
-    n15576["Libpetri.Spec.evt010_Spent"]
-    n15582["Libpetri.Spec.evt010_atoAt"]
-    n15583["Libpetri.Spec.evt010_atoAt_agree"]
-    n15584["Libpetri.Spec.evt010_atoAt_of"]
-    n15585["Libpetri.Spec.evt010_atoFirst_append"]
-    n15586["Libpetri.Spec.evt010_atoOf"]
-    n15587["Libpetri.Spec.evt010_atoOf_cons"]
-    n15598["Libpetri.Spec.evt010_iff"]
-    n15600["Libpetri.Spec.evt010_isExpire"]
-    n15601["Libpetri.Spec.evt010_isTimeoutOut_iff"]
-    n15608["Libpetri.Spec.evt010_lblId"]
-    n15609["Libpetri.Spec.evt010_line1"]
-    n15610["Libpetri.Spec.evt010_line1_of"]
-    n15611["Libpetri.Spec.evt010_line2"]
-    n15612["Libpetri.Spec.evt010_line2_of"]
-    n15613["Libpetri.Spec.evt010_line3"]
-    n15614["Libpetri.Spec.evt010_line3_of"]
-    n15618["Libpetri.Spec.evt010_ref"]
-    n15619["Libpetri.Spec.evt010_refAto"]
-    n15620["Libpetri.Spec.evt010_refBoot"]
-    n15621["Libpetri.Spec.evt010_refCount_expire"]
-    n15622["Libpetri.Spec.evt010_refCount_fail"]
-    n15623["Libpetri.Spec.evt010_refCount_tdeposit"]
-    n15626["Libpetri.Spec.evt010_refTdeposit"]
-    n15628["Libpetri.Spec.evt010_runLB"]
-    n15629["Libpetri.Spec.evt010_runUB"]
-    n15630["Libpetri.Spec.evt010_settlesTimeout"]
-    n15633["Libpetri.Spec.evt010_stepUB"]
+    n15575["Libpetri.Spec.evt010_AgreesAto"]
+    n15576["Libpetri.Spec.evt010_AtoFirst"]
+    n15578["Libpetri.Spec.evt010_Spent"]
+    n15584["Libpetri.Spec.evt010_atoAt"]
+    n15585["Libpetri.Spec.evt010_atoAt_agree"]
+    n15586["Libpetri.Spec.evt010_atoAt_of"]
+    n15587["Libpetri.Spec.evt010_atoFirst_append"]
+    n15588["Libpetri.Spec.evt010_atoOf"]
+    n15589["Libpetri.Spec.evt010_atoOf_cons"]
+    n15600["Libpetri.Spec.evt010_iff"]
+    n15602["Libpetri.Spec.evt010_isExpire"]
+    n15603["Libpetri.Spec.evt010_isTimeoutOut_iff"]
+    n15610["Libpetri.Spec.evt010_lblId"]
+    n15611["Libpetri.Spec.evt010_line1"]
+    n15612["Libpetri.Spec.evt010_line1_of"]
+    n15613["Libpetri.Spec.evt010_line2"]
+    n15614["Libpetri.Spec.evt010_line2_of"]
+    n15615["Libpetri.Spec.evt010_line3"]
+    n15616["Libpetri.Spec.evt010_line3_of"]
+    n15620["Libpetri.Spec.evt010_ref"]
+    n15621["Libpetri.Spec.evt010_refAto"]
+    n15622["Libpetri.Spec.evt010_refBoot"]
+    n15623["Libpetri.Spec.evt010_refCount_expire"]
+    n15624["Libpetri.Spec.evt010_refCount_fail"]
+    n15625["Libpetri.Spec.evt010_refCount_tdeposit"]
+    n15628["Libpetri.Spec.evt010_refTdeposit"]
+    n15630["Libpetri.Spec.evt010_runLB"]
+    n15631["Libpetri.Spec.evt010_runUB"]
+    n15632["Libpetri.Spec.evt010_settlesTimeout"]
+    n15635["Libpetri.Spec.evt010_stepUB"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
@@ -83,80 +83,80 @@ flowchart TD
   c235 --> c147
   c242 --> c80
   n6424 --> c131
-  n6424 --> n15574
-  n6424 --> n15586
-  n6424 --> n15600
-  n6424 --> n15630
-  n6441 --> n15618
-  n15573 --> c78
-  n15573 --> n15608
-  n15574 --> c139
-  n15576 --> c78
-  n15576 --> c242
-  n15582 --> c139
-  n15582 --> n15608
-  n15583 --> n15573
-  n15583 --> n15582
-  n15584 --> n15582
-  n15585 --> n15574
-  n15586 --> c78
-  n15586 --> n15582
-  n15587 --> n15586
-  n15598 --> n6424
-  n15598 --> n15609
-  n15598 --> n15611
-  n15598 --> n15613
-  n15600 --> c140
-  n15601 --> c78
-  n15608 --> c140
-  n15609 --> c78
-  n15609 --> c131
-  n15609 --> n15600
-  n15609 --> n15608
-  n15610 --> n15609
-  n15610 --> n15619
+  n6424 --> n15576
+  n6424 --> n15588
+  n6424 --> n15602
+  n6424 --> n15632
+  n6441 --> n15620
+  n15575 --> c78
+  n15575 --> n15610
+  n15576 --> c139
+  n15578 --> c78
+  n15578 --> c242
+  n15584 --> c139
+  n15584 --> n15610
+  n15585 --> n15575
+  n15585 --> n15584
+  n15586 --> n15584
+  n15587 --> n15576
+  n15588 --> c78
+  n15588 --> n15584
+  n15589 --> n15588
+  n15600 --> n6424
+  n15600 --> n15611
+  n15600 --> n15613
+  n15600 --> n15615
+  n15602 --> c140
+  n15603 --> c78
+  n15610 --> c140
   n15611 --> c78
   n15611 --> c131
-  n15611 --> n15574
+  n15611 --> n15602
+  n15611 --> n15610
   n15612 --> n15611
-  n15613 --> n15586
-  n15613 --> n15630
+  n15612 --> n15621
+  n15613 --> c78
+  n15613 --> c131
+  n15613 --> n15576
   n15614 --> n15613
-  n15614 --> n15628
-  n15614 --> n15629
-  n15618 --> n15598
-  n15618 --> n15610
-  n15618 --> n15612
-  n15618 --> n15614
-  n15618 --> n15620
-  n15618 --> n15626
-  n15619 --> c78
-  n15619 --> n15600
-  n15619 --> n15608
-  n15620 --> c78
+  n15615 --> n15588
+  n15615 --> n15632
+  n15616 --> n15615
+  n15616 --> n15630
+  n15616 --> n15631
+  n15620 --> n15600
+  n15620 --> n15612
+  n15620 --> n15614
+  n15620 --> n15616
+  n15620 --> n15622
+  n15620 --> n15628
   n15621 --> c78
-  n15622 --> c217
+  n15621 --> n15602
+  n15621 --> n15610
+  n15622 --> c78
   n15623 --> c78
-  n15626 --> c78
-  n15626 --> n15585
-  n15628 --> c242
-  n15628 --> n15583
-  n15628 --> n15584
+  n15624 --> c217
+  n15625 --> c78
+  n15628 --> c78
   n15628 --> n15587
-  n15628 --> n15601
-  n15628 --> n15621
-  n15628 --> n15622
-  n15628 --> n15623
-  n15628 --> n15630
-  n15629 --> n15583
-  n15629 --> n15587
-  n15629 --> n15633
-  n15630 --> c78
-  n15633 --> n15576
-  n15633 --> n15582
-  n15633 --> n15621
-  n15633 --> n15622
-  n15633 --> n15623
+  n15630 --> c242
+  n15630 --> n15585
+  n15630 --> n15586
+  n15630 --> n15589
+  n15630 --> n15603
+  n15630 --> n15623
+  n15630 --> n15624
+  n15630 --> n15625
+  n15630 --> n15632
+  n15631 --> n15585
+  n15631 --> n15589
+  n15631 --> n15635
+  n15632 --> c78
+  n15635 --> n15578
+  n15635 --> n15584
+  n15635 --> n15623
+  n15635 --> n15624
+  n15635 --> n15625
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

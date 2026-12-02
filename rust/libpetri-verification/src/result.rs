@@ -184,6 +184,11 @@ pub struct VerificationResult {
     pub counterexample_timing: Option<CounterexampleTiming>,
     pub elapsed_ms: u64,
     pub statistics: VerificationStatistics,
+    /// Every phase that ran, in the order they started ([VER-003]). Never empty.
+    /// Exactly one entry is [`AttemptOutcome::Decided`] when the verdict is
+    /// `Proven` or `Violated`, and its route is [`route`](Self::route); none is when
+    /// it is `Unknown`.
+    pub attempts: Vec<RouteAttempt>,
 }
 
 impl VerificationResult {
@@ -193,5 +198,104 @@ impl VerificationResult {
 
     pub fn is_violated(&self) -> bool {
         self.verdict.is_violated()
+    }
+
+    /// True exactly when the `Decided` attempt reads names exactly: Route B, or the
+    /// fixpoint query on the name-coloured encoding ([VER-003], [NU-053]).
+    pub fn by_name(&self) -> bool {
+        self.attempts.iter().any(|a| a.outcome == AttemptOutcome::Decided && a.by_name)
+    }
+}
+
+/// What became of one phase of the dispatch ([VER-003]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum AttemptOutcome {
+    /// The phase answered `Proven` or `Violated`, and the result carries that verdict.
+    Decided,
+    /// The phase did not apply to this net or call, or could not run.
+    Declined,
+    /// A graph reached its class bound without deciding.
+    Truncated,
+    /// The total budget ran out or the call was cancelled ([VER-013]).
+    Stopped,
+    /// The phase ran to its end without a verdict.
+    Unknown,
+    /// The verifier refused the call, or the verdict the phase answered.
+    Refused,
+}
+
+impl AttemptOutcome {
+    /// `decided`, `declined`, `truncated`, `stopped`, `unknown`, `refused`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AttemptOutcome::Decided => "decided",
+            AttemptOutcome::Declined => "declined",
+            AttemptOutcome::Truncated => "truncated",
+            AttemptOutcome::Stopped => "stopped",
+            AttemptOutcome::Unknown => "unknown",
+            AttemptOutcome::Refused => "refused",
+        }
+    }
+}
+
+/// A configured limit an attempt reached: the option that sets it and its value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct AttemptLimit {
+    /// The option's name (`nu_max_classes`, `enumeration_max_classes`, `timeout_ms`,
+    /// `total_budget_ms`, `witness_depth`).
+    pub name: String,
+    pub value: u64,
+}
+
+impl AttemptLimit {
+    #[cfg_attr(not(feature = "z3"), allow(dead_code))]
+    pub(crate) fn new(name: &str, value: u64) -> Self {
+        Self { name: name.to_string(), value }
+    }
+}
+
+/// One phase of the dispatch that ran ([VER-003]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct RouteAttempt {
+    /// The step name, as the total budget names it ([VER-013]).
+    pub phase: String,
+    /// The route the phase belongs to.
+    pub route: VerificationRoute,
+    pub outcome: AttemptOutcome,
+    /// Never empty.
+    pub reason: String,
+    pub limit: Option<AttemptLimit>,
+    pub transition: Option<String>,
+    pub place: Option<String>,
+    /// Whether the phase reads names exactly: Route B, or the fixpoint query on the
+    /// name-coloured encoding ([NU-053]).
+    pub by_name: bool,
+}
+
+impl RouteAttempt {
+    pub(crate) fn new(phase: &str, route: VerificationRoute, outcome: AttemptOutcome, reason: String) -> Self {
+        Self {
+            phase: phase.to_string(),
+            route,
+            outcome,
+            reason,
+            limit: None,
+            transition: None,
+            place: None,
+            by_name: false,
+        }
+    }
+
+    /// `<phase> <outcome>`, then ` at <limit name>=<limit value>` when the entry has a
+    /// limit: one item of the list an `Unknown` reason ends with ([VER-003]).
+    #[cfg_attr(not(feature = "z3"), allow(dead_code))]
+    pub(crate) fn summary(&self) -> String {
+        match &self.limit {
+            Some(limit) => format!("{} {} at {}={}", self.phase, self.outcome.as_str(), limit.name, limit.value),
+            None => format!("{} {}", self.phase, self.outcome.as_str()),
+        }
     }
 }

@@ -17,8 +17,8 @@ flowchart TD
     n8795["Libpetri.Spec.Materialiser.mat"]
     n8796["Libpetri.Spec.Materialiser.mk"]
     n8799["Libpetri.Spec.Materialiser.σ"]
-    n13450["Libpetri.Spec.conc025_matches_bitmap"]
-    n20544["Libpetri.Spec.refMaterialiser"]
+    n13452["Libpetri.Spec.conc025_matches_bitmap"]
+    n20548["Libpetri.Spec.refMaterialiser"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -50,15 +50,15 @@ flowchart TD
   n8795 --> n8799
   n8796 --> n8793
   n8799 --> n8793
-  n13450 --> c99
-  n13450 --> n8795
-  n13450 --> n20544
-  n20544 --> c101
-  n20544 --> n8796
+  n13452 --> c99
+  n13452 --> n8795
+  n13452 --> n20548
+  n20548 --> c101
+  n20548 --> n8796
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13450 root
+  class n13452 root
   class c0,c1,c2,c3,c4,c91,c99,c100,c101,c105,c106,c108,c145 collapsed
 ```
 

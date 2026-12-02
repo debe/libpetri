@@ -81,7 +81,7 @@ declared mints and the coloured consumers keep their contracts ([NU-010], [NU-05
 the report prints the colour-slot bound as `colour-slot bound k=<k>`, after the
 `Colour-slot bound:` line below, and names the transitions whose contracts it assumes.
 
-⟦s8|*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.⟧
+⟦s8|*Except* to decide a name-blind `Violated` or an `Unknown` of a reachability-safety property ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.⟧
 
 ⟦s9|*When* the verifier runs the colour-slot bound for a `DeadlockFree`, `TerminatesAtSink`, `JoinedOrDeadLettered` or `QuiescentCount` property, it *shall* have run Route B ([VER-012]) in the same verification call.⟧
 

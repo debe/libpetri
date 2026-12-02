@@ -228,6 +228,15 @@ pub(crate) fn stopped_by() -> Option<Stop> {
     })
 }
 
+/// The step the stop was charged to, once something stopped the verification.
+pub(crate) fn stopped_phase() -> Option<String> {
+    SCOPE.with(|s| {
+        s.borrow()
+            .as_ref()
+            .and_then(|scope| scope.stopped_in.as_ref().map(|(_, phase)| phase.clone()))
+    })
+}
+
 /// The reason of `stop`, charged to `phase`.
 fn reason_in(scope: &Scope, stop: Stop, phase: &str) -> String {
     match stop {

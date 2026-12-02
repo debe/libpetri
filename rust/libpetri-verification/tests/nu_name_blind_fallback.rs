@@ -130,13 +130,30 @@ fn a_key_drain_refuses_a_name_blind_proven() {
                         tokens, the name-blind encoding consumes every token, so the encoding does not \
                         over-approximate the net (NU-050)";
     let budgeted = drain(&net, SmtProperty::place_bound("X", 0)).budget_place("budget").verify();
-    assert_eq!(unknown_reason(&budgeted), drain_reason, "{}", budgeted.report);
+    // [VER-003]: the reason ends with every phase that ran.
+    assert_eq!(
+        unknown_reason(&budgeted),
+        format!(
+            "{drain_reason} [attempts: linear bound unknown; witness phase unknown at witness_depth=8; \
+             IC3/PDR query refused]"
+        ),
+        "{}",
+        budgeted.report
+    );
+    let refused = budgeted.attempts.last().expect("attempts");
+    assert_eq!((refused.transition.as_deref(), refused.place.as_deref()), (Some("J"), Some("A")));
     // Every proving exit passes the guard, here on a bound that holds (`ready` is marked
     // once, so `J` fires once): the linear bound proves it, and Spacer without it.
     for linear in [true, false] {
         let result =
             drain(&net, SmtProperty::place_bound("done", 1)).budget_place("budget").linear_bound(linear).verify();
-        assert_eq!(unknown_reason(&result), drain_reason, "linear_bound({linear})\n{}", result.report);
+        // The linear bound's refusal is the only phase; Spacer's follows the witness phase.
+        let expected = if linear {
+            drain_reason.to_string()
+        } else {
+            format!("{drain_reason} [attempts: witness phase unknown at witness_depth=8; IC3/PDR query refused]")
+        };
+        assert_eq!(unknown_reason(&result), expected, "linear_bound({linear})\n{}", result.report);
         assert_eq!(
             result.report.contains("Result: property proven structurally (linear state-equation bound)"),
             linear,
@@ -276,7 +293,15 @@ fn a_name_blind_violated_route_b_cannot_decide_is_unknown() {
         let reason = unknown_reason(&result);
         assert!(reason.contains("'J'"), "depth {depth}: {reason}\n{}", result.report);
         assert!(reason.contains("Route B did not decide: ν-net Route B (EXTENDED) declined"), "depth {depth}: {reason}");
-        assert!(reason.ends_with("(NU-050)"), "depth {depth}: {reason}");
+        // [VER-003]: the phase whose run was handed to Route B is listed before it.
+        let phase = if depth > 0 { "witness phase" } else { "IC3/PDR query" };
+        assert!(
+            reason.ends_with(&format!(
+                "(NU-050) [attempts: linear bound unknown; {phase} refused; Route B (ν name-partition graph) declined]"
+            )),
+            "depth {depth}: {reason}"
+        );
+        assert_eq!(result.attempts[1].transition.as_deref(), Some("J"), "{:?}", result.attempts);
         assert!(result.counterexample_transitions.is_empty(), "depth {depth}\n{}", result.report);
         // No RESULT block lists the run, so the line before the downgrade names it.
         let line = result.report.lines().position(|l| l.starts_with("Downgraded to UNKNOWN: ")).expect("downgrade");
@@ -310,7 +335,13 @@ fn a_name_blind_violated_without_a_replayed_run_is_unknown() {
         "{reason}\n{}",
         result.report
     );
-    assert!(reason.ends_with("(NU-050)"), "{reason}");
+    assert!(
+        reason.ends_with(
+            "(NU-050) [attempts: linear bound unknown; IC3/PDR query refused; Route B (ν name-partition graph) \
+             declined]"
+        ),
+        "{reason}"
+    );
     assert!(!result.report.contains("Name-blind firing sequence"), "{}", result.report);
 }
 
@@ -392,7 +423,8 @@ fn a_marked_coloured_place_is_named_as_why_route_b_did_not_decide() {
     assert!(
         reason.ends_with(
             "Route B did not decide: coloured place 'A' holds a token in the initial marking, which \
-             Route B does not model (NU-050)"
+             Route B does not model (NU-050) [attempts: linear bound unknown; witness phase refused; \
+             Route B (ν name-partition graph) declined]"
         ),
         "{reason}\n{}",
         result.report

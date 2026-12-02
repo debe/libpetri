@@ -969,6 +969,13 @@ file = "rust/libpetri-verification/src/nu_scg_verifier.rs"
 fn = "verify_via_name_scg_reaping"
 lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Decide.lean", "Libpetri/Novel/TimedScg/Late.lean"]
 
+# The body of `verify_via_name_scg_reaping`, which the verifier calls with whether a budget
+# place is declared (the truncation reason of [NU-050] reads it).
+[[pin]]
+file = "rust/libpetri-verification/src/nu_scg_verifier.rs"
+fn = "route_b_run"
+lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Decide.lean", "Libpetri/Novel/TimedScg/Late.lean"]
+
 [[pin]]
 file = "rust/libpetri-verification/src/nu_scg_verifier.rs"
 fn = "is_quiescent"
@@ -988,7 +995,13 @@ lean = ["Libpetri/Novel/ReapAware.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "verify_net"
-lean = ["Libpetri/Novel/SiphonSearch.lean", "Libpetri/Novel/EnvSemantics/Premise.lean", "Libpetri/Novel/InFlight.lean", "Libpetri/Novel/FiringBound/Witness.lean"]
+lean = ["Libpetri/Novel/SiphonSearch.lean", "Libpetri/Novel/EnvSemantics/Premise.lean", "Libpetri/Novel/InFlight.lean", "Libpetri/Novel/FiringBound/Witness.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
+
+# The routes `verify_net` runs before the Unknown fallback of [NU-050].
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "pipeline"
+lean = ["Libpetri/Novel/SiphonSearch.lean", "Libpetri/Novel/EnvSemantics/Premise.lean", "Libpetri/Novel/InFlight.lean", "Libpetri/Novel/FiringBound/Witness.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
@@ -1012,6 +1025,19 @@ lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean"]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "name_blind_violated"
 lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
+
+# The Route B run both fallbacks share (lines 2 and 4 of the block): it decides on `Violated`,
+# or on `Proven` unless `Ignore` refuses it.
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "route_b_decides"
+lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
+
+# Line 4 of the fallback block: a budgeted reachability-safety `Unknown` goes to Route B once.
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "route_b_on_unknown"
+lean = ["Libpetri/Spec/Req/NU_050_fallback.lean"]
 
 # Whether conflict priority applies to a call ([NU-052], the companion block): CONFLICT
 # selected, a name-alignment property or a ν-join, no transition read as reapable. It decides

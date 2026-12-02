@@ -151,6 +151,54 @@ export interface SmtVerificationResult {
   readonly counterexampleTiming: CounterexampleTiming | null;
   readonly elapsedMs: number;
   readonly statistics: SmtStatistics;
+  /**
+   * Every phase that ran, in the order they started ([VER-003]). Always set by the verifier,
+   * never empty: exactly one entry is `decided` when the verdict is `proven` or `violated`, on
+   * {@link route}, and none is when it is `unknown`. Optional in the type only so object literals
+   * written before it still type-check.
+   */
+  readonly attempts?: readonly RouteAttempt[];
+}
+
+/** What became of one phase of the dispatch ([VER-003]). */
+export type AttemptOutcome =
+  /** The phase answered `proven` or `violated`, and the result carries that verdict. */
+  | 'decided'
+  /** The phase did not apply to this net or call, or could not run. */
+  | 'declined'
+  /** A graph reached its class bound without deciding. */
+  | 'truncated'
+  /** The total budget ran out or the call was cancelled ([VER-013]). */
+  | 'stopped'
+  /** The phase ran to its end without a verdict. */
+  | 'unknown'
+  /** The verifier refused the call, or the verdict the phase answered. */
+  | 'refused';
+
+/** A configured limit an attempt reached: the option that sets it and its value. */
+export interface AttemptLimit {
+  /** `nuMaxClasses`, `enumerationMaxClasses`, `timeoutMs`, `totalBudgetMs` or `witnessDepth`. */
+  readonly name: string;
+  readonly value: number;
+}
+
+/** One phase of the dispatch that ran ([VER-003]). */
+export interface RouteAttempt {
+  /** The step name, as the total budget names it ([VER-013]). */
+  readonly phase: string;
+  /** The route the phase belongs to. */
+  readonly route: VerificationRoute;
+  readonly outcome: AttemptOutcome;
+  /** Never empty. */
+  readonly reason: string;
+  readonly limit: AttemptLimit | null;
+  readonly transition: string | null;
+  readonly place: string | null;
+  /**
+   * Whether the phase reads names exactly: Route B, or the fixpoint query on the name-coloured
+   * encoding ([NU-053]).
+   */
+  readonly byName: boolean;
 }
 
 export function isProven(result: SmtVerificationResult): boolean {
@@ -159,4 +207,12 @@ export function isProven(result: SmtVerificationResult): boolean {
 
 export function isViolated(result: SmtVerificationResult): boolean {
   return result.verdict.type === 'violated';
+}
+
+/**
+ * True exactly when the `decided` attempt reads names exactly: Route B, or the fixpoint query on
+ * the name-coloured encoding ([VER-003], [NU-053]).
+ */
+export function byName(result: SmtVerificationResult): boolean {
+  return (result.attempts ?? []).some(a => a.outcome === 'decided' && a.byName);
 }

@@ -68,7 +68,7 @@ flowchart TD
   end
   subgraph g8["Libpetri/Spec/Req/CORE_073.lean"]
     n5840["Libpetri.Spec.CORE_073_T"]
-    n14404["Libpetri.Spec.core073T_initArms"]
+    n14406["Libpetri.Spec.core073T_initArms"]
   end
   n9 --> n8
   n10 --> n8
@@ -121,12 +121,12 @@ flowchart TD
   n8060 --> n3106
   n8060 --> n3451
   n8060 --> n3455
-  n14404 --> n4949
-  n14404 --> n5840
+  n14406 --> n4949
+  n14406 --> n5840
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14404 root
+  class n14406 root
 ```
 
 ### `Libpetri.Spec.time011_elapsed_from_rearm`
@@ -184,17 +184,17 @@ flowchart TD
     n3452["Libpetri.Reference.TimedNet.timing"]
   end
   subgraph g5["Libpetri/Spec/Ears.lean"]
-    n10282["Libpetri.Spec.StepShall"]
-    n12491["Libpetri.Spec.WhileNever"]
+    n10284["Libpetri.Spec.StepShall"]
+    n12493["Libpetri.Spec.WhileNever"]
   end
   subgraph g6["Libpetri/Spec/Glossary.lean"]
     n6084["Libpetri.Spec.CountMarking"]
     n7155["Libpetri.Spec.Enabled"]
     n8061["Libpetri.Spec.InhibitorArc"]
-    n9988["Libpetri.Spec.Produced"]
-    n10054["Libpetri.Spec.ReadArc"]
-    n10121["Libpetri.Spec.ResetArc"]
-    n17344["Libpetri.Spec.inPlaces"]
+    n9990["Libpetri.Spec.Produced"]
+    n10056["Libpetri.Spec.ReadArc"]
+    n10123["Libpetri.Spec.ResetArc"]
+    n17346["Libpetri.Spec.inPlaces"]
   end
   subgraph g7["Libpetri/Spec/GlossaryTime.lean"]
     n4901["Libpetri.Spec.ArcPlace"]
@@ -202,16 +202,16 @@ flowchart TD
     n5982["Libpetri.Spec.ClockReading"]
     n7138["Libpetri.Spec.Elapsed"]
     n8060["Libpetri.Spec.InNet"]
-    n10598["Libpetri.Spec.TRel"]
-    n10697["Libpetri.Spec.TimingOf"]
-    n12496["Libpetri.Spec.Writes"]
+    n10600["Libpetri.Spec.TRel"]
+    n10699["Libpetri.Spec.TimingOf"]
+    n12498["Libpetri.Spec.Writes"]
   end
   subgraph g8["Libpetri/Spec/Req/TIME_010.lean"]
-    n10450["Libpetri.Spec.TIME_010"]
+    n10452["Libpetri.Spec.TIME_010"]
   end
   subgraph g9["Libpetri/Spec/Req/TIME_011.lean"]
-    n10474["Libpetri.Spec.TIME_011"]
-    n21326["Libpetri.Spec.time011_elapsed_from_rearm"]
+    n10476["Libpetri.Spec.TIME_011"]
+    n21330["Libpetri.Spec.time011_elapsed_from_rearm"]
   end
   n9 --> n8
   n10 --> n8
@@ -264,9 +264,9 @@ flowchart TD
   n3455 --> n1955
   n3455 --> n3454
   n4901 --> n8061
-  n4901 --> n10054
-  n4901 --> n10121
-  n4901 --> n17344
+  n4901 --> n10056
+  n4901 --> n10123
+  n4901 --> n17346
   n4949 --> n1959
   n4949 --> n3445
   n4949 --> n3448
@@ -285,44 +285,44 @@ flowchart TD
   n8060 --> n3455
   n8061 --> n1956
   n8061 --> n3455
-  n10054 --> n1960
-  n10054 --> n3455
-  n10121 --> n1961
-  n10121 --> n3455
-  n10450 --> n2445
-  n10450 --> n3439
-  n10450 --> n4901
-  n10450 --> n4949
-  n10450 --> n7138
-  n10450 --> n8060
-  n10450 --> n10282
-  n10450 --> n10598
-  n10450 --> n10697
-  n10450 --> n12491
-  n10450 --> n12496
-  n10474 --> n4949
-  n10474 --> n5982
-  n10474 --> n8060
-  n10474 --> n10282
-  n10474 --> n10598
-  n10598 --> n3437
-  n10598 --> n3441
-  n10598 --> n3449
-  n10697 --> n3452
-  n12496 --> n9988
-  n12496 --> n10121
-  n12496 --> n17344
-  n17344 --> n1939
-  n17344 --> n1957
-  n17344 --> n3455
-  n21326 --> n3438
-  n21326 --> n3440
-  n21326 --> n10450
-  n21326 --> n10474
+  n10056 --> n1960
+  n10056 --> n3455
+  n10123 --> n1961
+  n10123 --> n3455
+  n10452 --> n2445
+  n10452 --> n3439
+  n10452 --> n4901
+  n10452 --> n4949
+  n10452 --> n7138
+  n10452 --> n8060
+  n10452 --> n10284
+  n10452 --> n10600
+  n10452 --> n10699
+  n10452 --> n12493
+  n10452 --> n12498
+  n10476 --> n4949
+  n10476 --> n5982
+  n10476 --> n8060
+  n10476 --> n10284
+  n10476 --> n10600
+  n10600 --> n3437
+  n10600 --> n3441
+  n10600 --> n3449
+  n10699 --> n3452
+  n12498 --> n9990
+  n12498 --> n10123
+  n12498 --> n17346
+  n17346 --> n1939
+  n17346 --> n1957
+  n17346 --> n3455
+  n21330 --> n3438
+  n21330 --> n3440
+  n21330 --> n10452
+  n21330 --> n10476
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21326 root
+  class n21330 root
 ```
 
 ### `Libpetri.Spec.time011_no_early_fire`
@@ -332,9 +332,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_011.lean"]
-    n10474["Libpetri.Spec.TIME_011"]
-    n21326["Libpetri.Spec.time011_elapsed_from_rearm"]
-    n21338["Libpetri.Spec.time011_no_early_fire"]
+    n10476["Libpetri.Spec.TIME_011"]
+    n21330["Libpetri.Spec.time011_elapsed_from_rearm"]
+    n21342["Libpetri.Spec.time011_no_early_fire"]
   end
   c0["📁 Libpetri/Basic.lean (6 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (10 declarations, collapsed)"]
@@ -354,15 +354,15 @@ flowchart TD
   c147 --> c133
   c335 --> c131
   c335 --> c147
-  n10474 --> c131
-  n10474 --> c147
-  n21326 --> c335
-  n21326 --> n10474
-  n21338 --> n21326
+  n10476 --> c131
+  n10476 --> c147
+  n21330 --> c335
+  n21330 --> n10476
+  n21342 --> n21330
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21338 root
+  class n21342 root
   class c0,c54,c66,c94,c98,c131,c133,c147,c335 collapsed
 ```
 
@@ -379,25 +379,25 @@ flowchart TD
     n18["Libpetri.Cell.enabled"]
     n19["Libpetri.Cell.mk"]
     n20["Libpetri.Cell.tokens"]
-    n22952["🔒 Libpetri.pb_update_reenables"]
-    n23063["Libpetri.updateCell"]
+    n22956["🔒 Libpetri.pb_update_reenables"]
+    n23067["Libpetri.updateCell"]
   end
   n16 --> n15
   n17 --> n15
   n18 --> n15
   n19 --> n15
   n20 --> n15
-  n22952 --> n23063
-  n23063 --> n16
-  n23063 --> n17
-  n23063 --> n18
-  n23063 --> n19
-  n23063 --> n20
+  n22956 --> n23067
+  n23067 --> n16
+  n23067 --> n17
+  n23067 --> n18
+  n23067 --> n19
+  n23067 --> n20
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22952 root
-  class n22952 locked
+  class n22956 root
+  class n22956 locked
 ```
 
 Axioms used:

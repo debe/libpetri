@@ -517,17 +517,17 @@ flowchart TD
     n137["Libpetri.InSpec.mk"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22719["Libpetri.Transition.name"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22792["Libpetri.consumeAllAt"]
-    n22844["Libpetri.enabledA"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22723["Libpetri.Transition.name"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22796["Libpetri.consumeAllAt"]
+    n22848["Libpetri.enabledA"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -590,11 +590,11 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22722
-  n895 --> n22792
-  n895 --> n22967
+  n895 --> n22726
+  n895 --> n22796
+  n895 --> n22971
   n943 --> n867
-  n943 --> n22715
+  n943 --> n22719
   n944 --> n945
   n944 --> n955
   n945 --> n0
@@ -605,21 +605,21 @@ flowchart TD
   n946 --> n954
   n946 --> n955
   n946 --> n956
-  n946 --> n22719
-  n946 --> n22844
+  n946 --> n22723
+  n946 --> n22848
   n947 --> n945
   n947 --> n954
   n947 --> n955
   n947 --> n956
   n947 --> n967
-  n947 --> n22719
+  n947 --> n22723
   n948 --> n945
   n948 --> n954
   n948 --> n955
   n948 --> n956
   n948 --> n1004
-  n948 --> n22719
-  n948 --> n22844
+  n948 --> n22723
+  n948 --> n22848
   n952 --> n955
   n952 --> n957
   n954 --> n0
@@ -635,14 +635,14 @@ flowchart TD
   n958 --> n956
   n958 --> n957
   n958 --> n967
-  n958 --> n22719
+  n958 --> n22723
   n959 --> n954
   n959 --> n955
   n959 --> n956
   n959 --> n957
   n959 --> n1004
-  n959 --> n22719
-  n959 --> n22844
+  n959 --> n22723
+  n959 --> n22848
   n960 --> n0
   n967 --> n0
   n967 --> n867
@@ -663,11 +663,11 @@ flowchart TD
   n979 --> n996
   n980 --> n13
   n980 --> n137
-  n980 --> n22718
+  n980 --> n22722
   n986 --> n0
   n990 --> n994
   n990 --> n998
-  n990 --> n22719
+  n990 --> n22723
   n991 --> n944
   n991 --> n946
   n991 --> n947
@@ -685,38 +685,38 @@ flowchart TD
   n1007 --> n0
   n1011 --> n13
   n1011 --> n137
-  n1011 --> n22718
+  n1011 --> n22722
   n1014 --> n975
   n1014 --> n979
   n1014 --> n990
   n1014 --> n991
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22719 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22844 --> n0
-  n22844 --> n14
-  n22844 --> n135
-  n22844 --> n138
-  n22844 --> n22716
-  n22844 --> n22717
-  n22844 --> n22721
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22723 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22848 --> n0
+  n22848 --> n14
+  n22848 --> n135
+  n22848 --> n138
+  n22848 --> n22720
+  n22848 --> n22721
+  n22848 --> n22725
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

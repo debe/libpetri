@@ -105,6 +105,7 @@ from .verification import (
     OpenNetResult as OpenNetResult,
     PortStep as PortStep,
     PropertyResult as PropertyResult,
+    RouteAttempt as RouteAttempt,
     SmtProperty as SmtProperty,
     StateSpaceCache as StateSpaceCache,
     CancelToken as CancelToken,

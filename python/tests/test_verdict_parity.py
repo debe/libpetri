@@ -370,6 +370,23 @@ def _property(spec):
     raise AssertionError(f"unknown fixture property type {kind!r}")
 
 
+def _attempts_finding(result):
+    """VER-003 s12-s16 on any result: at least one attempt, none with an empty reason,
+    exactly one ``decided`` exactly when the verdict is ``proven`` or ``violated``, on
+    the result's route, and ``by_name`` read off it. ``None`` when they hold."""
+    attempts = result.attempts
+    if not attempts or not all(a.reason for a in attempts):
+        return f"no attempt, or one with an empty reason: {attempts}"
+    decided = [a for a in attempts if a.outcome == "decided"]
+    if len(decided) != (result.verdict != "unknown"):
+        return f"{len(decided)} decided attempt(s) for a {result.verdict!r} verdict: {attempts}"
+    if decided and decided[0].route != result.route:
+        return f"the decided attempt is on {decided[0].route!r}, the result on {result.route!r}"
+    if result.by_name != (bool(decided) and decided[0].by_name):
+        return f"by_name {result.by_name} disagrees with the decided attempt: {attempts}"
+    return None
+
+
 def test_verdict_parity_fixtures():
     if not (lp.HAS_Z3 and lp.z3_available()):
         # tests/test_z3_gate.py turns this skip into a failure on a CI runner.
@@ -417,6 +434,9 @@ def test_verdict_parity_fixtures():
             timeout_ms=30_000,
             **env,
         )
+        attempts_finding = _attempts_finding(result)
+        if attempts_finding is not None:
+            findings.append(f"ATTEMPTS FINDING [{fid}]: {attempts_finding}")
         route_b = fixture.get("route") == "B"
         print(
             f"[parity] {fid}: expected={expected} got={result.verdict} "

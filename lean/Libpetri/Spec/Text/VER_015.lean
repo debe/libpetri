@@ -45,7 +45,7 @@ any other flat proof, and the verifier refuses it on a net with a key drain ([NU
 ⟦s15|The verifier *shall not* run the bound phase on a property without a demand, while the phase is disabled, or under `Ignore` with environment places registered.⟧
 ⟦s16|The verifier *shall* run the bound phase at most once in one verification call.⟧
 ⟦s17|The verifier *shall* send the `bound` query of each demand at most once in one verification call.⟧
-⟦s18|*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.⟧
+⟦s18|*Except* to decide a name-blind `Violated` or an `Unknown` of a reachability-safety property ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the bound phase, and *shall not* run the bound phase after the colour-slot bound of the coloured encoding ([NU-053]) or after the fixpoint query.⟧
 ⟦s19|*When* the bound phase is enabled and the verifier runs the colour-slot bound or the fixpoint query on a property with a demand, not under `Ignore` with environment places registered, it *shall* have run the bound phase earlier in the same call.⟧
 ⟦s20|*When* the bound phase is enabled and the verifier runs the enumeration of [VER-017] on a property with a demand, and the enumeration route applies to a net with no drained forward, it *shall* have run the bound phase earlier in the same call, and *shall not* run the bound phase after the enumeration.⟧
 ⟦s21|*When* the bound phase runs ahead of the enumeration and does not prove the property, the next phase the verifier runs *shall* be the enumeration.⟧

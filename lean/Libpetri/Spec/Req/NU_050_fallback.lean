@@ -25,10 +25,15 @@ exact route decides and the name-blind pipeline does.
   `Violated` only when its run fires no matched transition. Any other property, or a net without a
   budget place, is the case `d = false`: the pipeline decides nothing there, and the verifier
   answers `Unknown` with the reason of that case, which the block does not constrain.
+* An `Unknown` the call would end with in that case, from Route A, the name-blind pipeline or a
+  refusal of a verdict one of their phases answered, goes to Route B too, on a net without a key
+  drain, when Route B has not been tried; Route B's `Proven` or `Violated` decides, and anything
+  else leaves the `Unknown` (line 4).
 
 The shipped fallback is `name_fragment.rs::key_drains` (`keyDrains`), the key-drain refusal in
 `smt_verifier.rs::apply_nu_guard` (line 1) and `smt_verifier.rs::name_blind_violated` (lines 2
-and 3), all pinned in `fidelity.toml`.
+and 3), all pinned in `fidelity.toml`, and the Route B run on an `Unknown` in
+`smt_verifier.rs::verify_net` (lines 2 and 4).
 
 The block is a predicate over an abstract fallback `G : FallbackFn`, from the net's transitions,
 whether the pipeline decides the property (`d`), the name-blind pipeline's verdict, whether Route B was tried earlier in the call, and what Route B
@@ -87,7 +92,9 @@ inductive NbVerdict where
   | proven
   /-- The pipeline found a violation, with its counterexample when it has one. -/
   | violated (trace : Option (List String))
-  /-- The pipeline did not decide. -/
+  /-- The call would answer `Unknown` after Route A and the name-blind pipeline: any of their
+  phases gave up (the coloured encoding of Route A included), no solver could be started, or the
+  verifier refused the verdict a phase answered (the `Ignore` downgrade of [VER-006] included). -/
   | unknown
   deriving DecidableEq, Repr
 
@@ -124,14 +131,22 @@ abbrev FallbackFn : Type 1 :=
 on a net with match transitions, every name-blind verdict of a property the pipeline does not
 decide (`d = false`) is `Unknown`, and a name-blind `Violated` of one it decides takes Route B's
 decision when Route B is tried now and decides, and otherwise stands only when its run fires no
-matched transition. -/
+matched transition. An `Unknown` of a property the pipeline decides, on a net without a key
+drain, takes Route B's decision when Route B is tried now and decides, and stays `Unknown`
+otherwise. -/
 def refFallback : FallbackFn := fun _ _ _ _ X d nb tried b =>
   match nb with
   | .proven =>
     if !(keyDrains X).isEmpty then .unknown (drainNames X)
     else if hasMatch X && !d then .unknown []
     else .proven
-  | .unknown => .unknown []
+  | .unknown =>
+    if hasMatch X && d && (keyDrains X).isEmpty then
+      match (if tried then BAnswer.undecided else b) with
+      | .proven => .proven
+      | .violated tb => .violated (some tb)
+      | .undecided => .unknown []
+    else .unknown []
   | .violated tr =>
     if hasMatch X then
       if d then
@@ -153,48 +168,63 @@ requirement NU_050_fallback
   kind B
   scope "every verifier, on a net with match transitions, when the name-blind pipeline answers"
   source verbatim "spec/12-nu-nets.md"
-  covers NU_050.s21, NU_050.s22, NU_050.s23
+  covers NU_050.s21, NU_050.s22, NU_050.s23, NU_050.s27, NU_050.s28
   reading "For every net X (its transitions with their match specifications), every property kind d, every answer of Route B and whether Route B was tried earlier in the call: if the name-blind pipeline answers Proven and X has a key drain (keyDrains X is not empty), G answers Unknown with a reason that names the transition and the key place of every key drain."
-          "If X has match transitions, the property is a reachability-safety property with a budget place declared (d = true), the name-blind pipeline answers Violated and Route B was not tried earlier, then G answers Proven when Route B now answers Proven, and Violated with Route B's run when Route B now answers Violated."
+          "If X has match transitions, the property is a reachability-safety property with a budget place declared (d = true), the name-blind pipeline answers Violated and Route B was not tried earlier, then G answers Proven when Route B now answers Proven, and Violated with Route B's run when Route B now answers Violated; the same holds when the call would answer Unknown instead of Violated and X has no key drain."
           "If X has match transitions, d = true, the name-blind pipeline answers Violated, Route B was tried earlier or now answers neither Proven nor Violated, and the counterexample fires a matched transition or there is none, then G answers Unknown with a reason that names every matched transition the counterexample fires."
-  assumes "The model is a function from the net, whether the property is a reachability-safety property with a budget place declared (d), the name-blind pipeline's verdict (NbVerdict: Proven, Violated with the counterexample's transition names in firing order or none, Unknown), whether Route B was tried earlier in the call, and what Route B answers when it is tried now (BAnswer: Proven, Violated with its run, or undecided), to the verdict (FbVerdict). An Unknown's reason is read as the list of names it mentions; its words are not specified. A place is named by its toString. The witness is refFallback."
+          "If the call would answer Unknown, and X has no match transition, or d = false, or X has a key drain, or Route B was tried earlier, or Route B now answers neither Proven nor Violated, then G answers Unknown."
+  assumes "The model is a function from the net, whether the property is a reachability-safety property with a budget place declared (d), the name-blind pipeline's verdict (NbVerdict: Proven, Violated with the counterexample's transition names in firing order or none, Unknown, which stands for any Unknown the call would end with after Route A and the name-blind pipeline, see below), whether Route B was tried earlier in the call, and what Route B answers when it is tried now (BAnswer: Proven, Violated with its run, or undecided), to the verdict (FbVerdict). An Unknown's reason is read as the list of names it mentions; its words are not specified. A place is named by its toString. The witness is refFallback."
           "The name-blind pipeline (VER-001: the linear bound of VER-015, the bounded witness phase of VER-025, the fixpoint query without the name-coloured encoding, and the phases before it) is an input: which phase answered is not modelled, so line 1 refuses its Proven whatever the method. A verdict of Route A's coloured encoding or of Route B is not an input of G; neither rule applies to it. Route B under Ignore with environment places registered, whose Proven VER-006 downgrades, is the answer undecided."
-          "'Has not been tried in the verification call' is tried = false. When Route B was tried earlier and decided, the pipeline was never reached, so G is not asked; G is still defined there (line 3 asks Unknown), which no shipped dispatch observes. 'With Route B's counterexample' is line 2's Violated carrying Route B's run. The sentence 'A Violated without a counterexample counts as one that fires a matched transition' is firesMatched X none = true in line 3. 'The reason also says why Route B did not decide' is report text, not modelled."
+          "The input Unknown is NU_050.s27's 'would answer Unknown' on a call that did not try Route B: any phase of Route A or of the name-blind pipeline that gave up (the coloured fixpoint query of NU-053 included, its timeout and a missing solver among them) and every refusal of a verdict one of their phases answered (the Ignore downgrade of VER-006, the certificate check, the replay refutation), but not the key-drain refusal of line 1, whose Unknown stands since 'Route B never decides a net with a key drain' (line 4, the key-drain disjunct). 'A refusal before every route is not such an Unknown' (an unresolved property place or a verified net that cannot be built, VER-003; a mint or carrier declaration that names nothing in the net, NU-010 and NU-051) is a call G is not asked about: those refusals return before any route (VER-003's block, line 3 and line 4). 'The call is not stopped' (VER-013) is the stop of runPipeline: a stopped call ends with the stop's reason before Route B is entered, which is VER-013's block, not a line here; the model reads Route B's answer as given. Line 4 also asks Unknown when X has no match transition or d = false, where s27 does not apply: the shipped dispatch then answers the Unknown the pipeline gave. 'With a reason that gives the reason of that Unknown and why Route B did not decide' is report text: line 4 asks only Unknown. The rule on an Unknown 'does not apply to one of Route B': Route B's own Unknown is tried = true."
+          "'Has not been tried in the verification call' and 'Route B has not been tried in the call' are tried = false. When Route B was tried earlier and decided, the pipeline was never reached, so G is not asked; G is still defined there (lines 3 and 4 ask Unknown), which no shipped dispatch observes. 'With Route B's counterexample' is line 2's Violated carrying Route B's run. The sentence 'A Violated without a counterexample counts as one that fires a matched transition' is firesMatched X none = true in line 3. 'The reason also says why Route B did not decide' is report text, not modelled."
           "The paragraph before s22 (with d = false the pipeline decides nothing: Unknown with the reason of the case, quiescence or unbounded names, the key-drain reason first for a Proven) has no shall sentence and is not a line; refFallback answers Unknown there, and which reason the dispatch gives is checked by the regression tests (kind Q). Line 3 asks nothing of a counterexample that fires no matched transition: s23 says Unknown 'unless the counterexample fires no matched transition', so such a Violated stands. Why it may stand: every transition that is not matched takes its inputs first in first out whatever their names (NU-020), so a run of them is a run of the net; that is the flat firing of VER-004's Proposition 1 (proposition_one), cited there, not re-proven here."
           "Why line 1 is needed is nu050_keyDrain_not_overapprox, below: on the net of AC5 the reference ν executor (RefNuFire, RefNuReach) marks X, while no marking the flat net reaches (ReachA over fireA) marks it, so the flat net does not over-approximate the ν net and a name-blind Proven of placeBound(X, 0) is false. nu050_keyDrain_step isolates the step: the ν join leaves the token of the other name on A, the flat fire relation empties A. It is the guarded consume-all counterexample of Soundness.lean (guard_hypothesis_is_necessary) with the chosen name as the guard. That neither route takes a key drain is not this block: Route B's is NU-051's key drain exclusion (NU_051.s13, the block NU_051_keyDrain over Novel.RouteB.keyCount, which refuses an atLeast or all key in both modes), Route A's is the fragment of NU-050's Route A bullet (coloured places carry no consume-all arc; Novel.RouteA.arcsOK, Rust name_coloured_encoder.rs build_plan)."
           "AC5 (the key-drain net: F1, F2 mint, J drains its key A with atLeast(1), G marks X; placeBound(X, 0) never Proven, Unknown naming J and A with a budget place) is line 1 with NU_050_fallback_nonvacuous (keyDrains is [(J, A)] and the reason names both) and nu050_keyDrain_not_overapprox (the executor marks X, the flat net never does). That the shipped pipeline proves the property before the fallback, and that without a budget place the answer is the same Unknown naming J and A (the key-drain refusal of line 1 comes before the unbounded-name downgrade), are the dispatch's, checked by the regression tests in every language (kind Q)."
           "AC6 (two mints that never share a name, a join keyed on both, environment places under AlwaysAvailable or Bounded(1); placeBound(done, 0) Proven by Route B with and without a budget place) is line 2 with NU_050_fallback_nonvacuous: a name-blind Violated whose run fires J, with d = true and Route B not yet tried and answering Proven, gives Proven. Without a budget place Route B is tried before the pipeline and proves the property, so G is not asked. That Route B in fact proves this net is Route B's soundness and completeness (NU_050_soundB, VER-012), checked by the regression tests (kind Q)."
-  signoff "2026-12-02 906642622fac94dd"
+          "AC8 (the net of AC6 with budget declared a budget place and no usable z3: placeBound(done, 0) Proven by Route B) is line 2's Unknown half with NU_050_fallback_nonvacuous: the call would answer Unknown, Route B was not tried, AC6's net has no key drain, and Route B answering Proven gives Proven. That a missing solver leaves the pipeline Unknown is VER-013's (the solver resolution), and that Route B proves the net is the regression tests' (kind Q). AC9 (the net of AC7 with budget declared and no usable z3: placeBound(A, 1) Unknown, its reason giving the missing solver and Route B's truncation at nu_max_classes=50 naming spill) is line 4 with Route B undecided (NU_050_fallback_nonvacuous, the undecided conjunct); the two reasons are report text checked by the regression tests (kind Q). AC7 is NU_050_prefix's (the reason of a truncation)."
+  signoff "2026-12-02 9727b7019c7a02ba"
   statement : FallbackFn → Prop :=
     fun G => ∀ (N K : Type) [DecidableEq N] [ToString N] (X : List (NuTrans N K)),
       (keyDrains X ≠ [] → ∀ d tried b, ∃ r, G N K X d .proven tried b = .unknown r ∧
         ∀ k ∈ keyDrains X, k.1 ∈ r ∧ toString k.2 ∈ r) ∧
-      (hasMatch X = true → ∀ tr,
-        G N K X true (.violated tr) false .proven = .proven ∧
-        ∀ tb, G N K X true (.violated tr) false (.violated tb) = .violated (some tb)) ∧
+      (hasMatch X = true →
+        (∀ tr, G N K X true (.violated tr) false .proven = .proven ∧
+          ∀ tb, G N K X true (.violated tr) false (.violated tb) = .violated (some tb)) ∧
+        (keyDrains X = [] → G N K X true .unknown false .proven = .proven ∧
+          ∀ tb, G N K X true .unknown false (.violated tb) = .violated (some tb))) ∧
       (hasMatch X = true → ∀ tr tried b, (tried = true ∨ b = .undecided) →
         firesMatched X tr = true →
-        ∃ r, G N K X true (.violated tr) tried b = .unknown r ∧ ∀ t ∈ firedMatched X tr, t ∈ r)
+        ∃ r, G N K X true (.violated tr) tried b = .unknown r ∧ ∀ t ∈ firedMatched X tr, t ∈ r) ∧
+      (∀ d tried b, (hasMatch X = false ∨ d = false ∨ keyDrains X ≠ [] ∨ tried = true ∨
+          b = .undecided) → ∃ r, G N K X d .unknown tried b = .unknown r)
 
 /-! ### The reference -/
 
-/-- The reference meets the three lines. -/
+/-- The reference meets the four lines. -/
 @[evidence holds NU_050_fallback]
 theorem NU_050_fallback_reference : NU_050_fallback refFallback := by
   intro N K _ _ X
-  refine ⟨fun hd d tried b => ?_, fun hm tr => ?_, fun hm tr tried b hb hf => ?_⟩
+  have hne : keyDrains X ≠ [] → (keyDrains X).isEmpty = false := fun hd => by
+    cases h : keyDrains X with
+    | nil => exact absurd h hd
+    | cons _ _ => rfl
+  refine ⟨fun hd d tried b => ?_, fun hm => ⟨fun tr => ?_, fun hk => ?_⟩,
+    fun hm tr tried b hb hf => ?_, fun d tried b h => ⟨[], ?_⟩⟩
   · refine ⟨drainNames X, ?_, fun k hk => ?_⟩
-    · have : (keyDrains X).isEmpty = false := by
-        cases h : keyDrains X with
-        | nil => exact absurd h hd
-        | cons _ _ => rfl
-      simp only [refFallback, this, Bool.not_false, if_true]
+    · simp only [refFallback, hne hd, Bool.not_false, if_true]
     · refine ⟨List.mem_flatMap.2 ⟨k, hk, by simp⟩, List.mem_flatMap.2 ⟨k, hk, by simp⟩⟩
   · simp [refFallback, hm]
+  · simp [refFallback, hm, hk]
   · refine ⟨firedMatched X tr, ?_, fun _ h => h⟩
     have hu : (if tried then BAnswer.undecided else b) = .undecided := by
       rcases hb with rfl | rfl <;> simp
     simp [refFallback, hm, hu, hf]
+  · rcases h with h | rfl | h | rfl | rfl
+    · simp [refFallback, h]
+    · simp [refFallback]
+    · simp [refFallback, hne h]
+    · simp [refFallback]
+    · simp [refFallback]
 
 /-! ### Wrong fallbacks -/
 
@@ -208,6 +238,17 @@ def nu050_passThrough : FallbackFn := fun _ _ _ _ _ _ nb _ _ =>
 /-- A fallback that refuses a key drain's `Proven` but never asks Route B. -/
 def nu050_noRouteB : FallbackFn := fun N K _ _ X d nb tried _ =>
   refFallback N K X d nb tried .undecided
+
+/-- The fallback before the rule on an `Unknown`: only a name-blind `Violated` goes to Route B, and
+every `Unknown` is final. -/
+def nu050_violatedOnly : FallbackFn := fun N K _ _ X d nb tried b =>
+  match nb with
+  | .unknown => .unknown []
+  | _ => refFallback N K X d nb tried b
+
+/-- A fallback that hands an `Unknown` to Route B even when Route B was tried earlier. -/
+def nu050_routeBTwice : FallbackFn := fun N K _ _ X d nb _ b =>
+  refFallback N K X d nb false b
 
 /-- A fallback that asks Route B but keeps every `Violated` it does not decide. -/
 def nu050_keepViolated : FallbackFn := fun N K _ _ X d nb tried b =>
@@ -369,10 +410,12 @@ def fbNet6 : List (NuTrans PlaceId (KeyFn Nat Nat)) :=
                          resets := [] }, out := some (.place 4) } },
    fbJ6]
 
-/-- **The lines bite on the nets of AC5 and AC6.** AC5's only key drain is `J` on `A`, and the
-reference turns a name-blind `Proven` into `Unknown` naming both. AC6 has no key drain; a
-name-blind `Violated` whose run fires `F1`, `F2` and the matched `J` is Route B's `Proven` when
-Route B is tried and proves, and `Unknown` naming `J` when Route B does not decide. -/
+/-- **The lines bite on the nets of AC5, AC6 and AC8.** AC5's only key drain is `J` on `A`, and
+the reference turns a name-blind `Proven` into `Unknown` naming both, and keeps an `Unknown` there
+whatever Route B would answer. AC6 has no key drain; a name-blind `Violated` whose run fires `F1`,
+`F2` and the matched `J` is Route B's `Proven` when Route B is tried and proves, and `Unknown`
+naming `J` when Route B does not decide. AC8 is AC6's net left `Unknown` by the pipeline: Route
+B's `Proven` decides it, and an undecided Route B keeps the `Unknown` (AC9's shape). -/
 @[evidence nonvacuous NU_050_fallback]
 theorem NU_050_fallback_nonvacuous :
     keyDrains fbNet = [("J", 3)] ∧
@@ -383,8 +426,11 @@ theorem NU_050_fallback_nonvacuous :
     refFallback PlaceId (KeyFn Nat Nat) fbNet6 true (.violated (some ["F1", "F2", "J"])) false
       .undecided = .unknown ["J"] ∧
     refFallback PlaceId (KeyFn Nat Nat) fbNet6 true (.violated (some ["F1"])) false .undecided =
-      .violated (some ["F1"]) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+      .violated (some ["F1"]) ∧
+    refFallback PlaceId (KeyFn Nat Nat) fbNet6 true .unknown false .proven = .proven ∧
+    refFallback PlaceId (KeyFn Nat Nat) fbNet6 true .unknown false .undecided = .unknown [] ∧
+    refFallback PlaceId (KeyFn Nat Nat) fbNet true .unknown false .proven = .unknown [] := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
 /-- Passing a key drain's name-blind `Proven` through, as the verifier did before, breaks line 1
 on the net of AC5. -/
@@ -399,15 +445,36 @@ joins two names stays `Unknown` where Route B proves the property. -/
 @[evidence forbids NU_050_fallback]
 theorem NU_050_fallback_forbids_noRouteB : ¬ NU_050_fallback nu050_noRouteB := by
   intro h
-  have := ((h PlaceId (KeyFn Nat Nat) fbNet6).2.1 (by decide) (some ["F1", "F2", "J"])).1
+  have := (((h PlaceId (KeyFn Nat Nat) fbNet6).2.1 (by decide)).1 (some ["F1", "F2", "J"])).1
   revert this
   decide
+
+/-- Keeping every `Unknown` final, as the verifier did before, breaks line 2 on the net of AC8:
+the `Unknown` the pipeline leaves stays `Unknown` where Route B proves the property. -/
+@[evidence forbids NU_050_fallback]
+theorem NU_050_fallback_forbids_violatedOnly : ¬ NU_050_fallback nu050_violatedOnly := by
+  intro h
+  have := ((((h PlaceId (KeyFn Nat Nat) fbNet6).2.1 (by decide)).2 (by decide))).1
+  revert this
+  decide
+
+/-- Handing an `Unknown` to Route B a second time breaks line 4 on the net of AC6: Route B was
+tried earlier, so its `Proven` now is not the verdict. -/
+@[evidence forbids NU_050_fallback]
+theorem NU_050_fallback_forbids_routeBTwice : ¬ NU_050_fallback nu050_routeBTwice := by
+  intro h
+  obtain ⟨r, hr⟩ := (h PlaceId (KeyFn Nat Nat) fbNet6).2.2.2 true true .proven
+    (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+  have hp : nu050_routeBTwice PlaceId (KeyFn Nat Nat) fbNet6 true .unknown true .proven = .proven := by
+    decide
+  rw [hp] at hr
+  cases hr
 
 /-- Keeping a `Violated` Route B does not decide breaks line 3 on the net of AC6. -/
 @[evidence forbids NU_050_fallback]
 theorem NU_050_fallback_forbids_keepViolated : ¬ NU_050_fallback nu050_keepViolated := by
   intro h
-  obtain ⟨r, hr, -⟩ := (h PlaceId (KeyFn Nat Nat) fbNet6).2.2 (by decide) (some ["F1", "F2", "J"])
+  obtain ⟨r, hr, -⟩ := (h PlaceId (KeyFn Nat Nat) fbNet6).2.2.1 (by decide) (some ["F1", "F2", "J"])
     false .undecided (Or.inr rfl) (by decide)
   simp [nu050_keepViolated] at hr
 

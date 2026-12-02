@@ -105,6 +105,49 @@ export function verifyViaNameScg(
   reapable: ReadonlySet<string> = new Set(),
   late: ReadonlySet<string> = new Set(),
 ): NuScgOutcome | null {
+  return routeBRun(
+    net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses, fragmentMode,
+    carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, deadline, reapable, late, false,
+  )?.outcome ?? null;
+}
+
+/**
+ * How a Route B run ended, beside its verdict: what the verifier records as the run's attempt
+ * ([VER-003]). A stop of the total budget or a cancellation is thrown, not an end ([VER-013]).
+ * - `decided`: the graph closed, or its explored classes hold a violation.
+ * - `truncated`: the graph reached its class bound without deciding; `topPlace` is the first place
+ *   of the truncation reason's list when a budget place is declared ([NU-050]).
+ * - `declined`: Route B answered `unknown` before building its graph, for a name-alignment property
+ *   it cannot decide ([NU-055]), with the place that refusal names.
+ */
+export type RouteBEnd =
+  | { readonly kind: 'decided' }
+  | { readonly kind: 'truncated'; readonly topPlace: string | null }
+  | { readonly kind: 'declined'; readonly place: string | null };
+
+/**
+ * @internal {@link verifyViaNameScg} for the verifier: `budgetDeclared` says whether the call
+ * declares a budget place, which the truncation reason reads ([NU-050]), and the run's
+ * {@link RouteBEnd} comes back with its outcome.
+ */
+export function routeBRun(
+  net: PetriNet,
+  initial: MarkingState,
+  property: SmtProperty,
+  sinkPlaces: ReadonlySet<Place<any>>,
+  environmentPlaces: Set<EnvironmentPlace<any>>,
+  environmentMode: EnvironmentAnalysisMode,
+  maxClasses: number,
+  fragmentMode: FragmentMode,
+  carrierPlaces: ReadonlySet<string>,
+  mintTransitions: ReadonlySet<string>,
+  prioritySemantics: PrioritySemantics,
+  conditionalSinks: readonly ConditionalSinks[],
+  deadline: Deadline | null,
+  reapable: ReadonlySet<string>,
+  late: ReadonlySet<string>,
+  budgetDeclared: boolean,
+): { outcome: NuScgOutcome; end: RouteBEnd } | null {
   const reapableInNet = new Set([...net.transitions].map(t => t.name).filter(n => reapable.has(n)));
   const lifted = new Set(
     [...net.transitions].filter(t => late.has(t.name) && hasLatestBound(t.timing)).map(t => t.name),
@@ -112,19 +155,20 @@ export function verifyViaNameScg(
   if (reapableInNet.size === 0 && lifted.size === 0) {
     return verifyNameScg(
       net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses, fragmentMode,
-      carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, deadline, new Set(),
+      carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, deadline, new Set(), budgetDeclared,
     );
   }
   const pruningOff = reapableInNet.size > 0 && prioritySemantics === 'conflict';
   const semantics: PrioritySemantics = reapableInNet.size > 0 ? 'none' : prioritySemantics;
   // The marking properties read no rest ([VER-004]).
   const restsOn = safetyViolation(property) !== null ? new Set<string>() : reapableInNet;
-  const outcome = verifyNameScg(
+  const ran = verifyNameScg(
     relaxLate(net, lifted), initial, property, sinkPlaces, environmentPlaces, environmentMode,
     maxClasses, fragmentMode, carrierPlaces, mintTransitions, semantics, conditionalSinks, deadline, restsOn,
+    budgetDeclared,
   );
-  if (outcome === null || outcome.note === '' || lifted.size === 0) return outcome;
-  return { ...outcome, note: outcome.note + latenessNote(lifted, pruningOff) };
+  if (ran === null || ran.outcome.note === '' || lifted.size === 0) return ran;
+  return { ...ran, outcome: { ...ran.outcome, note: ran.outcome.note + latenessNote(lifted, pruningOff) } };
 }
 
 /** The note Route B adds when it lifted latest bounds. */
@@ -150,7 +194,8 @@ function verifyNameScg(
   conditionalSinks: readonly ConditionalSinks[],
   deadline: Deadline | null,
   reapable: ReadonlySet<string>,
-): NuScgOutcome | null {
+  budgetDeclared: boolean,
+): { outcome: NuScgOutcome; end: RouteBEnd } | null {
   const nameAlignment = isNameAlignment(property);
   const fragment = classify(net, fragmentMode, carrierPlaces, mintTransitions, nameAlignment);
   if (fragment === null) return null;
@@ -159,7 +204,10 @@ function verifyNameScg(
   if (nameAlignment) {
     const refusal = nameAlignmentRefusal(property, fragment, fragmentMode, initial);
     if (refusal !== null) {
-      return { verdict: { type: 'unknown', reason: refusal }, trace: [], transitions: [], note: '', classCount: 0 };
+      return {
+        outcome: { verdict: { type: 'unknown', reason: refusal.reason }, trace: [], transitions: [], note: '', classCount: 0 },
+        end: { kind: 'declined', place: refusal.place },
+      };
     }
   }
   // We model no initial colour assignment, so coloured places must start empty.
@@ -181,7 +229,7 @@ function verifyNameScg(
   const violating = decide(scg, property, sinkPlaces, conditionalSinks, reapable);
   if (violating >= 0) {
     const [trace, transitions] = counterexamplePath(scg, violating);
-    return {
+    const outcome: NuScgOutcome = {
       verdict: { type: 'violated' },
       trace,
       transitions,
@@ -190,31 +238,79 @@ function verifyNameScg(
         : complete ? closedNote(net) : prefixNote('ν name-aware state-class graph', maxClasses),
       classCount: scg.classCount(),
     };
+    return { outcome, end: { kind: 'decided' } };
   }
 
   if (!complete) {
+    const { reason, topPlace } = truncationReason(scg, maxClasses, budgetDeclared);
     return {
-      verdict: {
-        type: 'unknown',
-        reason:
-          `ν name-aware state-class graph truncated at ${maxClasses} classes — the live ` +
-          'correlation pool is not structurally bounded; reachability over unbounded fresh ' +
-          'names is undecidable (NU-050, Route B). Declare a budget place to bound the live ' +
-          'pool, or raise nuMaxClasses.',
-      },
-      trace: [],
-      transitions: [],
-      note: '',
-      classCount: scg.classCount(),
+      outcome: { verdict: { type: 'unknown', reason }, trace: [], transitions: [], note: '', classCount: scg.classCount() },
+      end: { kind: 'truncated', topPlace },
     };
   }
-  return {
+  const outcome: NuScgOutcome = {
     verdict: { type: 'proven', method: 'ν name-partition SCG (NU-050, Route B)', inductiveInvariant: null },
     trace: [],
     transitions: [],
     note: closedNote(net),
     classCount: scg.classCount(),
   };
+  return { outcome, end: { kind: 'decided' } };
+}
+
+/** The option that sets Route B's class bound, as the truncation reason and the attempt's limit name it ([NU-050], [VER-003]). */
+export const MAX_CLASSES_OPTION = 'nuMaxClasses';
+
+/**
+ * The `unknown` reason of a graph that reached `maxClasses` without deciding ([NU-050]), and the
+ * first place it names. Without a budget place the live pool may be unbounded, and the reason
+ * advises declaring one. With one, declaring it is not the cure: the reason names the places with
+ * the most tokens in a stored class instead, evidence of what keeps the graph open, not a claim
+ * about boundedness.
+ */
+function truncationReason(
+  scg: NameStateClassGraph, maxClasses: number, budgetDeclared: boolean,
+): { reason: string; topPlace: string | null } {
+  const head =
+    `ν name-aware state-class graph truncated at ${MAX_CLASSES_OPTION}=${maxClasses} classes (NU-050, Route B)`;
+  if (!budgetDeclared) {
+    return {
+      reason:
+        `${head}: no budget place is declared, so the live correlation pool may be unbounded, and ` +
+        'reachability over unbounded fresh names is undecidable. Declare a budget place to bound the ' +
+        `live pool, or raise ${MAX_CLASSES_OPTION}.`,
+      topPlace: null,
+    };
+  }
+  const top = topPlaces(scg);
+  const list = top.length === 0
+    ? 'no place (every stored class is empty)'
+    : top.map(([place, count]) => `'${place}' (${count})`).join(', ');
+  return {
+    reason:
+      `${head} with a budget place declared; the most tokens in a stored class are on ${list}. ` +
+      'A place that collects tokens without limit keeps the graph open; bound the places that grow, ' +
+      `or raise ${MAX_CLASSES_OPTION}.`,
+    topPlace: top[0]?.[0] ?? null,
+  };
+}
+
+/**
+ * At most three places by the largest token count a stored class gives them, descending, then by
+ * name in code-point order; a place no stored class marks is left out.
+ */
+function topPlaces(scg: NameStateClassGraph): [string, number][] {
+  const most = new Map<string, number>();
+  for (let i = 0; i < scg.classCount(); i++) {
+    const marking = scg.markingOf(i);
+    for (const place of marking.placesWithTokens()) {
+      const count = marking.tokens(place);
+      if (count > (most.get(place.name) ?? 0)) most.set(place.name, count);
+    }
+  }
+  return [...most]
+    .sort((a, b) => b[1] - a[1] || compareCodePoints(a[0], b[0]))
+    .slice(0, 3);
 }
 
 /**
@@ -229,22 +325,28 @@ function nameAlignmentRefusal(
   fragment: NameFragment,
   fragmentMode: FragmentMode,
   initial: MarkingState,
-): string | null {
+): { reason: string; place: string } | null {
   for (const { name: place } of property.places) {
     if (fragment.isColoured(place)) continue;
     const base = fragmentMode === 'base'
       ? "; under BASE only the match keys are coloured, carrier places and relay targets only " +
         "under the EXTENDED fragment (fragmentMode('extended'), NU-051, NU-054)"
       : '';
-    return `place '${place}' is not a coloured place of the ν fragment (a match key, declared ` +
-      `carrier or relay target), so it carries no name and name alignment on it would hold ` +
-      `vacuously (NU-055)${base}`;
+    return {
+      reason: `place '${place}' is not a coloured place of the ν fragment (a match key, declared ` +
+        `carrier or relay target), so it carries no name and name alignment on it would hold ` +
+        `vacuously (NU-055)${base}`,
+      place,
+    };
   }
   const marked = initial.placesWithTokens().map(p => p.name).filter(n => fragment.isColoured(n))
     .sort(compareCodePoints);
   if (marked.length > 0) {
-    return `coloured place '${marked[0]}' holds a token in the initial marking; the name-partition ` +
-      'graph models no initial names, so the coloured places must start empty (NU-055)';
+    return {
+      reason: `coloured place '${marked[0]}' holds a token in the initial marking; the name-partition ` +
+        'graph models no initial names, so the coloured places must start empty (NU-055)',
+      place: marked[0]!,
+    };
   }
   return null;
 }

@@ -728,6 +728,8 @@ in discovery order, by the prefix rule of [VER-012] AC3.
 
 *If* the Route B graph does not close, *then* Route B *shall not* answer `Proven`.
 
+**The reason of a truncation.** *When* Route B answers `Unknown` because its graph reached the class bound, the reason *shall* name the class-bound option with its value as `<option>=<value>`, the option spelled as the implementation's verifier spells it (`nu_max_classes` in Rust and Python, `nuMaxClasses` in Java and TypeScript). *If* no budget place is declared, *then* that reason *shall* advise declaring one. *If* a budget place is declared, *then* that reason *shall not* advise declaring one, and *shall* name the places with the highest token counts in the classes the build stored, at most three, each with the highest count it holds in a stored class, the highest first and equal counts in code-point order of the place name. The counts are evidence of where the graph grew, not a claim that a place is unbounded: a budget place bounds the live names, and a place that collects tokens without limit keeps the graph open all the same.
+
 Under modelled injection ([VER-006]) Route B treats an environment place as an inexhaustible
 input and so cannot observe its count or the names injected into it; it declines (`Unknown`)
 when a verdict would depend on them ([VER-006] AC8).
@@ -807,13 +809,27 @@ property with a declared budget place. For any other property, or without a budg
 is tried before the pipeline runs, and every verdict of the pipeline is `Unknown` with the reason
 of its case: the property depends on quiescence, which a join that fires on any names distorts,
 or the fresh names are unbounded ([NU-040]). For a `Proven` of a net with a key drain, the
-key-drain reason above comes first. The two rules below are for the case the pipeline decides.
+key-drain reason above comes first. The rules below are for the case the pipeline decides.
 
 *When* the name-blind pipeline answers `Violated` for a reachability-safety property of a net with match transitions and a declared budget place, and Route B has not been tried in the verification call, the verifier *shall* try Route B, and *shall* answer Route B's verdict, with Route B's counterexample, when Route B answers `Proven` or `Violated`.
 
 *If* the name-blind pipeline answers `Violated` for a reachability-safety property of a net with match transitions and a declared budget place, and Route B does not answer `Proven` or `Violated` in the verification call, *then* the verifier *shall* answer `Unknown`, with a reason that names the matched transitions the counterexample fires, unless the counterexample fires no matched transition. A `Violated` without a counterexample counts as one that fires a matched transition. The reason also says why Route B did not decide.
 
-Neither rule applies to a verdict of Route A's coloured encoding or of Route B. Under `Ignore`
+An `Unknown` of that case is not final either. Route A and the name-blind pipeline give up on
+nets whose Route B graph can still close: the fixpoint query times out, no solver can be started,
+or the verifier refuses the verdict a phase answered.
+
+*When* the verification call of a reachability-safety property of a net with match transitions, a declared budget place and no key drain would answer `Unknown`, Route B has not been tried in the call and the call is not stopped ([VER-013]), the verifier *shall* try Route B, and *shall* answer Route B's verdict, with Route B's counterexample, when Route B answers `Proven` or `Violated`.
+
+*If* Route B, tried for such an `Unknown`, answers neither `Proven` nor `Violated`, *then* the verifier *shall* answer `Unknown`, with a reason that gives the reason of that `Unknown` and why Route B did not decide.
+
+A refusal before every route is not such an `Unknown`: an unresolved property place or a verified
+net that cannot be built ([VER-003]), or a mint or carrier declaration that names nothing in the
+net ([NU-010], [NU-051]). Route B never decides a net with a key drain ([NU-051]), so the
+key-drain `Unknown` above stands.
+
+The two rules on a name-blind `Violated` do not apply to a verdict of Route A's coloured encoding
+or of Route B, and the rule on an `Unknown` does not apply to one of Route B. Under `Ignore`
 with environment places registered, a `Proven` of Route B is downgraded as [VER-006] says, so
 Route B does not decide there.
 
@@ -843,12 +859,24 @@ Route B does not decide there.
    EXTENDED, no carrier place. With and without `budget` declared a budget place,
    `placeBound(done, 0)` is `Proven` by Route B: the two mints never share a name, so `J` never
    fires, and the name-blind run that fires `J` on two names is not reported.
+7. **A truncation with a budget place.** `F: budget → A, B` is a declared mint, `J: A, B → budget`
+   keys `A` and `B` by name, and `S: tick → tick, spill` adds a token to `spill` at every firing.
+   `budget` and `tick` start with one token each, EXTENDED, no carrier place, a class bound of 50.
+   `nameAligned([A, B])` is `Unknown` from Route B. With `budget` declared a budget place, the
+   reason contains `nu_max_classes=50` (`nuMaxClasses=50` in Java and TypeScript), names `spill`
+   and does not advise declaring a budget place; without it, the reason advises declaring one.
+8. **A budgeted `Unknown` goes to Route B.** The net of AC6 with `budget` declared a budget place,
+   verified with no usable `z3` executable: the pipeline cannot send its queries, and
+   `placeBound(done, 0)` is `Proven` by Route B.
+9. **Both reasons.** The net of AC7 with `budget` declared a budget place, verified with no usable
+   `z3` executable: `placeBound(A, 1)` is `Unknown`, and its reason gives both the missing solver
+   and Route B's truncation at `nu_max_classes=50`, naming `spill`.
 
-**Depends on:** [VER-001], [VER-004], [VER-006], [VER-012], [VER-015], [NU-001], [NU-010], [NU-020], [NU-040], [NU-051], [NU-053], [TIME-001], [TIME-012], [TIME-013]
+**Depends on:** [VER-001], [VER-003], [VER-004], [VER-006], [VER-012], [VER-013], [VER-015], [NU-001], [NU-010], [NU-020], [NU-040], [NU-051], [NU-053], [TIME-001], [TIME-012], [TIME-013]
 **Test derivation:** Encode a join whose spurious untimed counterexample equates
 two distinct correlation ids; verify the exact carve-out (Route A bounded
 name-colouring) eliminates it, while a same-name join still reaches its merge. Run the nets of
-AC5 and AC6 in every implementation, the Python binding included.
+AC5 to AC9 in every implementation, the Python binding included.
 
 ---
 
@@ -1270,7 +1298,7 @@ declared mints and the coloured consumers keep their contracts ([NU-010], [NU-05
 the report prints the colour-slot bound as `colour-slot bound k=<k>`, after the
 `Colour-slot bound:` line below, and names the transitions whose contracts it assumes.
 
-*Except* to decide a `Violated` of the name-blind pipeline ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.
+*Except* to decide a name-blind `Violated` or an `Unknown` of a reachability-safety property ([NU-050]), the verifier *shall not* run Route B ([VER-012]) after the colour-slot bound in one verification call.
 
 *When* the verifier runs the colour-slot bound for a `DeadlockFree`, `TerminatesAtSink`, `JoinedOrDeadLettered` or `QuiescentCount` property, it *shall* have run Route B ([VER-012]) in the same verification call.
 

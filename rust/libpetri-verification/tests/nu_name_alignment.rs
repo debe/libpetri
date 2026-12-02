@@ -431,7 +431,7 @@ fn nu055_ac4_a_route_b_truncation_stays_unknown_with_no_deferral_to_route_a() {
     let net = relay_fixtures::fixture_net(&f);
     let r = verify_fixture_with(&f, &net, |v| v.budget_place("slot").nu_max_classes(5));
     assert_eq!(r.route, VerificationRoute::NuScg);
-    assert!(reason(&r).contains("truncated at 5 classes"), "{}", r.report);
+    assert!(reason(&r).contains("truncated at nu_max_classes=5 classes"), "{}", r.report);
     assert!(!r.report.contains("deferring to"), "{}", r.report);
 }
 

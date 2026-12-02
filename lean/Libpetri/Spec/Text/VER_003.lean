@@ -52,6 +52,14 @@ requirement_text VER_003
   "Timed" means at least one transition is not `immediate`, the test of [VER-017] condition 3.
   The field never changes a verdict: the untimed claim of [VER-004] is the contract.
 - **Statistics**: Number of places, transitions, invariants found, elapsed time
+- **Attempts** (`attempts`): one entry per phase of the dispatch that ran and could answer the
+  property, and per refusal, in the order they started. An entry names the phase as the total
+  budget of [VER-013] names its step, the route it belongs to, its outcome (`decided`,
+  `declined`, `truncated`, `stopped`, `unknown` or `refused`) and a reason, and where they
+  apply the limit it reached (the option's name and value), a transition and a place.
+  `by_name` says whether the verdict was decided name-exactly: by Route B ([VER-012]) or by the
+  fixpoint query on the name-coloured encoding of [NU-053]. An `Unknown` thus says which routes
+  ran and why each gave up, not only why the last one did.
 
 ⟦s1|The verifier *shall* return `Proven` with a proof method that is not empty, `Violated`, or `Unknown` with a reason that is not empty.⟧
 
@@ -78,6 +86,16 @@ On a ν-net, a `Proven` of Route B is the claim of [VER-012]: where its graph ke
 ⟦s10|*When* the verdict is `Violated` and some transition of the net is not `immediate`, the verifier *shall* report `TIMED_EXACT` if Route B decided it, and `UNTIMED_ABSTRACTION` if another route decided it while the timed check of [VER-023] is off.⟧
 
 ⟦s11|*When* the verdict is `Proven` or `Violated`, the verifier *shall* name the route that decided it, which is not `Unavailable`.⟧
+
+⟦s12|The verifier *shall* report at least one attempt, each with a reason that is not empty, in the order the phases started.⟧
+
+⟦s13|*When* the verdict is `Proven` or `Violated`, exactly one attempt *shall* be `decided`, with the route the result names; *when* the verdict is `Unknown`, no attempt *shall* be `decided`.⟧
+
+⟦s14|*When* an attempt ends at a configured limit (a class bound, the query timeout, the total budget or the witness depth), the attempt *shall* name the option that sets the limit and its value.⟧
+
+⟦s15|*When* the verdict is `Unknown`, the call is not stopped ([VER-013]) and more than one attempt ran, the reason *shall* name the phase and the outcome of every attempt, in order.⟧
+
+⟦s16|The verifier *shall* report `by_name` true exactly when the `decided` attempt is Route B's or that of the fixpoint query on the name-coloured encoding of [NU-053].⟧
 
 **Acceptance Criteria:**
 1. Proven verdict includes the proof method.
@@ -115,6 +133,13 @@ On a ν-net, a `Proven` of Route B is the claim of [VER-012]: where its graph ke
    marking violates the property (empty firing sequence)`. At an initial violation off the
    name-coloured encoding, a `Violated` with no trace at all is not conforming, since no one can
    replay it.
+9. **Every phase that ran is listed.** On the net of [NU-050] AC7 with `budget` declared a budget
+   place, `deadlockFree` lists Route B `truncated` at `nu_max_classes` 50 (`nuMaxClasses` in Java
+   and TypeScript) with the place `spill`, then the fixpoint query `decided`, and `by_name` is
+   true. The query of [NU-050] AC8 lists the fixpoint query `declined` for the missing solver,
+   then Route B `decided`, and `by_name` is true. The query of [NU-050] AC9 lists the fixpoint
+   query `declined`, then Route B `truncated`, `by_name` is false, and the `Unknown` reason names
+   both.
 
 **Implementation notes:**
 - Java: `SmtVerificationResult.counterexampleTiming()`, a nullable
@@ -127,6 +152,13 @@ On a ν-net, a `Proven` of Route B is the claim of [VER-012]: where its graph ke
   `#[non_exhaustive]` enum (`UntimedNet`, `UntimedAbstraction`, `TimedExact`, `TimedConfirmed`,
   `SpuriousUnderTiming`, `TimedUndecided`).
 - Python: `counterexample_timing`, a string spelled as in TypeScript, or `None`.
+- Attempts: Rust `VerificationResult::attempts: Vec<RouteAttempt>` with the `#[non_exhaustive]`
+  enum `AttemptOutcome` and the method `VerificationResult::by_name()`; Java
+  `SmtVerificationResult.attempts()`, a `List<RouteAttempt>` (record `RouteAttempt`, enum
+  `RouteAttempt.Outcome`), and `byName()`; TypeScript `SmtVerificationResult.attempts`
+  (`RouteAttempt`, the string-literal union `AttemptOutcome`) and `byName(result)`; Python
+  `attempts`, a list of `RouteAttempt`, and `by_name`. Outcomes are spelled in lower case
+  outside Java.
 
 **Test derivation:** Verify a violated property; inspect counterexample trace for validity. A
 violated property on an all-`immediate` net reports `UNTIMED_NET`; the same net with one

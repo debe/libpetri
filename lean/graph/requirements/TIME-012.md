@@ -33,16 +33,16 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22792["Libpetri.consumeAllAt"]
-    n22844["Libpetri.enabledA"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22796["Libpetri.consumeAllAt"]
+    n22848["Libpetri.enabledA"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -82,21 +82,21 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22722
-  n895 --> n22792
-  n895 --> n22967
+  n895 --> n22726
+  n895 --> n22796
+  n895 --> n22971
   n2420 --> n2429
   n2434 --> n2429
-  n2434 --> n22715
+  n2434 --> n22719
   n2491 --> n2420
   n2491 --> n2434
-  n2491 --> n22844
+  n2491 --> n22848
   n2507 --> n2616
   n2555 --> n0
-  n2555 --> n22722
-  n2555 --> n22792
-  n2555 --> n22967
-  n2607 --> n22718
+  n2555 --> n22726
+  n2555 --> n22796
+  n2555 --> n22971
+  n2607 --> n22722
   n2616 --> n895
   n2616 --> n2555
   n2616 --> n2673
@@ -105,32 +105,32 @@ flowchart TD
   n2691 --> n2420
   n2691 --> n2434
   n2691 --> n2607
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22844 --> n0
-  n22844 --> n14
-  n22844 --> n135
-  n22844 --> n138
-  n22844 --> n22716
-  n22844 --> n22717
-  n22844 --> n22721
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22848 --> n0
+  n22848 --> n14
+  n22848 --> n135
+  n22848 --> n138
+  n22848 --> n22720
+  n22848 --> n22721
+  n22848 --> n22725
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -156,16 +156,16 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22792["Libpetri.consumeAllAt"]
-    n22844["Libpetri.enabledA"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22796["Libpetri.consumeAllAt"]
+    n22848["Libpetri.enabledA"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -205,20 +205,20 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22722
-  n895 --> n22792
-  n895 --> n22967
+  n895 --> n22726
+  n895 --> n22796
+  n895 --> n22971
   n2420 --> n2429
   n2434 --> n2429
-  n2434 --> n22715
+  n2434 --> n22719
   n2491 --> n2420
   n2491 --> n2434
-  n2491 --> n22844
+  n2491 --> n22848
   n2555 --> n0
-  n2555 --> n22722
-  n2555 --> n22792
-  n2555 --> n22967
-  n2607 --> n22718
+  n2555 --> n22726
+  n2555 --> n22796
+  n2555 --> n22971
+  n2607 --> n22722
   n2615 --> n2616
   n2616 --> n895
   n2616 --> n2555
@@ -228,32 +228,32 @@ flowchart TD
   n2691 --> n2420
   n2691 --> n2434
   n2691 --> n2607
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22844 --> n0
-  n22844 --> n14
-  n22844 --> n135
-  n22844 --> n138
-  n22844 --> n22716
-  n22844 --> n22717
-  n22844 --> n22721
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22848 --> n0
+  n22848 --> n14
+  n22848 --> n135
+  n22848 --> n138
+  n22848 --> n22720
+  n22848 --> n22721
+  n22848 --> n22725
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -279,16 +279,16 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22792["Libpetri.consumeAllAt"]
-    n22844["Libpetri.enabledA"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22796["Libpetri.consumeAllAt"]
+    n22848["Libpetri.enabledA"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -331,23 +331,23 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22722
-  n895 --> n22792
-  n895 --> n22967
+  n895 --> n22726
+  n895 --> n22796
+  n895 --> n22971
   n2420 --> n2429
   n2434 --> n2429
-  n2434 --> n22715
+  n2434 --> n22719
   n2491 --> n2420
   n2491 --> n2434
-  n2491 --> n22844
+  n2491 --> n22848
   n2492 --> n2491
   n2492 --> n2691
   n2493 --> n2491
   n2555 --> n0
-  n2555 --> n22722
-  n2555 --> n22792
-  n2555 --> n22967
-  n2607 --> n22718
+  n2555 --> n22726
+  n2555 --> n22796
+  n2555 --> n22971
+  n2607 --> n22722
   n2615 --> n2616
   n2616 --> n895
   n2616 --> n2555
@@ -360,32 +360,32 @@ flowchart TD
   n2691 --> n2420
   n2691 --> n2434
   n2691 --> n2607
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22844 --> n0
-  n22844 --> n14
-  n22844 --> n135
-  n22844 --> n138
-  n22844 --> n22716
-  n22844 --> n22717
-  n22844 --> n22721
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22848 --> n0
+  n22848 --> n14
+  n22848 --> n135
+  n22848 --> n138
+  n22848 --> n22720
+  n22848 --> n22721
+  n22848 --> n22725
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -411,16 +411,16 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n138["Libpetri.InSpec.place"]
     n2723["Libpetri.PlaceId"]
-    n22715["Libpetri.Transition"]
-    n22716["Libpetri.Transition.inhibitors"]
-    n22717["Libpetri.Transition.inputs"]
-    n22718["Libpetri.Transition.mk"]
-    n22721["Libpetri.Transition.reads"]
-    n22722["Libpetri.Transition.resets"]
-    n22792["Libpetri.consumeAllAt"]
-    n22844["Libpetri.enabledA"]
-    n22967["Libpetri.pre"]
-    n23022["Libpetri.specAt"]
+    n22719["Libpetri.Transition"]
+    n22720["Libpetri.Transition.inhibitors"]
+    n22721["Libpetri.Transition.inputs"]
+    n22722["Libpetri.Transition.mk"]
+    n22725["Libpetri.Transition.reads"]
+    n22726["Libpetri.Transition.resets"]
+    n22796["Libpetri.consumeAllAt"]
+    n22848["Libpetri.enabledA"]
+    n22971["Libpetri.pre"]
+    n23026["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ForwardDeposit.lean"]
     n867["Libpetri.Novel.ForwardDeposit.Deposit"]
@@ -461,20 +461,20 @@ flowchart TD
   n867 --> n2723
   n895 --> n0
   n895 --> n867
-  n895 --> n22722
-  n895 --> n22792
-  n895 --> n22967
+  n895 --> n22726
+  n895 --> n22796
+  n895 --> n22971
   n2420 --> n2429
   n2434 --> n2429
-  n2434 --> n22715
+  n2434 --> n22719
   n2491 --> n2420
   n2491 --> n2434
-  n2491 --> n22844
+  n2491 --> n22848
   n2555 --> n0
-  n2555 --> n22722
-  n2555 --> n22792
-  n2555 --> n22967
-  n2607 --> n22718
+  n2555 --> n22726
+  n2555 --> n22796
+  n2555 --> n22971
+  n2607 --> n22722
   n2615 --> n2616
   n2616 --> n895
   n2616 --> n2555
@@ -485,32 +485,32 @@ flowchart TD
   n2691 --> n2420
   n2691 --> n2434
   n2691 --> n2607
-  n22716 --> n2723
-  n22716 --> n22715
-  n22717 --> n134
-  n22717 --> n22715
-  n22718 --> n134
-  n22718 --> n2723
-  n22718 --> n22715
-  n22721 --> n2723
-  n22721 --> n22715
+  n22720 --> n2723
+  n22720 --> n22719
+  n22721 --> n134
+  n22721 --> n22719
+  n22722 --> n134
   n22722 --> n2723
-  n22722 --> n22715
-  n22792 --> n11
-  n22792 --> n135
-  n22792 --> n23022
-  n22844 --> n0
-  n22844 --> n14
-  n22844 --> n135
-  n22844 --> n138
-  n22844 --> n22716
-  n22844 --> n22717
-  n22844 --> n22721
-  n22967 --> n14
-  n22967 --> n135
-  n22967 --> n23022
-  n23022 --> n138
-  n23022 --> n22717
+  n22722 --> n22719
+  n22725 --> n2723
+  n22725 --> n22719
+  n22726 --> n2723
+  n22726 --> n22719
+  n22796 --> n11
+  n22796 --> n135
+  n22796 --> n23026
+  n22848 --> n0
+  n22848 --> n14
+  n22848 --> n135
+  n22848 --> n138
+  n22848 --> n22720
+  n22848 --> n22721
+  n22848 --> n22725
+  n22971 --> n14
+  n22971 --> n135
+  n22971 --> n23026
+  n23026 --> n138
+  n23026 --> n22721
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -577,7 +577,7 @@ flowchart TD
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/EVT_005.lean"]
     n6357["Libpetri.Spec.EVT_005_time012_ac6"]
-    n15360["Libpetri.Spec.evt005_gapRun"]
+    n15362["Libpetri.Spec.evt005_gapRun"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -614,8 +614,8 @@ flowchart TD
   c235 --> c147
   n6357 --> c78
   n6357 --> c213
-  n6357 --> n15360
-  n15360 --> c140
+  n6357 --> n15362
+  n15362 --> c140
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
@@ -631,7 +631,7 @@ flowchart TD
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/EVT_005.lean"]
     n6343["Libpetri.Spec.EVT_005"]
-    n15370["Libpetri.Spec.evt005_one_of"]
+    n15372["Libpetri.Spec.evt005_one_of"]
   end
   c54["📁 Libpetri/Novel/Seam/Net.lean (2 declarations, collapsed)"]
   c78["📁 Libpetri/Reference/Events.lean (6 declarations, collapsed)"]
@@ -654,11 +654,11 @@ flowchart TD
   c213 --> c131
   c213 --> c147
   n6343 --> c213
-  n15370 --> n6343
+  n15372 --> n6343
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n15370 root
+  class n15372 root
   class c54,c78,c91,c94,c98,c131,c139,c140,c147,c213 collapsed
 ```
 

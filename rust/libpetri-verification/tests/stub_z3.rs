@@ -240,7 +240,7 @@ echo '(proof (asserted (Reachable 1 1 0)))'
     assert_eq!(
         unknown_reason(&result),
         "counterexample replay found no firing chain to the violation under the abstract \
-         semantics, so VIOLATED is withheld",
+         semantics, so VIOLATED is withheld [attempts: linear bound unknown; IC3/PDR query refused]",
         "the C2 reason, verbatim"
     );
     assert_eq!(result.counterexample_confirmed, Some(false));
@@ -276,7 +276,10 @@ esac
     assert!(
         reason.starts_with("certificate check could not run:")
             && reason.contains("stderr")
-            && reason.ends_with("PROVEN is withheld without an independently validated certificate"),
+            && reason.ends_with(
+                "PROVEN is withheld without an independently validated certificate \
+                 [attempts: linear bound unknown; IC3/PDR query refused]"
+            ),
         "the C2 could-not-run reason: {reason}"
     );
     assert!(
@@ -323,7 +326,8 @@ echo '(error "line 1: invalid command")'
     let result = verify(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1));
     assert_eq!(
         unknown_reason(&result),
-        "Z3 error: (error \"line 1: invalid command\")"
+        "Z3 error: (error \"line 1: invalid command\") \
+         [attempts: linear bound unknown; IC3/PDR query unknown]"
     );
 
     // === VER-013 AC4: the `-T` backstop prints `timeout`, which is not a verdict ===
@@ -339,11 +343,77 @@ echo 'timeout'
 "#,
     ));
     let result = verify(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1));
-    assert_eq!(unknown_reason(&result), "z3 hard timeout after 6s");
+    // [VER-003]: each phase the timeout stopped names it as its limit.
+    assert_eq!(
+        unknown_reason(&result),
+        "z3 hard timeout after 6s [attempts: linear bound unknown at timeout_ms=5000; \
+         IC3/PDR query unknown at timeout_ms=5000]"
+    );
     assert!(
         result.report.contains("Result: UNKNOWN (z3 hard timeout after 6s)\n"),
         "{}",
         result.report
+    );
+
+    // === VER-003 s14: an `unknown` at the soft timeout names the query timeout ===
+    //
+    // z3 answers `unknown` once `-t` runs out. The stub answers it after the timeout
+    // has passed; one that answers it at once gives the solver's own `unknown`, no limit.
+    use_stub(&install_stub(
+        &root,
+        "soft-timeout",
+        VERSION_OK,
+        "cat > /dev/null\nsleep 0.4\necho 'unknown'\n",
+    ));
+    let result = verify_with(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1), 200);
+    assert_eq!(
+        unknown_reason(&result),
+        "Z3 answered unknown at the query timeout [attempts: linear bound unknown at timeout_ms=200; \
+         IC3/PDR query unknown at timeout_ms=200]"
+    );
+    use_stub(&install_stub(&root, "solver-unknown", VERSION_OK, "cat > /dev/null\necho 'unknown'\n"));
+    let result = verify(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1));
+    assert_eq!(
+        unknown_reason(&result),
+        "Z3 answered unknown [attempts: linear bound unknown; IC3/PDR query unknown]"
+    );
+
+    // === VER-003: a total budget spent in the certificate check ===
+    //
+    // The fixpoint query answers `sat` with a model at once; the certificate run never
+    // returns. The query's entry is refused, then the certificate check is stopped.
+    use_stub(&install_stub(
+        &root,
+        "certificate-wedged",
+        VERSION_OK,
+        r#"script=$(cat)
+case "$script" in
+  *"set-logic HORN"*)
+    echo 'sat'
+    echo '(define-fun Reachable ((x!0 Int) (x!1 Int)) Bool (<= x!1 1))'
+    ;;
+  *)
+    exec sleep 30
+    ;;
+esac
+"#,
+    ));
+    let result = stub_verifier(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1), 20_000)
+        .linear_bound(false)
+        .witness_depth(0)
+        .total_budget(1_500)
+        .verify();
+    assert_eq!(
+        unknown_reason(&result),
+        "total verification budget of 1500 ms exhausted during certificate check"
+    );
+    let listed: Vec<String> =
+        result.attempts.iter().map(|a| format!("{} {}", a.phase, a.outcome.as_str())).collect();
+    assert_eq!(listed, ["IC3/PDR query refused", "certificate check stopped"]);
+    // The refused query names the stop, as in Java and TypeScript.
+    assert_eq!(
+        result.attempts[0].reason,
+        "total verification budget of 1500 ms exhausted during certificate check"
     );
 
     // === VER-013 AC4: a solver that ignores both timeouts is killed ===
@@ -355,7 +425,8 @@ echo 'timeout'
     let result = verify_with(&chain_net(), &[("p0", 1)], SmtProperty::place_bound("p1", 1), 200);
     assert_eq!(
         unknown_reason(&result),
-        "z3 did not exit within 2200 ms and was killed"
+        "z3 did not exit within 2200 ms and was killed [attempts: linear bound unknown at \
+         timeout_ms=200; IC3/PDR query unknown at timeout_ms=200]"
     );
 
     // === VER-013 AC9: a total budget clamps every process and then starts none ===

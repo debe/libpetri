@@ -21,7 +21,7 @@
 //! supported mint→matched-join fragment, and the caller falls back. The
 //! name-alignment properties of [NU-055] are its alone: no other route decides them.
 
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 
 use libpetri_core::petri_net::PetriNet;
 
@@ -174,6 +174,64 @@ pub fn verify_via_name_scg_reaping(
     reapable: &BTreeSet<String>,
     late: &BTreeSet<String>,
 ) -> Option<NuScgOutcome> {
+    route_b_run(
+        net,
+        initial,
+        property,
+        sink_places,
+        env_places,
+        env_mode,
+        max_classes,
+        fragment_mode,
+        carrier_places,
+        mint_transitions,
+        priority_semantics,
+        conditional_sinks,
+        reapable,
+        late,
+        false,
+    )
+    .map(|(outcome, _)| outcome)
+}
+
+/// How a Route B run ended, beside its verdict: what the verifier records as the
+/// run's attempt ([VER-003]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum RouteBEnd {
+    /// The graph decided: it closed, or its explored classes hold a violation.
+    Decided,
+    /// The graph reached its class bound without deciding. `top_place` is the first
+    /// place of the truncation reason's list when a budget place is declared ([NU-050]).
+    Truncated { top_place: Option<String> },
+    /// The total budget or a cancellation stopped the build ([VER-013]).
+    Stopped,
+    /// Route B answered `Unknown` before building its graph: a declared carrier place
+    /// that is not in the net ([NU-051]), or a name-alignment property it cannot decide
+    /// ([NU-055]), with the place that refusal names.
+    Declined { place: Option<String> },
+}
+
+/// [`verify_via_name_scg_reaping`] for the verifier: `budget_declared` says whether the
+/// call declares a budget place, which the truncation reason reads ([NU-050]), and the
+/// run's [`RouteBEnd`] comes back with its outcome.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn route_b_run(
+    net: &PetriNet,
+    initial: &MarkingState,
+    property: &SmtProperty,
+    sink_places: &[String],
+    env_places: &[&str],
+    env_mode: &EnvironmentAnalysisMode,
+    max_classes: usize,
+    fragment_mode: FragmentMode,
+    carrier_places: &BTreeSet<String>,
+    mint_transitions: &BTreeSet<String>,
+    priority_semantics: PrioritySemantics,
+    conditional_sinks: &[ConditionalSinks],
+    reapable: &BTreeSet<String>,
+    late: &BTreeSet<String>,
+    budget_declared: bool,
+) -> Option<(NuScgOutcome, RouteBEnd)> {
     let in_net = |names: &BTreeSet<String>| -> BTreeSet<String> {
         net.transitions()
             .iter()
@@ -206,7 +264,7 @@ pub fn verify_via_name_scg_reaping(
     // The marking properties read no rest ([VER-004]).
     let rests_on: BTreeSet<String> =
         if is_reachability_safety(property) { BTreeSet::new() } else { reapable };
-    let mut outcome = verify_name_scg(
+    let (mut outcome, end) = verify_name_scg(
         net,
         initial,
         property,
@@ -220,11 +278,12 @@ pub fn verify_via_name_scg_reaping(
         priority_semantics,
         conditional_sinks,
         &rests_on,
+        budget_declared,
     )?;
     if !outcome.note.is_empty() {
         outcome.note.push_str(&late_note);
     }
-    Some(outcome)
+    Some((outcome, end))
 }
 
 /// Whether `property` reads one class alone (no quiescence clause): the marking, or
@@ -271,7 +330,8 @@ fn verify_name_scg(
     priority_semantics: PrioritySemantics,
     conditional_sinks: &[ConditionalSinks],
     reapable: &BTreeSet<String>,
-) -> Option<NuScgOutcome> {
+    budget_declared: bool,
+) -> Option<(NuScgOutcome, RouteBEnd)> {
     // CORE-043: this is a public entry that reaches the ν-SCG without going through
     // `StateClassGraph::build_with_env`, where the check otherwise sits.
     libpetri_core::petri_net::require_output_producing_actions(net);
@@ -284,7 +344,10 @@ fn verify_name_scg(
         let known: HashSet<&str> = net.places().iter().map(|p| p.name()).collect();
         for c in carrier_places {
             if !known.contains(c.as_str()) {
-                return Some(NuScgOutcome::unknown(format!("declared carrier place '{c}' not in the net"), 0));
+                return Some((
+                    NuScgOutcome::unknown(format!("declared carrier place '{c}' not in the net"), 0),
+                    RouteBEnd::Declined { place: None },
+                ));
             }
         }
     }
@@ -299,8 +362,8 @@ fn verify_name_scg(
     // [NU-055]: nothing but this graph decides a name-alignment property, so where it
     // cannot, the verdict is Unknown naming the place rather than a decline the caller
     // would route elsewhere.
-    if let Some(reason) = name_alignment_refusal(property, &fragment, fragment_mode, initial) {
-        return Some(NuScgOutcome::unknown(reason, 0));
+    if let Some((reason, place)) = name_alignment_refusal(property, &fragment, fragment_mode, initial) {
+        return Some((NuScgOutcome::unknown(reason, 0), RouteBEnd::Declined { place: Some(place) }));
     }
     // We model no initial colour assignment, so coloured places must start empty.
     for p in &fragment.coloured_order {
@@ -334,9 +397,12 @@ fn verify_name_scg(
     // [VER-013]: a build the total budget or a cancellation stopped says nothing,
     // not even about its prefix; the caller reports the stop.
     if scg.is_stopped() {
-        return Some(NuScgOutcome::unknown(
-            format!("ν name-aware state-class graph stopped after {} classes (VER-013)", scg.class_count()),
-            scg.class_count(),
+        return Some((
+            NuScgOutcome::unknown(
+                format!("ν name-aware state-class graph stopped after {} classes (VER-013)", scg.class_count()),
+                scg.class_count(),
+            ),
+            RouteBEnd::Stopped,
         ));
     }
 
@@ -347,7 +413,7 @@ fn verify_name_scg(
     let (verdict, violating) = decide(&scg, property, sink_places, conditional_sinks, reapable);
     if let Some(idx) = violating {
         let (trace, transitions) = counterexample_path(&scg, idx);
-        return Some(NuScgOutcome {
+        let outcome = NuScgOutcome {
             verdict,
             trace,
             transitions,
@@ -359,28 +425,83 @@ fn verify_name_scg(
                 crate::scg_verifier::prefix_note("ν name-aware state-class graph", max_classes)
             },
             class_count: scg.class_count(),
-        });
+        };
+        return Some((outcome, RouteBEnd::Decided));
     }
 
     if !complete {
-        return Some(NuScgOutcome::unknown(
-            format!(
-                "ν name-aware state-class graph truncated at {max_classes} classes — the \
-                 live correlation pool is not structurally bounded; reachability over \
-                 unbounded fresh names is undecidable (NU-050, Route B). Declare a budget \
-                 place to bound the live pool, or raise nu_max_classes."
-            ),
-            scg.class_count(),
-        ));
+        let (reason, top_place) = truncation_reason(&scg, max_classes, budget_declared);
+        return Some((NuScgOutcome::unknown(reason, scg.class_count()), RouteBEnd::Truncated { top_place }));
     }
 
-    Some(NuScgOutcome {
-        verdict,
-        trace: Vec::new(),
-        transitions: Vec::new(),
-        note: closed_note(net).to_string(),
-        class_count: scg.class_count(),
-    })
+    Some((
+        NuScgOutcome {
+            verdict,
+            trace: Vec::new(),
+            transitions: Vec::new(),
+            note: closed_note(net).to_string(),
+            class_count: scg.class_count(),
+        },
+        RouteBEnd::Decided,
+    ))
+}
+
+/// The option that sets Route B's class bound, as the truncation reason and the
+/// attempt's limit name it ([NU-050], [VER-003]).
+pub(crate) const MAX_CLASSES_OPTION: &str = "nu_max_classes";
+
+/// The `Unknown` reason of a graph that reached `max_classes` without deciding
+/// ([NU-050]), and the first place it names. Without a budget place the live pool may
+/// be unbounded, and the reason advises declaring one. With one, declaring it is not
+/// the cure: the reason names the places with the most tokens in a stored class
+/// instead, evidence of what keeps the graph open, not a claim about boundedness.
+fn truncation_reason(scg: &NameStateClassGraph, max_classes: usize, budget_declared: bool) -> (String, Option<String>) {
+    let head = format!(
+        "ν name-aware state-class graph truncated at {MAX_CLASSES_OPTION}={max_classes} classes (NU-050, Route B)"
+    );
+    if !budget_declared {
+        return (
+            format!(
+                "{head}: no budget place is declared, so the live correlation pool may be unbounded, \
+                 and reachability over unbounded fresh names is undecidable. Declare a budget place \
+                 to bound the live pool, or raise {MAX_CLASSES_OPTION}."
+            ),
+            None,
+        );
+    }
+    let top = top_places(scg);
+    let list = if top.is_empty() {
+        "no place (every stored class is empty)".to_string()
+    } else {
+        top.iter().map(|(place, count)| format!("'{place}' ({count})")).collect::<Vec<_>>().join(", ")
+    };
+    (
+        format!(
+            "{head} with a budget place declared; the most tokens in a stored class are on {list}. \
+             A place that collects tokens without limit keeps the graph open; bound the places that \
+             grow, or raise {MAX_CLASSES_OPTION}."
+        ),
+        top.first().map(|(place, _)| place.to_string()),
+    )
+}
+
+/// At most three places by the largest token count a stored class gives them,
+/// descending, then by name in code-point order; a place no stored class marks is
+/// left out.
+fn top_places(scg: &NameStateClassGraph) -> Vec<(&str, usize)> {
+    let mut most: BTreeMap<&str, usize> = BTreeMap::new();
+    for class in &scg.classes {
+        for (place, count) in class.base.marking.places() {
+            if count > 0 {
+                let entry = most.entry(place).or_insert(0);
+                *entry = (*entry).max(count);
+            }
+        }
+    }
+    let mut ranked: Vec<(&str, usize)> = most.into_iter().collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));
+    ranked.truncate(3);
+    ranked
 }
 
 /// Why Route B cannot decide the name-alignment `property` on `fragment` ([NU-055]), or
@@ -395,7 +516,7 @@ fn name_alignment_refusal(
     fragment: &name_fragment::NameFragment,
     fragment_mode: FragmentMode,
     initial: &MarkingState,
-) -> Option<String> {
+) -> Option<(String, String)> {
     let (SmtProperty::NameAligned { places } | SmtProperty::QuiescentNameAligned { places }) = property else {
         return None;
     };
@@ -407,16 +528,22 @@ fn name_alignment_refusal(
         } else {
             ""
         };
-        return Some(format!(
-            "place '{place}' is not a coloured place of the ν fragment (a match key, declared \
-             carrier or relay target), so it carries no name and name alignment on it would \
-             hold vacuously (NU-055){base}"
+        return Some((
+            format!(
+                "place '{place}' is not a coloured place of the ν fragment (a match key, declared \
+                 carrier or relay target), so it carries no name and name alignment on it would \
+                 hold vacuously (NU-055){base}"
+            ),
+            place.clone(),
         ));
     }
     let marked = fragment.coloured_order.iter().find(|c| initial.count(c) != 0)?;
-    Some(format!(
-        "coloured place '{marked}' holds a token in the initial marking; the name-partition \
-         graph models no initial names, so the coloured places must start empty (NU-055)"
+    Some((
+        format!(
+            "coloured place '{marked}' holds a token in the initial marking; the name-partition \
+             graph models no initial names, so the coloured places must start empty (NU-055)"
+        ),
+        marked.clone(),
     ))
 }
 
@@ -1475,6 +1602,8 @@ mod tests {
         );
         let refused =
             name_alignment_refusal(&SmtProperty::name_aligned(["box", "list"]), &fragment, FragmentMode::Extended, &marked);
-        assert!(refused.is_some_and(|r| r.starts_with("coloured place 'box' holds a token in the initial marking")));
+        assert!(refused.is_some_and(|(r, place)| {
+            r.starts_with("coloured place 'box' holds a token in the initial marking") && place == "box"
+        }));
     }
 }

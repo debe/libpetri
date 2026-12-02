@@ -104,7 +104,13 @@ def test_a_key_drain_refuses_a_name_blind_proven():
     net = _drain_net()
     budgeted = lp.verify(net, lp.place_bound("X", 0), budget_places=["budget"], **_DRAIN)
     assert budgeted.verdict == "unknown", budgeted.report
-    assert budgeted.reason == _DRAIN_REASON, budgeted.report
+    # VER-003: the reason ends with every phase that ran.
+    assert budgeted.reason == (
+        f"{_DRAIN_REASON} [attempts: linear bound unknown; witness phase unknown at "
+        "witness_depth=8; IC3/PDR query refused]"
+    ), budgeted.report
+    refused = budgeted.attempts[-1]
+    assert (refused.transition, refused.place) == ("J", "A"), budgeted.attempts
 
     unbudgeted = lp.verify(net, lp.place_bound("X", 0), **_DRAIN)
     assert unbudgeted.verdict == "unknown", unbudgeted.report
@@ -122,7 +128,14 @@ def test_every_proving_exit_refuses_a_key_drain(linear_bound):
         **_DRAIN,
     )
     assert result.verdict == "unknown", result.report
-    assert result.reason == _DRAIN_REASON, result.report
+    # The linear bound's refusal is the only phase; Spacer's follows the witness phase.
+    expected = (
+        _DRAIN_REASON
+        if linear_bound
+        else f"{_DRAIN_REASON} [attempts: witness phase unknown at witness_depth=8; "
+        "IC3/PDR query refused]"
+    )
+    assert result.reason == expected, result.report
     assert (
         "Result: property proven structurally (linear state-equation bound)" in result.report
     ) == linear_bound, result.report
@@ -177,6 +190,12 @@ def test_a_name_blind_violated_route_b_cannot_decide_is_unknown():
     assert result.verdict == "unknown", result.report
     assert "'J'" in result.reason, result.reason
     assert "Route B did not decide" in result.reason, result.reason
+    # VER-003: the phase whose run was handed to Route B is listed before it.
+    assert result.reason.endswith(
+        "(NU-050) [attempts: linear bound unknown; witness phase refused; "
+        "Route B (ν name-partition graph) declined]"
+    ), result.reason
+    assert result.attempts[1].transition == "J", result.attempts
 
 
 def test_a_name_blind_violated_without_a_replayed_run_is_unknown():
@@ -193,6 +212,10 @@ def test_a_name_blind_violated_without_a_replayed_run_is_unknown():
     assert result.reason.startswith(
         "the name-blind counterexample was not replayed, so it may fire the matched "
         "transition(s) 'J', "
+    ), result.reason
+    assert result.reason.endswith(
+        "(NU-050) [attempts: linear bound unknown; IC3/PDR query refused; "
+        "Route B (ν name-partition graph) declined]"
     ), result.reason
 
 
@@ -235,5 +258,6 @@ def test_a_marked_coloured_place_is_named_as_why_route_b_did_not_decide():
     assert result.verdict == "unknown", result.report
     assert result.reason.endswith(
         "Route B did not decide: coloured place 'A' holds a token in the initial marking, "
-        "which Route B does not model (NU-050)"
+        "which Route B does not model (NU-050) [attempts: linear bound unknown; witness "
+        "phase refused; Route B (ν name-partition graph) declined]"
     ), result.reason

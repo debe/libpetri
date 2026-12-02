@@ -19,22 +19,22 @@ flowchart TD
     n6768["Libpetri.Spec.EXEC_020_cycle"]
     n6777["Libpetri.Spec.EXEC_020_cycle_reference"]
     n7481["Libpetri.Spec.Exec020Covers"]
-    n16391["Libpetri.Spec.exec020_covers_neverCommits"]
-    n16412["Libpetri.Spec.exec020c_deposits"]
-    n16413["Libpetri.Spec.exec020c_xstepW_M"]
-    n16761["Libpetri.Spec.execc20_acceptB"]
-    n16762["Libpetri.Spec.execc20_at"]
-    n16764["Libpetri.Spec.execc20_cfg"]
-    n16765["Libpetri.Spec.execc20_m0"]
-    n16767["Libpetri.Spec.execc20_t"]
-    n16771["Libpetri.Spec.execc20_two"]
-    n16793["Libpetri.Spec.execc_noCommit"]
-    n16794["Libpetri.Spec.execc_noCommitStep"]
-    n16795["Libpetri.Spec.execc_noCommit_meets"]
-    n16796["Libpetri.Spec.execc_noCommit_sub"]
-    n16801["Libpetri.Spec.execc_pre"]
-    n16810["Libpetri.Spec.execc_run"]
-    n16820["Libpetri.Spec.execc_tr"]
+    n16393["Libpetri.Spec.exec020_covers_neverCommits"]
+    n16414["Libpetri.Spec.exec020c_deposits"]
+    n16415["Libpetri.Spec.exec020c_xstepW_M"]
+    n16763["Libpetri.Spec.execc20_acceptB"]
+    n16764["Libpetri.Spec.execc20_at"]
+    n16766["Libpetri.Spec.execc20_cfg"]
+    n16767["Libpetri.Spec.execc20_m0"]
+    n16769["Libpetri.Spec.execc20_t"]
+    n16773["Libpetri.Spec.execc20_two"]
+    n16795["Libpetri.Spec.execc_noCommit"]
+    n16796["Libpetri.Spec.execc_noCommitStep"]
+    n16797["Libpetri.Spec.execc_noCommit_meets"]
+    n16798["Libpetri.Spec.execc_noCommit_sub"]
+    n16803["Libpetri.Spec.execc_pre"]
+    n16812["Libpetri.Spec.execc_run"]
+    n16822["Libpetri.Spec.execc_tr"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -65,42 +65,42 @@ flowchart TD
   c235 --> c103
   c235 --> c147
   n6768 --> c131
-  n6768 --> n16412
+  n6768 --> n16414
   n6777 --> n6768
-  n6777 --> n16413
+  n6777 --> n16415
   n7481 --> c140
-  n16391 --> n7481
-  n16391 --> n16761
-  n16391 --> n16762
-  n16391 --> n16771
-  n16391 --> n16795
-  n16412 --> c140
-  n16413 --> c80
-  n16413 --> n16412
-  n16761 --> n16764
-  n16762 --> c80
-  n16762 --> n16764
-  n16762 --> n16765
-  n16762 --> n16801
-  n16762 --> n16810
-  n16764 --> c140
+  n16393 --> n7481
+  n16393 --> n16763
+  n16393 --> n16764
+  n16393 --> n16773
+  n16393 --> n16797
+  n16414 --> c140
+  n16415 --> c80
+  n16415 --> n16414
+  n16763 --> n16766
+  n16764 --> c80
+  n16764 --> n16766
   n16764 --> n16767
-  n16764 --> n16820
-  n16765 --> c91
-  n16767 --> c94
-  n16771 --> c140
-  n16793 --> n16794
-  n16794 --> c80
-  n16795 --> n6777
+  n16764 --> n16803
+  n16764 --> n16812
+  n16766 --> c140
+  n16766 --> n16769
+  n16766 --> n16822
+  n16767 --> c91
+  n16769 --> c94
+  n16773 --> c140
   n16795 --> n16796
-  n16796 --> n16793
-  n16801 --> c140
-  n16810 --> c140
-  n16820 --> c94
+  n16796 --> c80
+  n16797 --> n6777
+  n16797 --> n16798
+  n16798 --> n16795
+  n16803 --> c140
+  n16812 --> c140
+  n16822 --> c94
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16391 root
+  class n16393 root
   class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235 collapsed
 ```
 
@@ -111,8 +111,8 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Conservation.lean"]
-    n22976["Libpetri.produceAll"]
-    n22977["🔒 Libpetri.produceAll_spec"]
+    n22980["Libpetri.produceAll"]
+    n22981["🔒 Libpetri.produceAll_spec"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
   c105["📁 Libpetri/Ring/Core.lean (29 declarations, collapsed)"]
@@ -121,13 +121,13 @@ flowchart TD
   c105 --> c0
   c105 --> c108
   c106 --> c105
-  n22976 --> c106
-  n22977 --> n22976
+  n22980 --> c106
+  n22981 --> n22980
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22977 root
-  class n22977 locked
+  class n22981 root
+  class n22981 locked
   class c0,c105,c106,c108 collapsed
 ```
 

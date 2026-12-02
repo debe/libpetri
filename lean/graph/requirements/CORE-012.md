@@ -19,38 +19,38 @@ flowchart TD
     n7579["Libpetri.Spec.FacTok.mk"]
     n7580["Libpetri.Spec.FacTok.stamp"]
     n7581["Libpetri.Spec.FacTok.val"]
-    n10708["Libpetri.Spec.TokenFactory"]
-    n10709["Libpetri.Spec.TokenFactory.make"]
-    n10710["Libpetri.Spec.TokenFactory.makeAt"]
-    n10712["Libpetri.Spec.TokenFactory.unit"]
-    n13563["Libpetri.Spec.core011_unit_isUnit"]
+    n10710["Libpetri.Spec.TokenFactory"]
+    n10711["Libpetri.Spec.TokenFactory.make"]
+    n10712["Libpetri.Spec.TokenFactory.makeAt"]
+    n10714["Libpetri.Spec.TokenFactory.unit"]
+    n13565["Libpetri.Spec.core011_unit_isUnit"]
   end
   n5328 --> n5986
   n5328 --> n7579
   n5328 --> n7580
   n5328 --> n7581
   n5328 --> n8085
-  n5328 --> n10709
-  n5328 --> n10710
+  n5328 --> n10711
   n5328 --> n10712
+  n5328 --> n10714
   n5986 --> n5983
   n7579 --> n7578
   n7580 --> n7578
   n7581 --> n7578
-  n10709 --> n5983
-  n10709 --> n7578
-  n10709 --> n10708
-  n10710 --> n5983
-  n10710 --> n7578
-  n10710 --> n10708
+  n10711 --> n5983
+  n10711 --> n7578
+  n10711 --> n10710
   n10712 --> n5983
   n10712 --> n7578
-  n10712 --> n10708
-  n13563 --> n5328
+  n10712 --> n10710
+  n10714 --> n5983
+  n10714 --> n7578
+  n10714 --> n10710
+  n13565 --> n5328
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13563 root
+  class n13565 root
 ```
 
 Axioms used:

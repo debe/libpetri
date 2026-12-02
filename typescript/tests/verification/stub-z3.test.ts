@@ -127,7 +127,8 @@ echo '(proof (asserted (Reachable 1 1 0)))'
 `);
     const result = await verify(frozenNet(), unreachable(new Set([p1])), 5_000, [[p0, 1], [blocker, 1]]);
     expect(unknownReason(result)).toBe(
-      'counterexample replay found no firing chain to the violation under the abstract semantics, so VIOLATED is withheld',
+      'counterexample replay found no firing chain to the violation under the abstract semantics, so VIOLATED is withheld ' +
+      '[attempts: linear bound unknown; IC3/PDR query refused]',
     );
     expect(result.counterexampleConfirmed).toBe(false);
   });
@@ -152,7 +153,9 @@ esac
     const reason = unknownReason(result);
     expect(reason.startsWith('certificate check could not run:')).toBe(true);
     expect(reason).toContain('stderr');
-    expect(reason.endsWith('PROVEN is withheld without an independently validated certificate')).toBe(true);
+    expect(reason.endsWith(
+      'PROVEN is withheld without an independently validated certificate [attempts: linear bound unknown; IC3/PDR query refused]',
+    ), reason).toBe(true);
     expect(result.report).toContain('  Certificate check: FAILED');
   });
 
@@ -177,20 +180,75 @@ esac
     stub('no-verdict', VERSION_OK, `cat > /dev/null
 echo '(error "line 1: invalid command")'
 `);
-    expect(unknownReason(await verify(chainNet(), placeBound(p1, 1)))).toBe('Z3 error: (error "line 1: invalid command")');
+    expect(unknownReason(await verify(chainNet(), placeBound(p1, 1)))).toBe(
+      'Z3 error: (error "line 1: invalid command") [attempts: linear bound unknown; IC3/PDR query unknown]',
+    );
   });
 
   it('VER-013 AC4: the timeout line is the backstop, not a verdict', async () => {
     stub('timeout', VERSION_OK, "cat > /dev/null\necho 'timeout'\n");
     const result = await verify(chainNet(), placeBound(p1, 1));
-    expect(unknownReason(result)).toBe('z3 hard timeout after 6s');
+    // [VER-003]: each phase the timeout stopped names it as its limit.
+    expect(unknownReason(result)).toBe(
+      'z3 hard timeout after 6s [attempts: linear bound unknown at timeoutMs=5000; IC3/PDR query unknown at timeoutMs=5000]',
+    );
     expect(result.report).toContain('  Status: UNKNOWN (z3 hard timeout after 6s)');
   });
+
+  it('VER-003 s14: an unknown at the soft timeout names the query timeout; one before it does not', async () => {
+    // z3 answers `unknown` once `-t` runs out. The stub answers it after the timeout has passed.
+    stub('soft-timeout', VERSION_OK, "cat > /dev/null\nsleep 0.4\necho 'unknown'\n");
+    const late = await verify(chainNet(), placeBound(p1, 1), 200);
+    expect(unknownReason(late)).toBe(
+      'Z3 answered unknown at the query timeout [attempts: linear bound unknown at timeoutMs=200; ' +
+      'IC3/PDR query unknown at timeoutMs=200]',
+    );
+    stub('solver-unknown', VERSION_OK, "cat > /dev/null\necho 'unknown'\n");
+    const early = await verify(chainNet(), placeBound(p1, 1));
+    expect(unknownReason(early)).toBe('Z3 answered unknown [attempts: linear bound unknown; IC3/PDR query unknown]');
+  }, 20_000);
+
+  it('VER-003: a total budget spent in the certificate check refuses the query, then stops', async () => {
+    // The fixpoint query answers `sat` with a model at once; the certificate run never returns.
+    const program = stub('certificate-wedged', VERSION_OK, `script=$(cat)
+case "$script" in
+  *"set-logic HORN"*)
+    echo 'sat'
+    echo '(define-fun Reachable ((x!0 Int) (x!1 Int)) Bool (<= x!1 1))'
+    ;;
+  *)
+    exec sleep 30
+    ;;
+esac
+`);
+    z3SolverAt(program);
+    const result = await SmtVerifier.forNet(chainNet())
+      .enumerationMaxClasses(0)
+      .initialMarking(m => m.tokens(p0, 1))
+      .property(placeBound(p1, 1))
+      .environmentMode(ignore())
+      .linearBound(false)
+      .stateEquationPhase(false)
+      .firingBound(false)
+      .witnessDepth(0)
+      .timeout(20_000)
+      .totalBudget(1_500)
+      .verify();
+    expect(unknownReason(result)).toBe('total verification budget of 1500 ms exhausted during certificate check');
+    expect((result.attempts ?? []).map(a => `${a.phase} ${a.outcome}`)).toEqual([
+      'IC3/PDR query refused', 'certificate check stopped',
+    ]);
+    // The refused query names the stop, as in Rust and Java.
+    expect(result.attempts?.[0]?.reason).toBe('total verification budget of 1500 ms exhausted during certificate check');
+  }, 20_000);
 
   it('VER-013 AC4: a solver ignoring both timeouts is killed', async () => {
     stub('wedged', VERSION_OK, 'exec sleep 30\n');
     const result = await verify(chainNet(), placeBound(p1, 1), 200);
-    expect(unknownReason(result)).toBe('z3 did not exit within 2200 ms and was killed');
+    expect(unknownReason(result)).toBe(
+      'z3 did not exit within 2200 ms and was killed [attempts: linear bound unknown at timeoutMs=200; ' +
+      'IC3/PDR query unknown at timeoutMs=200]',
+    );
   }, 20_000);
 
   it('VER-013 AC9: a total budget below the per-call timeout ends a wedged solver within the budget', async () => {

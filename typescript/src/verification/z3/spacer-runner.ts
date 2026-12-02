@@ -14,6 +14,21 @@ import { failureReason, runZ3Text, timeoutBudget, type Z3Solver } from './z3-pro
 import { rethrowIfProgrammingError } from '../programming-error.js';
 import { classifyFirstLine, extractInvariant } from './smt-text.js';
 
+/**
+ * A solver's `unknown` that came back at or after the query's soft timeout (`-t`), which is how
+ * z3 reports reaching it ([VER-013] s6). An `unknown` before it is the solver's own.
+ */
+export const SOFT_TIMEOUT_REASON = 'Z3 answered unknown at the query timeout';
+
+/**
+ * Why a solver answered `unknown`, `startedAt` (`performance.now()`) when its query did: the query
+ * timeout when the query ran for `timeoutMs` or longer ({@link SOFT_TIMEOUT_REASON}). A query a
+ * total budget clamped below `timeoutMs` ends earlier, and the budget's stop says so.
+ */
+export function solverUnknownReason(startedAt: number, timeoutMs: number): string {
+  return performance.now() - startedAt >= timeoutMs ? SOFT_TIMEOUT_REASON : 'Z3 answered unknown';
+}
+
 /** Result of a Spacer query. */
 export type QueryResult = QueryProven | QueryViolated | QueryUnknown;
 
@@ -51,6 +66,7 @@ export async function runZ3Spacer(
   phase: string,
 ): Promise<QueryResult> {
   let reply;
+  const startedAt = performance.now();
   try {
     reply = await runZ3Text(solver, smt2, phase, timeoutMs, ['fp.engine=spacer']);
   } catch (e: any) {
@@ -70,7 +86,7 @@ export async function runZ3Spacer(
     case 'sat':
       return { type: 'proven', invariantFormula: extractInvariant(stdout) };
     case 'unknown':
-      return { type: 'unknown', reason: 'Z3 answered unknown' };
+      return { type: 'unknown', reason: solverUnknownReason(startedAt, timeoutMs) };
     default:
       // No verdict at all: the `-T` backstop, the watchdog, an `(error …)` on
       // either stream, in that order (VER-013).

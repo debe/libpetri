@@ -70,7 +70,14 @@ describeZ3('a Route B decline for an undeclared mint', () => {
     const r = await verifier(forkJoin()).verify();
     expect(r.report).toContain(`ν-net Route B declined: ${pointer}.`);
     expect(r.verdict.type, r.report).toBe('unknown');
-    if (r.verdict.type === 'unknown') expect(r.verdict.reason.endsWith(`; ${pointer}`)).toBe(true);
+    // [VER-003]: the reason ends with every phase that ran.
+    if (r.verdict.type === 'unknown') {
+      expect(r.verdict.reason.endsWith(
+        `; ${pointer} [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]`,
+      ), r.verdict.reason).toBe(true);
+    }
+    expect(r.attempts?.[0]?.transition, JSON.stringify(r.attempts)).toBe('fork');
+    expect(r.attempts?.[1]?.transition, JSON.stringify(r.attempts)).toBe('fork');
     const declared = await verifier(forkJoin()).mintTransitions('fork').verify();
     expect(declared.verdict.type, declared.report).toBe('proven');
     expect(declared.report).not.toContain('Route B declined');

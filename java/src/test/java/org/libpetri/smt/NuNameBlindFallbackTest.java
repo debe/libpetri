@@ -94,9 +94,14 @@ class NuNameBlindFallbackTest {
     void aKeyDrainRefusesTheNameBlindProven() {
         var r = drain().budgetPlaces(BUDGET).verify();
         var unknown = assertInstanceOf(Verdict.Unknown.class, r.verdict(), r.report());
+        // [VER-003]: the reason ends with every phase that ran.
         assertEquals("ν-join 'J' drains match key 'A' (at_least): at run time it consumes one name's tokens, "
             + "the name-blind encoding consumes every token, so the encoding does not over-approximate the net "
-            + "(NU-050)", unknown.reason(), r.report());
+            + "(NU-050) [attempts: linear bound unknown; witness phase unknown at witnessDepth=8; IC3/PDR query "
+            + "refused]", unknown.reason(), r.report());
+        var refused = r.attempts().getLast();
+        assertEquals("J", refused.transition());
+        assertEquals("A", refused.place());
     }
 
     @Test
@@ -175,8 +180,10 @@ class NuNameBlindFallbackTest {
         var unknown = assertInstanceOf(Verdict.Unknown.class, r.verdict(), r.report());
         assertTrue(unknown.reason().startsWith("the name-blind counterexample fires the matched transition(s) 'J', "
             + "whose name equality the encoding does not check, and Route B did not decide: ν name-aware "
-            + "state-class graph truncated at 1 classes"), r.report());
-        assertTrue(unknown.reason().endsWith(" (NU-050)"), r.report());
+            + "state-class graph truncated at nuMaxClasses=1 classes"), r.report());
+        // [VER-003]: the phase whose run was handed to Route B is listed before it.
+        assertTrue(unknown.reason().endsWith(" (NU-050) [attempts: linear bound unknown; witness phase refused; "
+            + "Route B (ν name-partition graph) truncated at nuMaxClasses=1]"), unknown.reason());
     }
 
     /** Route B truncated: a name-blind run through no matched transition is a run of the net. */
@@ -286,7 +293,11 @@ class NuNameBlindFallbackTest {
         assertTrue(unknown.reason().startsWith("the name-blind counterexample fires the matched transition(s) 'J', "
             + "whose name equality the encoding does not check, and Route B did not decide: ν-net Route B "
             + "(EXTENDED) declined"), r.report());
-        assertTrue(unknown.reason().endsWith(" (NU-050)"), r.report());
+        // [VER-003]: the phase whose run was handed to Route B is listed before it.
+        String phase = depth > 0 ? "witness phase" : "IC3/PDR query";
+        assertTrue(unknown.reason().endsWith(" (NU-050) [attempts: linear bound unknown; " + phase + " refused; "
+            + "Route B (ν name-partition graph) declined]"), unknown.reason());
+        assertEquals("J", r.attempts().get(1).transition(), r.attempts().toString());
         assertTrue(r.counterexampleTransitions().isEmpty(), r.report());
     }
 
@@ -300,7 +311,8 @@ class NuNameBlindFallbackTest {
         var unknown = assertInstanceOf(Verdict.Unknown.class, r.verdict(), r.report());
         assertTrue(unknown.reason().contains("'J'"), r.report());
         assertTrue(unknown.reason().endsWith("Route B did not decide: coloured place 'A' holds a token in the "
-            + "initial marking, which Route B does not model (NU-050)"), unknown.reason());
+            + "initial marking, which Route B does not model (NU-050) [attempts: linear bound unknown; witness "
+            + "phase refused; Route B (ν name-partition graph) declined]"), unknown.reason());
     }
 
     /** Without a budget place Route B runs in the pipeline and declines the key-drain net (NU-051). */

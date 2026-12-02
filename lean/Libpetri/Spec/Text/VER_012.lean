@@ -75,8 +75,8 @@ cancellation.⟧ ⟦s14|*If* the Route B build stops early, *then* it *shall not
    of [VER-017] ("Verdicts from a truncated graph"): a safety property violated by any stored
    class, or a quiescence property violated by an **expanded** class with no successor, is
    `Violated` with the shortest witness in the explored graph and a report line naming the
-   truncation; otherwise the verdict is `Unknown`. A truncated graph never yields `Proven`, and a
-   reachability-safety `Unknown` from Route B is still final (the dispatcher has no fallback for
+   truncation; otherwise the verdict is `Unknown`, with the reason [NU-050] gives a truncation. A
+   truncated graph never yields `Proven`, and a reachability-safety `Unknown` from Route B is still final (the dispatcher has no fallback for
    it), so the prefix check is what turns a shallow violation into a verdict. PNID Fig. 11(b)
    (`research/net-metrics/validation/pnid/`), `placeBound(order_clerk, 2)` at a class bound of
    50: `Violated` with the depth-3 trace `create_order ×3`.
@@ -153,8 +153,8 @@ to the same cardinality contract the executor uses rather than restating it.
 - The counterexample path is read from per-class labelled successor lists, not by scanning every
   edge for each dequeued class.
 - Solver-free (no Z3); the verifier prefers Route A's bounded name-colouring for
-  budget-declared untimed reachability-safety and uses this route for quiescence,
-  budget-less, and timed ν-nets.
+  budget-declared reachability-safety, tries this route once when that leaves the query
+  `Unknown` ([NU-050]), and uses it first for quiescence and budget-less ν-nets.
 
 **Depends on:** [VER-010], [VER-011], [VER-017], [NU-020], [NU-050], [IO-007]
 

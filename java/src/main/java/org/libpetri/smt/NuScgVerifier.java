@@ -15,8 +15,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -62,13 +65,43 @@ final class NuScgVerifier {
         return net.transitions().stream().anyMatch(t -> Reaping.hasLatestBound(t.timing())) ? NOTE_ON_TIME : NOTE_EXACT;
     }
 
+    /**
+     * The graph's verdict and witness, and how the run ended ({@code end}), which the verifier
+     * records as the run's attempt ([VER-003]). {@code place} is the first place a truncation
+     * reason names when a budget place is declared ({@link End#TRUNCATED}), or the place a
+     * name-alignment refusal names ({@link End#DECLINED}); {@code null} otherwise.
+     */
     record Outcome(
         SmtVerificationResult.Verdict verdict,
         List<MarkingState> trace,
         List<String> transitions,
         String note,
-        int classCount
-    ) {}
+        int classCount,
+        End end,
+        String place
+    ) {
+        Outcome(SmtVerificationResult.Verdict verdict, List<MarkingState> trace, List<String> transitions,
+                String note, int classCount) {
+            this(verdict, trace, transitions, note, classCount, End.DECIDED, null);
+        }
+    }
+
+    /**
+     * How a Route B run ended beside its verdict ([VER-003]). A build the total budget or a
+     * cancellation stops throws {@link org.libpetri.core.internal.VerificationDeadline.Stopped}
+     * instead ([VER-013]).
+     */
+    enum End {
+        /** The graph decided: it closed, or its explored classes hold a violation. */
+        DECIDED,
+        /** The graph reached its class bound without deciding. */
+        TRUNCATED,
+        /** Route B answered {@code Unknown} before building its graph ([NU-055]). */
+        DECLINED
+    }
+
+    /** The option that sets Route B's class bound, as the truncation reason and the attempt name it. */
+    static final String MAX_CLASSES_OPTION = "nuMaxClasses";
 
     private NuScgVerifier() {}
 
@@ -123,6 +156,31 @@ final class NuScgVerifier {
             Set<String> reapable,
             Set<String> late
     ) {
+        return verifyReaping(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
+            fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, reapable, late, false);
+    }
+
+    /**
+     * {@link #verifyReaping} for the verifier: {@code budgetDeclared} says whether the call declares
+     * a budget place, which the truncation reason reads ([NU-050]).
+     */
+    static Outcome verifyReaping(
+            PetriNet net,
+            MarkingState initial,
+            SmtProperty property,
+            Set<Place<?>> sinkPlaces,
+            Set<EnvironmentPlace<?>> environmentPlaces,
+            EnvironmentAnalysisMode environmentMode,
+            int maxClasses,
+            FragmentMode fragmentMode,
+            Set<String> carrierPlaces,
+            Set<String> mintTransitions,
+            PrioritySemantics prioritySemantics,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            Set<String> reapable,
+            Set<String> late,
+            boolean budgetDeclared
+    ) {
         var reapableInNet = new LinkedHashSet<String>();
         var lifted = new LinkedHashSet<String>();
         for (var t : net.transitions()) {
@@ -135,14 +193,16 @@ final class NuScgVerifier {
         }
         if (reapableInNet.isEmpty() && lifted.isEmpty()) {
             return verify(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
-                fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks);
+                fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, true, Set.of(),
+                budgetDeclared);
         }
         boolean pruningOff = !reapableInNet.isEmpty() && prioritySemantics == PrioritySemantics.CONFLICT;
         var semantics = reapableInNet.isEmpty() ? prioritySemantics : PrioritySemantics.NONE;
         // The marking properties read no rest ([VER-004]).
         Set<String> restsOn = GraphDecision.safetyViolation(property) == null ? reapableInNet : Set.of();
         var outcome = verify(Reaping.relaxLate(net, lifted), initial, property, sinkPlaces, environmentPlaces,
-            environmentMode, maxClasses, fragmentMode, carrierPlaces, mintTransitions, semantics, conditionalSinks, true, restsOn);
+            environmentMode, maxClasses, fragmentMode, carrierPlaces, mintTransitions, semantics, conditionalSinks, true, restsOn,
+            budgetDeclared);
         if (outcome == null || outcome.note().isEmpty() || lifted.isEmpty()) {
             return outcome;
         }
@@ -153,7 +213,7 @@ final class NuScgVerifier {
                 + (pruningOff ? " and priority pruning is off" : "")
                 + ", so the graph holds the runs of a late executor, which reaps a deadline or window "
                 + "transition and fires an exact one after its bound (TIME-006, TIME-013).\n",
-            outcome.classCount());
+            outcome.classCount(), outcome.end(), outcome.place());
     }
 
     /**
@@ -176,7 +236,8 @@ final class NuScgVerifier {
             boolean earlyStop
     ) {
         return verify(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
-            fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, earlyStop, Set.of());
+            fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, earlyStop, Set.of(),
+            false);
     }
 
     private static Outcome verify(
@@ -193,7 +254,8 @@ final class NuScgVerifier {
             PrioritySemantics prioritySemantics,
             List<RestSet.ConditionalSinks> conditionalSinks,
             boolean earlyStop,
-            Set<String> reapable
+            Set<String> reapable,
+            boolean budgetDeclared
     ) {
         boolean nameAlignment = NameAlignment.isNameAlignment(property);
         var fragment = NameFragment.classify(net, fragmentMode, carrierPlaces, mintTransitions, nameAlignment);
@@ -203,10 +265,10 @@ final class NuScgVerifier {
         // NU-055: nothing but this graph decides a name-alignment property, so where it cannot, the
         // verdict is Unknown naming the place rather than a decline the caller would route elsewhere.
         if (nameAlignment) {
-            String refusal = nameAlignmentRefusal(property, fragment, fragmentMode, initial);
+            var refusal = nameAlignmentRefusal(property, fragment, fragmentMode, initial);
             if (refusal != null) {
-                return new Outcome(
-                    new SmtVerificationResult.Verdict.Unknown(refusal), List.of(), List.of(), "", 0);
+                return new Outcome(new SmtVerificationResult.Verdict.Unknown(refusal.reason()), List.of(), List.of(),
+                    "", 0, End.DECLINED, refusal.place());
             }
         }
         if (fragment.firstMarked(initial) != null) {
@@ -239,17 +301,64 @@ final class NuScgVerifier {
                 scg.classCount());
         }
         if (!complete) {
-            String reason =
-                "ν name-aware state-class graph truncated at " + maxClasses + " classes — the live "
-                + "correlation pool is not structurally bounded; reachability over unbounded fresh "
-                + "names is undecidable (NU-050, Route B). Declare a budget place to bound the live "
-                + "pool, or raise nuMaxClasses.";
+            var top = topPlaces(scg);
             return new Outcome(
-                new SmtVerificationResult.Verdict.Unknown(reason), List.of(), List.of(), "", scg.classCount());
+                new SmtVerificationResult.Verdict.Unknown(truncationReason(top, maxClasses, budgetDeclared)),
+                List.of(), List.of(), "", scg.classCount(), End.TRUNCATED,
+                budgetDeclared && !top.isEmpty() ? top.getFirst().getKey() : null);
         }
         return new Outcome(
             new SmtVerificationResult.Verdict.Proven("ν name-partition SCG (NU-050, Route B)", null),
             List.of(), List.of(), closedNote(net), scg.classCount());
+    }
+
+    /**
+     * The {@code Unknown} reason of a graph that reached {@code maxClasses} without deciding
+     * ([NU-050]). Without a budget place the live pool may be unbounded, and the reason advises
+     * declaring one. With one, declaring it is not the cure: the reason names the places with the
+     * most tokens in a stored class ({@code top}) instead, evidence of what keeps the graph open,
+     * not a claim about boundedness.
+     */
+    static String truncationReason(List<Map.Entry<String, Integer>> top, int maxClasses, boolean budgetDeclared) {
+        String head = "ν name-aware state-class graph truncated at " + MAX_CLASSES_OPTION + "=" + maxClasses
+            + " classes (NU-050, Route B)";
+        if (!budgetDeclared) {
+            return head + ": no budget place is declared, so the live correlation pool may be unbounded, and "
+                + "reachability over unbounded fresh names is undecidable. Declare a budget place to bound the "
+                + "live pool, or raise " + MAX_CLASSES_OPTION + ".";
+        }
+        String list;
+        if (top.isEmpty()) {
+            list = "no place (every stored class is empty)";
+        } else {
+            var items = new ArrayList<String>(top.size());
+            for (var e : top) {
+                items.add("'" + e.getKey() + "' (" + e.getValue() + ")");
+            }
+            list = String.join(", ", items);
+        }
+        return head + " with a budget place declared; the most tokens in a stored class are on " + list
+            + ". A place that collects tokens without limit keeps the graph open; bound the places that grow, "
+            + "or raise " + MAX_CLASSES_OPTION + ".";
+    }
+
+    /**
+     * At most three places by the largest token count a stored class gives them, descending, then
+     * by name in code-point order; a place no stored class marks is left out.
+     */
+    private static List<Map.Entry<String, Integer>> topPlaces(NameStateClassGraph scg) {
+        var most = new HashMap<String, Integer>();
+        for (int i = 0; i < scg.classCount(); i++) {
+            for (var e : scg.markingOf(i).asMap().entrySet()) {
+                if (e.getValue() > 0) {
+                    most.merge(e.getKey().name(), e.getValue(), Math::max);
+                }
+            }
+        }
+        var ranked = new ArrayList<Map.Entry<String, Integer>>(most.entrySet());
+        ranked.sort(Comparator.<Map.Entry<String, Integer>>comparingInt(Map.Entry::getValue).reversed()
+            .thenComparing(Map.Entry::getKey, CodePointOrder.COMPARATOR));
+        return List.copyOf(ranked.subList(0, Math.min(3, ranked.size())));
     }
 
     /**
@@ -270,7 +379,7 @@ final class NuScgVerifier {
      * first uncoloured place of {@code S} in the order of {@code S}, then the first marked coloured
      * place in code-point order.
      */
-    private static String nameAlignmentRefusal(
+    private static Refusal nameAlignmentRefusal(
             SmtProperty property, NameFragment fragment, FragmentMode fragmentMode, MarkingState initial
     ) {
         for (var place : SmtVerifier.propertyPlaces(property)) {
@@ -279,19 +388,23 @@ final class NuScgVerifier {
                     ? "; under BASE only the match keys are coloured, carrier places and relay targets only "
                         + "under the EXTENDED fragment (fragmentMode(EXTENDED), NU-051, NU-054)"
                     : "";
-                return "place '" + place.name() + "' is not a coloured place of the ν fragment (a match key, "
-                    + "declared carrier or relay target), so it carries no name and name alignment on it would "
-                    + "hold vacuously (NU-055)" + underBase;
+                return new Refusal("place '" + place.name() + "' is not a coloured place of the ν fragment (a "
+                    + "match key, declared carrier or relay target), so it carries no name and name alignment on it "
+                    + "would hold vacuously (NU-055)" + underBase, place.name());
             }
         }
         return initial.placesWithTokens().stream()
             .map(Place::name)
             .filter(fragment::isColoured)
             .min(CodePointOrder.COMPARATOR)
-            .map(marked -> "coloured place '" + marked + "' holds a token in the initial marking; the "
-                + "name-partition graph models no initial names, so the coloured places must start empty (NU-055)")
+            .map(marked -> new Refusal("coloured place '" + marked + "' holds a token in the initial marking; "
+                + "the name-partition graph models no initial names, so the coloured places must start empty "
+                + "(NU-055)", marked))
             .orElse(null);
     }
+
+    /** A name-alignment refusal ([NU-055]) and the place it names. */
+    private record Refusal(String reason, String place) {}
 
     /**
      * Returns a witnessing class index for a violation, or -1 if the property holds.

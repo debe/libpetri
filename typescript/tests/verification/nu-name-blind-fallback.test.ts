@@ -99,8 +99,12 @@ describeZ3('NU-050 name-blind fallback', () => {
     const reason = result.verdict.type === 'unknown' ? result.verdict.reason : '';
     expect(reason).toBe(
       "ν-join 'J' drains match key 'A' (at_least): at run time it consumes one name's tokens, the " +
-      'name-blind encoding consumes every token, so the encoding does not over-approximate the net (NU-050)',
+      'name-blind encoding consumes every token, so the encoding does not over-approximate the net (NU-050) ' +
+      // [VER-003]: the reason ends with every phase that ran.
+      '[attempts: linear bound unknown; witness phase unknown at witnessDepth=8; IC3/PDR query refused]',
     );
+    const refused = result.attempts?.[result.attempts.length - 1];
+    expect([refused?.transition, refused?.place]).toEqual(['J', 'A']);
   }, 60_000);
 
   // Every proving exit passes the guard, here on a bound that holds (`ready` is marked once, so
@@ -111,9 +115,12 @@ describeZ3('NU-050 name-blind fallback', () => {
       const result = await verifier(true).property(placeBound(p.done, 1)).linearBound(linear).verify();
       expect(result.verdict.type, result.report).toBe('unknown');
       const reason = result.verdict.type === 'unknown' ? result.verdict.reason : '';
-      expect(reason, result.report).toBe(
+      // The linear bound's refusal is the only phase; Spacer's follows the witness phase.
+      const drain =
         "ν-join 'J' drains match key 'A' (at_least): at run time it consumes one name's tokens, the " +
-        'name-blind encoding consumes every token, so the encoding does not over-approximate the net (NU-050)',
+        'name-blind encoding consumes every token, so the encoding does not over-approximate the net (NU-050)';
+      expect(reason, result.report).toBe(
+        linear ? drain : `${drain} [attempts: witness phase unknown at witnessDepth=8; IC3/PDR query refused]`,
       );
       expect(result.report.includes('PROVEN (structural)'), result.report).toBe(linear);
     }, 60_000);
@@ -193,7 +200,12 @@ describeZ3('NU-050 name-blind fallback', () => {
       const reason = result.verdict.type === 'unknown' ? result.verdict.reason : '';
       expect(reason).toContain("the name-blind counterexample fires the matched transition(s) 'J', whose name " +
         'equality the encoding does not check, and Route B did not decide: ν-net Route B (EXTENDED) declined');
-      expect(reason.endsWith('(NU-050)')).toBe(true);
+      // [VER-003]: the phase whose run was handed to Route B is listed before it.
+      const phase = depth > 0 ? 'witness phase' : 'IC3/PDR query';
+      expect(reason.endsWith(
+        `(NU-050) [attempts: linear bound unknown; ${phase} refused; Route B (ν name-partition graph) declined]`,
+      ), reason).toBe(true);
+      expect(result.attempts?.[1]?.transition, JSON.stringify(result.attempts)).toBe('J');
       expect(result.counterexampleTransitions).toEqual([]);
     }, 60_000);
   }
@@ -208,7 +220,9 @@ describeZ3('NU-050 name-blind fallback', () => {
       "the name-blind counterexample was not replayed, so it may fire the matched transition(s) 'J', " +
       'whose name equality the encoding does not check, and Route B did not decide: ',
     ), reason).toBe(true);
-    expect(reason.endsWith('(NU-050)')).toBe(true);
+    expect(reason.endsWith(
+      '(NU-050) [attempts: linear bound unknown; IC3/PDR query refused; Route B (ν name-partition graph) declined]',
+    ), reason).toBe(true);
   }, 60_000);
 
   it('Route B confirms under the selected conflict priority, budget place or not', async () => {
@@ -278,7 +292,8 @@ describeZ3('NU-050 name-blind fallback', () => {
     expect(reason).toContain("'J'");
     expect(reason.endsWith(
       "Route B did not decide: coloured place 'A' holds a token in the initial marking, which " +
-        'Route B does not model (NU-050)',
+        'Route B does not model (NU-050) [attempts: linear bound unknown; witness phase refused; ' +
+        'Route B (ν name-partition graph) declined]',
     ), reason).toBe(true);
   }, 60_000);
 

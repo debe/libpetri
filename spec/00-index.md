@@ -267,7 +267,7 @@ The advice that [CORE-064], [CONC-012] and [EXEC-050] carried is kept in [Usage 
 | NU-022 | Deterministic Match Selection | MUST | NU-020, NU-001 |
 | NU-030 | Freshness Scoping under Composition | MUST | MOD-010, MOD-020, MOD-021, MOD-061, CORE-042, NU-010, NU-011, NU-054 |
 | NU-040 | Bounded Budget and Decidability | SHOULD | VER-002, EXEC-040, NU-010, NU-020 |
-| NU-050 | Exact Verification of Matched Transitions | MAY | VER-001, VER-004, VER-006, VER-012, VER-015, NU-001, NU-010, NU-020, NU-040, NU-051, NU-053, TIME-001, TIME-012, TIME-013 |
+| NU-050 | Exact Verification of Matched Transitions | MAY | VER-001, VER-003, VER-004, VER-006, VER-012, VER-013, VER-015, NU-001, NU-010, NU-020, NU-040, NU-051, NU-053, TIME-001, TIME-012, TIME-013 |
 | NU-051 | EXTENDED Coloured-Consumer Fragment | MAY | NU-050, VER-012, NU-020 |
 | NU-052 | Conflict-Only Priority for the Route B Name-SCG | MAY | VER-012, NU-050, NU-020, VER-004, VER-002, VER-010, IO-007, NU-055, CONC-002, EXEC-002, EXEC-003 |
 | NU-053 | EXTENDED-Coloured Quiescence in the Route A SMT Encoder | MAY | NU-050, NU-051, VER-004, VER-005, VER-006, VER-012, VER-013, VER-015 |
