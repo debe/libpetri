@@ -255,24 +255,24 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 | [NU-030](#Libpetri-Spec-NU_030) | Freshness Scoping under Composition | F | every rebuild of a transition through a place rewrite, such as prefix renaming, port binding, place fusion and the identity rewrite of action binding; the channel merge of two transitions (MOD-021) is not such a rebuild | verbatim | ✓ holds, ✗ forbids ×10, ✓ nonvacuous | 2026-11-13 72debf258cfd540c ai |
 | [NU-040](#Libpetri-Spec-NU_040_jodl) | Bounded Budget and Decidability (JoinedOrDeadLettered) | F | every verifier route that decides JoinedOrDeadLettered: Route B, Route A, and on a net without a matched transition the untimed encoder, the structural and abstract-replay checks | verbatim | ✓ holds, ✗ forbids ×6, ✗ mutant ×2, ✓ nonvacuous, ✓ consistent | 2026-11-13 c35350aae8a80cf7 ai |
 | [NU-040](#Libpetri-Spec-NU_040_mint) | Bounded Budget and Decidability (budget places declare mints) | F | the mint declaration every verifier route reads (declared_mints / declaredMints), Route A and Route B of NU-050 | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant ×2, ✓ nonvacuous | 2026-11-13 75375bdd9adb27f6 ai |
-| [NU-050](#Libpetri-Spec-NU_050_fallback) | Exact Verification of Matched Transitions: the name-blind fallback | B | every verifier, on a net with match transitions, when the name-blind pipeline answers | verbatim | ✓ holds, ✗ forbids ×3, ✓ nonvacuous | pending |
-| [NU-050](#Libpetri-Spec-NU_050_prefix) | Exact Verification of Matched Transitions: the verdict on a built graph | F | every verifier that offers the Route B name-partition graph (MAY); the verdict it reads off a built graph, for every property | verbatim | ✓ holds, ✗ forbids ×4, ✗ mutant, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [NU-050](#Libpetri-Spec-NU_050_soundA) | Exact Verification of Matched Transitions: Route A is sound | B | every verifier that offers the Route A coloured encoding (MAY), judged against the reference ν executor, untimed and environment-free | verbatim | ✓ holds, ✗ forbids ×3, ✓ nonvacuous | pending |
-| [NU-050](#Libpetri-Spec-NU_050_soundB) | Exact Verification of Matched Transitions: Route B is sound | B | every verifier that offers the Route B name-partition graph (MAY), judged against the reference ν executor, untimed and environment-free | verbatim | ✓ holds, ✗ forbids ×2, ✓ nonvacuous, ✓ consistent | pending |
-| [NU-050](#Libpetri-Spec-NU_050_timed) | Exact Verification of Matched Transitions: a join's clock on a timed net | T | every verifier that offers the Route B name-partition graph (MAY) on a timed net; the timed semantics its classes stand for | verbatim | ✓ holds, ✗ forbids ×9, ✓ nonvacuous ×4, ✓ consistent | pending |
-| [NU-051](#Libpetri-Spec-NU_051) | EXTENDED Coloured-Consumer Fragment | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids ×14, ✗ mutant ×5, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [NU-051](#Libpetri-Spec-NU_051_carrier) | EXTENDED Coloured-Consumer Fragment | F | every ν verifier entry point that takes carrier declarations | verbatim | ✓ holds, ✓ allows ×3, ✗ forbids ×6, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [NU-051](#Libpetri-Spec-NU_051_colours) | EXTENDED Coloured-Consumer Fragment | F | the coloured set every ν verifier computes for a call | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [NU-051](#Libpetri-Spec-NU_051_keyDrain) | EXTENDED Coloured-Consumer Fragment | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids, ✓ nonvacuous | pending |
-| [NU-051](#Libpetri-Spec-NU_051_relay) | EXTENDED Coloured-Consumer Fragment | F | the name layer of Route B | verbatim | ✓ holds, ✗ forbids ×2, ✗ mutant, ✓ nonvacuous | pending |
-| [NU-052](#Libpetri-Spec-NU_052) | Conflict-Only Priority for the Route B Name-SCG | F | the Route B successor step, under CONFLICT and NONE | verbatim | ✓ holds, ✗ forbids ×10, ✗ mutant, ✓ nonvacuous ×2 | pending |
-| [NU-052](#Libpetri-Spec-NU_052_split) | Conflict-Only Priority for the Route B Name-SCG (which calls prune, the split, the in-flight test) | F | the verifier's setup of a call under CONFLICT and NONE (MAY; the shall sentences bind an implementation that offers CONFLICT), and the in-flight test of the Route B base layer | verbatim | ✓ holds, ✗ forbids ×12, ✗ mutant, ✓ nonvacuous ×2, ✓ consistent ×2 | pending |
-| [NU-053](#Libpetri-Spec-NU_053) | EXTENDED-Coloured Quiescence in the Route A SMT Encoder | F | the colour-slot bound, its exact re-check and the coloured consumer and quiescence terms of the Route A coloured encoding, where offered | verbatim | ✓ holds, ✗ forbids ×16, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [NU-053](#Libpetri-Spec-NU_053_dispatch) | EXTENDED-Coloured Quiescence in the Route A SMT Encoder: Place in the Dispatch | B | the dispatch of the SMT verifier on ν-nets, where the coloured encoding of Route A is offered (MAY; the shall sentences bind an implementation that offers it) | verbatim | ✓ holds, ✗ forbids ×8, ✓ nonvacuous, ✓ consistent ×2 | pending |
+| [NU-050](#Libpetri-Spec-NU_050_fallback) | Exact Verification of Matched Transitions: the name-blind fallback | B | every verifier, on a net with match transitions, when the name-blind pipeline answers | verbatim | ✓ holds, ✗ forbids ×3, ✓ nonvacuous | 2026-12-02 906642622fac94dd |
+| [NU-050](#Libpetri-Spec-NU_050_prefix) | Exact Verification of Matched Transitions: the verdict on a built graph | F | every verifier that offers the Route B name-partition graph (MAY); the verdict it reads off a built graph, for every property | verbatim | ✓ holds, ✗ forbids ×4, ✗ mutant, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 cb2342885b90e462 ai |
+| [NU-050](#Libpetri-Spec-NU_050_soundA) | Exact Verification of Matched Transitions: Route A is sound | B | every verifier that offers the Route A coloured encoding (MAY), judged against the reference ν executor, untimed and environment-free | verbatim | ✓ holds, ✗ forbids ×3, ✓ nonvacuous | 2026-12-02 94076b96b8c14512 ai |
+| [NU-050](#Libpetri-Spec-NU_050_soundB) | Exact Verification of Matched Transitions: Route B is sound | B | every verifier that offers the Route B name-partition graph (MAY), judged against the reference ν executor, untimed and environment-free | verbatim | ✓ holds, ✗ forbids ×2, ✓ nonvacuous, ✓ consistent | 2026-12-02 de35c375f513cb81 ai |
+| [NU-050](#Libpetri-Spec-NU_050_timed) | Exact Verification of Matched Transitions: a join's clock on a timed net | T | every verifier that offers the Route B name-partition graph (MAY) on a timed net; the timed semantics its classes stand for | verbatim | ✓ holds, ✗ forbids ×9, ✓ nonvacuous ×4, ✓ consistent | 2026-12-02 3a492053340ee210 ai |
+| [NU-051](#Libpetri-Spec-NU_051) | EXTENDED Coloured-Consumer Fragment | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids ×14, ✗ mutant ×5, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 6fcbf4b7c4760ee5 ai |
+| [NU-051](#Libpetri-Spec-NU_051_carrier) | EXTENDED Coloured-Consumer Fragment | F | every ν verifier entry point that takes carrier declarations | verbatim | ✓ holds, ✓ allows ×3, ✗ forbids ×6, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 455edafb23479a23 ai |
+| [NU-051](#Libpetri-Spec-NU_051_colours) | EXTENDED Coloured-Consumer Fragment | F | the coloured set every ν verifier computes for a call | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 ea08f8778cef2fd2 ai |
+| [NU-051](#Libpetri-Spec-NU_051_keyDrain) | EXTENDED Coloured-Consumer Fragment | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids, ✓ nonvacuous | 2026-12-02 d2c1b530a04613ac |
+| [NU-051](#Libpetri-Spec-NU_051_relay) | EXTENDED Coloured-Consumer Fragment | F | the name layer of Route B | verbatim | ✓ holds, ✗ forbids ×2, ✗ mutant, ✓ nonvacuous | 2026-12-02 e4f1a408cfb847d0 ai |
+| [NU-052](#Libpetri-Spec-NU_052) | Conflict-Only Priority for the Route B Name-SCG | F | the Route B successor step, under CONFLICT and NONE | verbatim | ✓ holds, ✗ forbids ×10, ✗ mutant, ✓ nonvacuous ×2 | 2026-12-02 cb2b85d22f73c4f3 ai |
+| [NU-052](#Libpetri-Spec-NU_052_split) | Conflict-Only Priority for the Route B Name-SCG (which calls prune, the split, the in-flight test) | F | the verifier's setup of a call under CONFLICT and NONE (MAY; the shall sentences bind an implementation that offers CONFLICT), and the in-flight test of the Route B base layer | verbatim | ✓ holds, ✗ forbids ×12, ✗ mutant, ✓ nonvacuous ×2, ✓ consistent ×2 | 2026-12-02 7d1496da24a677ee |
+| [NU-053](#Libpetri-Spec-NU_053) | EXTENDED-Coloured Quiescence in the Route A SMT Encoder | F | the colour-slot bound, its exact re-check and the coloured consumer and quiescence terms of the Route A coloured encoding, where offered | verbatim | ✓ holds, ✗ forbids ×16, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 cdbd77de4af02480 ai |
+| [NU-053](#Libpetri-Spec-NU_053_dispatch) | EXTENDED-Coloured Quiescence in the Route A SMT Encoder: Place in the Dispatch | B | the dispatch of the SMT verifier on ν-nets, where the coloured encoding of Route A is offered (MAY; the shall sentences bind an implementation that offers it) | verbatim | ✓ holds, ✗ forbids ×8, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 f6f1aa90f9bc3ab7 |
 | [NU-054](#Libpetri-Spec-NU_054_build) | Join Relay (build checks) | F | every transition builder, on every construction path | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 851c29120a61c0ca ai |
 | [NU-054](#Libpetri-Spec-NU_054_check) | Join Relay (run-time relay check) | B | every executor, with output validation on; one firing of a transition with a match specification | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 3cd917cfac3eab68 ai |
 | [NU-054](#Libpetri-Spec-NU_054_fail) | Join Relay (a firing the relay check rejects) | B | every executor with output validation on; the settle, flush and failure of a firing of a transition with a match specification | verbatim | ✓ holds, ✗ forbids ×9, ✓ nonvacuous, ✓ consistent | 2026-11-13 c9bc404d99e742c0 ai |
-| [NU-054](#Libpetri-Spec-NU_054_verifier) | Join Relay (fragment classifier) | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids ×7, ✓ nonvacuous, ✓ consistent ×2 | pending |
+| [NU-054](#Libpetri-Spec-NU_054_verifier) | Join Relay (fragment classifier) | F | the fragment classifier of every ν verifier | verbatim | ✓ holds, ✗ forbids ×7, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 1ec5d0387edaed8e ai |
 | [NU-055](#Libpetri-Spec-NU_055) | Name Alignment | F | every verifier that offers NameAligned or QuiescentNameAligned (MAY); the predicate on a class of the Route B graph | verbatim | ✓ holds, ✗ forbids ×3, ✗ mutant, ✓ nonvacuous | 2026-11-13 d63c49a037105656 ai |
 | [NU-055](#Libpetri-Spec-NU_055_refusal) | Name Alignment: the refusal order | F | every verifier that offers NameAligned or QuiescentNameAligned (MAY); the refusals before Route B builds the graph | verbatim | ✓ holds, ✗ forbids ×11, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 ec2dc4bf32b7676d ai |
 | [NU-055](#Libpetri-Spec-NU_055_sound) | Name Alignment: soundness | B | every verifier that offers NameAligned or QuiescentNameAligned (MAY), judged against the reference ν executor, untimed and environment-free, with atomic firings | verbatim | ✓ holds, ✗ forbids ×2, ✗ mutant, ✓ nonvacuous | 2026-11-13 79bf0a5c51e410a2 ai |
@@ -301,11 +301,11 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 | [VER-002](#Libpetri-Spec-VER_002) | Safety Properties | F | every route that decides DeadlockFree, TerminatesAtSink, MutualExclusion, PlaceBound, Unreachable or QuiescentCount, all implementations (SHOULD; the shall sentences bind an implementation that offers the property) | verbatim | ✓ holds, ✗ forbids ×15, ✓ nonvacuous ×6, ✓ consistent ×5 | 2026-11-13 e9e3fc530c914598 ai |
 | [VER-002](#Libpetri-Spec-VER_002_count) | QuiescentCount Construction | B | every implementation that offers QuiescentCount; the constructor | verbatim | ✓ holds, ✗ forbids ×5, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 2f69f98bb7260760 ai |
 | [VER-003](#Libpetri-Spec-VER_003) | Verification Result | B | every verifier entry point and every route, all implementations (SHOULD; the shall sentences bind an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×15, ✓ nonvacuous, ✓ consistent ×4 | 2026-11-13 b75ebb07659d89a8 ai |
-| [VER-004](#Libpetri-Spec-VER_004_exec) | Untimed Over-Approximation (the executor's runs with actions in flight) | B | the executor's runs on a net the split accepts, read through the count projection L5 of RefExec (SHOULD; the shall sentence binds an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent | pending |
-| [VER-004](#Libpetri-Spec-VER_004_split) | Untimed Over-Approximation (the in-flight split) | F | the verified-net function of every verifier entry point, before the terminal rewrite of EXEC-042 (SHOULD; the shall sentences bind an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×9, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [VER-004](#Libpetri-Spec-VER_004_timed) | Untimed Over-Approximation (timing only removes firings) | A | the executor's timed runs, as every verifier route reads them (SHOULD; the shall sentences bind an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | pending |
+| [VER-004](#Libpetri-Spec-VER_004_exec) | Untimed Over-Approximation (the executor's runs with actions in flight) | B | the executor's runs on a net the split accepts, read through the count projection L5 of RefExec (SHOULD; the shall sentence binds an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent | 2026-12-02 cda361f3d51943b4 ai |
+| [VER-004](#Libpetri-Spec-VER_004_split) | Untimed Over-Approximation (the in-flight split) | F | the verified-net function of every verifier entry point, before the terminal rewrite of EXEC-042 (SHOULD; the shall sentences bind an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×9, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 8e6418dd1053b9ad ai |
+| [VER-004](#Libpetri-Spec-VER_004_timed) | Untimed Over-Approximation (timing only removes firings) | A | the executor's timed runs, as every verifier route reads them (SHOULD; the shall sentences bind an implementation that offers verification) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 b9f5573dedcc1ef3 ai |
 | [VER-005](#Libpetri-Spec-VER_005) | P-Invariant Computation | F | the SMT pipeline's invariant phase, all implementations | verbatim | ✓ holds, ✗ forbids ×5, ✗ mutant ×3, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 2d332a4c4aa7f603 ai |
-| [VER-006](#Libpetri-Spec-VER_006) | Environment Analysis Mode | B | the SMT verifier and every route it dispatches to, AlwaysAvailable and Bounded(k), all implementations (SHOULD; the shall sentences bind an implementation that offers environment analysis) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | pending |
+| [VER-006](#Libpetri-Spec-VER_006) | Environment Analysis Mode | B | the SMT verifier and every route it dispatches to, AlwaysAvailable and Bounded(k), all implementations (SHOULD; the shall sentences bind an implementation that offers environment analysis) | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 37de99723bec70d8 ai |
 | [VER-006](#Libpetri-Spec-VER_006_arrivals) | Environment Analysis Mode: Arrivals(min, max) is a net rewrite | F | the SMT verifier under Arrivals(min, max), before any route, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 935f095991d6f423 ai |
 | [VER-006](#Libpetri-Spec-VER_006_premise) | Environment Analysis Mode: the Bounded(k) premises | F | the SMT verifier under Bounded(k), before any route, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 b320fdb9fbe5f6af ai |
 | [VER-006](#Libpetri-Spec-VER_006_quiescent) | Environment Analysis Mode: quiescence under modelled injection | F | the quiescence clause of DeadlockFree, TerminatesAtSink, QuiescentCount and JoinedOrDeadLettered on every route, AlwaysAvailable and Bounded(k), all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 3b37261915f411c2 ai |
@@ -322,8 +322,8 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 | [VER-013](#Libpetri-Spec-VER_013_order) | Solver Transport: name order | F | every ordering of place or transition names that reaches a script, a flat index, a report, a witness or a violation list, all implementations | verbatim | ✓ holds, ✗ forbids, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 3a8763ecf80c02b0 ai |
 | [VER-013](#Libpetri-Spec-VER_013_stop) | Solver Transport: solver failures, total budget and cancellation | B | the verifier pipeline of every implementation that offers a total budget or cancellation (SHOULD), and every solver call | verbatim | ✓ holds, ✗ forbids ×15, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 d630da6dbe5a2a76 ai |
 | [VER-014](#Libpetri-Spec-VER_014) | Conditional Sink Places (Designed Terminals) | F | every route that decides DeadlockFree or TerminatesAtSink, all implementations | verbatim | ✓ holds, ✗ forbids ×5, ✓ nonvacuous, ✓ consistent ×6 | 2026-11-13 f46e3fb9203f172b ai |
-| [VER-015](#Libpetri-Spec-VER_015) | Linear State-Equation Bound | F | the bound phase of the SMT verifier, all implementations | verbatim | ✓ holds, ✓ allows, ✗ forbids ×15, ✓ nonvacuous, ✓ consistent ×2 | pending |
-| [VER-015](#Libpetri-Spec-VER_015_order) | Linear State-Equation Bound: Place in the Dispatch | B | the dispatch of the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the bound phase) | verbatim | ✓ holds, ✗ forbids ×18, ✓ nonvacuous, ✓ consistent ×2 | pending |
+| [VER-015](#Libpetri-Spec-VER_015) | Linear State-Equation Bound | F | the bound phase of the SMT verifier, all implementations | verbatim | ✓ holds, ✓ allows, ✗ forbids ×15, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 855e04aebef130e9 ai |
+| [VER-015](#Libpetri-Spec-VER_015_order) | Linear State-Equation Bound: Place in the Dispatch | B | the dispatch of the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the bound phase) | verbatim | ✓ holds, ✗ forbids ×18, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-02 b6c848d4a0510578 |
 | [VER-016](#Libpetri-Spec-VER_016) | State-Equation Strengthening with Firing Counters | B | the flat CHC encoding of every implementation, with the state-equation option enabled | verbatim | ✓ holds, ✗ forbids ×12, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 906847a7607d81aa ai |
 | [VER-017](#Libpetri-Spec-VER_017) | Bounded State-Space Enumeration Route | B | the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the route) | verbatim | ✓ holds, ✗ forbids ×19, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 7114d5d6fe5cd525 ai |
 | [VER-017](#Libpetri-Spec-VER_017_cache) | Bounded State-Space Enumeration Route: State-Space Cache | B | the SMT verifier with a state-space cache, all implementations (SHOULD; the shall sentences bind an implementation that offers the cache) | verbatim | ✓ holds, ✗ forbids ×6, ✓ nonvacuous, ✓ consistent ×2 | 2026-11-13 05b8497a4705c1b5 ai |
@@ -342,7 +342,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 | [VER-024](#Libpetri-Spec-VER_024) | Stubborn-Set Reduction of the Enumeration Route | B | the enumeration route of VER-017 on a quiescence property, all implementations (SHOULD; the shall sentences bind an implementation that offers the reduction) | verbatim | ✓ holds, ✗ forbids ×5, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 a139fab37c30c6cd ai |
 | [VER-024](#Libpetri-Spec-VER_024_route) | Stubborn-Set Reduction: when it applies, and the cache key | F | the enumeration route of VER-017 and its state-space cache, all implementations | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 a3d9c8ab91020d26 ai |
 | [VER-024](#Libpetri-Spec-VER_024_select) | Stubborn-Set Reduction: the pinned stubborn set | F | the stubborn set the enumeration route expands at each class, all implementations | verbatim | ✓ holds, ✗ forbids ×8, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 1689e67e0d1afab9 ai |
-| [VER-025](#Libpetri-Spec-VER_025) | Bounded Witness Phase | B | the SMT verifier, all implementations | verbatim | ✓ holds, ✗ forbids ×11, ✓ nonvacuous, ✓ consistent ×3 | pending |
+| [VER-025](#Libpetri-Spec-VER_025) | Bounded Witness Phase | B | the SMT verifier, all implementations | verbatim | ✓ holds, ✗ forbids ×11, ✓ nonvacuous, ✓ consistent ×3 | 2026-12-02 a82f633c068acd2c |
 
 ---
 
@@ -11103,7 +11103,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_050_fallback"></a>
 ## NU-050: Exact Verification of Matched Transitions: the name-blind fallback
 
-`Libpetri.Spec.NU_050_fallback` · Kind **B** · Scope every verifier, on a net with match transitions, when the name-blind pipeline answers · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `906642622fac94dd`
+`Libpetri.Spec.NU_050_fallback` · Kind **B** · Scope every verifier, on a net with match transitions, when the name-blind pipeline answers · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 906642622fac94dd** · Statement hash `906642622fac94dd`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11137,7 +11137,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_050_prefix"></a>
 ## NU-050: Exact Verification of Matched Transitions: the verdict on a built graph
 
-`Libpetri.Spec.NU_050_prefix` · Kind **F** · Scope every verifier that offers the Route B name-partition graph (MAY); the verdict it reads off a built graph, for every property · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `cb2342885b90e462`
+`Libpetri.Spec.NU_050_prefix` · Kind **F** · Scope every verifier that offers the Route B name-partition graph (MAY); the verdict it reads off a built graph, for every property · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 cb2342885b90e462 ai** · Statement hash `cb2342885b90e462`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11177,7 +11177,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_050_soundA"></a>
 ## NU-050: Exact Verification of Matched Transitions: Route A is sound
 
-`Libpetri.Spec.NU_050_soundA` · Kind **B** · Scope every verifier that offers the Route A coloured encoding (MAY), judged against the reference ν executor, untimed and environment-free · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `94076b96b8c14512`
+`Libpetri.Spec.NU_050_soundA` · Kind **B** · Scope every verifier that offers the Route A coloured encoding (MAY), judged against the reference ν executor, untimed and environment-free · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 94076b96b8c14512 ai** · Statement hash `94076b96b8c14512`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11210,7 +11210,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_050_soundB"></a>
 ## NU-050: Exact Verification of Matched Transitions: Route B is sound
 
-`Libpetri.Spec.NU_050_soundB` · Kind **B** · Scope every verifier that offers the Route B name-partition graph (MAY), judged against the reference ν executor, untimed and environment-free · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `de35c375f513cb81`
+`Libpetri.Spec.NU_050_soundB` · Kind **B** · Scope every verifier that offers the Route B name-partition graph (MAY), judged against the reference ν executor, untimed and environment-free · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 de35c375f513cb81 ai** · Statement hash `de35c375f513cb81`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11243,7 +11243,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_050_timed"></a>
 ## NU-050: Exact Verification of Matched Transitions: a join's clock on a timed net
 
-`Libpetri.Spec.NU_050_timed` · Kind **T** · Scope every verifier that offers the Route B name-partition graph (MAY) on a timed net; the timed semantics its classes stand for · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `3a492053340ee210`
+`Libpetri.Spec.NU_050_timed` · Kind **T** · Scope every verifier that offers the Route B name-partition graph (MAY) on a timed net; the timed semantics its classes stand for · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 3a492053340ee210 ai** · Statement hash `3a492053340ee210`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11298,7 +11298,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_051"></a>
 ## NU-051: EXTENDED Coloured-Consumer Fragment
 
-`Libpetri.Spec.NU_051` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `6fcbf4b7c4760ee5`
+`Libpetri.Spec.NU_051` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 6fcbf4b7c4760ee5 ai** · Statement hash `6fcbf4b7c4760ee5`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11378,7 +11378,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_051_carrier"></a>
 ## NU-051: EXTENDED Coloured-Consumer Fragment
 
-`Libpetri.Spec.NU_051_carrier` · Kind **F** · Scope every ν verifier entry point that takes carrier declarations · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `455edafb23479a23`
+`Libpetri.Spec.NU_051_carrier` · Kind **F** · Scope every ν verifier entry point that takes carrier declarations · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 455edafb23479a23 ai** · Statement hash `455edafb23479a23`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11436,7 +11436,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_051_colours"></a>
 ## NU-051: EXTENDED Coloured-Consumer Fragment
 
-`Libpetri.Spec.NU_051_colours` · Kind **F** · Scope the coloured set every ν verifier computes for a call · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `ea08f8778cef2fd2`
+`Libpetri.Spec.NU_051_colours` · Kind **F** · Scope the coloured set every ν verifier computes for a call · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 ea08f8778cef2fd2 ai** · Statement hash `ea08f8778cef2fd2`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11476,7 +11476,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_051_keyDrain"></a>
 ## NU-051: EXTENDED Coloured-Consumer Fragment
 
-`Libpetri.Spec.NU_051_keyDrain` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `d2c1b530a04613ac`
+`Libpetri.Spec.NU_051_keyDrain` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 d2c1b530a04613ac** · Statement hash `d2c1b530a04613ac`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11501,7 +11501,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_051_relay"></a>
 ## NU-051: EXTENDED Coloured-Consumer Fragment
 
-`Libpetri.Spec.NU_051_relay` · Kind **F** · Scope the name layer of Route B · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `e4f1a408cfb847d0`
+`Libpetri.Spec.NU_051_relay` · Kind **F** · Scope the name layer of Route B · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 e4f1a408cfb847d0 ai** · Statement hash `e4f1a408cfb847d0`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11531,7 +11531,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_052"></a>
 ## NU-052: Conflict-Only Priority for the Route B Name-SCG
 
-`Libpetri.Spec.NU_052` · Kind **F** · Scope the Route B successor step, under CONFLICT and NONE · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `cb2b85d22f73c4f3`
+`Libpetri.Spec.NU_052` · Kind **F** · Scope the Route B successor step, under CONFLICT and NONE · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 cb2b85d22f73c4f3 ai** · Statement hash `cb2b85d22f73c4f3`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11597,7 +11597,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_052_split"></a>
 ## NU-052: Conflict-Only Priority for the Route B Name-SCG (which calls prune, the split, the in-flight test)
 
-`Libpetri.Spec.NU_052_split` · Kind **F** · Scope the verifier's setup of a call under CONFLICT and NONE (MAY; the shall sentences bind an implementation that offers CONFLICT), and the in-flight test of the Route B base layer · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `7d1496da24a677ee`
+`Libpetri.Spec.NU_052_split` · Kind **F** · Scope the verifier's setup of a call under CONFLICT and NONE (MAY; the shall sentences bind an implementation that offers CONFLICT), and the in-flight test of the Route B base layer · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 7d1496da24a677ee** · Statement hash `7d1496da24a677ee`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11660,7 +11660,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_053"></a>
 ## NU-053: EXTENDED-Coloured Quiescence in the Route A SMT Encoder
 
-`Libpetri.Spec.NU_053` · Kind **F** · Scope the colour-slot bound, its exact re-check and the coloured consumer and quiescence terms of the Route A coloured encoding, where offered · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `cdbd77de4af02480`
+`Libpetri.Spec.NU_053` · Kind **F** · Scope the colour-slot bound, its exact re-check and the coloured consumer and quiescence terms of the Route A coloured encoding, where offered · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 cdbd77de4af02480 ai** · Statement hash `cdbd77de4af02480`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11735,7 +11735,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_053_dispatch"></a>
 ## NU-053: EXTENDED-Coloured Quiescence in the Route A SMT Encoder: Place in the Dispatch
 
-`Libpetri.Spec.NU_053_dispatch` · Kind **B** · Scope the dispatch of the SMT verifier on ν-nets, where the coloured encoding of Route A is offered (MAY; the shall sentences bind an implementation that offers it) · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `f6f1aa90f9bc3ab7`
+`Libpetri.Spec.NU_053_dispatch` · Kind **B** · Scope the dispatch of the SMT verifier on ν-nets, where the coloured encoding of Route A is offered (MAY; the shall sentences bind an implementation that offers it) · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 f6f1aa90f9bc3ab7** · Statement hash `f6f1aa90f9bc3ab7`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -11919,7 +11919,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-NU_054_verifier"></a>
 ## NU-054: Join Relay (fragment classifier)
 
-`Libpetri.Spec.NU_054_verifier` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **pending** · Statement hash `1ec5d0387edaed8e`
+`Libpetri.Spec.NU_054_verifier` · Kind **F** · Scope the fragment classifier of every ν verifier · Source **verbatim** (spec/12-nu-nets.md) · Sign-off **2026-12-02 1ec5d0387edaed8e ai** · Statement hash `1ec5d0387edaed8e`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -13398,7 +13398,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_004_exec"></a>
 ## VER-004: Untimed Over-Approximation (the executor's runs with actions in flight)
 
-`Libpetri.Spec.VER_004_exec` · Kind **B** · Scope the executor's runs on a net the split accepts, read through the count projection L5 of RefExec (SHOULD; the shall sentence binds an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `cda361f3d51943b4`
+`Libpetri.Spec.VER_004_exec` · Kind **B** · Scope the executor's runs on a net the split accepts, read through the count projection L5 of RefExec (SHOULD; the shall sentence binds an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 cda361f3d51943b4 ai** · Statement hash `cda361f3d51943b4`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -13437,7 +13437,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_004_split"></a>
 ## VER-004: Untimed Over-Approximation (the in-flight split)
 
-`Libpetri.Spec.VER_004_split` · Kind **F** · Scope the verified-net function of every verifier entry point, before the terminal rewrite of EXEC-042 (SHOULD; the shall sentences bind an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `8e6418dd1053b9ad`
+`Libpetri.Spec.VER_004_split` · Kind **F** · Scope the verified-net function of every verifier entry point, before the terminal rewrite of EXEC-042 (SHOULD; the shall sentences bind an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 8e6418dd1053b9ad ai** · Statement hash `8e6418dd1053b9ad`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -13486,7 +13486,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_004_timed"></a>
 ## VER-004: Untimed Over-Approximation (timing only removes firings)
 
-`Libpetri.Spec.VER_004_timed` · Kind **A** · Scope the executor's timed runs, as every verifier route reads them (SHOULD; the shall sentences bind an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `b9f5573dedcc1ef3`
+`Libpetri.Spec.VER_004_timed` · Kind **A** · Scope the executor's timed runs, as every verifier route reads them (SHOULD; the shall sentences bind an implementation that offers verification) · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 b9f5573dedcc1ef3 ai** · Statement hash `b9f5573dedcc1ef3`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -13575,7 +13575,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_006"></a>
 ## VER-006: Environment Analysis Mode
 
-`Libpetri.Spec.VER_006` · Kind **B** · Scope the SMT verifier and every route it dispatches to, AlwaysAvailable and Bounded(k), all implementations (SHOULD; the shall sentences bind an implementation that offers environment analysis) · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `37de99723bec70d8`
+`Libpetri.Spec.VER_006` · Kind **B** · Scope the SMT verifier and every route it dispatches to, AlwaysAvailable and Bounded(k), all implementations (SHOULD; the shall sentences bind an implementation that offers environment analysis) · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 37de99723bec70d8 ai** · Statement hash `37de99723bec70d8`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -14351,7 +14351,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_015"></a>
 ## VER-015: Linear State-Equation Bound
 
-`Libpetri.Spec.VER_015` · Kind **F** · Scope the bound phase of the SMT verifier, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `855e04aebef130e9`
+`Libpetri.Spec.VER_015` · Kind **F** · Scope the bound phase of the SMT verifier, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 855e04aebef130e9 ai** · Statement hash `855e04aebef130e9`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -14421,7 +14421,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_015_order"></a>
 ## VER-015: Linear State-Equation Bound: Place in the Dispatch
 
-`Libpetri.Spec.VER_015_order` · Kind **B** · Scope the dispatch of the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the bound phase) · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `b6c848d4a0510578`
+`Libpetri.Spec.VER_015_order` · Kind **B** · Scope the dispatch of the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the bound phase) · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 b6c848d4a0510578** · Statement hash `b6c848d4a0510578`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -15518,7 +15518,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_025"></a>
 ## VER-025: Bounded Witness Phase
 
-`Libpetri.Spec.VER_025` · Kind **B** · Scope the SMT verifier, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **pending** · Statement hash `a82f633c068acd2c`
+`Libpetri.Spec.VER_025` · Kind **B** · Scope the SMT verifier, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-02 a82f633c068acd2c** · Statement hash `a82f633c068acd2c`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
