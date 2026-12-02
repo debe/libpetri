@@ -14,7 +14,7 @@ The [project README](../README.md) walks through one agent turn as a net: readin
 <dependency>
   <groupId>org.libpetri</groupId>
   <artifactId>libpetri</artifactId>
-  <version>11.2.0</version>
+  <version>12.0.0</version>
 </dependency>
 ```
 
