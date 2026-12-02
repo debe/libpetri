@@ -1,6 +1,6 @@
 {
   "name": "libpetri",
-  "version": "10.2.0",
+  "version": "10.3.0",
   "description": "Coloured Time Petri Net engine — TypeScript port",
   "homepage": "https://libpetri.org",
   "repository": {
