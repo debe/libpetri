@@ -32,7 +32,7 @@ dev = [
 manifest-path = "../rust/libpetri-py/Cargo.toml"
 python-source = "."
 module-name = "libpetri._libpetri"
-features = ["extension-module", "full"]
+features = ["extension-module", "full", "abi3"]
 include = ["README.md"]
 
 [tool.pytest.ini_options]

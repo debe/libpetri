@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Python: wheels for Linux, macOS and Windows; one wheel serves every CPython 3.11 or newer.** The binding builds against the stable ABI (`abi3`), and each release ships wheels for Linux x86_64 and aarch64 (glibc 2.28 or newer), Linux x86_64 musl, macOS x86_64 and arm64, and Windows x86_64. `pip install libpetri` no longer needs a Rust toolchain on these platforms; elsewhere pip builds the sdist.
+
 ## Java 12.0.0 / TypeScript 10.3.0 / Rust 12.3.0 / Python 8.3.0 — 2026-12-02
 
 ### Breaking

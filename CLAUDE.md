@@ -270,6 +270,7 @@ Each language has its own release script and versioning. Tags are prefixed by la
 - **npm**: `libpetri` — `scripts/release-typescript.sh <version>` (npm auth)
 - **crates.io**: `libpetri` — `scripts/release-rust.sh <version>` (cargo login)
 - All scripts support `--dry-run` to verify without publishing
+- **Python publishes CI's wheels, not a local build.** `release-python.sh` pushes the version commit, waits for that commit's `Wheels` run (`.github/workflows/wheels.yml`: one `cp311-abi3` wheel each for manylinux x86_64/aarch64, musllinux x86_64, macOS x86_64/arm64, Windows x86_64, plus the sdist), downloads the set, checks it is complete, smoke-tests this machine's wheel and twine-uploads from here. The PyPI token never enters CI. A red run stops the release; fix it and rerun the script with the same version.
 - Prerequisites per script: `gh` CLI with push and release rights on the repository (each script proves both before it publishes), plus language-specific auth (see script `--help`)
 
 ### Cross-language Place equality — divergence note (MOD-024)

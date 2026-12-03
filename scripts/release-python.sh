@@ -15,9 +15,12 @@ Usage: $(basename "$0") [--dry-run] <version>
 
 Release libpetri Python wheels to PyPI.
 
-Builds wheels + sdist via maturin, smoke-installs the built wheel, uploads to
-PyPI, tags python/v<version>, creates GitHub release. Resyncs Cargo.lock at
-the end (mirrors release-rust.sh gotcha).
+Commits the version, pushes it, waits for that commit's Wheels workflow
+(.github/workflows/wheels.yml) and downloads its artifacts: one cp311-abi3 wheel
+per platform plus the sdist. Checks the set is complete, smoke-tests this
+machine's wheel, uploads the set to PyPI from here (no PyPI token in CI), tags
+python/v<version>, creates the GitHub release. Resyncs Cargo.lock at the end
+(mirrors release-rust.sh gotcha).
 
 Prerequisites:
   - python3, maturin, twine
@@ -29,7 +32,8 @@ Arguments:
   version       Release version (e.g. 2.6.0)
 
 Options:
-  --dry-run     Build + smoke-test only; skip upload, tag, release
+  --dry-run     Push nothing: build this machine's wheel and smoke-test it,
+                then download and check the newest green Wheels run on main
   -h, --help    Show this help
 EOF
 }
@@ -51,6 +55,69 @@ fi
 
 info()  { echo "==> $*"; }
 error() { echo "Error: $*" >&2; exit 1; }
+
+WHEELS_WORKFLOW=wheels.yml
+# One wheel per platform the Wheels workflow builds: a glob for each platform tag.
+WHEEL_PLATFORMS=(
+    "manylinux_*_x86_64"
+    "manylinux_*_aarch64"
+    "musllinux_*_x86_64"
+    "macosx_*_x86_64"
+    "macosx_*_arm64"
+    "win_amd64"
+)
+
+# Download every artifact of Wheels run $1 into directory $2, flat.
+download_wheels_run() {
+    local run_id="$1" dest="$2" tmp
+    tmp=$(mktemp -d)
+    gh run download "$run_id" --repo "$GH_REPO" --dir "$tmp" --pattern 'wheels-*'
+    gh run download "$run_id" --repo "$GH_REPO" --dir "$tmp" --name sdist
+    mkdir -p "$dest"
+    command find "$tmp" -type f \( -name '*.whl' -o -name '*.tar.gz' \) -exec mv {} "$dest/" \;
+    rm -rf "$tmp"
+}
+
+# The release set in directory $1 for version $2: exactly one cp311-abi3 wheel
+# per platform in WHEEL_PLATFORMS, and the sdist, nothing else.
+check_release_set() {
+    local dir="$1" version="$2" platform matches
+    local -a all
+    for platform in "${WHEEL_PLATFORMS[@]}"; do
+        # shellcheck disable=SC2206
+        matches=( $dir/libpetri-"$version"-cp311-abi3-$platform.whl )
+        [[ ${#matches[@]} -eq 1 && -f "${matches[0]}" ]] \
+            || error "expected one libpetri-$version-cp311-abi3-$platform.whl in $dir, found: ${matches[*]}"
+    done
+    [[ -f "$dir/libpetri-$version.tar.gz" ]] || error "sdist libpetri-$version.tar.gz missing from $dir"
+    all=( "$dir"/* )
+    [[ ${#all[@]} -eq $(( ${#WHEEL_PLATFORMS[@]} + 1 )) ]] \
+        || error "unexpected files in $dir: $(ls "$dir")"
+    python3 -m twine check --strict "$dir"/*
+}
+
+# Install the wheel of directory $1 that fits this machine into a fresh venv and
+# run the full test suite against it.
+smoke_test() {
+    local dir="$1"
+    python3 -m venv .release-venv
+    # shellcheck disable=SC1091
+    source .release-venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install --no-index --only-binary libpetri --find-links "$dir" libpetri
+    python -m pip install pytest pytest-asyncio
+    # `pytest`, not `python -m pytest`: the -m form prepends the cwd to sys.path,
+    # and the cwd here is python/, which contains the libpetri source package. That
+    # shadows the wheel we just installed, so the smoke test silently exercised the
+    # source tree against whatever stale `python/libpetri/_libpetri*.so` a previous
+    # `maturin develop` left behind — gitignored, so invisible in `git status`. It
+    # failed 37 tests against a perfectly good 3.0.1 wheel before this was fixed.
+    # The console script does not touch sys.path, so the import resolves to
+    # site-packages and the test covers what actually ships.
+    pytest tests
+    deactivate
+    rm -rf .release-venv
+}
 
 # Extract the CHANGELOG.md section for the given version. Matches a `## ` header
 # that contains the version as a space-delimited token, so it works with the
@@ -93,6 +160,8 @@ python3 -m twine --version >/dev/null 2>&1 || error "twine not available"
 if ! gh auth status >/dev/null 2>&1; then
     error "GitHub CLI not authenticated. Run 'gh auth login' first."
 fi
+GH_REPO=$(cd "$PROJECT_ROOT" && gh repo view --json nameWithOwner --jq .nameWithOwner) \
+    || error "gh cannot resolve this repository"
 
 # Publishing cannot be undone, so prove the steps after it (push, GitHub
 # release) are allowed before it runs. With several gh accounts the active one
@@ -129,34 +198,57 @@ cd "$PROJECT_ROOT"
 git add rust/libpetri-py/Cargo.toml rust/Cargo.lock
 git diff --cached --quiet || git commit -m "release: python ${VERSION}"
 
-info "Building Python wheel and sdist"
 cd "$PYTHON_DIR"
 rm -rf dist
-maturin build --release --locked --out dist --compatibility pypi
-maturin sdist --out dist
-
-info "Smoke-testing built wheel in a virtual environment"
-python3 -m venv .release-venv
-# shellcheck disable=SC1091
-source .release-venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install dist/libpetri-*.whl pytest pytest-asyncio
-# `pytest`, not `python -m pytest`: the -m form prepends the cwd to sys.path,
-# and the cwd here is python/, which contains the libpetri source package. That
-# shadows the wheel we just installed, so the smoke test silently exercised the
-# source tree against whatever stale `python/libpetri/_libpetri*.so` a previous
-# `maturin develop` left behind — gitignored, so invisible in `git status`. It
-# failed 37 tests against a perfectly good 3.0.1 wheel before this was fixed.
-# The console script does not touch sys.path, so the import resolves to
-# site-packages and the test covers what actually ships.
-pytest tests
-deactivate
 
 if [[ "$DRY_RUN" == true ]]; then
-    info "Dry run complete. Python artifacts in python/dist/."
+    info "Building this machine's wheel"
+    maturin build --release --locked --out dist/local
+    info "Smoke-testing it in a virtual environment"
+    smoke_test dist/local
+
+    info "Checking the newest green ${WHEELS_WORKFLOW} run on main"
+    RUN_ID=$(gh run list --repo "$GH_REPO" --workflow "$WHEELS_WORKFLOW" --branch main \
+        --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+    [[ -n "$RUN_ID" ]] || error "no successful ${WHEELS_WORKFLOW} run on main"
+    RUN_SHA=$(gh run view "$RUN_ID" --repo "$GH_REPO" --json headSha --jq .headSha)
+    RUN_VERSION=$(git -C "$PROJECT_ROOT" show "$RUN_SHA:rust/libpetri-py/Cargo.toml" \
+        | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+    download_wheels_run "$RUN_ID" dist/ci
+    check_release_set dist/ci "$RUN_VERSION"
+
+    info "Dry run complete. Run $RUN_ID (${RUN_SHA:0:12}, version $RUN_VERSION) holds a complete set; local wheel in python/dist/local."
     info "Note: version commit created. Run 'git reset HEAD~1' to undo if needed."
     exit 0
 fi
+
+# The wheels come from CI, built from the pushed release commit. Pushing before
+# the upload makes a failed run retryable: rerunning with the same version finds
+# nothing to commit and nothing to push, and waits for the same run again.
+info "Pushing the release commit"
+cd "$PROJECT_ROOT"
+git push origin HEAD
+SHA=$(git rev-parse HEAD)
+
+info "Waiting for the ${WHEELS_WORKFLOW} run of ${SHA:0:12}"
+RUN_ID=""
+for _ in $(seq 1 40); do
+    RUN_ID=$(gh run list --repo "$GH_REPO" --workflow "$WHEELS_WORKFLOW" --commit "$SHA" \
+        --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+    [[ -n "$RUN_ID" ]] && break
+    sleep 15
+done
+[[ -n "$RUN_ID" ]] || error "no ${WHEELS_WORKFLOW} run started for $SHA within 10 minutes"
+gh run watch "$RUN_ID" --repo "$GH_REPO" --exit-status --interval 30 >/dev/null \
+    || error "${WHEELS_WORKFLOW} run $RUN_ID failed: gh run view $RUN_ID --repo $GH_REPO --log-failed"
+
+info "Downloading the release set of run $RUN_ID"
+cd "$PYTHON_DIR"
+download_wheels_run "$RUN_ID" dist
+check_release_set dist "$VERSION"
+
+info "Smoke-testing this machine's wheel in a virtual environment"
+smoke_test dist
 
 info "Uploading wheels and sdist to PyPI"
 python3 -m twine upload dist/*
@@ -165,8 +257,7 @@ cd "$PROJECT_ROOT"
 info "Creating tag python/v${VERSION}"
 git tag -a "python/v${VERSION}" -m "Release python ${VERSION}"
 
-info "Pushing commit and tag"
-git push origin HEAD
+info "Pushing tag"
 git push origin "python/v${VERSION}"
 
 info "Creating GitHub release"

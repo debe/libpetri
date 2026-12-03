@@ -1,0 +1,169 @@
+# Wheels for every platform PyPI users commonly install on, plus the sdist.
+#
+# One `cp311-abi3` wheel per platform serves every CPython >= 3.11 (the `abi3`
+# feature in python/pyproject.toml). Every push builds the full release set as
+# artifacts; scripts/release-python.sh downloads the set of the release commit's
+# run and uploads it to PyPI from the releaser's machine, so no PyPI token lives
+# in CI. Building needs no z3: the verifier shells out to it at run time only.
+#
+# Kept out of ci.yml on purpose: ci.yml cancels a ref's older run when a newer
+# push arrives, and a cancelled run here would leave a release commit without
+# wheels. On push the group is the commit, so nothing on main is ever cancelled.
+name: Wheels
+
+on:
+  push:
+    branches: [main]
+    tags: ['python/v*']
+  pull_request:
+    branches: [main]
+    paths:
+      - 'rust/**'
+      - 'python/**'
+      - '.github/workflows/wheels.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: wheels-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  MATURIN_VERSION: v1.16.0
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            manylinux: '2_28'
+          - name: linux-aarch64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            manylinux: '2_28'
+          - name: musllinux-x86_64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            manylinux: musllinux_1_2
+          - name: macos-x86_64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - name: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+          - name: windows-x86_64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+      # The Linux builds run in the manylinux/musllinux image and bring their own
+      # interpreters; macOS and Windows build against the runner's.
+      - if: ${{ !startsWith(matrix.runner, 'ubuntu') }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'off' }}
+          rust-toolchain: stable
+          args: --release --locked --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.name }}
+          path: python/dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
+          working-directory: python
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: python/dist/*.tar.gz
+          if-no-files-found: error
+
+  # Install each wheel from the artifact alone (--no-index) and run the smoke
+  # suite against it. pytest runs as the console script from python/, never as
+  # `python -m pytest`, which would put the source package on sys.path and test
+  # that instead of the wheel. The full suite, with z3, is ci.yml's `python` job.
+  test:
+    name: test (${{ matrix.name }}, ${{ matrix.python }})
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 3.14 and the 3.15 prerelease load the same cp311-abi3 wheel as 3.11.
+          - { name: linux-x86_64, runner: ubuntu-latest, python: '3.14' }
+          - { name: linux-x86_64, runner: ubuntu-latest, python: '3.15' }
+          - { name: linux-aarch64, runner: ubuntu-24.04-arm, python: '3.12' }
+          - { name: macos-x86_64, runner: macos-15-intel, python: '3.12' }
+          - { name: macos-arm64, runner: macos-15, python: '3.13' }
+          - { name: windows-x86_64, runner: windows-latest, python: '3.12' }
+    defaults:
+      run:
+        shell: bash
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse
+      - run: python -m pip install --no-index --find-links ../wheelhouse libpetri
+      - run: python -m pip install pytest pytest-asyncio
+      - run: pytest tests/test_smoke.py
+
+  # Docker images the host runner cannot stand in for: Debian slim (glibc 2.36,
+  # older than the runner's, on the abi3 floor 3.11) and Alpine (musl). Run with
+  # `docker run` rather than `container:`, because the runner's Node-based
+  # actions do not start inside an Alpine container.
+  test-image:
+    name: test (${{ matrix.image }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, image: 'python:3.11-slim' }
+          - { name: musllinux-x86_64, image: 'python:3.12-alpine' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse
+      - run: |
+          docker run --rm -v "$PWD:/src" -w /src/python '${{ matrix.image }}' sh -euc '
+            python -m pip install --no-index --find-links /src/wheelhouse libpetri
+            python -m pip install pytest pytest-asyncio
+            pytest -p no:cacheprovider tests/test_smoke.py
+          '

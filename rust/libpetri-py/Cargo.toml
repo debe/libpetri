@@ -30,3 +30,6 @@ z3 = ["libpetri/z3"]
 debug = ["libpetri/debug"]
 archive = ["debug", "libpetri/archive"]
 full = ["tokio", "z3", "debug", "archive"]
+# One wheel for every CPython >= 3.11 (the stable ABI). Not part of `full`: the
+# wheel build enables it through python/pyproject.toml.
+abi3 = ["pyo3/abi3-py311"]

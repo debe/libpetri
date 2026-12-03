@@ -14,7 +14,14 @@ The [project README](https://github.com/debe/libpetri#readme) walks through one 
 pip install libpetri
 ```
 
-Python 3.11 or newer is required. Published wheels contain the Rust extension; no Rust toolchain is needed for normal installation.
+Python 3.11 or newer is required. One wheel per platform serves every CPython from 3.11 on, with the Rust extension inside, so no Rust toolchain is needed on:
+
+- Linux x86_64 and aarch64 with glibc 2.28 or newer (Debian 10+, Ubuntu 18.10+, RHEL 8+, `python:*-slim`)
+- Linux x86_64 with musl (Alpine)
+- macOS x86_64 and arm64
+- Windows x86_64
+
+On any other platform pip builds the extension from the source distribution, which needs a Rust toolchain (`cargo`).
 
 ## Quick start
 
