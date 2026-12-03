@@ -67,10 +67,13 @@ WHEEL_PLATFORMS=(
     "win_amd64"
 )
 
-# Download every artifact of Wheels run $1 into directory $2, flat.
+# Download every artifact of Wheels run $1 into directory $2, flat. The staging
+# directory sits under python/dist, which every run deletes first, so an
+# interrupted download leaves nothing behind that a later run does not clear.
 download_wheels_run() {
     local run_id="$1" dest="$2" tmp
-    tmp=$(mktemp -d)
+    tmp="$PYTHON_DIR/dist/.download"
+    rm -rf "$tmp"
     gh run download "$run_id" --repo "$GH_REPO" --dir "$tmp" --pattern 'wheels-*'
     gh run download "$run_id" --repo "$GH_REPO" --dir "$tmp" --name sdist
     mkdir -p "$dest"
