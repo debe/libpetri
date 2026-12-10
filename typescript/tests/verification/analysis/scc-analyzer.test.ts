@@ -75,4 +75,27 @@ describe('SCC Analyzer', () => {
     const terminal = findTerminalSCCs([] as string[], () => []);
     expect(terminal).toHaveLength(0);
   });
+
+  // Long enough that a recursive DFS exceeds the engine's call stack.
+  const DEEP = 500_000;
+  const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+  it('handles a chain deeper than the call stack', () => {
+    // 0 -> 1 -> ... -> DEEP-1
+    const successors = (n: number) => (n + 1 < DEEP ? [n + 1] : []);
+
+    const sccs = computeSCCs(range(DEEP), successors);
+    expect(sccs).toHaveLength(DEEP);
+    expect([...sccs[0]!]).toEqual([DEEP - 1]);
+    expect([...sccs[DEEP - 1]!]).toEqual([0]);
+
+    const terminal = findTerminalSCCs(range(DEEP), successors);
+    expect(terminal.map(scc => [...scc])).toEqual([[DEEP - 1]]);
+  });
+
+  it('finds one SCC in a cycle deeper than the call stack', () => {
+    const sccs = computeSCCs(range(DEEP), (n: number) => [(n + 1) % DEEP]);
+    expect(sccs).toHaveLength(1);
+    expect(sccs[0]!.size).toBe(DEEP);
+  });
 });
