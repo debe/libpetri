@@ -21,6 +21,8 @@ import java.util.*;
  *   <li>lowlink: smallest index reachable from subtree</li>
  * </ul>
  * A node is a root of an SCC when index == lowlink after processing children.
+ * The DFS keeps its own stack rather than recursing, so graph depth is bounded by
+ * heap, not by the thread stack.
  *
  * <h2>Terminal SCCs</h2>
  * <p>
@@ -116,34 +118,66 @@ public final class SCCAnalyzer<T> {
         return sccs;
     }
 
-    private void strongConnect(T v) {
+    /**
+     * Tarjan's DFS from {@code root}, iterative: each frame on {@code callStack} is a node and
+     * the successors it has yet to visit. A recursive DFS needs one thread-stack frame per node
+     * on the current path, which overflows on long chains of states (an unbounded net easily
+     * produces one as long as the class budget). The order in which SCCs are emitted, and the
+     * order of nodes within each, is the same as the recursive formulation.
+     */
+    private void strongConnect(T root) {
+        var callStack = new ArrayDeque<Frame<T>>();
+        visit(root, callStack);
+
+        while (!callStack.isEmpty()) {
+            var frame = callStack.peek();
+            T v = frame.node();
+
+            if (frame.successors().hasNext()) {
+                T w = frame.successors().next();
+                if (!nodeIndex.containsKey(w)) {
+                    // Successor not yet visited: descend
+                    visit(w, callStack);
+                } else if (onStack.contains(w)) {
+                    // Successor is on stack, hence in current SCC
+                    lowlink.put(v, Math.min(lowlink.get(v), nodeIndex.get(w)));
+                }
+                continue;
+            }
+
+            // All successors done: v's lowlink is final
+            callStack.pop();
+
+            // If v is a root node, pop the stack and generate an SCC
+            if (lowlink.get(v).equals(nodeIndex.get(v))) {
+                var scc = new HashSet<T>();
+                T w;
+                do {
+                    w = stack.pop();
+                    onStack.remove(w);
+                    scc.add(w);
+                } while (!w.equals(v));
+                sccs.add(scc);
+            }
+
+            // Return to the parent, which takes the child's lowlink
+            var parent = callStack.peek();
+            if (parent != null) {
+                T u = parent.node();
+                lowlink.put(u, Math.min(lowlink.get(u), lowlink.get(v)));
+            }
+        }
+    }
+
+    private void visit(T v, Deque<Frame<T>> callStack) {
         nodeIndex.put(v, index);
         lowlink.put(v, index);
         index++;
         stack.push(v);
         onStack.add(v);
-
-        for (var w : successors.getOrDefault(v, Set.of())) {
-            if (!nodeIndex.containsKey(w)) {
-                // Successor not yet visited
-                strongConnect(w);
-                lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
-            } else if (onStack.contains(w)) {
-                // Successor is on stack, hence in current SCC
-                lowlink.put(v, Math.min(lowlink.get(v), nodeIndex.get(w)));
-            }
-        }
-
-        // If v is a root node, pop the stack and generate an SCC
-        if (lowlink.get(v).equals(nodeIndex.get(v))) {
-            var scc = new HashSet<T>();
-            T w;
-            do {
-                w = stack.pop();
-                onStack.remove(w);
-                scc.add(w);
-            } while (!w.equals(v));
-            sccs.add(scc);
-        }
+        callStack.push(new Frame<>(v, successors.getOrDefault(v, Set.of()).iterator()));
     }
+
+    /** A DFS frame: a node and the successors it has not yet visited. */
+    private record Frame<N>(N node, Iterator<N> successors) {}
 }

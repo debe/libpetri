@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Liveness analysis no longer overflows the stack on a deep state class graph (Java, TypeScript, Rust, Python).** Tarjan's SCC search recursed once per state class on the current DFS path, so a long chain of classes (for example an environment place feeding a transition alone under `alwaysAvailable` or `bounded`, which grows a place without bound up to the class budget) threw `StackOverflowError` in Java, `RangeError` in TypeScript and aborted the process in Rust. The search now keeps its own stack; SCCs, and the nodes within each, come out in the same order as before.
+
 ## Python 8.3.1 — 2026-12-03
 
 ### Changed

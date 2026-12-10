@@ -1,5 +1,6 @@
 /// Computes all SCCs in a graph defined by node count and successor function.
-/// Uses Tarjan's algorithm. O(V + E) time complexity.
+/// Uses Tarjan's algorithm, with an explicit DFS stack so graph depth is bounded by heap,
+/// not by the thread stack. O(V + E) time complexity.
 ///
 /// Returns SCCs as vectors of node indices.
 pub fn compute_sccs(
@@ -63,34 +64,62 @@ struct TarjanState {
     next_index: usize,
 }
 
-fn strong_connect(v: usize, successors: &impl Fn(usize) -> Vec<usize>, state: &mut TarjanState) {
+/// Tarjan's DFS from `root`, iterative: each frame on `call_stack` is a node and the
+/// successors it has yet to visit. A recursive DFS needs one thread-stack frame per node on
+/// the current path, which overflows on long chains of states (an unbounded net easily
+/// produces one as long as the class budget). SCCs, and the nodes within each, come out in
+/// the same order as the recursive formulation.
+fn strong_connect(root: usize, successors: &impl Fn(usize) -> Vec<usize>, state: &mut TarjanState) {
+    let mut call_stack: Vec<(usize, std::vec::IntoIter<usize>)> = Vec::new();
+    visit(root, successors, state, &mut call_stack);
+
+    while let Some((v, pending)) = call_stack.last_mut() {
+        let v = *v;
+        if let Some(w) = pending.next() {
+            if state.index_map[w].is_none() {
+                // Successor not yet visited: descend
+                visit(w, successors, state, &mut call_stack);
+            } else if state.on_stack[w] {
+                state.lowlink[v] = state.lowlink[v].min(state.index_map[w].unwrap());
+            }
+            continue;
+        }
+
+        // All successors done: v's lowlink is final
+        call_stack.pop();
+
+        if state.lowlink[v] == state.index_map[v].unwrap() {
+            let mut scc = Vec::new();
+            loop {
+                let w = state.stack.pop().unwrap();
+                state.on_stack[w] = false;
+                scc.push(w);
+                if w == v {
+                    break;
+                }
+            }
+            state.sccs.push(scc);
+        }
+
+        // Return to the parent, which takes the child's lowlink
+        if let Some(&(u, _)) = call_stack.last() {
+            state.lowlink[u] = state.lowlink[u].min(state.lowlink[v]);
+        }
+    }
+}
+
+fn visit(
+    v: usize,
+    successors: &impl Fn(usize) -> Vec<usize>,
+    state: &mut TarjanState,
+    call_stack: &mut Vec<(usize, std::vec::IntoIter<usize>)>,
+) {
     state.index_map[v] = Some(state.next_index);
     state.lowlink[v] = state.next_index;
     state.next_index += 1;
     state.stack.push(v);
     state.on_stack[v] = true;
-
-    for w in successors(v) {
-        if state.index_map[w].is_none() {
-            strong_connect(w, successors, state);
-            state.lowlink[v] = state.lowlink[v].min(state.lowlink[w]);
-        } else if state.on_stack[w] {
-            state.lowlink[v] = state.lowlink[v].min(state.index_map[w].unwrap());
-        }
-    }
-
-    if state.lowlink[v] == state.index_map[v].unwrap() {
-        let mut scc = Vec::new();
-        loop {
-            let w = state.stack.pop().unwrap();
-            state.on_stack[w] = false;
-            scc.push(w);
-            if w == v {
-                break;
-            }
-        }
-        state.sccs.push(scc);
-    }
+    call_stack.push((v, successors(v).into_iter()));
 }
 
 #[cfg(test)]
@@ -150,6 +179,28 @@ mod tests {
         let edges: Vec<Vec<usize>> = vec![vec![0], vec![1]];
         let terminal = find_terminal_sccs(2, |n| edges[n].clone());
         assert_eq!(terminal.len(), 2);
+    }
+
+    /// Long enough that a recursive DFS overflows a test thread's 2 MiB stack.
+    const DEEP: usize = 500_000;
+
+    #[test]
+    fn deep_chain_does_not_overflow_the_stack() {
+        // 0 -> 1 -> ... -> DEEP-1
+        let sccs = compute_sccs(DEEP, |n| if n + 1 < DEEP { vec![n + 1] } else { vec![] });
+        assert_eq!(sccs.len(), DEEP);
+        assert_eq!(sccs[0], vec![DEEP - 1]);
+        assert_eq!(sccs[DEEP - 1], vec![0]);
+
+        let terminal = find_terminal_sccs(DEEP, |n| if n + 1 < DEEP { vec![n + 1] } else { vec![] });
+        assert_eq!(terminal, vec![vec![DEEP - 1]]);
+    }
+
+    #[test]
+    fn deep_cycle_is_one_scc() {
+        let sccs = compute_sccs(DEEP, |n| vec![(n + 1) % DEEP]);
+        assert_eq!(sccs.len(), 1);
+        assert_eq!(sccs[0].len(), DEEP);
     }
 
     #[test]
