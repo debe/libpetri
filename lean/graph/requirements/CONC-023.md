@@ -11,36 +11,36 @@ flowchart TD
   subgraph g0["Libpetri/Sched.lean"]
     n142["Libpetri.LevelBlocks"]
     n145["Libpetri.LevelBlocks.mk"]
-    n4797["Libpetri.SchedKey"]
-    n4798["Libpetri.SchedKey.clock"]
-    n4799["Libpetri.SchedKey.lt"]
-    n4800["🔒 Libpetri.SchedKey.lt_asymm"]
-    n4804["Libpetri.SchedKey.prio"]
-    n22793["🔒 Libpetri.collect_ready_general_refines"]
-    n22854["🔒 Libpetri.eq_of_perm_of_sorted"]
-    n22930["🔒 Libpetri.levelBlocks_sorted"]
-    n22955["🔒 Libpetri.pairwise_imp_mem"]
+    n5144["Libpetri.SchedKey"]
+    n5145["Libpetri.SchedKey.clock"]
+    n5146["Libpetri.SchedKey.lt"]
+    n5147["🔒 Libpetri.SchedKey.lt_asymm"]
+    n5151["Libpetri.SchedKey.prio"]
+    n23216["🔒 Libpetri.collect_ready_general_refines"]
+    n23277["🔒 Libpetri.eq_of_perm_of_sorted"]
+    n23353["🔒 Libpetri.levelBlocks_sorted"]
+    n23378["🔒 Libpetri.pairwise_imp_mem"]
   end
-  n142 --> n4797
+  n142 --> n5144
   n145 --> n142
-  n145 --> n4798
-  n145 --> n4804
-  n4798 --> n4797
-  n4799 --> n4798
-  n4799 --> n4804
-  n4800 --> n4799
-  n4804 --> n4797
-  n22793 --> n22854
-  n22793 --> n22930
-  n22854 --> n4800
-  n22930 --> n145
-  n22930 --> n4799
-  n22930 --> n22955
+  n145 --> n5145
+  n145 --> n5151
+  n5145 --> n5144
+  n5146 --> n5145
+  n5146 --> n5151
+  n5147 --> n5146
+  n5151 --> n5144
+  n23216 --> n23277
+  n23216 --> n23353
+  n23277 --> n5147
+  n23353 --> n145
+  n23353 --> n5146
+  n23353 --> n23378
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22793 root
-  class n4800,n22793,n22854,n22930,n22955 locked
+  class n23216 root
+  class n5147,n23216,n23277,n23353,n23378 locked
 ```
 
 Axioms used:

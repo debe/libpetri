@@ -5,6 +5,7 @@ import Libpetri.Spec.Text.VER_003
 import Libpetri.Spec.Text.VER_004
 import Libpetri.Spec.Text.VER_005
 import Libpetri.Spec.Text.VER_006
+import Libpetri.Spec.Text.VER_026
 import Libpetri.Spec.Text.VER_007
 import Libpetri.Spec.Text.VER_013
 import Libpetri.Spec.Text.VER_014
@@ -43,6 +44,8 @@ This document specifies formal verification capabilities: SMT/IC3 safety proofs,
   req VER_005
   md r#"---"#
   req VER_006
+  md r#"---"#
+  req VER_026
   md r#"---"#
   req VER_007
   md r#"---"#

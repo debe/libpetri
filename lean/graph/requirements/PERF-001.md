@@ -13,36 +13,36 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12766["Libpetri.Spec.cites_dirty_set"]
+    n13165["Libpetri.Spec.cites_dirty_set"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (15 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (36 declarations, collapsed)"]
-  c131["📁 Libpetri/Spec/Ears.lean (2 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (10 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (20 declarations, collapsed)"]
-  c155["📁 Libpetri/Spec/Req/CONC_005.lean (7 declarations, collapsed)"]
-  c335["📁 Libpetri/Spec/Req/TIME_010.lean (11 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c133 --> c94
-  c147 --> c98
-  c147 --> c131
-  c147 --> c133
-  c155 --> c335
-  c335 --> c147
-  n12766 --> c155
+  c60["📁 Libpetri/Novel/Seam/Net.lean (15 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (36 declarations, collapsed)"]
+  c137["📁 Libpetri/Spec/Ears.lean (2 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (10 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (20 declarations, collapsed)"]
+  c161["📁 Libpetri/Spec/Req/CONC_005.lean (7 declarations, collapsed)"]
+  c341["📁 Libpetri/Spec/Req/TIME_010.lean (11 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c139 --> c100
+  c153 --> c104
+  c153 --> c137
+  c153 --> c139
+  c161 --> c341
+  c341 --> c153
+  n13165 --> c161
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12766 root
-  class c0,c28,c54,c66,c94,c98,c131,c133,c147,c155,c335 collapsed
+  class n13165 root
+  class c0,c28,c60,c72,c100,c104,c137,c139,c153,c161,c341 collapsed
 ```
 
 Axioms used:

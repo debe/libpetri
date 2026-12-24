@@ -10,6 +10,7 @@ import Libpetri.Spec.Req.VER_016
 import Libpetri.Spec.Req.VER_019
 import Libpetri.Spec.Req.VER_020
 import Libpetri.Spec.Req.VER_025
+import Libpetri.Spec.Req.VER_026
 import Libpetri.Spec.Req.NU_053
 import Libpetri.Spec.Req.VER_003
 import Libpetri.Spec.Req.VER_004
@@ -100,7 +101,8 @@ reference firing relation; one rest set for VER-014 and VER-002 with the referen
 the reference verified net and expansion of VER-001, the verified-net function that builds that
 net, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),
 the reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);
-the bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,
+the bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with
+its selection and its configuration check; the reference P-invariant finder,
 semiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;
 the reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the
 witnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`. -/
@@ -110,7 +112,8 @@ witnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`. -/
   VER_013_classify VER_013_stop VER_014 VER_015
   VER_015_order VER_016 VER_017 VER_017_cache VER_018 VER_018_order VER_019 VER_019_order VER_020
   VER_020_guard VER_021 VER_022_meets VER_022_closure VER_022 VER_023 VER_023_graph VER_024
-  VER_024_select VER_024_route VER_025 NU_010_unknownMint NU_051_colours NU_051_carrier
+  VER_024_select VER_024_route VER_025 VER_026 VER_026_select VER_026_config
+  NU_010_unknownMint NU_051_colours NU_051_carrier
   NU_052_split NU_053 NU_053_dispatch NU_055_refusal]
 theorem joint_core_ver_sketch {N : Type} [LinearOrder N] [Hashable N] :
     (∃ (F : FireRel N) (S : StrandRel N) (V : RestViolRel N) (D : SafetyViolRel N)
@@ -124,6 +127,9 @@ theorem joint_core_ver_sketch {N : Type} [LinearOrder N] [Hashable N] :
       VER_004_timed R F ∧ VER_021 X A) ∧
     (∃ B : CountBuild N, VER_002_count B) ∧
     (∃ (S : ScriptRel) (W : PhaseFn) (P : PipelineFn), VER_025 S W P) ∧
+    (∃ (R : RestStepRel) (Q : RestQuiet) (Se : RestSelect) (C : RestCall → RestAnswer)
+        (D : NuRoute → RestCall → Option String),
+      VER_026 R Q ∧ VER_026_select Se ∧ VER_026_config C D) ∧
     (∃ I : InvFn, VER_005 I) ∧ (∃ E : SemiflowEnc, VER_007 E) ∧ (∃ Z : ZoneLib, VER_011 Z) ∧
     (∃ (C : LinCheckRel) (Dm : LinDemandFn) (Ph : LinPhaseRel), VER_015 C Dm Ph) ∧
     (∃ (I : CntInit) (R : CntRuleRel), VER_016 I R) ∧
@@ -174,6 +180,7 @@ theorem joint_core_ver_sketch {N : Type} [LinearOrder N] [Hashable N] :
     ⟨_, VER_002_count_reference⟩,
     ⟨ver025_script, Novel.FiringBound.witnessPhase, Novel.FiringBound.pipeline,
       VER_025_reference⟩,
+    ⟨_, _, _, _, _, VER_026_reference, VER_026_select_reference, VER_026_config_reference⟩,
     ⟨_, VER_005_reference⟩, ⟨_, VER_007_reference⟩, ⟨_, VER_011_reference⟩,
     ⟨_, _, _, VER_015_reference⟩, ⟨_, _, VER_016_reference⟩, ⟨_, _, _, VER_019_reference⟩,
     ⟨_, _, _, _, VER_020_reference, VER_020_guard_reference, refStructRoute_covers⟩,

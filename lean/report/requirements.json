@@ -2627,7 +2627,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.joint_nu_sketch",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyNu",
@@ -19733,7 +19733,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -21359,7 +21359,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -21439,7 +21439,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -21762,7 +21762,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -21902,7 +21902,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -22012,7 +22012,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -22559,7 +22559,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -24713,7 +24713,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -24905,7 +24905,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -24992,7 +24992,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25141,7 +25141,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25322,7 +25322,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25394,7 +25394,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25484,7 +25484,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25558,7 +25558,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25613,7 +25613,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25666,7 +25666,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25719,7 +25719,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25800,7 +25800,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -25928,7 +25928,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26022,7 +26022,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26100,7 +26100,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26155,7 +26155,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26265,7 +26265,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26390,7 +26390,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26481,7 +26481,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26571,7 +26571,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26679,7 +26679,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26731,7 +26731,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26862,7 +26862,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -26962,7 +26962,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27105,7 +27105,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27277,7 +27277,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27398,7 +27398,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27426,7 +27426,7 @@
    "fun {K S L} [DecidableEq S] A G P ↦\n  (∀ (X : TimedNet K) (hasMatch : Bool) (env : List K) (n : ℕ),\n      A { net := X, hasMatch := hasMatch, envPlaces := env } n = true ↔\n        hasMatch = false ∧ env = [] ∧ Verifier.Untimed X ∧ 0 < n) ∧\n    (∀ (succ : S → List (L × S)) (n : ℕ) (cut : ℕ → Bool) (fuel : ℕ) (x0 : S),\n        have E := Verifier.Graph.idExplorer succ;\n        have o := enumBuild G succ n cut fuel x0;\n        ((∀ (k : ℕ), cut k = false) → n < fuel → o.stopped = false) ∧\n          (o.stopped = false → (o.complete = true ↔ o.cls.length < n)) ∧\n            (o.cls[0]? = some x0 ∧ ∀ y ∈ o.cls, E.Reach x0 y) ∧\n              (o.complete = true →\n                  ∀ (p : Novel.RouteB.Decide.Prop' S L),\n                    G.verdict E o p = Novel.RouteB.Decide.Verdict.proven ↔\n                      ∀ (y : S), E.Reach x0 y → ¬EnumViol succ p y) ∧\n                (o.complete = true →\n                    ∀ (p : Novel.RouteB.Decide.Prop' S L),\n                      G.verdict E o p ≠ Novel.RouteB.Decide.Verdict.unknown) ∧\n                  (∀ (p : Novel.RouteB.Decide.Prop' S L) (i : ℕ),\n                      G.verdict E o p = Novel.RouteB.Decide.Verdict.violated i →\n                        ∃ y,\n                          o.cls[i]? = some y ∧\n                            EnumViol succ p y ∧\n                              (∀ (bad : S → Bool) (reap : L → Bool),\n                                  p = Novel.RouteB.Decide.Prop'.quiescence bad reap →\n                                    i < o.exp) ∧\n                                Verifier.Graph.ERun E x0 (G.trace E o i) y ∧\n                                  Verifier.Graph.Walk (Verifier.Graph.edges E o) 0\n                                      (G.trace E o i) i ∧\n                                    ∀ (j : ℕ) (t : List L),\n                                      EnumCounted succ o p j →\n                                        Verifier.Graph.Walk (Verifier.Graph.edges E o) 0 t\n                                            j →\n                                          (G.trace E o i).length ≤ t.length) ∧\n                    (∀ (p : Novel.RouteB.Decide.Prop' S L),\n                        G.verdict E o p = Novel.RouteB.Decide.Verdict.proven →\n                          o.complete = true ∧ o.stopped = false) ∧\n                      (o.stopped = true →\n                          ∀ (p : Novel.RouteB.Decide.Prop' S L),\n                            G.verdict E o p = Novel.RouteB.Decide.Verdict.unknown) ∧\n                        (o.stopped = false →\n                          ∀ (p : Novel.RouteB.Decide.Prop' S L),\n                            (∃ j, EnumCounted succ o p j) →\n                              ∃ i,\n                                G.verdict E o p =\n                                  Novel.RouteB.Decide.Verdict.violated i)) ∧\n      (∀ (out : EnumOutcome L) (rest : EnumAnswer L), P false out rest = rest) ∧\n        (∀ (rest : EnumAnswer L),\n            P true EnumOutcome.proven rest = EnumAnswer.proven ∧\n              ∀ (tr : List L),\n                P true (EnumOutcome.violated tr) rest = EnumAnswer.violated tr) ∧\n          (∀ (rest : EnumAnswer L), P true EnumOutcome.truncated rest = rest) ∧\n            ∀ (rest : EnumAnswer L), P true EnumOutcome.stopped rest = EnumAnswer.unknown",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-11-13 7114d5d6fe5cd525 ai",
+   "signoff": "2026-12-24 2a290e2563195dca ai",
    "scope":
    "the SMT verifier, all implementations (SHOULD; the shall sentences bind an implementation that offers the route)",
    "reading":
@@ -27460,7 +27460,7 @@
    "module": "Libpetri.Spec.Req.VER_017",
    "kind": "B",
    "id": "VER-017",
-   "hash": "7114d5d6fe5cd525",
+   "hash": "2a290e2563195dca",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_017_reference",
      "role": "holds",
@@ -27570,7 +27570,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27606,7 +27606,7 @@
    "fun {S L N M} [DecidableEq N] [DecidableEq M] Lk Q R ↦\n  (∀ (o : Novel.RouteB.Decide.Out S) (b : ℕ) (build : Option (Novel.RouteB.Decide.Out S)),\n      Lk (Verifier.Graph.Slot.closed o) b build =\n        (some\n            (if o.cls.length < b then Verifier.Graph.Use.reused o\n            else Verifier.Graph.Use.declined o),\n          Verifier.Graph.Slot.closed o)) ∧\n    (∀ (B : ℕ) (o : Novel.RouteB.Decide.Out S) (b : ℕ)\n        (build : Option (Novel.RouteB.Decide.Out S)),\n        b ≤ B →\n          Lk (Verifier.Graph.Slot.truncated B o) b build =\n            (some (Verifier.Graph.Use.declined o), Verifier.Graph.Slot.truncated B o)) ∧\n      (∀ (slot : Verifier.Graph.Slot S) (b : ℕ) (o : Novel.RouteB.Decide.Out S),\n          CacheBuilds slot b →\n            Lk slot b (some o) =\n              (some (Verifier.Graph.Use.built o),\n                if o.complete = true then Verifier.Graph.Slot.closed o\n                else\n                  if o.stopped = true then slot else Verifier.Graph.Slot.truncated b o)) ∧\n        (∀ (slot : Verifier.Graph.Slot S) (b : ℕ),\n            CacheBuilds slot b → Lk slot b none = (none, slot)) ∧\n          (∀ (E : Explorer S S L) (o : Novel.RouteB.Decide.Out S)\n              (p : Novel.RouteB.Decide.Prop' S L),\n              R E (Verifier.Graph.Use.built o) p = Novel.RouteB.Decide.verdict E o p ∧\n                R E (Verifier.Graph.Use.reused o) p = Novel.RouteB.Decide.verdict E o p ∧\n                  R E (Verifier.Graph.Use.declined o) p =\n                    Novel.RouteB.Decide.verdict E\n                      { cls := o.cls, exp := o.exp, complete := false,\n                        stopped := o.stopped, early := o.early }\n                      p) ∧\n            ∀ (c : Verifier.Graph.Cache (Verifier.Graph.CacheKey N M) S)\n              (k : Verifier.Graph.CacheKey N M) (b : ℕ)\n              (build : Option (Novel.RouteB.Decide.Out S)),\n              (Q c k b build).1 = (Lk (c k) b build).1 ∧\n                (Q c k b build).2 k = (Lk (c k) b build).2 ∧\n                  ∀ (k' : Verifier.Graph.CacheKey N M),\n                    k' ≠ k → (Q c k b build).2 k' = c k'",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-11-13 05b8497a4705c1b5 ai",
+   "signoff": "2026-12-24 3bbc2458799e06aa ai",
    "scope":
    "the SMT verifier with a state-space cache, all implementations (SHOULD; the shall sentences bind an implementation that offers the cache)",
    "reading":
@@ -27626,7 +27626,7 @@
    "module": "Libpetri.Spec.Req.VER_017",
    "kind": "B",
    "id": "VER-017",
-   "hash": "05b8497a4705c1b5",
+   "hash": "3bbc2458799e06aa",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_017_cache_reference",
      "role": "holds",
@@ -27672,7 +27672,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27864,7 +27864,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -27964,7 +27964,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28103,7 +28103,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28243,7 +28243,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28354,7 +28354,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28457,7 +28457,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28551,7 +28551,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28688,7 +28688,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28804,7 +28804,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -28877,7 +28877,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29016,7 +29016,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29089,7 +29089,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29167,7 +29167,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29245,7 +29245,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29340,7 +29340,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29478,7 +29478,7 @@
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyVer",
      "doc":
-     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
     {"theorem": "Libpetri.Spec.spec_consistent_all",
      "role": "consistent",
      "module": "Libpetri.Spec.ConsistencyAll",
@@ -29517,7 +29517,201 @@
     "AC13 (Ignore) is the sixth quoted sentence: the injection list is [].",
     "AC14 (scripts: J = 0 byte-identical to VER-019, golden witness.smt2, dump file names) is about the SMT-LIB text and the dump, outside the model (P4); at the constraint level, J = 0 is bmcModelEnv_nil.",
     "AC15 (default 8, one query at a positive n, the error for -1) is ver025_depthDefault and ver025_depthError, pinned below, and the depth argument of W.",
-    "The test derivation (the envBoundedPair fixtures at depths 8 and 10, one test per gate and outcome, the depth-0 opt-out of tests that pin the fixpoint query) is AC1, AC2, AC3 and AC7, as above."]}],
+    "The test derivation (the envBoundedPair fixtures at depths 8 and 10, one test per gate and outcome, the depth-0 opt-out of tests that pin the fixpoint query) is AC1, AC2, AC3 and AC7, as above."]},
+  {"title": "Rest Transitions: the guard and the host",
+   "statement":
+   "fun R Q ↦\n  (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n      (cap : AMarking → RestRow → Prop) (s s' : Novel.InFlight.XState),\n      R U L E sp live cap s s' →\n        Novel.InFlight.SStep U sp live s s' ∨\n          (∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) ∨\n            ∃ r ∈ L,\n              live s.a ∧\n                (s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) ∧\n                  enabledA s.a r.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n    (∀ (U : List Novel.InFlight.Row) (L E : List RestRow) (sp : String → Bool)\n        (live : AMarking → Prop) (cap : AMarking → RestRow → Prop)\n        (s s' : Novel.InFlight.XState),\n        (Novel.InFlight.SStep U sp live s s' ∨\n            ∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) →\n          R U L E sp live cap s s') ∧\n      (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n          (cap : AMarking → RestRow → Prop) (s : Novel.InFlight.XState),\n          ∀ r ∈ L,\n            live s.a →\n              s.pend = [] →\n                (∀ u ∈ U, enabledA s.a u.1 = false) →\n                  enabledA s.a r.1 = true →\n                    R U L E sp live cap s\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n        (∀ (U L : List RestRow) (s : Novel.InFlight.XState),\n            ∀ r ∈ L, enabledA s.a r.1 = true → ¬Q U L s) ∧\n          ∀ (U L E : List Novel.InFlight.Row) (sp : String → Bool)\n            (live : AMarking → Prop) (cap : AMarking → Novel.InFlight.Row → Prop)\n            (opn : Novel.InFlight.XState → Prop) (a0 : AMarking),\n            Novel.RestTransitions.Fits U E sp live cap →\n              (∀ (s : Novel.InFlight.XState),\n                  opn s → s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) →\n                ∀ (s : Novel.InFlight.XState),\n                  Novel.RestTransitions.HReach U L E live cap opn a0 s →\n                    ∀ (ds : List Novel.InFlight.Row),\n                      Novel.InFlight.Completes U (List.filter (fun t ↦ !sp t) s.pend) ds →\n                        Relation.ReflTransGen (R U L E sp live cap)\n                          { a := a0, pend := [] }\n                          { a := Novel.InFlight.addAll s.a ds,\n                            pend := List.filter sp s.pend }",
+   "sourceRef": "spec/07-verification.md",
+   "source": "verbatim",
+   "signoff": "2026-12-24 ad4b19f31e42bada ai",
+   "scope":
+   "every route of the verifier that applies the guard, all implementations",
+   "reading":
+   ["Every step of R is a step of the split net over the unlisted rows, an enabled environment step, or the firing of an enabled listed row, in one step, at a state with nothing in flight that enables no unlisted row.",
+    "Every step of the split net over the unlisted rows and every enabled environment step is a step of R.",
+    "At a state with nothing in flight that enables no unlisted row, every enabled listed row fires in R, in one step.",
+    "A state that enables a listed row is not quiescent.",
+    "For every net that fits the split and every host that injects only at rest: for each state the executor reaches with that host, and each completion of the actions in flight that are not split, R reaches the marking with those outputs deposited."],
+   "quotes":
+   ["*While* a transition that blocks is enabled, whatever its timing, the verifier *shall* not fire a listed transition.",
+    "*While* no transition that blocks is enabled, the verifier *shall* treat every enabled listed transition as able to fire, whether or not another listed transition is enabled.",
+    "A marking that enables a listed transition *shall* not count as quiescent ([VER-002]).",
+    "The verifier *shall* not split a listed transition ([VER-004]), also when some transition tests one of its output places non-monotonically.",
+    "*While* the host fires a listed transition only where the premise holds and `assumeAtomicFiring` is not set and the split succeeds, *where* no firing fails, no action publishes an output before it completes and every other token from outside is one the environment mode models ([VER-006]), every marking the executor reaches from the initial marking, with each action in flight of a transition that is not split completed with one of its outcomes, *shall* be reachable in the verified net under the guard."],
+   "module": "Libpetri.Spec.Req.VER_026",
+   "kind": "B",
+   "id": "VER-026",
+   "hash": "ad4b19f31e42bada",
+   "evidence":
+   [{"theorem": "Libpetri.Spec.VER_026_reference",
+     "role": "holds",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "The guarded split net satisfies VER-026: its steps are the three cases by definition, and it\ncovers the executor with its host by `rest_covers_executor`."},
+    {"theorem": "Libpetri.Spec.VER_026_forbids_arrivalsBlock",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**✗ A possible arrival blocks.** With an injection that is always enabled the listed row never\nfires, although the host may inject."},
+    {"theorem": "Libpetri.Spec.VER_026_forbids_noGuard",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc": "**✗ No guard.** `y` reaches 2 on the net of AC1."},
+    {"theorem": "Libpetri.Spec.VER_026_forbids_oneListed",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**✗ One listed row holds back another.** With `c` and `next` listed and `{y: 1, ans: 1}`, only\n`c` may fire."},
+    {"theorem": "Libpetri.Spec.VER_026_forbids_quietUnlisted",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**✗ Rest counts as quiescent.** The end of a turn, where the host injects next, would be a\ndeadlock."},
+    {"theorem": "Libpetri.Spec.VER_026_nonvacuous",
+     "role": "nonvacuous",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**Non-vacuous (AC1).** On `a: in → y + ans`, `c: y →`, `next: ans → in` from `{in: 1}` the\nreference reaches exactly 3 states, `y` holds at most one token in each, and the state `{ans: 1}`\nthat enables only `next` is not quiescent."},
+    {"theorem": "Libpetri.Spec.joint_core_ver_sketch",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyVer",
+     "doc":
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+    {"theorem": "Libpetri.Spec.spec_consistent_all",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyAll",
+     "doc":
+     "✓ **The whole specification has one model.** One build check, one firing relation, one timing\ncontract, one ready order, one timed step, one queue firing, one output validator, one transition\nbuilder, one snapshot, one composition, one environment verifier, one split, one exporter, one\nexecutor and one executor with events that steps as it meet every area at once: the CORE, IO,\nTIME, queue, structure, composition, ν, verifier, executor, event and export blocks, and the\ncross-model lines of wave W11. Over string place names the same witnesses also meet EVT-014, and\nevery marking snapshot the executor reports is CORE-073's snapshot `Snap` of the declared places;\nCORE-037's warnings wrap the one executor and the one environment verifier, and MOD-051's\n`verify` runs the one instantiation, build script, entry check and environment verifier. Over flat\nplace identities the one executor's runs are runs of the verifier's in-flight model by their\ncounts (`CountAgrees`), so the split the verifier checks covers them (VER-004, block B).\n\nFor example, a net built by the one builder, run by the one executor, fires each transition as\nthe one firing relation does; a pass starts its ready transitions in the order EXEC-002 gives;\nthe snapshot at the start of a run with places `b`, `c`, `a` lists `a` then `b` as CORE-073 does;\nand the verifier's split of that net reaches every marking the run rests at."}],
+   "decl": "Libpetri.Spec.VER_026",
+   "assumes":
+   ["The model is atomic rows (transition and deposit) in three lists: U the rows that block, L the listed rows, E the environment steps. A state is a marking and the actions in flight. In the verified net an action in flight that is split is an enabled completion step, so 'nothing in flight' in line 1 is part of s1 and no clause of its own.",
+    "Fits states what the split and the environment mode promise: the criterion of VER-004 for the rows not split, environment steps that only take and add tokens, and a cap that a deposit of a row not split does not close (under Bounded(k) no transition deposits into an environment place). It asks nothing of the listed rows, which is s4: line 1 has no step that starts a listed row and completes it later.",
+    "Line 5 states the executor with its host as HStep: an action starts and completes apart, a listed row fires in one step where the host injects. The third clause of the premise is that the premise holds at the marking the token enters; queued_token_witness shows the need. No firing fails and no action publishes early, as in VER-004. Timing, priorities and names are not modelled, so line 5 covers more runs than a timed executor has. No theorem combines names with actions in flight, beyond the name-blind one (blind_covers_executor).",
+    "Whatever its timing, in s1, is that line 1 reads the arcs of a row only. That a delayed or exact transition blocks before its earliest time is a corpus test.",
+    "*While* rest transitions are listed, the report *shall* name them and state the premise. Not in the model: the text of the report, a corpus test.",
+    "*While* a route reads names ([NU-050] Route A and Route B), a ν-join *shall* block a listed transition only when it is enabled with an eligible name. Not in this model, whose rows carry no names. Cited: on Route B restAt_key and restAt_iff_execQuiescent, on Route A rest_guard_exact.",
+    "*While* the name-blind pipeline ([NU-050]) decides a net with ν-joins, no ν-join *shall* block a listed transition. Not in this model, whose rows carry no names. Cited: blind_covers_nu and blind_covers_executor; join_in_guard_false_proven shows the need.",
+    "*If* the counterexample of the name-blind pipeline fires a listed transition at a marking whose counts enable a ν-join, *then* the verifier *shall* answer `Unknown`, naming both, unless Route B decides the property. Not in this model. Cited: blind_step_cases (the two cases are all there is) and confirmed_is_nu_run; name_blind_violated_spurious shows the need.",
+    "No route *shall* read a listed transition as a mint ([NU-010]), also when it is declared one or takes a token of a budget place. Not in this model. Cited: classifyS_listed_not_mint (Route B) and listed_row_shape (Route A); fresh_host_name_loses_join shows the need.",
+    "*While* conflict priority applies ([NU-052]), a listed transition *shall* neither prune a transition nor be pruned. Not in this model, which has no priorities. Cited: dominated_append_left and rest_not_dominated; prune_with_listed_loses shows the need.",
+    "Every route *shall* apply the guard or answer `Unknown` with a reason, except that a route may answer `Proven` from the net without the guard. That a proof may ignore the guard is cited: guarded_sub_split and unguarded_proven_sound, with guarded_linear_bound, guarded_p_invariant and guarded_state_equation. That every other route applies the guard is a corpus test per route.",
+    "*When* a route answers `Violated`, the counterexample *shall* fire each listed transition only where the guard allows it, unless `counterexampleConfirmed` is `false` ([VER-003]). A run of R fires a listed row only at rest by line 1. That a route reports such a run is a corpus test per route.",
+    "*While* rest transitions are listed, the key of the state-space cache ([VER-017]) *shall* also include the listed transitions and the injection and decline steps of the `Arrivals` closure, or the verifier *shall* not use the cache. Not in the model: a corpus test (AC7).",
+    "*When* a certificate found under the guard is checked, the check *shall* read the step relation under the guard. Not in the model: the certificate check reads SMT-LIB text (AC10).",
+    "*While* rest transitions are listed, the timed counterexample check ([VER-023]) *shall* report only a trace that fires each listed transition where the guard allows it. Not in the model: a corpus test per implementation.",
+    "*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a listed transition, the report *shall* name that transition. Not in the model: the text of the report, a corpus test (AC12).",
+    "AC1 is VER_026_nonvacuous (3 reachable states, y at most 1) with VER_026_forbids_noGuard (y reaches 2 without the guard).",
+    "AC2, AC7, AC10 and AC12 are corpus tests per implementation.",
+    "AC3 is in_flight_witness: a host that ignores the action in flight marks bad, and no guarded run does. The report's text is a corpus test.",
+    "AC4 is line 3, which asks nothing of the other listed rows (VER_026_forbids_oneListed).",
+    "AC5 is VER_026_config. AC6 is two_names_do_not_block (Route A), nameless_join_does_not_block (Route B) and blind_covers_nu (name-blind).",
+    "AC8: that next stays atomic although k resets in is reset_listed_witness, on another net; the verdicts are a corpus test.",
+    "AC9 is arrival_blocks_witness on another net: an injection that is always enabled does not hold the listed row back.",
+    "AC11 is VER_026_select; the class counts are a corpus test."]},
+  {"title": "Rest Transitions: what is refused",
+   "statement":
+   "fun C D ↦\n  (∀ (c : RestCall),\n      c.listed = [] → C c = RestAnswer.run ∧ ∀ (ρ : NuRoute), D ρ c = none) ∧\n    (∀ (c : RestCall),\n        c.listed ≠ [] →\n          c.openNet = true →\n            C c = RestAnswer.openNet ∨\n              ∃ n ∈ c.listed,\n                (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n      (∀ (c : RestCall),\n          (∃ n ∈ c.listed, ∀ t ∈ c.net, t.name ≠ n) →\n            ∃ n ∈ c.listed, (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n        (∀ (c : RestCall),\n            c.listed ≠ [] →\n              c.openNet = false →\n                (∀ n ∈ c.listed, ∃ t ∈ c.net, t.name = n) →\n                  (∃ t ∈ c.net,\n                      C c = RestAnswer.unknown t.name ∧\n                        (t.name ∈ c.listed ∧\n                            (t.timing ≠ RestTiming.immediate ∨ t.join = true) ∨\n                          t.name ∉ c.listed ∧\n                            (t.timing = RestTiming.deadline ∨\n                              t.timing = RestTiming.window))) ∨\n                    C c = RestAnswer.run ∧\n                      ∀ t ∈ c.net,\n                        (t.name ∈ c.listed →\n                            t.timing = RestTiming.immediate ∧ t.join = false) ∧\n                          (t.name ∉ c.listed →\n                            t.timing ≠ RestTiming.deadline ∧\n                              t.timing ≠ RestTiming.window)) ∧\n          (∀ (ρ : NuRoute) (c : RestCall) (p : String),\n              D ρ c = some p →\n                (∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured = some p) ∨\n                  ρ = NuRoute.B ∧\n                    c.inexhaustible = true ∧\n                      ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc = some p) ∧\n            ∀ (ρ : NuRoute) (c : RestCall),\n              c.listed ≠ [] →\n                ((∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured ≠ none) ∨\n                    ρ = NuRoute.B ∧\n                      c.inexhaustible = true ∧\n                        ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc ≠ none) →\n                  D ρ c ≠ none",
+   "sourceRef": "spec/07-verification.md",
+   "source": "verbatim",
+   "signoff": "2026-12-24 829abffe4f546efd ai",
+   "scope":
+   "the configuration check of the verifier and the ν routes, all implementations",
+   "reading":
+   ["With no transition listed, nothing is refused and no route declines.",
+    "With an open-net contract, the configuration is rejected, for the contract or for an unknown name.",
+    "With an unknown name, the configuration is rejected, naming a listed name the net does not have, also with an open-net contract.",
+    "Otherwise, with a transition listed: the answer is Unknown and names a refused transition when there is one, and the routes run when there is none. Refused are a listed transition that is not immediate or is a ν-join, and an unlisted one with a deadline or a window.",
+    "A route that reads names declines for a place only when a listed transition writes that coloured place, or, on Route B under AlwaysAvailable or Bounded(k), when an unlisted transition has an input, read or inhibitor arc on that environment place.",
+    "It does decline when there is such a place."],
+   "quotes":
+   ["*If* a listed name is not the name of a transition of the net, *then* the verifier *shall* reject the configuration, naming it.",
+    "*While* rest transitions are listed, *if* a listed transition is not `immediate` or is a ν-join ([NU-020]), or an unlisted transition has a `deadline` or `window` timing, *then* the verifier *shall* answer `Unknown` on every route, naming the transition.",
+    "*If* rest transitions are listed for a verification against an open-net contract ([VER-022]), *then* the verifier *shall* reject the configuration.",
+    "*If* a listed transition writes a coloured place ([NU-051]), *then* the ν routes *shall* decline, naming the place.",
+    "*While* rest transitions are listed, environment places are registered and the mode is `AlwaysAvailable` or `Bounded(k)`, *if* an unlisted transition has an input, read or inhibitor arc on one, *then* Route B *shall* decline, naming the place."],
+   "module": "Libpetri.Spec.Req.VER_026",
+   "kind": "F",
+   "id": "VER-026",
+   "hash": "829abffe4f546efd",
+   "evidence":
+   [{"theorem": "Libpetri.Spec.VER_026_config_reference",
+     "role": "holds",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc": "The reference check and decline satisfy the block."},
+    {"theorem": "Libpetri.Spec.VER_026_config_forbids_ignoresEnv",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc": "**✗ Route B reads an environment place it does not count.**"},
+    {"theorem": "Libpetri.Spec.VER_026_config_forbids_ignoresReaping",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**✗ An unlisted deadline passes.** A late executor stops where the deadline is reaped, and a\nhost that reads the stop as rest injects there."},
+    {"theorem": "Libpetri.Spec.joint_core_ver_sketch",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyVer",
+     "doc":
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+    {"theorem": "Libpetri.Spec.spec_consistent_all",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyAll",
+     "doc":
+     "✓ **The whole specification has one model.** One build check, one firing relation, one timing\ncontract, one ready order, one timed step, one queue firing, one output validator, one transition\nbuilder, one snapshot, one composition, one environment verifier, one split, one exporter, one\nexecutor and one executor with events that steps as it meet every area at once: the CORE, IO,\nTIME, queue, structure, composition, ν, verifier, executor, event and export blocks, and the\ncross-model lines of wave W11. Over string place names the same witnesses also meet EVT-014, and\nevery marking snapshot the executor reports is CORE-073's snapshot `Snap` of the declared places;\nCORE-037's warnings wrap the one executor and the one environment verifier, and MOD-051's\n`verify` runs the one instantiation, build script, entry check and environment verifier. Over flat\nplace identities the one executor's runs are runs of the verifier's in-flight model by their\ncounts (`CountAgrees`), so the split the verifier checks covers them (VER-004, block B).\n\nFor example, a net built by the one builder, run by the one executor, fires each transition as\nthe one firing relation does; a pass starts its ready transitions in the order EXEC-002 gives;\nthe snapshot at the start of a run with places `b`, `c`, `a` lists `a` then `b` as CORE-073 does;\nand the verifier's split of that net reaches every marking the run rests at."}],
+   "decl": "Libpetri.Spec.VER_026_config",
+   "assumes":
+   ["A call with an open-net contract and an unknown name is rejected for the name: s7 asks for the name and s9 only for a rejection. The texts of the reasons are corpus tests. That Unknown is the answer of every route is the place of the check: before the routes. That no option changes the check (assumeNoReaping) is read off its input, which has no such field.",
+    "A name occurs once in a net (CORE-040), so the name of a refused transition finds it. A transition carries at most one coloured and one environment place here: which of several the reason names is open.",
+    "Why Route B declines is env_fed_blocker_loses_listed and why a coloured output does is fresh_host_name_loses_join."]},
+  {"title": "Rest Transitions: what the enumeration route expands",
+   "statement":
+   "fun S ↦\n  (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n      (∃ r ∈ U, enabledA a r.1 = true) → S U L [] stub a = stub a) ∧\n    (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n        (∀ r ∈ U, enabledA a r.1 = false) → S U L [] stub a = L) ∧\n      (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n          L ≠ [] →\n            E ≠ [] →\n              (∃ r ∈ U, enabledA a r.1 = true) →\n                ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ U ∨ r ∈ E) ∧\n        (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n            L ≠ [] →\n              E ≠ [] →\n                (∀ r ∈ U, enabledA a r.1 = false) →\n                  ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ L ∨ r ∈ E) ∧\n          ∀ (U L : List Novel.Stubborn.Row) (stub : AMarking → List Novel.Stubborn.Row)\n            (a0 d : AMarking),\n            Novel.Stubborn.StubbornFamily U stub →\n              Relation.ReflTransGen\n                  (Novel.Stubborn.StepRed (Novel.RestTransitions.guarded U L)) a0 d →\n                (∀ r ∈ U ++ L, enabledA d r.1 = false) →\n                  Relation.ReflTransGen (Novel.Stubborn.StepRed (S U L [] stub)) a0 d",
+   "sourceRef": "spec/07-verification.md",
+   "source": "verbatim",
+   "signoff": "2026-12-24 662ef1435062eeaa ai",
+   "scope":
+   "the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations",
+   "reading":
+   ["Without arrival steps, a marking that enables an unlisted row expands the stubborn set chosen among the unlisted rows.",
+    "Without arrival steps, a marking that enables no unlisted row expands the listed rows, all of them.",
+    "With arrival steps and a listed row, a marking that enables an unlisted row expands every unlisted row and every arrival step.",
+    "With arrival steps and a listed row, a marking that enables no unlisted row expands every listed row and every arrival step.",
+    "Without arrival steps, for every stubborn family over the unlisted rows, every marking that enables no row and that the guarded graph reaches is reached by the expanded rows."],
+   "quotes":
+   ["*While* rest transitions are listed and the stubborn-set reduction applies ([VER-024]), the enumeration route *shall* select the stubborn set among the unlisted transitions at a class that enables one of them, and *shall* expand every enabled listed transition at a class that enables none.",
+    "*While* rest transitions are listed and the `Arrivals` closure has an injection or decline step, the enumeration route *shall* build the full graph, also for a property and a setting for which [VER-024] reduces it."],
+   "module": "Libpetri.Spec.Req.VER_026",
+   "kind": "F",
+   "id": "VER-026",
+   "hash": "662ef1435062eeaa",
+   "evidence":
+   [{"theorem": "Libpetri.Spec.VER_026_select_reference",
+     "role": "holds",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "The two-phase selection satisfies the block; the last line is `rest_reduced_preserves_dead`."},
+    {"theorem": "Libpetri.Spec.VER_026_select_forbids_arrivals",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc":
+     "**✗ The reduction under `Arrivals`**: the arrivals are left out where an unlisted row is\nenabled."},
+    {"theorem": "Libpetri.Spec.VER_026_select_forbids_first",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_026",
+     "doc": "**✗ A stubborn set of one among the listed rows.**"},
+    {"theorem": "Libpetri.Spec.joint_core_ver_sketch",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyVer",
+     "doc":
+     "✓ The CORE firing requirement CORE-022 and the VER requirements hold together. Example: the\nreference firing relation; one rest set for VER-014 and VER-002 with the reference violations;\nthe reference verified net and expansion of VER-001, the verified-net function that builds that\nnet, and the reference verifier over it (VER-003), the reference environment verifier (VER-006),\nthe reference timed step (VER-004) and the reference XOR analysis on that expansion (VER-021);\nthe bounded witness phase of VER-025 with its pipeline; the guarded step relation of VER-026 with\nits selection and its configuration check; the reference P-invariant finder,\nsemiflow encoder, zone library, bound phase, counter rules, firing-bound phase and siphon search;\nthe reference `QuiescentCount` constructor; the reference colour-slot bound of NU-053; and the\nwitnesses of the W10 pipeline blocks. The skeleton of `spec_consistent_ver`."},
+    {"theorem": "Libpetri.Spec.spec_consistent_all",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyAll",
+     "doc":
+     "✓ **The whole specification has one model.** One build check, one firing relation, one timing\ncontract, one ready order, one timed step, one queue firing, one output validator, one transition\nbuilder, one snapshot, one composition, one environment verifier, one split, one exporter, one\nexecutor and one executor with events that steps as it meet every area at once: the CORE, IO,\nTIME, queue, structure, composition, ν, verifier, executor, event and export blocks, and the\ncross-model lines of wave W11. Over string place names the same witnesses also meet EVT-014, and\nevery marking snapshot the executor reports is CORE-073's snapshot `Snap` of the declared places;\nCORE-037's warnings wrap the one executor and the one environment verifier, and MOD-051's\n`verify` runs the one instantiation, build script, entry check and environment verifier. Over flat\nplace identities the one executor's runs are runs of the verifier's in-flight model by their\ncounts (`CountAgrees`), so the split the verifier checks covers them (VER-004, block B).\n\nFor example, a net built by the one builder, run by the one executor, fires each transition as\nthe one firing relation does; a pass starts its ready transitions in the order EXEC-002 gives;\nthe snapshot at the start of a run with places `b`, `c`, `a` lists `a` then `b` as CORE-073 does;\nand the verifier's split of that net reaches every marking the run rests at."}],
+   "decl": "Libpetri.Spec.VER_026_select",
+   "assumes":
+   ["A set of rows is expanded by firing each row of it that is enabled (StepRed). The route picks transitions with all their outcomes; here a set is a set of rows. With no transition listed and arrival steps the block says nothing: the net is then a closed net like any other, and VER-024 applies.",
+    "That the reduced graph reaches nothing else is rest_reduced_reach_sound; that the build then decides quiescence is rest_reduced_enumeration_exact_quiescence. The Arrivals sentence is a restriction and not a need that is proven here: arrivals_joint_set_loses_dead and arrivals_unlisted_set_loses_dead refute two selections, and another could be exact."]}],
  "citations":
  [{"theorem": "Libpetri.Spec.conc007_presence_iff",
    "role": "cites",
@@ -32787,4 +32981,470 @@
    "fragment":
    "the phase adds Violated verdicts and never removes one: every marking a replayed witness reaches is reachable in the strengthened CHC system the fixpoint query solves (P-invariants, state-equation rows, post-caps, Bounded(k) guard), on duplicate-free rows with gate-validated laws",
    "doc":
-   "**A replayed witness is a derivation of the strengthened CHC system**: every marking the\nreplay reaches, the violating last one included, is `Reachable` in the rule system the fixpoint\nquery solves, P-invariants, state-equation rows, counters, post-caps and the `Bounded(k)` guard\nincluded. So the phase's `Violated` never contradicts a derivation of that system."}]}
+   "**A replayed witness is a derivation of the strengthened CHC system**: every marking the\nreplay reaches, the violating last one included, is `Reachable` in the rule system the fixpoint\nquery solves, P-invariants, state-equation rows, counters, post-caps and the `Bounded(k)` guard\nincluded. So the phase's `Violated` never contradicts a derivation of that system."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.blind_covers_executor",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "with actions in flight: a host that waits for every unlisted transition but the nu-joins, and for every action in flight, reaches only states the guarded split net without nu-joins in the guard covers; read on counts, nu-joins not split, untimed, no priorities",
+   "doc":
+   "**The same with actions in flight.** `B` are the rows of the unlisted transitions without a\nmatch, `J` those of the ν-joins, `E` the environment rows. The host injects where no action is in\nflight and no row of `B` is enabled; a row of `J` may be enabled by its counts, since the host\nknows that its tokens share no name. The executor side fires a join on its counts, which only adds\nruns. The joins are not split, which `hJ` states: the verifier refuses to split one and answers\n`Unknown` when [VER-004] asks for it."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.blind_covers_nu",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "with the nu-joins out of the guard the flat guarded net reaches the counts of every marking a run of the reference nu firing reaches whose listed firings are at name-aware rest, on a net without a key drain and without a drained forward; atomic firings, untimed, no priorities",
+   "doc":
+   "**With the joins out of the guard, the flat guarded net covers every name-aware guarded\nrun.** At a listed firing no unlisted transition is ν-enabled; one without a match is then not\nenabled by its counts either, and the joins do not count.\n\nHypotheses a real net can violate: no key drain among the unlisted transitions\n(`nu050_keyDrain_not_overapprox` is the counterexample, with no transition listed at all); a\nlisted or environment transition carries no match (s8 refuses a listed ν-join); every forward\ndraws from a fixed input."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.NameBlind.blind_executor_safety_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a Proven of an upward-closed property under the guard without nu-joins holds at every state, actions in flight included, of the executor with a host that waits for every unlisted transition but the nu-joins; read on counts, nu-joins not split",
+   "doc":
+   "`blind_covers_executor` for a `Proven`: an upward-closed property of the counts (a place\nbound, an unreachable marked set, a mutual exclusion) proven under the guard without the joins\nholds at every state of the executor with its host, an action in flight or not."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.blind_safety_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a name-blind Proven of a property of the token counts, read from the flat guarded net without nu-joins in the guard, holds at every marking a name-aware guarded run reaches; no key drain, no drained forward; not a quiescence property",
+   "doc":
+   "**A name-blind `Proven` under the guard is sound**: a property of the counts that no state of\nthe flat guarded net violates holds at every marking of the name-aware guarded net. The hypotheses\nare those of `blind_covers_nu`. `bad` reads one marking; a quiescence property is not one, since\nit also asks which transitions are enabled."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.blind_step_cases",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "the s12 check is exhaustive: a step of the name-blind guarded net from a state with nothing in flight fires no nu-join and no listed transition at counts that enable one, or it is one of the two the verifier answers Unknown for",
+   "doc":
+   "**What s12 and [NU-050] have to refuse, exactly.** A step of the flat guarded net is\nconfirmed, or fires a join, or fires a listed row at counts that enable a join."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.confirmed_is_nu_run",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a name-blind counterexample that fires no nu-join and fires each listed transition only where the counts enable no nu-join is, step for step on counts, a run of the reference nu firing whose listed firings are at name-aware rest; every declared outcome must be one the action can take, no drained forward; atomic firings, untimed",
+   "doc":
+   "**A confirmed counterexample is a run of the ν-net under the name-aware guard.** No join\nfires, so names decide nothing about what the steps take or leave; and where no join is enabled by\nits counts, none is enabled by a name, so each listed firing is at name-aware rest. The run exists\nfor every contract `K` on the emissions that leaves each outcome open (`Offers`), so also for a\nnet whose mints write fresh names.\n\nHypotheses a real net can violate: a listed or environment transition with a match (s8 refuses the\nfirst); a drained forward; an action that never takes one of its declared outcomes, on which every\n`Violated` of the verifier can be spurious, listed transitions or not. A key drain does no harm\nhere."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.confirmed_quiescent_nu",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a confirmed name-blind counterexample that ends at a marking whose counts enable no transition, listed ones included, is a name-aware guarded run to a marking where no transition is enabled by name; hypotheses of confirmed_is_nu_run",
+   "doc":
+   "**The same for a quiescence property**: when the confirmed run ends where no transition,\nlisted ones and joins included, is enabled by its counts, the marking of the ν run enables none\nby its names either. The hypotheses are those of `confirmed_is_nu_run`."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.guarded_linear_bound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a weighting check_linear_bound_exact accepts over all rows, listed ones included and no guard read, excludes the demand from every marking the guarded net reaches, injections included",
+   "doc":
+   "**The linear bound under the guard** ([VER-015]): a weighting the shipped check accepts over\nall rows, listed ones included, excludes the demand from every marking of the guarded net."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.guarded_p_invariant",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a P-invariant validated over all rows, listed ones included, keeps its initial value at every marking the guarded net reaches; closed net",
+   "doc":
+   "**A P-invariant holds under the guard** ([VER-005]): a law every row keeps, listed rows\nincluded, has its initial value at every marking of the guarded net. Closed net: under an injection\nthe law must weight no injected place, and then `unguarded_proven_sound` applies."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.guarded_state_equation",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "firing counts of all rows, listed ones included and no guard read, solve the state-equation row of every non-injected place at every marking the guarded net reaches, so infeasibility of those rows keeps a Proven; nothing is claimed for the row of an injected place; a firing deposits at most one token per place",
+   "doc":
+   "**The state equation holds under the guard** ([VER-016]): some firing counts of all rows,\nlisted ones included, solve the row of every place outside `envs` at every marking of the guarded\nnet. `envs` are the places the mode injects into. Such a place has no row in the equation: an\ninjection adds a token no firing count accounts for, so its row can have no solution. If the rows of\nthe other places have no solution at a bad marking, the guarded net does not reach it. `hnd`: a row\ndeposits at most one token into a place, which is how `StateEquation.lean` reads a row; a timeout\nthat forwards several tokens is outside it."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.guarded_sub_split",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "the guard only removes firings: every state the guarded split net reaches is reached by the split net in which listed and environment transitions fire freely, when neither is split; untimed",
+   "doc":
+   "**Every state of the guarded split net is a state of the split net without the guard**, where\nthe listed and the environment transitions are ordinary ones. `hsp` holds because the verifier\nnever splits a listed transition (s4) and an injection has no action."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.guarded_sub_unguarded",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "the guard only removes firings: every marking the guarded flat net reaches is in ReachADInj of the same rows without the guard, injections included; untimed",
+   "doc":
+   "**Every marking of the guarded flat net is a marking of the flat net without the guard**, the\nrelation `ReachADInj` the flat routes over-approximate: `envs` are the places the mode injects\ninto, `E` the other environment rows. `U` are the rows of the verified net, so for a net [VER-004]\nhas split they are the rows of the split net, each completion step among them."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.NameBlind.join_in_guard_false_proven",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "necessity of s11: on a join over two different names a flat guard that keeps the nu-join never marks A and x together, while the nu net fires the listed transition at name-aware rest and does, so the name-blind Proven would be false",
+   "doc":
+   "**A join in the flat guard gives a false `Proven`** (why s11 takes it out). `A` and `B` hold\ntwo names. The ν-net is at rest, the host fires `next`, and `A` and `x` are marked together. The\nflat guard that reads every unlisted transition, the join included, holds `next` back until the\njoin has emptied `A`, and never marks both. The net has no key drain."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.NameBlind.name_blind_violated_spurious",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "necessity of s12: a flat counterexample that fires no nu-join but fires a listed transition where the counts enable one marks A and x together, while the join is enabled by name and the nu net under the guard never does",
+   "doc":
+   "**Without s12 a name-blind `Violated` can be spurious.** `A` and `B` hold one name. The flat\nnet without joins in the guard fires `next` and marks `A` and `x` together, by a run that fires no\njoin, so the rule of [NU-050] on joins in the run lets it pass. In the ν-net the join is enabled,\n`next` waits for it, and the two are never marked together."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.nuGuarded_sub",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "every marking a name-aware guarded run reaches is reached by the reference nu net without the guard, so a Proven of a name-reading route that ignores the guard stands",
+   "doc":
+   "**The guard only removes firings on the ν-net too**: a name-aware guarded run is a run of the\nreference ν-net with every transition firing freely, so a `Proven` of a route that reads names and\nignores the guard stands as well."},
+  {"theorem": "Libpetri.Novel.RestTransitions.NameBlind.unguarded_proven_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.NameBlind",
+   "id": "VER-026",
+   "fragment":
+   "a Proven read from any over-approximation of the reachable markings of the net without the guard holds of every marking the guarded net reaches: the reason the linear bound, the P-invariants, the siphon and trap check, the state equation and the firing bound may ignore the guard; the soundness of each method without the option is its own theorem",
+   "doc":
+   "**A `Proven` that ignores the guard stands**, whatever method found it. `Over` is the set the\nmethod over-approximates the markings with: that it contains every marking of the net without the\nguard is the soundness of the method without the option. `bad` is any predicate of a marking. A\nmarking is dead by the same test in both nets, a listed transition counting as any other\n(`guarded_quiescent_iff`), so `bad` may ask for a dead marking: the siphon and trap check\n([VER-020]) and the state-equation phase of a quiescence property are covered."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteA.Witness.two_names_do_not_block",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A, acceptance criterion 6: on a net build_plan accepts, where a join holds tokens of two different names and only its counts enable it, a listed transition fires and the guarded encoding reaches the marking; at the initial marking the enabled mints block it",
+   "doc":
+   "**A join that holds two different names does not block on Route A, and an enabled mint does.**\n`build_plan` accepts the net. At `m2` the counts enable the join and no name does; the host fires\n`next` there, and the shipped guarded encoding reaches a state with `userIn` marked. A guard that\nread the join's counts would hold `next` back at `m2` and lose this firing. At\nthe initial marking both mints are enabled, so it is not at rest although `next` is enabled."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteA.listed_row_shape",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A: a row of an accepted plan that writes no coloured place and is no join is untouched or a drain of one token of one coloured place, never a mint, and has no reset, consume-all, inhibitor or read arc on a coloured place",
+   "doc":
+   "**The shape of a listed row.** It touches no coloured place, or it consumes one token of one\ncoloured place and drops its name. It is never a mint, declared or not and whatever budget place\nit takes from: a mint row has a coloured output. It has no reset, consume-all, inhibitor or read\narc on a coloured place, because no row the plan accepts has one."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteA.restA_quiescence_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A: a quiescence Proven of the shipped coloured encoding with the rest guard on listed rows holds at every marking of the net with such a host where no transition, listed ones included, is enabled; untimed, transitions fire in one step",
+   "doc":
+   "**A quiescence `Proven` of the guarded Route A covers every marking where nothing is\nenabled.** `DeadE` counts **every** row, the listed ones too, so a marking that enables a listed\ntransition is not quiescent. The premises are those of `restA_safety_sound`. With no reapable row,\nwhich [VER-026] asks for, `DeadE` is the predicate the shipped encoder emits\n(`deadERs_eq_deadE`)."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteA.restA_safety_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A: a safety Proven of the shipped coloured encoding with the rest guard on listed rows holds at every marking of the net with a host that fires listed transitions only where no blocking transition is enabled with an eligible name, whatever names the host writes to uncoloured places; untimed, transitions fire in one step",
+   "doc":
+   "**A safety `Proven` of the guarded Route A holds in every turn of the session.** No reachable\nstate of the shipped guarded encoding has a bad aggregate, so no marking of the net with its host\nis bad.\n\nPremises a real host or net could violate: the host fires a listed transition only at rest\n(`HostNu`); a listed row writes no coloured place and is no join (`hl`, checked by the route); no\nguard on an input arc (`hu`); no two input arcs of a transition on one place (`hd`); and the mint\nand relay contracts P1 to P3 of `Model.lean` for the transitions that are **not** listed."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteA.rest_guard_exact",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A: at every encoding state that represents a nu-reachable marking, the guard on a listed row holds exactly when no blocking row is enabled there, a nu-join only with an eligible name and a mint whenever its counts enable it; not a claim about encoding states that represent no reachable marking",
+   "doc":
+   "**The guard is exact.** At every state that represents a ν-reachable marking, the guard on a\nlisted row holds exactly when no blocking transition is enabled there, a ν-join counting as enabled\nonly with an eligible name.\n\nRead from right to left, the guard refuses no firing the host may make. Read from left to right,\nan enabled blocking transition holds a listed one back. For a mint that needs the slot bound: a\nmint whose counts enable it always finds a colour no live name holds.\n\nIt speaks of states that represent a marking. The encoding is proved to cover the ν runs, not to\nreach nothing else, so this does not show that a counterexample of the route is a real run."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteA.rest_simulates",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteA",
+   "id": "VER-026",
+   "fragment":
+   "Route A: the coloured encoding whose listed rows carry the guard that no blocking row is enabled in any colour covers every nu run that fires a listed row only where no blocking row is enabled, a join counting as enabled only with an eligible name; untimed, no priorities, transitions fire in one step",
+   "doc":
+   "**The guarded encoding covers every guarded ν run**: each marking reached with listed firings\nonly at rest is represented by a state the guarded encoding reaches.\n\nHypotheses a real net could violate: no input arc has a guard (`hu`, P5 of `Model.lean`), no two\ninput arcs of a transition name one place (`hd`), and the plan premises `P`."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteB.EnvFed.env_fed_blocker_loses_listed",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "under AlwaysAvailable an unlisted transition fed by an environment place counts as enabled in every Route B class, so the guard loses a listed firing the host makes while the environment is silent; the environment rule declines the net",
+   "doc":
+   "**An environment-fed transition read as always enabled loses a listed firing.** Under\n`AlwaysAvailable` the unlisted `T : E → P` counts as enabled in every class, so the guard never\nopens and no class marks the output of `next`. With no token in `E` the executor can fire nothing,\nthe host premise holds, and the host fires `next`. The s15 rule declines the net, naming `E`."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteB.Fresh.fresh_host_name_loses_join",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "two host steps that bring in one name let the executor fire a join that the guarded Route B graph never fires when it reads the listed transitions as mints, with every other premise met; the coloured-output rule declines the net",
+   "doc":
+   "**Reading a host's name as fresh loses a reachable join.** Two host steps bring in name `0`,\none into `A`, one into `B`, and the unlisted `J` joins them. Every fragment premise and the host\npremise hold. With the listed transitions read as mints no class of the guarded graph marks `OUT`,\nso `Unreachable(OUT)` would be `Proven`. The s14 rule declines the net, naming `A`."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteB.Nameless.nameless_join_does_not_block",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "a nu-join whose inputs hold tokens of two different names does not hold back a listed transition on Route B, though its counts enable it",
+   "doc":
+   "**A join that holds two different names does not block.** `J : A, B → OUT` is enabled by its\ncounts and has no eligible name; the only edge of the class is the listed `next`. A guard that\nread counts would leave the class without a successor, a stall the executor does not have."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteB.Prune.prune_with_listed_loses",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "if the NU-052 prune saw the listed transitions, a listed one would prune the only unlisted firing it must wait for and give a false rest, and would hide another listed transition the host may take; the guarded step keeps both edges",
+   "doc":
+   "**Both halves of s16 are needed.** Busy: `H` may not fire while `D` is enabled, and if it also\npruned `D` the class would have no successor, a false rest. At rest: the host may take `K`, and if\n`H` pruned it that firing would be lost. The guarded step has every edge. No place is coloured, as\nthe names play no part."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.busy_expands_unlisted",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "in a Route B class that enables an unlisted transition, a nu-join only with an eligible name, the guarded expansion is that of the unlisted net",
+   "doc": "**Where a blocker is enabled, no listed transition fires.**"},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.classifyS_listed_not_mint",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "when no listed transition writes a coloured place, classify gives none the Mint role, also when it is declared a mint or takes from a budget place",
+   "doc":
+   "**A listed transition is never a mint** once s14 holds: `classify` answers `Mint` only for a\ntransition that writes a coloured place, so neither the declaration nor a budget place, which is\nwhat `declared` stands for, makes it one."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.dominated_append_left",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "the NU-052 premise over the unlisted net follows from the premise over the whole net: leaving the listed transitions out as pruners only weakens what is assumed of the executor",
+   "doc":
+   "**The priority premise survives.** `NuStepC` assumes of each firing that the prune does not\ncall it dominated. An executor that meets this over the whole net `N ++ L` meets it over `N`: the\nguarded graph drops the listed pruners, so it asks less."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.env_restAt_of_exec",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "when no unlisted transition has an input, read or inhibitor arc on an environment place, the rest guard of Route B under AlwaysAvailable agrees with the executor for every number of environment tokens; the guard only, not coverage of runs with injections",
+   "doc":
+   "**With the decline the guard is exact under `AlwaysAvailable`.** Take a class whose counts\nagree with the executor's outside the environment places and whose name layer has the executor's\nkey. When no blocker takes from, reads or inhibits an environment place, the guard holds there\nexactly when the executor can fire no blocker, whatever tokens the environment has put in.\n`Bounded(k)` is the same to Route B, which counts no such token. This is about the guard only. The\ntheorem that the graph covers a run with injections is not proved (see the module header)."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.guardedB_equivariant",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "the Route B step under the rest guard gives classes with one key the same labelled successor keys, for any base layer, the timed one included",
+   "doc":
+   "**The guarded step is key-equivariant**, for an abstract base: the hypothesis of\n`Interning.lean`, so the class dedup and the interning of Route B stay sound under the guard."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.listed_enabled_has_succ",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "on Route B a class whose marking enables a listed transition and no unlisted one has an edge of that listed transition, so it does not count as quiescent; the transition is no nu-join",
+   "doc":
+   "**A marking that enables a listed transition is not quiescent**: where the executor can fire\nno blocker, the class has an edge labelled with the listed transition. Where it can fire one, the\nmarking is not at rest and [NU-052] decides which edge the class has."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.restAt_iff_execQuiescent",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "on the Route B class of an executor marking the rest guard holds exactly when the executor can fire no unlisted transition that blocks, a nu-join being fireable only with a name the runtime match accepts; environment-free",
+   "doc":
+   "**On the class of an executor marking the guard is the host premise**: it holds exactly when\nthe executor can fire no blocker. `PosKeys` and unguarded inputs are facts of every built net."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.restAt_key",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "on Route B the rest guard, which counts a nu-join as enabled only with an eligible name, is invariant under renaming, so classes with one canonical key agree on it",
+   "doc":
+   "**The guard is well defined on state classes**: two classes with one canonical key, that is\none base and name layers that differ by a renaming, agree on it."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.rest_expands_every_listed",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "in a Route B class at rest every branch outcome of every enabled listed transition is an edge, whether or not another listed transition is enabled and whatever the priorities",
+   "doc":
+   "**At rest every enabled listed transition fires**, whatever its priority and whatever other\nlisted transition is enabled: each branch outcome with each name successor is an edge."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.rest_not_dominated",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "where the rest guard holds, the NU-052 prune over the unlisted transitions that block removes nothing, so not pruning a listed transition loses no reduction there",
+   "doc":
+   "At rest no blocker dominates anything: a pruner must be enabled and `will_fire`, which is what\nthe guard rules out. So a listed transition is never pruned by a blocker where it may fire."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.rest_reach_simulated",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "on Route B, untimed, every marking the executor reaches with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, has a class in the guarded graph; atomic firings, no injection beside the arrival steps, arrival steps never block, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net), the host may write any uncoloured token; built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection",
+   "doc":
+   "**The guarded Route B graph covers every run of a host that keeps the premise.** Every marking\nthe untimed executor with its host reaches has a class with its key in the guarded graph.\n\nHypotheses a real net or host could violate: `hopn`, the host premise, which the verifier cannot\ncheck; `hout`, no listed transition writes a coloured place (the verifier declines otherwise,\n`colouredByHost`); `hfr`, `hG`, `hpos`, what `classify` and the builders establish; and, inside\n`NuStepC`, one total name projection `nameOf`, the action contracts of the unlisted transitions\nand, when `conflict` is set, their priority premise: an executor that fires an unlisted transition\nthe [NU-052] prune calls dominated is not covered. Untimed, atomic firings, no injection beside\nthe steps of the `Arrivals` closure in `N`."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.RouteB.rest_routeB_quiescence_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "a quiescence Proven of a closed guarded Route B graph holds at every marking the untimed executor reaches and rests at with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, rest meaning that no transition, listed or not, can fire unless it is reapable; atomic firings, no injection beside the arrival steps, coloured places initially empty, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net); built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection",
+   "doc":
+   "**A quiescence `Proven` of the guarded graph holds for the executor with its host.** The\nexecutor rests at a marking when every transition it can fire, listed ones included, is reapable\n([TIME-013]); a marking that enables a listed transition is no rest, as the listed transitions are\n`immediate` and so never in `reap`. Hypotheses and limits as in `rest_routeB_safety_sound`, with\n`PosKeys` for the listed transitions too."},
+  {"theorem": "Libpetri.Novel.RestTransitions.RouteB.rest_routeB_safety_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.RouteB",
+   "id": "VER-026",
+   "fragment":
+   "a safety Proven of a closed guarded Route B graph holds at every marking the untimed executor reaches with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, for properties of counts and of name alignment; atomic firings, no injection beside the arrival steps, coloured places initially empty, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net); built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection",
+   "doc":
+   "**A safety `Proven` of the guarded graph holds for the executor with its host**, for any class\npredicate that reads the name layer only through the key. The hypotheses are those of\n`rest_reach_simulated`, the host premise `hopn` first among them, and coloured places that start\nempty (`hempty`), which Route B requires of every net. Its limits carry over: firings are atomic, so\na marking the executor passes through while an action is in flight is not covered, and nothing is\ninjected beside the steps of the `Arrivals` closure in `N`."},
+  {"theorem": "Libpetri.Novel.RestTransitions.Witness.arrival_blocks_witness",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Witness",
+   "id": "VER-026",
+   "fragment":
+   "a possible arrival must not block: on v: x -> (nothing), next: r -> s with an always enabled injection into x, a guard that counts the injection never fires next and loses the marking of s, which a host that keeps the premise reaches and the guard of the rule covers; AlwaysAvailable, one concrete net",
+   "doc":
+   "**The guard must leave arrivals out.** With the always enabled injection among the unlisted\nrows, the listed row never fires at any state. `s` then looks unreachable, for any split set,\nalthough a host that keeps the premise marks it. The guard of the rule, which leaves the injection\nout, reaches it. The injection has no cap (`AlwaysAvailable`), so moving its row changes the guard\nand nothing else when it is not split."},
+  {"theorem": "Libpetri.Novel.RestTransitions.Witness.in_flight_witness",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Witness",
+   "id": "VER-026",
+   "fragment":
+   "the clause on actions in flight is needed: on u: p -> q, v: q -> t, w: q + s -> bad, next: r -> s with nothing split, a host that ignores the running u and keeps the rest of the premise reaches bad, which no guarded run and no host that keeps the premise does; one concrete net, untimed",
+   "doc":
+   "**The second clause of the premise is needed**, also for an action whose transition is not\nsplit. The net fits with nothing split. A host that keeps the premise never marks `bad`. The host\n`idleOpn`, which drops only the clause on actions in flight, does. No run of the guarded net\ndoes, for any split set."},
+  {"theorem": "Libpetri.Novel.RestTransitions.Witness.no_guard_witness",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Witness",
+   "id": "VER-026",
+   "fragment":
+   "AC1 on a: in -> y + ans, c: y -> (nothing), next: ans -> in from {in: 1}: y reaches 2 without the guard, never under it, never on the executor with a host that keeps the premise, and the guarded net has exactly 3 reachable markings; untimed markings of the model, not the class count of an implementation",
+   "doc":
+   "**The guard is needed.** On the net of AC1 the unguarded net puts two tokens in `y`. That\nviolation is false: no host that keeps the premise gets there. The guarded net keeps `y ≤ 1` and\nhas exactly three reachable states, each with nothing in flight, so three markings. The number is\nthat of the net with nothing split, which is what [VER-004] asks here."},
+  {"theorem": "Libpetri.Novel.RestTransitions.Witness.queued_token_witness",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Witness",
+   "id": "VER-026",
+   "fragment":
+   "the clause on tokens still waiting is needed: on a: in -> y + ans, c: y -> (nothing), next: ans -> in with in under Bounded(1), a host that finds the net at rest and whose token enters after one queued token reaches in = 2, which no guarded run and no host that keeps the premise at the marking entered does; the queue is modelled by its effect, one environment step between check and entry",
+   "doc":
+   "**The third clause of the premise is needed.** The host checks at a marking where the first\ntwo clauses hold, a token accepted before lands in `in`, and the host's token enters on top of\nit. The next input then stands beside one the net has not taken, which no guarded run shows, for\nany split set. A host that keeps the premise at the marking entered never gets there.\n\nAt the marking entered `a` is enabled: that is how the queued token shows, and the host does not\nsee it, because it read the arcs before the token landed. The order counts here because both\ntokens go to `in`: after the host's step the injection is no longer allowed, `in` is full. An\nenvironment step that can also follow the host's step with the same effect would do no harm."},
+  {"theorem": "Libpetri.Novel.RestTransitions.Witness.reset_listed_witness",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Witness",
+   "id": "VER-026",
+   "fragment":
+   "a listed transition is not split although unlisted transitions reset and inhibit its output: on turn: in -> ans, abort: stop -> aborted (resets in), idle: aborted, inhibitor in -> quiet with an arrival of stop, nothing is split and the guarded net covers every run of a host that keeps the premise, for every choice of listed rows; the criterion fails when next is read as unlisted",
+   "doc":
+   "**A listed row is never split, whatever tests its output.** Unlisted rows reset (`abort`) and\ninhibit (`idle`) the place `next` writes, so the criterion of [VER-004] would split `next` as an\nunlisted row. Listed, it stays one step and nothing is split: `rest_covers_executor` holds from\nthe same `Fits` for every list `L` of listed rows, every initial marking and every host that keeps\nthe premise. The run in which the abort resets the input the host has just put in exists, so the\nstatement is not empty."},
+  {"theorem": "Libpetri.Novel.RestTransitions.arrivals_joint_set_loses_dead",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "on arrive: b -> e, u: p -> q, j: e + r -> bad with listed next: r -> s from {p: 1, r: 1, b: 1}, a stubborn set over arrivals and unlisted rows where an unlisted row is enabled, with every listed row and arrival elsewhere, never reaches the dead marking {e: 1, q: 1, s: 1} that the guarded graph reaches",
+   "doc":
+   "**A stubborn set over arrivals and unlisted rows loses a dead marking.** From\n`{p: 1, r: 1, b: 1}`, where `b` is the arrival still to come, the set of `arrive` is\n`{arrive, j}`. Expanding `arrive` alone enables `j`, which holds `next` back until it has taken\n`r`: every run ends with `bad` marked. In the guarded graph `u` fires, then `next` at rest, and the\narrival comes last: `{e: 1, q: 1, s: 1}` is dead and reachable. `next` is no row of the set's net,\nand [VER-024] would call it independent of `arrive`."},
+  {"theorem": "Libpetri.Novel.RestTransitions.arrivals_unlisted_set_loses_dead",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "on arrive: b -> e, u: p -> q, w: e + p -> bad with listed next: q -> s from {p: 1, b: 1}, a stubborn set over the unlisted rows where one is enabled, with every listed row and arrival elsewhere, never reaches the dead marking {bad: 1} that the guarded graph reaches",
+   "doc":
+   "**A stubborn set over the unlisted rows alone loses a dead marking under arrivals.** From\n`{p: 1, b: 1}` only `u` is enabled among the unlisted rows, and expanding it takes `p` before the\narrival can enable `w`. The guarded graph reaches the dead marking `{bad: 1}` by the arrival, then\n`w`."},
+  {"theorem": "Libpetri.Novel.RestTransitions.guarded_quiescent_iff",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions",
+   "id": "VER-026",
+   "fragment":
+   "without environment steps, at a marking where the net has not stopped at a terminal place, and with every action in flight belonging to an unlisted transition: a state has no successor under the guard exactly when nothing is in flight and no transition is enabled, listed ones included; untimed, no priorities, name-blind",
+   "doc":
+   "**Rest is unchanged.** Without environment steps, a state of the guarded split net has no\nsuccessor exactly when nothing is in flight and no transition, listed or not, is enabled: a\nmarking that enables only a listed transition is not quiescent, and the guard adds no rest.\n\nThree limits. The environment is empty (`E = []`): an injection that may still happen is a\nsuccessor of a marking that enables no transition. `hl` says that the strict stop at a terminal\nmarking has not happened: where `live` fails, no step is left, although a transition may be\nenabled. `hpend` says that every action in flight belongs to a row of `U`: an action without one\ncould not complete, and the state would have no successor with that action in flight."},
+  {"theorem": "Libpetri.Novel.RestTransitions.one_set_false_rest",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "on u: p -> q with listed next: r -> s from {p: 1, r: 1}, a stubborn set over all rows can hold the listed row alone; the guard drops it and the class has no successor although u is enabled",
+   "doc":
+   "**One stubborn set over `U ++ L` reports a rest that is none.** From `{p: 1, r: 1}` the set of\nthe listed `next` is `{next}`, the guard drops it, and the marking has no successor although `u`\nis enabled."},
+  {"theorem": "Libpetri.Novel.RestTransitions.one_set_loses_dead",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "on u: x + r -> bad with listed a: p -> x and b: r -> s from {p: 1, r: 1}, one stubborn set over all rows under the plain dependency of [VER-024], filtered by the guard, never reaches the dead marking {x: 1, s: 1} that the guarded graph reaches; it is the closure with the fewest enabled rows at the initial marking",
+   "doc":
+   "**One stubborn set over `U ++ L` loses a dead marking.** From `{p: 1, r: 1}` the set of `a` is\n`{a, u}`: `a` and `b` share no place, so [VER-024] calls them independent. Only `a` is expanded.\nIt enables `u`, the guard now holds `b` back, and the one end is `{bad: 1}`. In the guarded graph\n`b` may fire first, and `{x: 1, s: 1}` is dead and reachable. The set is stubborn at every marking\n(`firstStub_family`), so only the guard breaks the reduction: firing `a` can disable `b` through\nit, which no footprint shows. The set of `b` has two enabled rows, so the choice of the fewest is\nthe losing one. The two-phase graph keeps the marking (`rest_reduced_preserves_dead`)."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.rest_closure_enumeration_exact_quiescence",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "the closure of [VER-024] computed over the unlisted rows alone, from any enabled unlisted seed, gives a two-phase enumeration that decides quiescence of the guarded graph exactly when it closes; no environment rows, rows and not transitions",
+   "doc":
+   "**The closure of the route, run over the unlisted rows, gives the same verdict.** Any sound\nblocker and any seed that is an enabled row of `U` wherever `U` has one are covered."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_covers_executor",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions",
+   "id": "VER-026",
+   "fragment":
+   "the guard loses no run: every state the executor reaches with a host that fires a listed transition only where no unlisted transition is enabled and no action is in flight is covered by the guarded split net, environment steps included; untimed, no priorities, name-blind",
+   "doc":
+   "**The guarded split net covers every run of a host that keeps the premise.** For every state\nof the executor with its host and every completion `ds` of the unsplit actions in flight, the\nguarded split net reaches that marking with `ds` deposited. At a host step nothing is in flight,\nso the two markings are equal and the guard holds in the one because the premise holds in the\nother."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_reducedQuiescent_iff_dead",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "a class of the two-phase reduced graph has no successor exactly when no row is enabled at it, listed rows included; no environment rows",
+   "doc":
+   "**A marking has no reduced successor exactly when no row is enabled**, listed rows included."},
+  {"theorem":
+   "Libpetri.Novel.RestTransitions.rest_reduced_enumeration_exact_quiescence",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "when the [VER-017] build over the two-phase successors closes, its quiescent classes are exactly the dead markings the guarded graph reaches, so a quiescence property is decided exactly; class key taken as marking equality, no environment rows, rows and not transitions",
+   "doc":
+   "**The two-phase enumeration decides quiescence exactly.** If the breadth-first build over the\nreduced successors closes, every class is reachable in the guarded graph, its classes without a\nsuccessor are exactly the dead markings the guarded graph reaches, and a predicate read off those\nclasses is `Proven` exactly when no dead marking of the guarded graph is bad."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_reduced_preserves_dead",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "the two-phase selection loses no dead marking: every marking that enables no row, listed or not, and that the guarded graph reaches is reached by firing a stubborn set of the unlisted rows where one of them is enabled and every enabled listed row elsewhere; untimed, name-blind, no environment rows, rows and not transitions",
+   "doc":
+   "**Every dead marking the guarded graph reaches is reachable in the two-phase reduced graph.**\nThe run is cut at its firings of listed rows. Each of them happens at a marking dead for `U`, so\neach segment between two of them is a run of `U` to a marking dead for `U`, which\n`stubborn_preserves_dead` reproduces by reduced steps. At its end the reduced graph expands every\nenabled listed row, also the one the run fires."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_reduced_reach_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions.Stubborn",
+   "id": "VER-026",
+   "fragment":
+   "each step of the two-phase reduced graph is a step of the guarded graph, so a trace of the reduced graph fires a listed row only where no unlisted row is enabled; untimed, name-blind, no environment rows",
+   "doc":
+   "**Every marking the reduced graph reaches, dead or not, is reachable in the guarded graph**: a\nreduced step is a guarded step, so a reduced counterexample fires each listed row at rest."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_rest_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions",
+   "id": "VER-026",
+   "fragment":
+   "a rest of the executor with a host that keeps the premise is a reachable state of the guarded split net, so a quiescence Proven under the guard covers it",
+   "doc":
+   "**Where nothing is in flight, the executor's state is a state of the guarded split net**, so a\nquiescence `Proven` under the guard covers every rest of the session."},
+  {"theorem": "Libpetri.Novel.RestTransitions.rest_safety_sound",
+   "role": "cites",
+   "module": "Libpetri.Novel.RestTransitions",
+   "id": "VER-026",
+   "fragment":
+   "a Proven of an upward-closed marking property of the guarded split net holds at every state of the executor with a host that keeps the premise",
+   "doc":
+   "**A safety `Proven` under the guard holds at every state the executor reaches**, in every turn\nof the session, an action in flight or not."}]}

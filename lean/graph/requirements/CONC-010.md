@@ -16,62 +16,62 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesExec.lean"]
-    n9952["Libpetri.Spec.ParkJudgedAtNow"]
-    n12816["Libpetri.Spec.clashExec_parkAtCycle"]
-    n14542["Libpetri.Spec.cxCfg"]
-    n14544["Libpetri.Spec.cxCfgD"]
-    n14550["Libpetri.Spec.cxM"]
-    n14552["Libpetri.Spec.cxQuiet"]
-    n14557["Libpetri.Spec.cxRunPark"]
-    n14562["Libpetri.Spec.cxT"]
-    n14563["Libpetri.Spec.cxU"]
+    n10304["Libpetri.Spec.ParkJudgedAtNow"]
+    n13215["Libpetri.Spec.clashExec_parkAtCycle"]
+    n14941["Libpetri.Spec.cxCfg"]
+    n14943["Libpetri.Spec.cxCfgD"]
+    n14949["Libpetri.Spec.cxM"]
+    n14951["Libpetri.Spec.cxQuiet"]
+    n14956["Libpetri.Spec.cxRunPark"]
+    n14961["Libpetri.Spec.cxT"]
+    n14962["Libpetri.Spec.cxU"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c80["📁 Libpetri/Reference/Exec.lean (30 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
-  c140["📁 Libpetri/Spec/GlossaryExec.lean (155 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
-  c54 --> c0
-  c80 --> c140
-  c91 --> c94
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c103 --> c109
-  c133 --> c94
-  c140 --> c91
-  c140 --> c235
-  c147 --> c98
-  c147 --> c133
-  c235 --> c103
-  c235 --> c147
-  n9952 --> c140
-  n12816 --> c80
-  n12816 --> n9952
-  n12816 --> n14544
-  n12816 --> n14550
-  n12816 --> n14557
-  n14542 --> c140
-  n14544 --> n14542
-  n14544 --> n14563
-  n14550 --> c91
-  n14552 --> c140
-  n14557 --> n14552
-  n14562 --> c94
-  n14563 --> n14562
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c86["📁 Libpetri/Reference/Exec.lean (30 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
+  c146["📁 Libpetri/Spec/GlossaryExec.lean (155 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
+  c60 --> c0
+  c86 --> c146
+  c97 --> c100
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c109 --> c115
+  c139 --> c100
+  c146 --> c97
+  c146 --> c241
+  c153 --> c104
+  c153 --> c139
+  c241 --> c109
+  c241 --> c153
+  n10304 --> c146
+  n13215 --> c86
+  n13215 --> n10304
+  n13215 --> n14943
+  n13215 --> n14949
+  n13215 --> n14956
+  n14941 --> c146
+  n14943 --> n14941
+  n14943 --> n14962
+  n14949 --> c97
+  n14951 --> c146
+  n14956 --> n14951
+  n14961 --> c100
+  n14962 --> n14961
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12816 root
-  class c0,c54,c66,c80,c91,c94,c98,c103,c109,c133,c140,c147,c235 collapsed
+  class n13215 root
+  class c0,c60,c72,c86,c97,c100,c104,c109,c115,c139,c146,c153,c241 collapsed
 ```
 
 ### `Libpetri.Spec.conc010_covers_sleepyWait`
@@ -81,102 +81,102 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CONC_010.lean"]
-    n5173["Libpetri.Spec.CONC_010"]
-    n5184["Libpetri.Spec.CONC_010_reference"]
-    n6048["Libpetri.Spec.Conc010.Arrival"]
-    n6049["Libpetri.Spec.Conc010.DueAtCycle"]
-    n6050["Libpetri.Spec.Conc010.TimerWithin"]
-    n6051["Libpetri.Spec.Conc010.WorkQueued"]
-    n6053["Libpetri.Spec.Conc010.not_dueAtCycle_of_nothingDue"]
-    n6056["Libpetri.Spec.Conc010.timerWithin_of_timerOk"]
-    n6057["Libpetri.Spec.Conc010Covers"]
-    n13310["Libpetri.Spec.conc010_at"]
-    n13311["Libpetri.Spec.conc010_busy"]
-    n13312["Libpetri.Spec.conc010_c"]
-    n13314["Libpetri.Spec.conc010_cfg"]
-    n13315["Libpetri.Spec.conc010_covers_sleepyWait"]
-    n13322["Libpetri.Spec.conc010_m1"]
-    n13336["Libpetri.Spec.conc010_sleepOver"]
-    n13337["Libpetri.Spec.conc010_sleepyWait"]
-    n13338["Libpetri.Spec.conc010_sleepyWaitStep"]
-    n13339["Libpetri.Spec.conc010_sleepyWait_meets"]
-    n13340["Libpetri.Spec.conc010_sleepyWait_sub"]
-    n13341["Libpetri.Spec.conc010_t"]
-    n13342["Libpetri.Spec.conc010_toTest"]
-    n13345["Libpetri.Spec.conc010_waitExit"]
+    n5520["Libpetri.Spec.CONC_010"]
+    n5531["Libpetri.Spec.CONC_010_reference"]
+    n6395["Libpetri.Spec.Conc010.Arrival"]
+    n6396["Libpetri.Spec.Conc010.DueAtCycle"]
+    n6397["Libpetri.Spec.Conc010.TimerWithin"]
+    n6398["Libpetri.Spec.Conc010.WorkQueued"]
+    n6400["Libpetri.Spec.Conc010.not_dueAtCycle_of_nothingDue"]
+    n6403["Libpetri.Spec.Conc010.timerWithin_of_timerOk"]
+    n6404["Libpetri.Spec.Conc010Covers"]
+    n13709["Libpetri.Spec.conc010_at"]
+    n13710["Libpetri.Spec.conc010_busy"]
+    n13711["Libpetri.Spec.conc010_c"]
+    n13713["Libpetri.Spec.conc010_cfg"]
+    n13714["Libpetri.Spec.conc010_covers_sleepyWait"]
+    n13721["Libpetri.Spec.conc010_m1"]
+    n13735["Libpetri.Spec.conc010_sleepOver"]
+    n13736["Libpetri.Spec.conc010_sleepyWait"]
+    n13737["Libpetri.Spec.conc010_sleepyWaitStep"]
+    n13738["Libpetri.Spec.conc010_sleepyWait_meets"]
+    n13739["Libpetri.Spec.conc010_sleepyWait_sub"]
+    n13740["Libpetri.Spec.conc010_t"]
+    n13741["Libpetri.Spec.conc010_toTest"]
+    n13744["Libpetri.Spec.conc010_waitExit"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c80["📁 Libpetri/Reference/Exec.lean (38 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
-  c131["📁 Libpetri/Spec/Ears.lean (2 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
-  c140["📁 Libpetri/Spec/GlossaryExec.lean (155 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (14 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
-  c54 --> c0
-  c80 --> c140
-  c91 --> c94
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c103 --> c109
-  c133 --> c94
-  c140 --> c91
-  c140 --> c235
-  c147 --> c98
-  c147 --> c133
-  c235 --> c103
-  c235 --> c147
-  n5173 --> c131
-  n5173 --> n6048
-  n5173 --> n6049
-  n5173 --> n6050
-  n5173 --> n6051
-  n5184 --> c80
-  n5184 --> n5173
-  n5184 --> n6053
-  n5184 --> n6056
-  n6048 --> c140
-  n6049 --> c140
-  n6050 --> c140
-  n6051 --> c140
-  n6053 --> n6049
-  n6056 --> n6050
-  n6057 --> n6048
-  n13310 --> c80
-  n13311 --> n13342
-  n13312 --> n13314
-  n13314 --> c140
-  n13314 --> n13341
-  n13315 --> n6057
-  n13315 --> n13310
-  n13315 --> n13311
-  n13315 --> n13312
-  n13315 --> n13322
-  n13315 --> n13339
-  n13322 --> c91
-  n13336 --> c140
-  n13337 --> n13338
-  n13338 --> c80
-  n13338 --> n13336
-  n13338 --> n13345
-  n13339 --> n5184
-  n13339 --> n13340
-  n13340 --> n13337
-  n13341 --> c94
-  n13342 --> c140
-  n13345 --> c140
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c86["📁 Libpetri/Reference/Exec.lean (38 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
+  c137["📁 Libpetri/Spec/Ears.lean (2 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
+  c146["📁 Libpetri/Spec/GlossaryExec.lean (155 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (14 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
+  c60 --> c0
+  c86 --> c146
+  c97 --> c100
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c109 --> c115
+  c139 --> c100
+  c146 --> c97
+  c146 --> c241
+  c153 --> c104
+  c153 --> c139
+  c241 --> c109
+  c241 --> c153
+  n5520 --> c137
+  n5520 --> n6395
+  n5520 --> n6396
+  n5520 --> n6397
+  n5520 --> n6398
+  n5531 --> c86
+  n5531 --> n5520
+  n5531 --> n6400
+  n5531 --> n6403
+  n6395 --> c146
+  n6396 --> c146
+  n6397 --> c146
+  n6398 --> c146
+  n6400 --> n6396
+  n6403 --> n6397
+  n6404 --> n6395
+  n13709 --> c86
+  n13710 --> n13741
+  n13711 --> n13713
+  n13713 --> c146
+  n13713 --> n13740
+  n13714 --> n6404
+  n13714 --> n13709
+  n13714 --> n13710
+  n13714 --> n13711
+  n13714 --> n13721
+  n13714 --> n13738
+  n13721 --> c97
+  n13735 --> c146
+  n13736 --> n13737
+  n13737 --> c86
+  n13737 --> n13735
+  n13737 --> n13744
+  n13738 --> n5531
+  n13738 --> n13739
+  n13739 --> n13736
+  n13740 --> c100
+  n13741 --> c146
+  n13744 --> c146
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13315 root
-  class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235 collapsed
+  class n13714 root
+  class c0,c60,c72,c86,c97,c100,c104,c109,c115,c137,c139,c146,c153,c241 collapsed
 ```
 
 Axioms used:

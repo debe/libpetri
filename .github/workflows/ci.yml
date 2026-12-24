@@ -619,6 +619,66 @@ jobs:
           #print axioms Libpetri.Novel.InFlight.split_safety_sound
           #print axioms Libpetri.Novel.InFlight.split_rest_sound
           #print axioms Libpetri.Novel.InFlight.inflight_witness
+          #print axioms Libpetri.Novel.RestTransitions.rest_covers_executor
+          #print axioms Libpetri.Novel.RestTransitions.rest_safety_sound
+          #print axioms Libpetri.Novel.RestTransitions.rest_rest_sound
+          #print axioms Libpetri.Novel.RestTransitions.guarded_quiescent_iff
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.blind_covers_nu
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.blind_safety_sound
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.blind_covers_executor
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.blind_executor_safety_sound
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.blind_step_cases
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.confirmed_is_nu_run
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.confirmed_quiescent_nu
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.guarded_sub_split
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.guarded_sub_unguarded
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.unguarded_proven_sound
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.guarded_linear_bound
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.guarded_p_invariant
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.guarded_state_equation
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.nuGuarded_sub
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.join_in_guard_false_proven
+          #print axioms Libpetri.Novel.RestTransitions.NameBlind.name_blind_violated_spurious
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.rest_simulates
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.rest_guard_exact
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.listed_row_shape
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.restA_safety_sound
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.restA_quiescence_sound
+          #print axioms Libpetri.Novel.RestTransitions.RouteA.Witness.two_names_do_not_block
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.restAt_key
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.guardedB_equivariant
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.busy_expands_unlisted
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.rest_expands_every_listed
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.dominated_append_left
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.rest_not_dominated
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.classifyS_listed_not_mint
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.restAt_iff_execQuiescent
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.rest_reach_simulated
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.rest_routeB_safety_sound
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.rest_routeB_quiescence_sound
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.listed_enabled_has_succ
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.env_restAt_of_exec
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.Nameless.nameless_join_does_not_block
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.Prune.prune_with_listed_loses
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.Fresh.fresh_host_name_loses_join
+          #print axioms Libpetri.Novel.RestTransitions.RouteB.EnvFed.env_fed_blocker_loses_listed
+          #print axioms Libpetri.Novel.RestTransitions.rest_reduced_preserves_dead
+          #print axioms Libpetri.Novel.RestTransitions.rest_reduced_reach_sound
+          #print axioms Libpetri.Novel.RestTransitions.rest_reducedQuiescent_iff_dead
+          #print axioms Libpetri.Novel.RestTransitions.rest_reduced_enumeration_exact_quiescence
+          #print axioms Libpetri.Novel.RestTransitions.rest_closure_enumeration_exact_quiescence
+          #print axioms Libpetri.Novel.RestTransitions.one_set_loses_dead
+          #print axioms Libpetri.Novel.RestTransitions.one_set_false_rest
+          #print axioms Libpetri.Novel.RestTransitions.arrivals_joint_set_loses_dead
+          #print axioms Libpetri.Novel.RestTransitions.arrivals_unlisted_set_loses_dead
+          #print axioms Libpetri.Novel.RestTransitions.Witness.in_flight_witness
+          #print axioms Libpetri.Novel.RestTransitions.Witness.no_guard_witness
+          #print axioms Libpetri.Novel.RestTransitions.Witness.queued_token_witness
+          #print axioms Libpetri.Novel.RestTransitions.Witness.arrival_blocks_witness
+          #print axioms Libpetri.Novel.RestTransitions.Witness.reset_listed_witness
+          #print axioms Libpetri.Spec.VER_026_reference
+          #print axioms Libpetri.Spec.VER_026_select_reference
+          #print axioms Libpetri.Spec.VER_026_config_reference
           #print axioms Libpetri.Novel.TimedScg.relaxLate_fromTimings
           #print axioms Libpetri.Novel.TimedScg.relax_relaxMax
           #print axioms Libpetri.Novel.TimedScg.capped_run_in_rust_graph

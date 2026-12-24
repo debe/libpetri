@@ -39,5 +39,11 @@ import Libpetri.Novel.RouteA
 import Libpetri.Novel.RouteB
 import Libpetri.Novel.EnvSemantics
 import Libpetri.Novel.InFlight
+import Libpetri.Novel.RestTransitions
+import Libpetri.Novel.RestTransitions.NameBlind
+import Libpetri.Novel.RestTransitions.RouteA
+import Libpetri.Novel.RestTransitions.RouteB
+import Libpetri.Novel.RestTransitions.Stubborn
+import Libpetri.Novel.RestTransitions.Witness
 import Libpetri.Novel.Stubborn
 import Libpetri.Spec.All

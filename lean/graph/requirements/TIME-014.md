@@ -16,68 +16,68 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_014.lean"]
-    n10578["Libpetri.Spec.TIME_014_twoReadings"]
-    n21474["Libpetri.Spec.time014_cAC"]
-    n21479["Libpetri.Spec.time014_cfg"]
-    n21501["Libpetri.Spec.time014_m0"]
-    n21507["Libpetri.Spec.time014_orderNames"]
-    n21518["Libpetri.Spec.time014_run"]
-    n21521["Libpetri.Spec.time014_scene"]
-    n21522["Libpetri.Spec.time014_scene_check"]
-    n21525["Libpetri.Spec.time014_tr"]
-    n21526["Libpetri.Spec.time014_trace"]
-    n21527["Libpetri.Spec.time014_trace_run"]
+    n10960["Libpetri.Spec.TIME_014_twoReadings"]
+    n21882["Libpetri.Spec.time014_cAC"]
+    n21887["Libpetri.Spec.time014_cfg"]
+    n21909["Libpetri.Spec.time014_m0"]
+    n21915["Libpetri.Spec.time014_orderNames"]
+    n21926["Libpetri.Spec.time014_run"]
+    n21929["Libpetri.Spec.time014_scene"]
+    n21930["Libpetri.Spec.time014_scene_check"]
+    n21933["Libpetri.Spec.time014_tr"]
+    n21934["Libpetri.Spec.time014_trace"]
+    n21935["Libpetri.Spec.time014_trace_run"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c80["📁 Libpetri/Reference/Exec.lean (28 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
-  c140["📁 Libpetri/Spec/GlossaryExec.lean (157 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
-  c54 --> c0
-  c80 --> c140
-  c91 --> c94
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c103 --> c109
-  c133 --> c94
-  c140 --> c91
-  c140 --> c235
-  c147 --> c98
-  c147 --> c133
-  c235 --> c103
-  c235 --> c147
-  n10578 --> c80
-  n10578 --> n21474
-  n10578 --> n21501
-  n10578 --> n21507
-  n10578 --> n21522
-  n21474 --> n21479
-  n21474 --> n21525
-  n21479 --> c140
-  n21501 --> c91
-  n21507 --> c140
-  n21518 --> c140
-  n21521 --> n21518
-  n21521 --> n21526
-  n21522 --> n21521
-  n21522 --> n21527
-  n21525 --> c94
-  n21526 --> c140
-  n21527 --> n21526
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c86["📁 Libpetri/Reference/Exec.lean (28 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
+  c146["📁 Libpetri/Spec/GlossaryExec.lean (157 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
+  c60 --> c0
+  c86 --> c146
+  c97 --> c100
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c109 --> c115
+  c139 --> c100
+  c146 --> c97
+  c146 --> c241
+  c153 --> c104
+  c153 --> c139
+  c241 --> c109
+  c241 --> c153
+  n10960 --> c86
+  n10960 --> n21882
+  n10960 --> n21909
+  n10960 --> n21915
+  n10960 --> n21930
+  n21882 --> n21887
+  n21882 --> n21933
+  n21887 --> c146
+  n21909 --> c97
+  n21915 --> c146
+  n21926 --> c146
+  n21929 --> n21926
+  n21929 --> n21934
+  n21930 --> n21929
+  n21930 --> n21935
+  n21933 --> c100
+  n21934 --> c146
+  n21935 --> n21934
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n10578 root
-  class c0,c54,c66,c80,c91,c94,c98,c103,c109,c133,c140,c147,c235 collapsed
+  class n10960 root
+  class c0,c60,c72,c86,c97,c100,c104,c109,c115,c139,c146,c153,c241 collapsed
 ```
 
 ### `Libpetri.Spec.time010_gate`
@@ -87,30 +87,30 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_010.lean"]
-    n21297["Libpetri.Spec.time010_gate"]
+    n21705["Libpetri.Spec.time010_gate"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (34 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (4 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c133 --> c94
-  c147 --> c98
-  c147 --> c133
-  n21297 --> c147
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (34 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (4 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c139 --> c100
+  c153 --> c104
+  c153 --> c139
+  n21705 --> c153
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21297 root
-  class c0,c28,c54,c66,c94,c98,c133,c147 collapsed
+  class n21705 root
+  class c0,c28,c60,c72,c100,c104,c139,c153 collapsed
 ```
 
 Axioms used:

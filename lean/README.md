@@ -298,7 +298,7 @@ alone:
   produced (token counts; tokens a same-pass action deposited, which survive
   a reset per EXEC-003 AC5, are not modelled).
 
-Sixteen more roots import the rest of `Libpetri/Novel/` into `Libpetri.lean`:
+Seventeen more roots import the rest of `Libpetri/Novel/` into `Libpetri.lean`:
 
 - `ForwardDeposit.lean` ([IO-013], [IO-014], [IO-016]): a timeout forward
   deposits one token per token consumed, so a flat row may deposit more than
@@ -369,6 +369,15 @@ Sixteen more roots import the rest of `Libpetri/Novel/` into `Libpetri.lean`:
   (`quiescent_count_stop_sound`, `terminal_stop_witness`). An atomic run
   suffices when no output is tested non-monotonically
   (`atomic_covers_executor`).
+- `RestTransitions.lean` and `RestTransitions/` ([VER-026]): the guard that
+  fires a listed transition only at rest covers every run of a host that keeps
+  the premise, actions in flight and environment steps included. `Stubborn`:
+  the two-phase reduction keeps every dead marking. `RouteA`, `RouteB`,
+  `NameBlind`: the guard on nets with ν-joins. `Witness`: one net per condition
+  on which dropping it gives a wrong answer. Not proven: names together with
+  actions in flight on Routes A and B, injections of `AlwaysAvailable` and
+  `Bounded(k)` on Route B (only the guard is shown exact there), and that the
+  rows of a net rewritten by the split are the split steps of the model.
 
 The immediate-fragment refinement also idealizes the EXEC-003 recheck the same
 way on both sides — `pcRecheck` and `bbRecheck` both re-read the *live*

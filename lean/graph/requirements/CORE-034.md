@@ -25,42 +25,42 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n136["Libpetri.InSpec.guard"]
     n138["Libpetri.InSpec.place"]
-    n2723["Libpetri.PlaceId"]
-    n22719["Libpetri.Transition"]
-    n22720["Libpetri.Transition.inhibitors"]
-    n22721["Libpetri.Transition.inputs"]
-    n22722["Libpetri.Transition.mk"]
-    n22723["Libpetri.Transition.name"]
-    n22724["Libpetri.Transition.priority"]
-    n22725["Libpetri.Transition.reads"]
-    n22726["Libpetri.Transition.resets"]
-    n22747["Libpetri.alphaFireC"]
-    n22796["Libpetri.consumeAllAt"]
-    n22797["Libpetri.consumeCount"]
-    n22810["Libpetri.consumedAt"]
-    n22849["Libpetri.enabledC"]
-    n22870["Libpetri.fireA"]
-    n22936["Libpetri.matchCount"]
-    n22966["Libpetri.post"]
-    n22971["Libpetri.pre"]
-    n23026["Libpetri.specAt"]
+    n3070["Libpetri.PlaceId"]
+    n23142["Libpetri.Transition"]
+    n23143["Libpetri.Transition.inhibitors"]
+    n23144["Libpetri.Transition.inputs"]
+    n23145["Libpetri.Transition.mk"]
+    n23146["Libpetri.Transition.name"]
+    n23147["Libpetri.Transition.priority"]
+    n23148["Libpetri.Transition.reads"]
+    n23149["Libpetri.Transition.resets"]
+    n23170["Libpetri.alphaFireC"]
+    n23219["Libpetri.consumeAllAt"]
+    n23220["Libpetri.consumeCount"]
+    n23233["Libpetri.consumedAt"]
+    n23272["Libpetri.enabledC"]
+    n23293["Libpetri.fireA"]
+    n23359["Libpetri.matchCount"]
+    n23389["Libpetri.post"]
+    n23394["Libpetri.pre"]
+    n23449["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ResetArc.lean"]
-    n1150["Libpetri.Novel.ResetArc.OnlyReset"]
-    n1151["Libpetri.Novel.ResetArc.all_congr_mem"]
-    n1152["Libpetri.Novel.ResetArc.alphaFireC_reset"]
-    n1153["Libpetri.Novel.ResetArc.alphaFireC_reset_empty"]
-    n1155["Libpetri.Novel.ResetArc.emptyAt"]
-    n1158["Libpetri.Novel.ResetArc.enabledC_congr_off"]
-    n1159["Libpetri.Novel.ResetArc.enabledC_emptyAt"]
-    n1160["Libpetri.Novel.ResetArc.enabledC_resets"]
-    n1161["Libpetri.Novel.ResetArc.fireA_reset"]
-    n1162["Libpetri.Novel.ResetArc.fireA_reset_empty"]
-    n1163["Libpetri.Novel.ResetArc.reset_arc_semantics"]
+    n1151["Libpetri.Novel.ResetArc.OnlyReset"]
+    n1152["Libpetri.Novel.ResetArc.all_congr_mem"]
+    n1153["Libpetri.Novel.ResetArc.alphaFireC_reset"]
+    n1154["Libpetri.Novel.ResetArc.alphaFireC_reset_empty"]
+    n1156["Libpetri.Novel.ResetArc.emptyAt"]
+    n1159["Libpetri.Novel.ResetArc.enabledC_congr_off"]
+    n1160["Libpetri.Novel.ResetArc.enabledC_emptyAt"]
+    n1161["Libpetri.Novel.ResetArc.enabledC_resets"]
+    n1162["Libpetri.Novel.ResetArc.fireA_reset"]
+    n1163["Libpetri.Novel.ResetArc.fireA_reset_empty"]
+    n1164["Libpetri.Novel.ResetArc.reset_arc_semantics"]
   end
-  n0 --> n2723
+  n0 --> n3070
   n6 --> n21
-  n6 --> n2723
+  n6 --> n3070
   n9 --> n8
   n10 --> n8
   n11 --> n9
@@ -79,77 +79,77 @@ flowchart TD
   n136 --> n132
   n136 --> n134
   n138 --> n134
-  n138 --> n2723
-  n1150 --> n138
-  n1150 --> n22720
-  n1150 --> n22721
-  n1150 --> n22725
-  n1152 --> n22747
-  n1153 --> n1152
-  n1155 --> n6
-  n1158 --> n1150
-  n1158 --> n1151
-  n1158 --> n22849
-  n1159 --> n1155
-  n1159 --> n1158
-  n1160 --> n22722
-  n1160 --> n22723
-  n1160 --> n22724
-  n1160 --> n22849
-  n1161 --> n22870
-  n1162 --> n1161
-  n1163 --> n1153
-  n1163 --> n1159
-  n1163 --> n1160
-  n22720 --> n2723
-  n22720 --> n22719
-  n22721 --> n134
-  n22721 --> n22719
-  n22722 --> n134
-  n22722 --> n2723
-  n22722 --> n22719
-  n22723 --> n22719
-  n22724 --> n22719
-  n22725 --> n2723
-  n22725 --> n22719
-  n22726 --> n2723
-  n22726 --> n22719
-  n22747 --> n0
-  n22747 --> n22726
-  n22747 --> n22810
-  n22796 --> n11
-  n22796 --> n135
-  n22796 --> n23026
-  n22797 --> n11
-  n22797 --> n14
-  n22797 --> n135
-  n22797 --> n22936
-  n22810 --> n22797
-  n22810 --> n23026
-  n22849 --> n14
-  n22849 --> n135
-  n22849 --> n22720
-  n22849 --> n22721
-  n22849 --> n22725
-  n22849 --> n22936
-  n22870 --> n0
-  n22870 --> n22726
-  n22870 --> n22796
-  n22870 --> n22966
-  n22870 --> n22971
-  n22936 --> n6
-  n22936 --> n136
-  n22936 --> n138
-  n22966 --> n2723
-  n22971 --> n14
-  n22971 --> n135
-  n22971 --> n23026
-  n23026 --> n138
-  n23026 --> n22721
+  n138 --> n3070
+  n1151 --> n138
+  n1151 --> n23143
+  n1151 --> n23144
+  n1151 --> n23148
+  n1153 --> n23170
+  n1154 --> n1153
+  n1156 --> n6
+  n1159 --> n1151
+  n1159 --> n1152
+  n1159 --> n23272
+  n1160 --> n1156
+  n1160 --> n1159
+  n1161 --> n23145
+  n1161 --> n23146
+  n1161 --> n23147
+  n1161 --> n23272
+  n1162 --> n23293
+  n1163 --> n1162
+  n1164 --> n1154
+  n1164 --> n1160
+  n1164 --> n1161
+  n23143 --> n3070
+  n23143 --> n23142
+  n23144 --> n134
+  n23144 --> n23142
+  n23145 --> n134
+  n23145 --> n3070
+  n23145 --> n23142
+  n23146 --> n23142
+  n23147 --> n23142
+  n23148 --> n3070
+  n23148 --> n23142
+  n23149 --> n3070
+  n23149 --> n23142
+  n23170 --> n0
+  n23170 --> n23149
+  n23170 --> n23233
+  n23219 --> n11
+  n23219 --> n135
+  n23219 --> n23449
+  n23220 --> n11
+  n23220 --> n14
+  n23220 --> n135
+  n23220 --> n23359
+  n23233 --> n23220
+  n23233 --> n23449
+  n23272 --> n14
+  n23272 --> n135
+  n23272 --> n23143
+  n23272 --> n23144
+  n23272 --> n23148
+  n23272 --> n23359
+  n23293 --> n0
+  n23293 --> n23149
+  n23293 --> n23219
+  n23293 --> n23389
+  n23293 --> n23394
+  n23359 --> n6
+  n23359 --> n136
+  n23359 --> n138
+  n23389 --> n3070
+  n23394 --> n14
+  n23394 --> n135
+  n23394 --> n23449
+  n23449 --> n138
+  n23449 --> n23144
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n1162,n1163 root
+  class n1163,n1164 root
 ```
 
 Axioms used:

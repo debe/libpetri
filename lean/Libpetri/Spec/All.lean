@@ -51,6 +51,7 @@ import Libpetri.Spec.Req.TIME_012
 import Libpetri.Spec.Req.TIME_013
 import Libpetri.Spec.Req.TIME_015
 import Libpetri.Spec.Req.VER_025
+import Libpetri.Spec.Req.VER_026
 import Libpetri.Spec.Req.CONC_004
 import Libpetri.Spec.Req.CONC_005
 import Libpetri.Spec.Req.CONC_008
@@ -410,6 +411,7 @@ import Libpetri.Spec.Text.VER_024
 import Libpetri.Spec.Text.VER_018
 import Libpetri.Spec.Text.VER_019
 import Libpetri.Spec.Text.VER_025
+import Libpetri.Spec.Text.VER_026
 import Libpetri.Spec.Text.VER_010
 import Libpetri.Spec.Text.VER_011
 import Libpetri.Spec.Text.VER_012

@@ -13,29 +13,29 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12772["Libpetri.Spec.cites_perf031_store"]
+    n13171["Libpetri.Spec.cites_perf031_store"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (2 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (53 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
-  c145["📁 Libpetri/Spec/GlossaryQueue.lean (14 declarations, collapsed)"]
-  c161["📁 Libpetri/Spec/Req/CONC_022.lean (5 declarations, collapsed)"]
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  c145 --> c91
-  c145 --> c106
-  c145 --> c133
-  c161 --> c145
-  n12772 --> c161
+  c97["📁 Libpetri/Reference/Queue.lean (2 declarations, collapsed)"]
+  c111["📁 Libpetri/Ring/Core.lean (53 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
+  c151["📁 Libpetri/Spec/GlossaryQueue.lean (14 declarations, collapsed)"]
+  c167["📁 Libpetri/Spec/Req/CONC_022.lean (5 declarations, collapsed)"]
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  c151 --> c97
+  c151 --> c112
+  c151 --> c139
+  c167 --> c151
+  n13171 --> c167
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12772 root
-  class c0,c91,c105,c106,c108,c133,c145,c161 collapsed
+  class n13171 root
+  class c0,c97,c111,c112,c114,c139,c151,c167 collapsed
 ```
 
 Axioms used:

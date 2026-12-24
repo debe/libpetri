@@ -9,55 +9,55 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Novel/TimedScg/Timing.lean"]
-    n2435["Libpetri.Novel.TimedScg.Timing"]
-    n2442["Libpetri.Novel.TimedScg.Timing.deadline"]
-    n2444["Libpetri.Novel.TimedScg.Timing.delayed"]
-    n2445["Libpetri.Novel.TimedScg.Timing.earliest"]
-    n2446["Libpetri.Novel.TimedScg.Timing.exact"]
-    n2447["Libpetri.Novel.TimedScg.Timing.hasDeadline"]
-    n2448["Libpetri.Novel.TimedScg.Timing.immediate"]
-    n2449["Libpetri.Novel.TimedScg.Timing.latest"]
-    n2450["Libpetri.Novel.TimedScg.Timing.reapable"]
-    n2462["Libpetri.Novel.TimedScg.Timing.window"]
-    n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
+    n2782["Libpetri.Novel.TimedScg.Timing"]
+    n2789["Libpetri.Novel.TimedScg.Timing.deadline"]
+    n2791["Libpetri.Novel.TimedScg.Timing.delayed"]
+    n2792["Libpetri.Novel.TimedScg.Timing.earliest"]
+    n2793["Libpetri.Novel.TimedScg.Timing.exact"]
+    n2794["Libpetri.Novel.TimedScg.Timing.hasDeadline"]
+    n2795["Libpetri.Novel.TimedScg.Timing.immediate"]
+    n2796["Libpetri.Novel.TimedScg.Timing.latest"]
+    n2797["Libpetri.Novel.TimedScg.Timing.reapable"]
+    n2809["Libpetri.Novel.TimedScg.Timing.window"]
+    n2926["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_002.lean"]
-    n21143["Libpetri.Spec.time002_interval"]
+    n21551["Libpetri.Spec.time002_interval"]
   end
-  n2442 --> n2435
-  n2444 --> n2435
-  n2445 --> n2442
-  n2445 --> n2444
-  n2445 --> n2446
-  n2445 --> n2448
-  n2445 --> n2462
-  n2446 --> n2435
-  n2447 --> n2442
-  n2447 --> n2444
-  n2447 --> n2446
-  n2447 --> n2448
-  n2447 --> n2462
-  n2448 --> n2435
-  n2449 --> n2442
-  n2449 --> n2444
-  n2449 --> n2446
-  n2449 --> n2448
-  n2449 --> n2462
-  n2449 --> n2579
-  n2450 --> n2442
-  n2450 --> n2444
-  n2450 --> n2446
-  n2450 --> n2448
-  n2450 --> n2462
-  n2462 --> n2435
-  n21143 --> n2445
-  n21143 --> n2447
-  n21143 --> n2449
-  n21143 --> n2450
+  n2789 --> n2782
+  n2791 --> n2782
+  n2792 --> n2789
+  n2792 --> n2791
+  n2792 --> n2793
+  n2792 --> n2795
+  n2792 --> n2809
+  n2793 --> n2782
+  n2794 --> n2789
+  n2794 --> n2791
+  n2794 --> n2793
+  n2794 --> n2795
+  n2794 --> n2809
+  n2795 --> n2782
+  n2796 --> n2789
+  n2796 --> n2791
+  n2796 --> n2793
+  n2796 --> n2795
+  n2796 --> n2809
+  n2796 --> n2926
+  n2797 --> n2789
+  n2797 --> n2791
+  n2797 --> n2793
+  n2797 --> n2795
+  n2797 --> n2809
+  n2809 --> n2782
+  n21551 --> n2792
+  n21551 --> n2794
+  n21551 --> n2796
+  n21551 --> n2797
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21143 root
+  class n21551 root
 ```
 
 Axioms used:

@@ -9,48 +9,48 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/GlossaryAction.lean"]
-    n8085["Libpetri.Spec.IsUnitToken"]
+    n8432["Libpetri.Spec.IsUnitToken"]
   end
   subgraph g1["Libpetri/Spec/Req/CORE_011.lean"]
-    n5328["Libpetri.Spec.CORE_011"]
-    n5983["Libpetri.Spec.ClockReadings"]
-    n5986["Libpetri.Spec.ClockReadings.wall"]
-    n7578["Libpetri.Spec.FacTok"]
-    n7579["Libpetri.Spec.FacTok.mk"]
-    n7580["Libpetri.Spec.FacTok.stamp"]
-    n7581["Libpetri.Spec.FacTok.val"]
-    n10710["Libpetri.Spec.TokenFactory"]
-    n10711["Libpetri.Spec.TokenFactory.make"]
-    n10712["Libpetri.Spec.TokenFactory.makeAt"]
-    n10714["Libpetri.Spec.TokenFactory.unit"]
-    n13565["Libpetri.Spec.core011_unit_isUnit"]
+    n5675["Libpetri.Spec.CORE_011"]
+    n6330["Libpetri.Spec.ClockReadings"]
+    n6333["Libpetri.Spec.ClockReadings.wall"]
+    n7925["Libpetri.Spec.FacTok"]
+    n7926["Libpetri.Spec.FacTok.mk"]
+    n7927["Libpetri.Spec.FacTok.stamp"]
+    n7928["Libpetri.Spec.FacTok.val"]
+    n11092["Libpetri.Spec.TokenFactory"]
+    n11093["Libpetri.Spec.TokenFactory.make"]
+    n11094["Libpetri.Spec.TokenFactory.makeAt"]
+    n11096["Libpetri.Spec.TokenFactory.unit"]
+    n13964["Libpetri.Spec.core011_unit_isUnit"]
   end
-  n5328 --> n5986
-  n5328 --> n7579
-  n5328 --> n7580
-  n5328 --> n7581
-  n5328 --> n8085
-  n5328 --> n10711
-  n5328 --> n10712
-  n5328 --> n10714
-  n5986 --> n5983
-  n7579 --> n7578
-  n7580 --> n7578
-  n7581 --> n7578
-  n10711 --> n5983
-  n10711 --> n7578
-  n10711 --> n10710
-  n10712 --> n5983
-  n10712 --> n7578
-  n10712 --> n10710
-  n10714 --> n5983
-  n10714 --> n7578
-  n10714 --> n10710
-  n13565 --> n5328
+  n5675 --> n6333
+  n5675 --> n7926
+  n5675 --> n7927
+  n5675 --> n7928
+  n5675 --> n8432
+  n5675 --> n11093
+  n5675 --> n11094
+  n5675 --> n11096
+  n6333 --> n6330
+  n7926 --> n7925
+  n7927 --> n7925
+  n7928 --> n7925
+  n11093 --> n6330
+  n11093 --> n7925
+  n11093 --> n11092
+  n11094 --> n6330
+  n11094 --> n7925
+  n11094 --> n11092
+  n11096 --> n6330
+  n11096 --> n7925
+  n11096 --> n11092
+  n13964 --> n5675
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13565 root
+  class n13964 root
 ```
 
 Axioms used:

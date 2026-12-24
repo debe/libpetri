@@ -21,65 +21,65 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22789["🔒 Libpetri.canEnable_spec"]
-    n22800["Libpetri.consumeForFiring"]
-    n22808["🔒 Libpetri.consume_faithful"]
-    n22857["Libpetri.execOp"]
-    n22858["🔒 Libpetri.execOp_input_spec"]
-    n22859["🔒 Libpetri.execOp_pop_spec"]
-    n22860["Libpetri.execOpsFrom"]
-    n22862["🔒 Libpetri.execOpsFrom_cons"]
-    n22864["🔒 Libpetri.execOps_inputs"]
-    n22865["🔒 Libpetri.execOps_resets"]
-    n22962["Libpetri.peekReads"]
+    n23212["🔒 Libpetri.canEnable_spec"]
+    n23223["Libpetri.consumeForFiring"]
+    n23231["🔒 Libpetri.consume_faithful"]
+    n23280["Libpetri.execOp"]
+    n23281["🔒 Libpetri.execOp_input_spec"]
+    n23282["🔒 Libpetri.execOp_pop_spec"]
+    n23283["Libpetri.execOpsFrom"]
+    n23285["🔒 Libpetri.execOpsFrom_cons"]
+    n23287["🔒 Libpetri.execOps_inputs"]
+    n23288["🔒 Libpetri.execOps_resets"]
+    n23385["Libpetri.peekReads"]
   end
   c0["📁 Libpetri/Basic.lean (16 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (13 declarations, collapsed)"]
   c3["📁 Libpetri/Conservation/Pop.lean (8 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (52 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
-  c1 --> c105
-  c3 --> c105
-  c105 --> c0
-  c105 --> c108
+  c111["📁 Libpetri/Ring/Core.lean (52 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
+  c1 --> c111
+  c3 --> c111
+  c111 --> c0
+  c111 --> c114
   n29 --> c3
   n29 --> n28
   n30 --> c3
   n30 --> n28
   n31 --> c3
   n31 --> n28
-  n32 --> c105
+  n32 --> c111
   n32 --> n28
-  n22789 --> c1
-  n22800 --> n22860
-  n22800 --> n22962
-  n22808 --> n22789
-  n22808 --> n22800
-  n22808 --> n22864
-  n22808 --> n22865
-  n22857 --> c1
-  n22857 --> n29
-  n22857 --> n30
-  n22857 --> n31
-  n22857 --> n32
-  n22858 --> n22857
-  n22858 --> n22859
-  n22859 --> n29
-  n22859 --> n30
-  n22859 --> n31
-  n22859 --> n32
-  n22860 --> n22857
-  n22862 --> n22860
-  n22864 --> n22858
-  n22864 --> n22862
-  n22865 --> n22862
-  n22962 --> c3
+  n23212 --> c1
+  n23223 --> n23283
+  n23223 --> n23385
+  n23231 --> n23212
+  n23231 --> n23223
+  n23231 --> n23287
+  n23231 --> n23288
+  n23280 --> c1
+  n23280 --> n29
+  n23280 --> n30
+  n23280 --> n31
+  n23280 --> n32
+  n23281 --> n23280
+  n23281 --> n23282
+  n23282 --> n29
+  n23282 --> n30
+  n23282 --> n31
+  n23282 --> n32
+  n23283 --> n23280
+  n23285 --> n23283
+  n23287 --> n23281
+  n23287 --> n23285
+  n23288 --> n23285
+  n23385 --> c3
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22808 root
-  class n22789,n22808,n22858,n22859,n22862,n22864,n22865 locked
-  class c0,c1,c3,c105,c108 collapsed
+  class n23231 root
+  class n23212,n23231,n23281,n23282,n23285,n23287,n23288 locked
+  class c0,c1,c3,c111,c114 collapsed
 ```
 
 ### `Libpetri.token_conservation`
@@ -94,65 +94,65 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22789["🔒 Libpetri.canEnable_spec"]
-    n22800["Libpetri.consumeForFiring"]
-    n22857["Libpetri.execOp"]
-    n22858["🔒 Libpetri.execOp_input_spec"]
-    n22859["🔒 Libpetri.execOp_pop_spec"]
-    n22860["Libpetri.execOpsFrom"]
-    n22862["🔒 Libpetri.execOpsFrom_cons"]
-    n22864["🔒 Libpetri.execOps_inputs"]
-    n22865["🔒 Libpetri.execOps_resets"]
-    n22962["Libpetri.peekReads"]
-    n23054["🔒 Libpetri.token_conservation"]
+    n23212["🔒 Libpetri.canEnable_spec"]
+    n23223["Libpetri.consumeForFiring"]
+    n23280["Libpetri.execOp"]
+    n23281["🔒 Libpetri.execOp_input_spec"]
+    n23282["🔒 Libpetri.execOp_pop_spec"]
+    n23283["Libpetri.execOpsFrom"]
+    n23285["🔒 Libpetri.execOpsFrom_cons"]
+    n23287["🔒 Libpetri.execOps_inputs"]
+    n23288["🔒 Libpetri.execOps_resets"]
+    n23385["Libpetri.peekReads"]
+    n23477["🔒 Libpetri.token_conservation"]
   end
   c0["📁 Libpetri/Basic.lean (16 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (13 declarations, collapsed)"]
   c3["📁 Libpetri/Conservation/Pop.lean (8 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (52 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
-  c1 --> c105
-  c3 --> c105
-  c105 --> c0
-  c105 --> c108
+  c111["📁 Libpetri/Ring/Core.lean (52 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
+  c1 --> c111
+  c3 --> c111
+  c111 --> c0
+  c111 --> c114
   n29 --> c3
   n29 --> n28
   n30 --> c3
   n30 --> n28
   n31 --> c3
   n31 --> n28
-  n32 --> c105
+  n32 --> c111
   n32 --> n28
-  n22789 --> c1
-  n22800 --> n22860
-  n22800 --> n22962
-  n22857 --> c1
-  n22857 --> n29
-  n22857 --> n30
-  n22857 --> n31
-  n22857 --> n32
-  n22858 --> n22857
-  n22858 --> n22859
-  n22859 --> n29
-  n22859 --> n30
-  n22859 --> n31
-  n22859 --> n32
-  n22860 --> n22857
-  n22862 --> n22860
-  n22864 --> n22858
-  n22864 --> n22862
-  n22865 --> n22862
-  n22962 --> c3
-  n23054 --> n22789
-  n23054 --> n22800
-  n23054 --> n22864
-  n23054 --> n22865
+  n23212 --> c1
+  n23223 --> n23283
+  n23223 --> n23385
+  n23280 --> c1
+  n23280 --> n29
+  n23280 --> n30
+  n23280 --> n31
+  n23280 --> n32
+  n23281 --> n23280
+  n23281 --> n23282
+  n23282 --> n29
+  n23282 --> n30
+  n23282 --> n31
+  n23282 --> n32
+  n23283 --> n23280
+  n23285 --> n23283
+  n23287 --> n23281
+  n23287 --> n23285
+  n23288 --> n23285
+  n23385 --> c3
+  n23477 --> n23212
+  n23477 --> n23223
+  n23477 --> n23287
+  n23477 --> n23288
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23054 root
-  class n22789,n22858,n22859,n22862,n22864,n22865,n23054 locked
-  class c0,c1,c3,c105,c108 collapsed
+  class n23477 root
+  class n23212,n23281,n23282,n23285,n23287,n23288,n23477 locked
+  class c0,c1,c3,c111,c114 collapsed
 ```
 
 Axioms used:

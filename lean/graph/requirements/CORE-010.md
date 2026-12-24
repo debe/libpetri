@@ -13,47 +13,47 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_010.lean"]
-    n5307["Libpetri.Spec.CORE_010"]
-    n5326["Libpetri.Spec.CORE_010_of_EXEC"]
+    n5654["Libpetri.Spec.CORE_010"]
+    n5673["Libpetri.Spec.CORE_010_of_EXEC"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (7 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
-  c131["📁 Libpetri/Spec/Ears.lean (1 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (12 declarations, collapsed)"]
-  c145["📁 Libpetri/Spec/GlossaryQueue.lean (8 declarations, collapsed)"]
-  c237["📁 Libpetri/Spec/Req/EXEC_010.lean (1 declarations, collapsed)"]
-  c238["📁 Libpetri/Spec/Req/EXEC_012.lean (1 declarations, collapsed)"]
-  c239["📁 Libpetri/Spec/Req/EXEC_013.lean (1 declarations, collapsed)"]
-  c240["📁 Libpetri/Spec/Req/EXEC_020.lean (1 declarations, collapsed)"]
-  c54 --> c0
-  c91 --> c94
-  c94 --> c28
-  c94 --> c54
-  c133 --> c94
-  c145 --> c91
-  c145 --> c133
-  c237 --> c131
-  c237 --> c145
-  c238 --> c131
-  c238 --> c145
-  c239 --> c131
-  c239 --> c145
-  c240 --> c145
-  n5307 --> c131
-  n5307 --> c145
-  n5326 --> c237
-  n5326 --> c238
-  n5326 --> c239
-  n5326 --> c240
-  n5326 --> n5307
+  c60["📁 Libpetri/Novel/Seam/Net.lean (12 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (7 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
+  c137["📁 Libpetri/Spec/Ears.lean (1 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (12 declarations, collapsed)"]
+  c151["📁 Libpetri/Spec/GlossaryQueue.lean (8 declarations, collapsed)"]
+  c243["📁 Libpetri/Spec/Req/EXEC_010.lean (1 declarations, collapsed)"]
+  c244["📁 Libpetri/Spec/Req/EXEC_012.lean (1 declarations, collapsed)"]
+  c245["📁 Libpetri/Spec/Req/EXEC_013.lean (1 declarations, collapsed)"]
+  c246["📁 Libpetri/Spec/Req/EXEC_020.lean (1 declarations, collapsed)"]
+  c60 --> c0
+  c97 --> c100
+  c100 --> c28
+  c100 --> c60
+  c139 --> c100
+  c151 --> c97
+  c151 --> c139
+  c243 --> c137
+  c243 --> c151
+  c244 --> c137
+  c244 --> c151
+  c245 --> c137
+  c245 --> c151
+  c246 --> c151
+  n5654 --> c137
+  n5654 --> c151
+  n5673 --> c243
+  n5673 --> c244
+  n5673 --> c245
+  n5673 --> c246
+  n5673 --> n5654
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5326 root
-  class c0,c28,c54,c91,c94,c131,c133,c145,c237,c238,c239,c240 collapsed
+  class n5673 root
+  class c0,c28,c60,c97,c100,c137,c139,c151,c243,c244,c245,c246 collapsed
 ```
 
 Axioms used:

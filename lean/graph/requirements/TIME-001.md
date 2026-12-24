@@ -17,49 +17,49 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_001.lean"]
-    n10661["Libpetri.Spec.Time001.decValid"]
-    n10691["Libpetri.Spec.TimingContract"]
-    n10694["Libpetri.Spec.TimingContract.earliest"]
-    n10698["Libpetri.Spec.TimingContract.mk"]
-    n20728["Libpetri.Spec.refTimingFactory"]
-    n20730["Libpetri.Spec.refTimingMsg"]
-    n20731["Libpetri.Spec.refTimingQ"]
-    n21125["Libpetri.Spec.time001_fire_after_earliest"]
+    n11043["Libpetri.Spec.Time001.decValid"]
+    n11073["Libpetri.Spec.TimingContract"]
+    n11076["Libpetri.Spec.TimingContract.earliest"]
+    n11080["Libpetri.Spec.TimingContract.mk"]
+    n21133["Libpetri.Spec.refTimingFactory"]
+    n21135["Libpetri.Spec.refTimingMsg"]
+    n21136["Libpetri.Spec.refTimingQ"]
+    n21533["Libpetri.Spec.time001_fire_after_earliest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (13 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c133 --> c94
-  c147 --> c98
-  c147 --> c133
-  n10661 --> c66
-  n10694 --> c66
-  n10694 --> n10691
-  n10698 --> c66
-  n10698 --> n10691
-  n20728 --> n10661
-  n20728 --> n20730
-  n20730 --> c66
-  n20731 --> n10698
-  n20731 --> n20728
-  n21125 --> c147
-  n21125 --> n10694
-  n21125 --> n20731
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (13 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c139 --> c100
+  c153 --> c104
+  c153 --> c139
+  n11043 --> c72
+  n11076 --> c72
+  n11076 --> n11073
+  n11080 --> c72
+  n11080 --> n11073
+  n21133 --> n11043
+  n21133 --> n21135
+  n21135 --> c72
+  n21136 --> n11080
+  n21136 --> n21133
+  n21533 --> c153
+  n21533 --> n11076
+  n21533 --> n21136
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21125 root
-  class c0,c28,c54,c66,c94,c98,c133,c147 collapsed
+  class n21533 root
+  class c0,c28,c60,c72,c100,c104,c139,c153 collapsed
 ```
 
 ### `Libpetri.Spec.time001_reap_past_latest`
@@ -69,50 +69,50 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_001.lean"]
-    n10661["Libpetri.Spec.Time001.decValid"]
-    n10691["Libpetri.Spec.TimingContract"]
-    n10696["Libpetri.Spec.TimingContract.hasDeadline"]
-    n10697["Libpetri.Spec.TimingContract.latest"]
-    n10698["Libpetri.Spec.TimingContract.mk"]
-    n20728["Libpetri.Spec.refTimingFactory"]
-    n20730["Libpetri.Spec.refTimingMsg"]
-    n20731["Libpetri.Spec.refTimingQ"]
-    n21131["Libpetri.Spec.time001_reap_past_latest"]
+    n11043["Libpetri.Spec.Time001.decValid"]
+    n11073["Libpetri.Spec.TimingContract"]
+    n11078["Libpetri.Spec.TimingContract.hasDeadline"]
+    n11079["Libpetri.Spec.TimingContract.latest"]
+    n11080["Libpetri.Spec.TimingContract.mk"]
+    n21133["Libpetri.Spec.refTimingFactory"]
+    n21135["Libpetri.Spec.refTimingMsg"]
+    n21136["Libpetri.Spec.refTimingQ"]
+    n21539["Libpetri.Spec.time001_reap_past_latest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (13 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (4 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c147 --> c98
-  n10661 --> c66
-  n10696 --> c66
-  n10696 --> n10691
-  n10697 --> c66
-  n10697 --> n10691
-  n10698 --> c66
-  n10698 --> n10691
-  n20728 --> n10661
-  n20728 --> n20730
-  n20730 --> c66
-  n20731 --> n10698
-  n20731 --> n20728
-  n21131 --> c147
-  n21131 --> n10696
-  n21131 --> n10697
-  n21131 --> n20731
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (13 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (18 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (4 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c153 --> c104
+  n11043 --> c72
+  n11078 --> c72
+  n11078 --> n11073
+  n11079 --> c72
+  n11079 --> n11073
+  n11080 --> c72
+  n11080 --> n11073
+  n21133 --> n11043
+  n21133 --> n21135
+  n21135 --> c72
+  n21136 --> n11080
+  n21136 --> n21133
+  n21539 --> c153
+  n21539 --> n11078
+  n21539 --> n11079
+  n21539 --> n21136
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21131 root
-  class c0,c28,c54,c66,c94,c98,c147 collapsed
+  class n21539 root
+  class c0,c28,c60,c72,c100,c104,c153 collapsed
 ```
 
 ### `Libpetri.Spec.time001_valid_iff`
@@ -122,34 +122,34 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Novel/TimedScg/Timing.lean"]
-    n2435["Libpetri.Novel.TimedScg.Timing"]
-    n2436["Libpetri.Novel.TimedScg.Timing.Valid"]
-    n2442["Libpetri.Novel.TimedScg.Timing.deadline"]
-    n2444["Libpetri.Novel.TimedScg.Timing.delayed"]
-    n2446["Libpetri.Novel.TimedScg.Timing.exact"]
-    n2448["Libpetri.Novel.TimedScg.Timing.immediate"]
-    n2462["Libpetri.Novel.TimedScg.Timing.window"]
-    n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
+    n2782["Libpetri.Novel.TimedScg.Timing"]
+    n2783["Libpetri.Novel.TimedScg.Timing.Valid"]
+    n2789["Libpetri.Novel.TimedScg.Timing.deadline"]
+    n2791["Libpetri.Novel.TimedScg.Timing.delayed"]
+    n2793["Libpetri.Novel.TimedScg.Timing.exact"]
+    n2795["Libpetri.Novel.TimedScg.Timing.immediate"]
+    n2809["Libpetri.Novel.TimedScg.Timing.window"]
+    n2926["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_001.lean"]
-    n21134["Libpetri.Spec.time001_valid_iff"]
+    n21542["Libpetri.Spec.time001_valid_iff"]
   end
-  n2436 --> n2442
-  n2436 --> n2444
-  n2436 --> n2446
-  n2436 --> n2448
-  n2436 --> n2462
-  n2436 --> n2579
-  n2442 --> n2435
-  n2444 --> n2435
-  n2446 --> n2435
-  n2448 --> n2435
-  n2462 --> n2435
-  n21134 --> n2436
+  n2783 --> n2789
+  n2783 --> n2791
+  n2783 --> n2793
+  n2783 --> n2795
+  n2783 --> n2809
+  n2783 --> n2926
+  n2789 --> n2782
+  n2791 --> n2782
+  n2793 --> n2782
+  n2795 --> n2782
+  n2809 --> n2782
+  n21542 --> n2783
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21134 root
+  class n21542 root
 ```
 
 Axioms used:

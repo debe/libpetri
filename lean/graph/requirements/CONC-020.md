@@ -16,66 +16,66 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12763["Libpetri.Spec.cites_conc020_parts"]
+    n13162["Libpetri.Spec.cites_conc020_parts"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
   c2["📁 Libpetri/Conservation.lean (15 declarations, collapsed)"]
   c3["📁 Libpetri/Conservation/Pop.lean (8 declarations, collapsed)"]
   c4["📁 Libpetri/Enablement.lean (8 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (13 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (2 declarations, collapsed)"]
-  c99["📁 Libpetri/Refinement.lean (5 declarations, collapsed)"]
-  c100["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
-  c101["📁 Libpetri/Refinement/Model.lean (15 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (15 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
-  c145["📁 Libpetri/Spec/GlossaryQueue.lean (14 declarations, collapsed)"]
-  c160["📁 Libpetri/Spec/Req/CONC_021.lean (11 declarations, collapsed)"]
-  c161["📁 Libpetri/Spec/Req/CONC_022.lean (5 declarations, collapsed)"]
-  c162["📁 Libpetri/Spec/Req/CONC_023.lean (6 declarations, collapsed)"]
-  c163["📁 Libpetri/Spec/Req/CONC_024.lean (13 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (31 declarations, collapsed)"]
-  c328["📁 Libpetri/Spec/Req/PERF_042.lean (31 declarations, collapsed)"]
-  c329["📁 Libpetri/Spec/Req/TIME_001.lean (9 declarations, collapsed)"]
-  c1 --> c105
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (13 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (2 declarations, collapsed)"]
+  c105["📁 Libpetri/Refinement.lean (5 declarations, collapsed)"]
+  c106["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
+  c107["📁 Libpetri/Refinement/Model.lean (15 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c111["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (15 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
+  c151["📁 Libpetri/Spec/GlossaryQueue.lean (14 declarations, collapsed)"]
+  c166["📁 Libpetri/Spec/Req/CONC_021.lean (11 declarations, collapsed)"]
+  c167["📁 Libpetri/Spec/Req/CONC_022.lean (5 declarations, collapsed)"]
+  c168["📁 Libpetri/Spec/Req/CONC_023.lean (6 declarations, collapsed)"]
+  c169["📁 Libpetri/Spec/Req/CONC_024.lean (13 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (31 declarations, collapsed)"]
+  c334["📁 Libpetri/Spec/Req/PERF_042.lean (31 declarations, collapsed)"]
+  c335["📁 Libpetri/Spec/Req/TIME_001.lean (9 declarations, collapsed)"]
+  c1 --> c111
   c2 --> c1
   c2 --> c3
-  c3 --> c105
+  c3 --> c111
   c4 --> c2
-  c99 --> c101
-  c100 --> c101
-  c101 --> c4
-  c103 --> c109
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  c145 --> c91
-  c145 --> c106
-  c145 --> c133
-  c160 --> c99
-  c160 --> c100
-  c160 --> c145
-  c161 --> c145
-  c162 --> c235
-  c163 --> c329
-  c235 --> c66
-  c235 --> c103
-  c329 --> c66
-  n12763 --> c160
-  n12763 --> c161
-  n12763 --> c162
-  n12763 --> c163
-  n12763 --> c328
+  c105 --> c107
+  c106 --> c107
+  c107 --> c4
+  c109 --> c115
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  c151 --> c97
+  c151 --> c112
+  c151 --> c139
+  c166 --> c105
+  c166 --> c106
+  c166 --> c151
+  c167 --> c151
+  c168 --> c241
+  c169 --> c335
+  c241 --> c72
+  c241 --> c109
+  c335 --> c72
+  n13162 --> c166
+  n13162 --> c167
+  n13162 --> c168
+  n13162 --> c169
+  n13162 --> c334
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12763 root
-  class c0,c1,c2,c3,c4,c66,c91,c99,c100,c101,c103,c105,c106,c108,c109,c133,c145,c160,c161,c162,c163,c235,c328,c329 collapsed
+  class n13162 root
+  class c0,c1,c2,c3,c4,c72,c97,c105,c106,c107,c109,c111,c112,c114,c115,c139,c151,c166,c167,c168,c169,c241,c334,c335 collapsed
 ```
 
 ### `Libpetri.Spec.cites_precompiled_refines`
@@ -85,36 +85,36 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12773["Libpetri.Spec.cites_precompiled_refines"]
+    n13172["Libpetri.Spec.cites_precompiled_refines"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
   c2["📁 Libpetri/Conservation.lean (15 declarations, collapsed)"]
   c3["📁 Libpetri/Conservation/Pop.lean (8 declarations, collapsed)"]
   c4["📁 Libpetri/Enablement.lean (20 declarations, collapsed)"]
-  c99["📁 Libpetri/Refinement.lean (17 declarations, collapsed)"]
-  c100["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
-  c101["📁 Libpetri/Refinement/Model.lean (38 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
-  c1 --> c106
+  c105["📁 Libpetri/Refinement.lean (17 declarations, collapsed)"]
+  c106["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
+  c107["📁 Libpetri/Refinement/Model.lean (38 declarations, collapsed)"]
+  c111["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
+  c1 --> c112
   c2 --> c1
   c2 --> c3
-  c3 --> c105
+  c3 --> c111
   c4 --> c2
-  c99 --> c100
-  c100 --> c101
-  c101 --> c4
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  n12773 --> c99
+  c105 --> c106
+  c106 --> c107
+  c107 --> c4
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  n13172 --> c105
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12773 root
-  class c0,c1,c2,c3,c4,c99,c100,c101,c105,c106,c108 collapsed
+  class n13172 root
+  class c0,c1,c2,c3,c4,c105,c106,c107,c111,c112,c114 collapsed
 ```
 
 Axioms used:

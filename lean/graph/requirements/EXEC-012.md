@@ -21,12 +21,12 @@ flowchart TD
     n135["Libpetri.InSpec.card"]
     n137["Libpetri.InSpec.mk"]
     n138["Libpetri.InSpec.place"]
-    n2723["Libpetri.PlaceId"]
-    n22719["Libpetri.Transition"]
-    n22721["Libpetri.Transition.inputs"]
-    n22722["Libpetri.Transition.mk"]
-    n22725["Libpetri.Transition.reads"]
-    n22726["Libpetri.Transition.resets"]
+    n3070["Libpetri.PlaceId"]
+    n23142["Libpetri.Transition"]
+    n23144["Libpetri.Transition.inputs"]
+    n23145["Libpetri.Transition.mk"]
+    n23148["Libpetri.Transition.reads"]
+    n23149["Libpetri.Transition.resets"]
   end
   subgraph g1["Libpetri/Compile.lean"]
     n22["Libpetri.ConsumeOp"]
@@ -35,8 +35,8 @@ flowchart TD
     n25["Libpetri.ConsumeOp.n"]
     n26["Libpetri.ConsumeOp.one"]
     n27["Libpetri.ConsumeOp.reset"]
-    n22795["Libpetri.compileConsumeOps"]
-    n22950["Libpetri.opOfSpec"]
+    n23218["Libpetri.compileConsumeOps"]
+    n23373["Libpetri.opOfSpec"]
   end
   subgraph g2["Libpetri/Conservation.lean"]
     n28["Libpetri.ConsumeResult"]
@@ -44,182 +44,182 @@ flowchart TD
     n30["Libpetri.ConsumeResult.inputs"]
     n31["Libpetri.ConsumeResult.mk"]
     n32["Libpetri.ConsumeResult.pool"]
-    n22800["Libpetri.consumeForFiring"]
-    n22803["🔒 Libpetri.consumeForFiring_eq_program"]
-    n22857["Libpetri.execOp"]
-    n22860["Libpetri.execOpsFrom"]
-    n22861["🔒 Libpetri.execOpsFrom_append"]
-    n22962["Libpetri.peekReads"]
+    n23223["Libpetri.consumeForFiring"]
+    n23226["🔒 Libpetri.consumeForFiring_eq_program"]
+    n23280["Libpetri.execOp"]
+    n23283["Libpetri.execOpsFrom"]
+    n23284["🔒 Libpetri.execOpsFrom_append"]
+    n23385["Libpetri.peekReads"]
   end
   subgraph g3["Libpetri/Conservation/Pop.lean"]
-    n22718["Libpetri.TokenBag"]
-    n22741["Libpetri.addBag"]
-    n22847["Libpetri.emptyBag"]
-    n22964["Libpetri.popN"]
+    n23141["Libpetri.TokenBag"]
+    n23164["Libpetri.addBag"]
+    n23270["Libpetri.emptyBag"]
+    n23387["Libpetri.popN"]
   end
   subgraph g4["Libpetri/RetrodictExec.lean"]
-    n22831["Libpetri.demoPool"]
-    n22974["Libpetri.preFixReads"]
-    n22992["🔒 Libpetri.read_reset_order_diverges"]
-    n23051["Libpetri.tReadReset"]
+    n23254["Libpetri.demoPool"]
+    n23397["Libpetri.preFixReads"]
+    n23415["🔒 Libpetri.read_reset_order_diverges"]
+    n23474["Libpetri.tReadReset"]
   end
   subgraph g5["Libpetri/Ring/Core.lean"]
-    n2730["Libpetri.Pool"]
-    n2745["Libpetri.Pool.cap"]
-    n2746["Libpetri.Pool.cnt"]
-    n2751["Libpetri.Pool.first"]
-    n2774["Libpetri.Pool.head"]
-    n2792["Libpetri.Pool.len"]
-    n2796["Libpetri.Pool.mk"]
-    n2797["Libpetri.Pool.nplaces"]
-    n2798["Libpetri.Pool.offset"]
-    n2800["Libpetri.Pool.peekFirst"]
-    n2802["Libpetri.Pool.pool"]
-    n2826["Libpetri.Pool.removeFirst"]
-    n2845["Libpetri.Pool.slot"]
-    n2850["Libpetri.Pool.tail"]
+    n3077["Libpetri.Pool"]
+    n3092["Libpetri.Pool.cap"]
+    n3093["Libpetri.Pool.cnt"]
+    n3098["Libpetri.Pool.first"]
+    n3121["Libpetri.Pool.head"]
+    n3139["Libpetri.Pool.len"]
+    n3143["Libpetri.Pool.mk"]
+    n3144["Libpetri.Pool.nplaces"]
+    n3145["Libpetri.Pool.offset"]
+    n3147["Libpetri.Pool.peekFirst"]
+    n3149["Libpetri.Pool.pool"]
+    n3173["Libpetri.Pool.removeFirst"]
+    n3192["Libpetri.Pool.slot"]
+    n3197["Libpetri.Pool.tail"]
   end
   subgraph g6["Libpetri/RingArith.lean"]
-    n23007["Libpetri.ringPos"]
+    n23430["Libpetri.ringPos"]
   end
   n9 --> n8
   n10 --> n8
   n12 --> n8
   n13 --> n8
   n23 --> n22
-  n23 --> n2723
+  n23 --> n3070
   n24 --> n22
-  n24 --> n2723
+  n24 --> n3070
   n25 --> n22
-  n25 --> n2723
+  n25 --> n3070
   n26 --> n22
-  n26 --> n2723
+  n26 --> n3070
   n27 --> n22
-  n27 --> n2723
+  n27 --> n3070
   n29 --> n28
-  n29 --> n22718
+  n29 --> n23141
   n30 --> n28
-  n30 --> n22718
+  n30 --> n23141
   n31 --> n28
-  n31 --> n2730
-  n31 --> n22718
+  n31 --> n3077
+  n31 --> n23141
   n32 --> n28
-  n32 --> n2730
+  n32 --> n3077
   n132 --> n21
   n135 --> n8
   n135 --> n134
   n137 --> n8
   n137 --> n132
   n137 --> n134
-  n137 --> n2723
+  n137 --> n3070
   n138 --> n134
-  n138 --> n2723
-  n2745 --> n2723
-  n2745 --> n2730
-  n2746 --> n2723
-  n2746 --> n2730
-  n2751 --> n2802
-  n2751 --> n2845
-  n2774 --> n2723
-  n2774 --> n2730
-  n2792 --> n2730
-  n2796 --> n21
-  n2796 --> n2723
-  n2796 --> n2730
-  n2797 --> n2730
-  n2798 --> n2723
-  n2798 --> n2730
-  n2800 --> n2746
-  n2800 --> n2802
-  n2800 --> n2845
-  n2802 --> n21
-  n2802 --> n2730
-  n2826 --> n2746
-  n2826 --> n2792
-  n2826 --> n2796
-  n2826 --> n2797
-  n2826 --> n2802
-  n2826 --> n2845
-  n2826 --> n2850
-  n2845 --> n2745
-  n2845 --> n2774
-  n2845 --> n2798
-  n2845 --> n23007
-  n2850 --> n2723
-  n2850 --> n2730
-  n22718 --> n21
-  n22718 --> n2723
-  n22721 --> n134
-  n22721 --> n22719
-  n22722 --> n134
-  n22722 --> n2723
-  n22722 --> n22719
-  n22725 --> n2723
-  n22725 --> n22719
-  n22726 --> n2723
-  n22726 --> n22719
-  n22741 --> n22718
-  n22795 --> n27
-  n22795 --> n22721
-  n22795 --> n22726
-  n22795 --> n22950
-  n22800 --> n22721
-  n22800 --> n22725
-  n22800 --> n22726
-  n22800 --> n22860
-  n22800 --> n22950
-  n22800 --> n22962
-  n22803 --> n22795
-  n22803 --> n22800
-  n22803 --> n22861
-  n22831 --> n2796
-  n22847 --> n22718
-  n22857 --> n23
-  n22857 --> n24
-  n22857 --> n25
-  n22857 --> n26
-  n22857 --> n27
-  n22857 --> n29
-  n22857 --> n30
-  n22857 --> n31
-  n22857 --> n32
-  n22857 --> n22741
-  n22857 --> n22964
-  n22860 --> n22857
-  n22861 --> n22860
-  n22950 --> n9
-  n22950 --> n10
-  n22950 --> n12
-  n22950 --> n13
-  n22950 --> n23
-  n22950 --> n24
-  n22950 --> n25
-  n22950 --> n26
-  n22950 --> n135
-  n22950 --> n138
-  n22962 --> n2800
-  n22962 --> n22741
-  n22962 --> n22847
-  n22964 --> n2751
-  n22964 --> n2826
-  n22974 --> n22721
-  n22974 --> n22725
-  n22974 --> n22726
-  n22974 --> n22860
-  n22974 --> n22950
-  n22974 --> n22962
-  n22992 --> n22800
-  n22992 --> n22831
-  n22992 --> n22974
-  n22992 --> n23051
-  n23051 --> n13
-  n23051 --> n137
-  n23051 --> n22722
+  n138 --> n3070
+  n3092 --> n3070
+  n3092 --> n3077
+  n3093 --> n3070
+  n3093 --> n3077
+  n3098 --> n3149
+  n3098 --> n3192
+  n3121 --> n3070
+  n3121 --> n3077
+  n3139 --> n3077
+  n3143 --> n21
+  n3143 --> n3070
+  n3143 --> n3077
+  n3144 --> n3077
+  n3145 --> n3070
+  n3145 --> n3077
+  n3147 --> n3093
+  n3147 --> n3149
+  n3147 --> n3192
+  n3149 --> n21
+  n3149 --> n3077
+  n3173 --> n3093
+  n3173 --> n3139
+  n3173 --> n3143
+  n3173 --> n3144
+  n3173 --> n3149
+  n3173 --> n3192
+  n3173 --> n3197
+  n3192 --> n3092
+  n3192 --> n3121
+  n3192 --> n3145
+  n3192 --> n23430
+  n3197 --> n3070
+  n3197 --> n3077
+  n23141 --> n21
+  n23141 --> n3070
+  n23144 --> n134
+  n23144 --> n23142
+  n23145 --> n134
+  n23145 --> n3070
+  n23145 --> n23142
+  n23148 --> n3070
+  n23148 --> n23142
+  n23149 --> n3070
+  n23149 --> n23142
+  n23164 --> n23141
+  n23218 --> n27
+  n23218 --> n23144
+  n23218 --> n23149
+  n23218 --> n23373
+  n23223 --> n23144
+  n23223 --> n23148
+  n23223 --> n23149
+  n23223 --> n23283
+  n23223 --> n23373
+  n23223 --> n23385
+  n23226 --> n23218
+  n23226 --> n23223
+  n23226 --> n23284
+  n23254 --> n3143
+  n23270 --> n23141
+  n23280 --> n23
+  n23280 --> n24
+  n23280 --> n25
+  n23280 --> n26
+  n23280 --> n27
+  n23280 --> n29
+  n23280 --> n30
+  n23280 --> n31
+  n23280 --> n32
+  n23280 --> n23164
+  n23280 --> n23387
+  n23283 --> n23280
+  n23284 --> n23283
+  n23373 --> n9
+  n23373 --> n10
+  n23373 --> n12
+  n23373 --> n13
+  n23373 --> n23
+  n23373 --> n24
+  n23373 --> n25
+  n23373 --> n26
+  n23373 --> n135
+  n23373 --> n138
+  n23385 --> n3147
+  n23385 --> n23164
+  n23385 --> n23270
+  n23387 --> n3098
+  n23387 --> n3173
+  n23397 --> n23144
+  n23397 --> n23148
+  n23397 --> n23149
+  n23397 --> n23283
+  n23397 --> n23373
+  n23397 --> n23385
+  n23415 --> n23223
+  n23415 --> n23254
+  n23415 --> n23397
+  n23415 --> n23474
+  n23474 --> n13
+  n23474 --> n137
+  n23474 --> n23145
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22803,n22992 root
-  class n22803,n22861,n22992 locked
+  class n23226,n23415 root
+  class n23226,n23284,n23415 locked
 ```
 
 Axioms used:

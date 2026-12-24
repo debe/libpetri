@@ -13,71 +13,71 @@ flowchart TD
     n237["Libpetri.Novel.Dbm.Bound"]
   end
   subgraph g1["Libpetri/Novel/TimedScg/Timing.lean"]
-    n2435["Libpetri.Novel.TimedScg.Timing"]
-    n2436["Libpetri.Novel.TimedScg.Timing.Valid"]
-    n2442["Libpetri.Novel.TimedScg.Timing.deadline"]
-    n2444["Libpetri.Novel.TimedScg.Timing.delayed"]
-    n2445["Libpetri.Novel.TimedScg.Timing.earliest"]
-    n2446["Libpetri.Novel.TimedScg.Timing.exact"]
-    n2447["Libpetri.Novel.TimedScg.Timing.hasDeadline"]
-    n2448["Libpetri.Novel.TimedScg.Timing.immediate"]
-    n2449["Libpetri.Novel.TimedScg.Timing.latest"]
-    n2450["Libpetri.Novel.TimedScg.Timing.reapable"]
-    n2462["Libpetri.Novel.TimedScg.Timing.window"]
-    n2489["Libpetri.Novel.TimedScg.eftT"]
-    n2568["Libpetri.Novel.TimedScg.lftT"]
-    n2579["Libpetri.Novel.TimedScg.maxDurationMs"]
+    n2782["Libpetri.Novel.TimedScg.Timing"]
+    n2783["Libpetri.Novel.TimedScg.Timing.Valid"]
+    n2789["Libpetri.Novel.TimedScg.Timing.deadline"]
+    n2791["Libpetri.Novel.TimedScg.Timing.delayed"]
+    n2792["Libpetri.Novel.TimedScg.Timing.earliest"]
+    n2793["Libpetri.Novel.TimedScg.Timing.exact"]
+    n2794["Libpetri.Novel.TimedScg.Timing.hasDeadline"]
+    n2795["Libpetri.Novel.TimedScg.Timing.immediate"]
+    n2796["Libpetri.Novel.TimedScg.Timing.latest"]
+    n2797["Libpetri.Novel.TimedScg.Timing.reapable"]
+    n2809["Libpetri.Novel.TimedScg.Timing.window"]
+    n2836["Libpetri.Novel.TimedScg.eftT"]
+    n2915["Libpetri.Novel.TimedScg.lftT"]
+    n2926["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g2["Libpetri/Spec/Req/TIME_006.lean"]
-    n21266["Libpetri.Spec.time006_graph_interval"]
-    n21270["Libpetri.Spec.time006_interval"]
+    n21674["Libpetri.Spec.time006_graph_interval"]
+    n21678["Libpetri.Spec.time006_interval"]
   end
-  n2436 --> n2442
-  n2436 --> n2444
-  n2436 --> n2446
-  n2436 --> n2448
-  n2436 --> n2462
-  n2436 --> n2579
-  n2442 --> n2435
-  n2444 --> n2435
-  n2445 --> n2442
-  n2445 --> n2444
-  n2445 --> n2446
-  n2445 --> n2448
-  n2445 --> n2462
-  n2446 --> n2435
-  n2447 --> n2442
-  n2447 --> n2444
-  n2447 --> n2446
-  n2447 --> n2448
-  n2447 --> n2462
-  n2448 --> n2435
-  n2449 --> n2442
-  n2449 --> n2444
-  n2449 --> n2446
-  n2449 --> n2448
-  n2449 --> n2462
-  n2449 --> n2579
-  n2450 --> n2442
-  n2450 --> n2444
-  n2450 --> n2446
-  n2450 --> n2448
-  n2450 --> n2462
-  n2462 --> n2435
-  n2489 --> n2445
-  n2568 --> n237
-  n2568 --> n2449
-  n21266 --> n2489
-  n21266 --> n2568
-  n21270 --> n2436
-  n21270 --> n2445
-  n21270 --> n2447
-  n21270 --> n2449
-  n21270 --> n2450
+  n2783 --> n2789
+  n2783 --> n2791
+  n2783 --> n2793
+  n2783 --> n2795
+  n2783 --> n2809
+  n2783 --> n2926
+  n2789 --> n2782
+  n2791 --> n2782
+  n2792 --> n2789
+  n2792 --> n2791
+  n2792 --> n2793
+  n2792 --> n2795
+  n2792 --> n2809
+  n2793 --> n2782
+  n2794 --> n2789
+  n2794 --> n2791
+  n2794 --> n2793
+  n2794 --> n2795
+  n2794 --> n2809
+  n2795 --> n2782
+  n2796 --> n2789
+  n2796 --> n2791
+  n2796 --> n2793
+  n2796 --> n2795
+  n2796 --> n2809
+  n2796 --> n2926
+  n2797 --> n2789
+  n2797 --> n2791
+  n2797 --> n2793
+  n2797 --> n2795
+  n2797 --> n2809
+  n2809 --> n2782
+  n2836 --> n2792
+  n2915 --> n237
+  n2915 --> n2796
+  n21674 --> n2836
+  n21674 --> n2915
+  n21678 --> n2783
+  n21678 --> n2792
+  n21678 --> n2794
+  n21678 --> n2796
+  n21678 --> n2797
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21266,n21270 root
+  class n21674,n21678 root
 ```
 
 Axioms used:

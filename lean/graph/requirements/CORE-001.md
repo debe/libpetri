@@ -9,51 +9,51 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Reference/Build.lean"]
-    n3305["Libpetri.Reference.PlaceKeyed"]
-    n3306["Libpetri.Reference.PlaceKeyed.K"]
-    n3307["Libpetri.Reference.PlaceKeyed.P"]
-    n3308["Libpetri.Reference.PlaceKeyed.Same"]
-    n3309["Libpetri.Reference.PlaceKeyed.key"]
-    n3310["Libpetri.Reference.PlaceKeyed.mk"]
-    n3311["Libpetri.Reference.PlaceKeyed.name"]
-    n3313["Libpetri.Reference.PlaceKeyed.ty"]
-    n4440["Libpetri.Reference.refPlacesByName"]
-    n4441["Libpetri.Reference.refPlacesByNameType"]
-    n4443["Libpetri.Reference.refPlacesByNameType_same"]
+    n3652["Libpetri.Reference.PlaceKeyed"]
+    n3653["Libpetri.Reference.PlaceKeyed.K"]
+    n3654["Libpetri.Reference.PlaceKeyed.P"]
+    n3655["Libpetri.Reference.PlaceKeyed.Same"]
+    n3656["Libpetri.Reference.PlaceKeyed.key"]
+    n3657["Libpetri.Reference.PlaceKeyed.mk"]
+    n3658["Libpetri.Reference.PlaceKeyed.name"]
+    n3660["Libpetri.Reference.PlaceKeyed.ty"]
+    n4787["Libpetri.Reference.refPlacesByName"]
+    n4788["Libpetri.Reference.refPlacesByNameType"]
+    n4790["Libpetri.Reference.refPlacesByNameType_same"]
   end
   subgraph g1["Libpetri/Spec/ConsistencyStructure.lean"]
-    n13480["Libpetri.Spec.core001_place"]
+    n13879["Libpetri.Spec.core001_place"]
   end
   subgraph g2["Libpetri/Spec/Req/CORE_002.lean"]
-    n5278["Libpetri.Spec.CORE_002"]
-    n5279["Libpetri.Spec.CORE_002_byName"]
-    n5280["Libpetri.Spec.CORE_002_byNameType"]
+    n5625["Libpetri.Spec.CORE_002"]
+    n5626["Libpetri.Spec.CORE_002_byName"]
+    n5627["Libpetri.Spec.CORE_002_byNameType"]
   end
-  n3306 --> n3305
-  n3307 --> n3305
-  n3308 --> n3309
-  n3309 --> n3306
-  n3309 --> n3307
-  n3310 --> n3305
-  n3311 --> n3307
-  n3313 --> n3307
-  n4440 --> n3310
-  n4441 --> n3310
-  n4443 --> n3308
-  n4443 --> n4441
-  n5278 --> n3308
-  n5278 --> n3311
-  n5278 --> n3313
-  n5279 --> n4440
-  n5279 --> n5278
-  n5280 --> n4443
-  n5280 --> n5278
-  n13480 --> n5279
-  n13480 --> n5280
+  n3653 --> n3652
+  n3654 --> n3652
+  n3655 --> n3656
+  n3656 --> n3653
+  n3656 --> n3654
+  n3657 --> n3652
+  n3658 --> n3654
+  n3660 --> n3654
+  n4787 --> n3657
+  n4788 --> n3657
+  n4790 --> n3655
+  n4790 --> n4788
+  n5625 --> n3655
+  n5625 --> n3658
+  n5625 --> n3660
+  n5626 --> n4787
+  n5626 --> n5625
+  n5627 --> n4790
+  n5627 --> n5625
+  n13879 --> n5626
+  n13879 --> n5627
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13480 root
+  class n13879 root
 ```
 
 Axioms used:

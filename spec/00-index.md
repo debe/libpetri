@@ -39,13 +39,13 @@ This specification defines the **observable contract** of the Coloured Time Petr
 | [04-execution-model.md](04-execution-model.md) | EXEC | Orchestrator loop, scheduling, token consumption, failure, quiescence, terminal places | 14 |
 | [05-concurrency.md](05-concurrency.md) | CONC | Single-threaded orchestrator, bitmap executor, precompiled flat-array executor, async actions, wake-up | 17 |
 | [06-environment-places.md](06-environment-places.md) | ENV | External event injection, implicit long-running behavior, executor lifecycle | 13 |
-| [07-verification.md](07-verification.md) | VER | SMT/IC3, total budget, state-equation phase, firing bound, bounded witness phase, state class graph, stubborn-set reduction, timed counterexample check, structural analysis, open-net contracts | 23 |
+| [07-verification.md](07-verification.md) | VER | SMT/IC3, total budget, state-equation phase, firing bound, bounded witness phase, state class graph, stubborn-set reduction, timed counterexample check, structural analysis, open-net contracts | 24 |
 | [08-events-observability.md](08-events-observability.md) | EVT | Event types, event store, log capture | 23 |
 | [09-export.md](09-export.md) | EXP | Graph export, formal interchange | 17 |
 | [10-performance.md](10-performance.md) | PERF | Scaling, benchmarks, memory efficiency, flat-array executor performance | 14 |
 | [11-modular-composition.md](11-modular-composition.md) | MOD | Open-net subnet definition, instantiation, port composition, bound-port references, channel fusion, action binding per instance, place fusion | 27 |
 | [12-nu-nets.md](12-nu-nets.md) | NU | Token name identity, fresh-name minting (ν-binder/fork), join by name equality, join relay, name alignment, bounded-budget decidability ledger | 15 |
-| **Total** | | | **224** |
+| **Total** | | | **225** |
 
 > **CORE-064** (Execution Context Injection), **IO-006** (Input Guard Predicate), **EXEC-011** (Guarded Token Consumption), **EXEC-050** (Timestamp-Based Stale Detection) and **CONC-012** (Concurrent Action Limit) were removed (see [CORE-064], [IO-006], [EXEC-011], [EXEC-050], [CONC-012]); each is retained as a struck-through tombstone for traceability and **excluded** from the active count. Counts above are active requirements only.
 
@@ -335,6 +335,7 @@ The advice that [CORE-064], [CONC-012] and [EXEC-050] carried is kept in [Usage 
 | VER-023 | Timed Counterexample Check | SHOULD | VER-002, VER-003, VER-004, VER-006, VER-010, VER-012, VER-013, VER-014, VER-017, VER-022, EXEC-003, EXEC-042, TIME-013 |
 | VER-024 | Stubborn-Set Reduction of the Enumeration Route | SHOULD | VER-004, VER-017, VER-021, EXEC-042, IO-014 |
 | VER-025 | Bounded Witness Phase | SHOULD | VER-001, VER-003, VER-004, VER-006, VER-013, VER-018, VER-019, VER-023, NU-050, NU-053, NU-055 |
+| VER-026 | Rest Transitions | SHOULD | VER-002, VER-003, VER-004, VER-006, VER-017, VER-018, VER-019, VER-022, VER-023, VER-024, VER-025, MOD-051, NU-010, NU-020, NU-040, NU-050, NU-051, NU-052, EXEC-042, TIME-013 |
 
 ---
 
@@ -343,9 +344,9 @@ The advice that [CORE-064], [CONC-012] and [EXEC-050] carried is kept in [Usage 
 | Priority | Count | Description |
 |----------|-------|-------------|
 | MUST     | 146   | Core contract; all implementations must conform |
-| SHOULD   | 62    | Recommended; implementations should include unless technically infeasible |
+| SHOULD   | 63    | Recommended; implementations should include unless technically infeasible |
 | MAY      | 16    | Optional; implementations may include |
-| **Total** | **224** | Matches the active-requirement total above; tombstones (CORE-064, IO-006, EXEC-011, EXEC-050, CONC-012) excluded |
+| **Total** | **225** | Matches the active-requirement total above; tombstones (CORE-064, IO-006, EXEC-011, EXEC-050, CONC-012) excluded |
 
 ---
 

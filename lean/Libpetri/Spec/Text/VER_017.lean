@@ -76,7 +76,9 @@ A graph stopped by the total budget or by cancellation ([VER-013]) is not a trun
 class budget: the prefix check does not run on it, and the verdict is the `Unknown` of [VER-013].
 
 **Reusing the state space across queries.** The graph depends only on the net, the in-flight
-split of [VER-004], the initial marking and, under [VER-024], whether the graph is reduced. The property, the sinks and the conditional sinks only *read* it. A caller that asks many
+split of [VER-004], the initial marking and, under [VER-024], whether the graph is reduced.
+[VER-026] adds the rest transitions, when any are listed.
+The property, the sinks and the conditional sinks only *read* it. A caller that asks many
 questions of one net would otherwise rebuild the same graph for every question. When the graph
 exceeds the budget, every question pays the full attempt before it falls through. Measured on a
 47-place, 54-transition agent net whose graph exceeds the default budget: 3–4.6 s per query with

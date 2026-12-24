@@ -17,41 +17,41 @@ flowchart TD
     n14["Libpetri.Card.required"]
   end
   subgraph g1["Libpetri/Novel/Seam/Net.lean"]
-    n1936["Libpetri.Novel.Seam.NInSpec"]
-    n1937["Libpetri.Novel.Seam.NInSpec.card"]
-    n1939["Libpetri.Novel.Seam.NInSpec.place"]
-    n1955["Libpetri.Novel.Seam.NTransition"]
-    n1956["Libpetri.Novel.Seam.NTransition.inhibitors"]
-    n1957["Libpetri.Novel.Seam.NTransition.inputs"]
-    n1960["Libpetri.Novel.Seam.NTransition.reads"]
+    n2283["Libpetri.Novel.Seam.NInSpec"]
+    n2284["Libpetri.Novel.Seam.NInSpec.card"]
+    n2286["Libpetri.Novel.Seam.NInSpec.place"]
+    n2302["Libpetri.Novel.Seam.NTransition"]
+    n2303["Libpetri.Novel.Seam.NTransition.inhibitors"]
+    n2304["Libpetri.Novel.Seam.NTransition.inputs"]
+    n2307["Libpetri.Novel.Seam.NTransition.reads"]
   end
   subgraph g2["Libpetri/Reference/Semantics.lean"]
-    n3454["Libpetri.Reference.Trans"]
-    n3455["Libpetri.Reference.Trans.core"]
+    n3801["Libpetri.Reference.Trans"]
+    n3802["Libpetri.Reference.Trans.core"]
   end
   subgraph g3["Libpetri/Spec/Glossary.lean"]
-    n6084["Libpetri.Spec.CountMarking"]
-    n8061["Libpetri.Spec.InhibitorArc"]
-    n8766["Libpetri.Spec.Marked"]
-    n10056["Libpetri.Spec.ReadArc"]
-    n17346["Libpetri.Spec.inPlaces"]
-    n17505["Libpetri.Spec.instDecidableMarked"]
-    n20819["Libpetri.Spec.requiredCount"]
+    n6431["Libpetri.Spec.CountMarking"]
+    n8408["Libpetri.Spec.InhibitorArc"]
+    n9113["Libpetri.Spec.Marked"]
+    n10408["Libpetri.Spec.ReadArc"]
+    n17745["Libpetri.Spec.inPlaces"]
+    n17910["Libpetri.Spec.instDecidableMarked"]
+    n21224["Libpetri.Spec.requiredCount"]
   end
   subgraph g4["Libpetri/Spec/GlossaryEnable.lean"]
-    n7150["Libpetri.Spec.EnableCheck"]
-    n7153["Libpetri.Spec.EnableCheck.mk"]
-    n7154["Libpetri.Spec.EnableCheck.presence"]
-    n8062["Libpetri.Spec.InhibitorMask"]
-    n8777["Libpetri.Spec.MaskCheck"]
-    n9458["Libpetri.Spec.NeedsMask"]
-    n20239["Libpetri.Spec.presenceOf"]
+    n7497["Libpetri.Spec.EnableCheck"]
+    n7500["Libpetri.Spec.EnableCheck.mk"]
+    n7501["Libpetri.Spec.EnableCheck.presence"]
+    n8409["Libpetri.Spec.InhibitorMask"]
+    n9124["Libpetri.Spec.MaskCheck"]
+    n9805["Libpetri.Spec.NeedsMask"]
+    n20644["Libpetri.Spec.presenceOf"]
   end
   subgraph g5["Libpetri/Spec/Req/CONC_004.lean"]
-    n5085["Libpetri.Spec.CONC_004"]
-    n5094["Libpetri.Spec.CONC_004_reference"]
-    n20435["Libpetri.Spec.refEnableCheck"]
-    n20439["Libpetri.Spec.refEnableCheck_presence"]
+    n5432["Libpetri.Spec.CONC_004"]
+    n5441["Libpetri.Spec.CONC_004_reference"]
+    n20840["Libpetri.Spec.refEnableCheck"]
+    n20844["Libpetri.Spec.refEnableCheck_presence"]
   end
   n9 --> n8
   n10 --> n8
@@ -61,54 +61,54 @@ flowchart TD
   n14 --> n10
   n14 --> n12
   n14 --> n13
-  n1937 --> n8
-  n1937 --> n1936
-  n1939 --> n1936
-  n1956 --> n1955
-  n1957 --> n1936
-  n1957 --> n1955
-  n1960 --> n1955
-  n3455 --> n1955
-  n3455 --> n3454
-  n5085 --> n7154
-  n5085 --> n8777
-  n5094 --> n5085
-  n5094 --> n20439
-  n7153 --> n3454
-  n7153 --> n6084
-  n7153 --> n7150
-  n7154 --> n3454
-  n7154 --> n7150
-  n8061 --> n1956
-  n8061 --> n3455
-  n8062 --> n8061
-  n8766 --> n6084
-  n8777 --> n8062
-  n8777 --> n9458
-  n9458 --> n10056
-  n9458 --> n17346
-  n10056 --> n1960
-  n10056 --> n3455
-  n17346 --> n1939
-  n17346 --> n1957
-  n17346 --> n3455
-  n17505 --> n8766
-  n20239 --> n17505
-  n20435 --> n1937
-  n20435 --> n1956
-  n20435 --> n1960
-  n20435 --> n7153
-  n20435 --> n17346
-  n20435 --> n20239
-  n20435 --> n20819
-  n20439 --> n7154
-  n20439 --> n8777
-  n20439 --> n20435
-  n20819 --> n14
+  n2284 --> n8
+  n2284 --> n2283
+  n2286 --> n2283
+  n2303 --> n2302
+  n2304 --> n2283
+  n2304 --> n2302
+  n2307 --> n2302
+  n3802 --> n2302
+  n3802 --> n3801
+  n5432 --> n7501
+  n5432 --> n9124
+  n5441 --> n5432
+  n5441 --> n20844
+  n7500 --> n3801
+  n7500 --> n6431
+  n7500 --> n7497
+  n7501 --> n3801
+  n7501 --> n7497
+  n8408 --> n2303
+  n8408 --> n3802
+  n8409 --> n8408
+  n9113 --> n6431
+  n9124 --> n8409
+  n9124 --> n9805
+  n9805 --> n10408
+  n9805 --> n17745
+  n10408 --> n2307
+  n10408 --> n3802
+  n17745 --> n2286
+  n17745 --> n2304
+  n17745 --> n3802
+  n17910 --> n9113
+  n20644 --> n17910
+  n20840 --> n2284
+  n20840 --> n2303
+  n20840 --> n2307
+  n20840 --> n7500
+  n20840 --> n17745
+  n20840 --> n20644
+  n20840 --> n21224
+  n20844 --> n7501
+  n20844 --> n9124
+  n20844 --> n20840
+  n21224 --> n14
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5094 root
+  class n5441 root
 ```
 
 Axioms used:

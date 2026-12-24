@@ -385,6 +385,115 @@ theorem live_addAll {rows : List Row} {sp : String → Bool} {live : AMarking �
     obtain ⟨hr, hsp⟩ := hds r List.mem_cons_self
     exact ih (fun r' hr' => hds r' (List.mem_cons_of_mem r hr')) (hlive r hr hsp a h)
 
+/-- **One executor step is covered**, for any set `T` of split-net states closed under the split
+net's steps: if `T` holds the executor state `s1` with every completion of its non-split actions
+deposited, it holds the next one so. `split_covers_executor` is the case `T = SReach`;
+`Novel/RestTransitions.lean` reuses it with host and environment steps in `T`. -/
+theorem split_step_covers {rows : List Row} {sp : String → Bool} {live : AMarking → Prop}
+    (hnames : NamesUnique rows)
+    (hcrit : ∀ r ∈ rows, sp r.1.name = false → Untested rows r.2)
+    (hlive : ∀ r ∈ rows, sp r.1.name = false → ∀ a, live a → live (addD a r.2))
+    {T : XState → Prop} (hT : ∀ x y, T x → SStep rows sp live x y → T y) {s1 s2 : XState}
+    (hstep : XStep rows live s1 s2)
+    (ih : ∀ ds, Completes rows (s1.pend.filter fun t => !sp t) ds →
+      T ⟨addAll s1.a ds, s1.pend.filter sp⟩) :
+    ∀ ds, Completes rows (s2.pend.filter fun t => !sp t) ds →
+      T ⟨addAll s2.a ds, s2.pend.filter sp⟩ := by
+  have hunt : ∀ {L : List String} {ds : List Row},
+      Completes rows (L.filter fun t => !sp t) ds → ∀ r ∈ ds, Untested rows r.2 :=
+    fun hc r hr => hcrit r (completes_nonsplit hc r hr).1 (completes_nonsplit hc r hr).2
+  have hl' : ∀ {L : List String} {ds : List Row} {a : AMarking},
+      Completes rows (L.filter fun t => !sp t) ds → live a → live (addAll a ds) :=
+    fun hc h => live_addAll hlive (completes_nonsplit hc) h
+  cases hstep with
+  | start r hr hl hen =>
+    intro ds hds
+    have hrow : ∃ d, (r.1, d) ∈ rows := ⟨r.2, hr⟩
+    cases hsp : sp r.1.name with
+    | true =>
+      have hf : (r.1.name :: s1.pend).filter (fun t => !sp t) =
+          s1.pend.filter (fun t => !sp t) := by
+        simp [hsp]
+      rw [hf] at hds
+      have hprev := ih ds hds
+      have hstep' := SStep.start (sp := sp) (live := live)
+        ⟨addAll s1.a ds, s1.pend.filter sp⟩ r hr hsp (hl' hds hl)
+        (enabledA_addAll (hunt hds) hrow hen)
+      simp only at hstep'
+      rw [startA_addAll (hunt hds) hrow hen] at hstep'
+      have hq : (r.1.name :: s1.pend).filter sp = r.1.name :: s1.pend.filter sp := by
+        simp [hsp]
+      rw [hq]
+      exact hT _ _ hprev hstep'
+    | false =>
+      have hf : (r.1.name :: s1.pend).filter (fun t => !sp t) =
+          r.1.name :: s1.pend.filter (fun t => !sp t) := by
+        simp [hsp]
+      rw [hf] at hds
+      -- the row of `ds` completing this start
+      have hmem : r.1.name ∈ ds.map fun r => r.1.name := hds.1.symm.subset List.mem_cons_self
+      obtain ⟨r', hr', hr'1⟩ := List.mem_map.mp hmem
+      obtain ⟨l1, l2, hsplit⟩ := List.append_of_mem hr'
+      have hperm : ds.Perm (r' :: (l1 ++ l2)) := hsplit ▸ List.perm_middle
+      have hsub : ∀ x ∈ l1 ++ l2, x ∈ ds := fun x hx => by
+        rw [hsplit]
+        rcases List.mem_append.mp hx with hx | hx
+        · exact List.mem_append_left _ hx
+        · exact List.mem_append_right _ (List.mem_cons_of_mem _ hx)
+      have hds' : Completes rows (s1.pend.filter fun t => !sp t) (l1 ++ l2) := by
+        refine ⟨?_, fun x hx => hds.2 x (hsub x hx)⟩
+        have h1 := (hperm.map fun r => r.1.name).symm.trans hds.1
+        rw [List.map_cons, hr'1] at h1
+        exact (List.perm_cons _).mp h1
+      have hprev := ih (l1 ++ l2) hds'
+      have hr'rows := hds.2 r' hr'
+      have heq : r'.1 = r.1 := hnames r' hr'rows r hr hr'1
+      have hr'sp : sp r'.1.name = false := by rw [heq]; exact hsp
+      have hen' : enabledA s1.a r'.1 = true := by rw [heq]; exact hen
+      have hrow' : ∃ d, (r'.1, d) ∈ rows := ⟨r'.2, hr'rows⟩
+      have hstep' := SStep.atomic (sp := sp) (live := live)
+        ⟨addAll s1.a (l1 ++ l2), s1.pend.filter sp⟩ r' hr'rows hr'sp (hl' hds' hl)
+        (enabledA_addAll (hunt hds') hrow' hen')
+      simp only at hstep'
+      rw [fireAD_eq_addD_startA, startA_addAll (hunt hds') hrow' hen', addD_addAll] at hstep'
+      have hq : (r.1.name :: s1.pend).filter sp = s1.pend.filter sp := by
+        simp [hsp]
+      rw [hq, addAll_perm hperm, addAll_cons, ← heq]
+      exact hT _ _ hprev hstep'
+  | complete r hr hl hp =>
+    intro ds hds
+    cases hsp : sp r.1.name with
+    | true =>
+      have hf : (s1.pend.erase r.1.name).filter (fun t => !sp t) =
+          s1.pend.filter (fun t => !sp t) :=
+        filter_erase_of_false (by simp [hsp])
+      rw [hf] at hds
+      have hprev := ih ds hds
+      have hin : r.1.name ∈ s1.pend.filter sp := List.mem_filter.mpr ⟨hp, hsp⟩
+      have hstep' := SStep.complete (sp := sp) (live := live)
+        ⟨addAll s1.a ds, s1.pend.filter sp⟩ r hr (hl' hds hl) hin
+      simp only at hstep'
+      rw [addD_addAll, ← filter_erase_of_true hsp] at hstep'
+      exact hT _ _ hprev hstep'
+    | false =>
+      have hin : r.1.name ∈ s1.pend.filter (fun t => !sp t) :=
+        List.mem_filter.mpr ⟨hp, by simp [hsp]⟩
+      have hds' : Completes rows (s1.pend.filter fun t => !sp t) (r :: ds) := by
+        refine ⟨?_, fun x hx => ?_⟩
+        · rw [List.map_cons]
+          have h1 := List.Perm.cons r.1.name hds.1
+          rw [filter_erase_of_true (f := fun t => !sp t) (by simp [hsp])] at h1
+          exact h1.trans (List.perm_cons_erase hin).symm
+        · rcases List.mem_cons.mp hx with rfl | hx
+          · exact hr
+          · exact hds.2 x hx
+      have hprev := ih (r :: ds) hds'
+      rw [addAll_cons] at hprev
+      show T
+        ⟨addAll (addD s1.a r.2) ds, (s1.pend.erase r.1.name).filter sp⟩
+      rw [filter_erase_of_false hsp]
+      exact hprev
+
 /-- **The split net covers the executor.** Given that every transition outside `sp` has only
 untested outputs and keeps `live` when it deposits, for every executor state and every
 completion `ds` of its non-split actions in flight, the split net reaches the executor's marking
@@ -397,12 +506,6 @@ theorem split_covers_executor {rows : List Row} {sp : String → Bool} {live : A
     (h : XReach rows live a0 s) :
     ∀ ds, Completes rows (s.pend.filter fun t => !sp t) ds →
       SReach rows sp live a0 ⟨addAll s.a ds, s.pend.filter sp⟩ := by
-  have hunt : ∀ {L : List String} {ds : List Row},
-      Completes rows (L.filter fun t => !sp t) ds → ∀ r ∈ ds, Untested rows r.2 :=
-    fun hc r hr => hcrit r (completes_nonsplit hc r hr).1 (completes_nonsplit hc r hr).2
-  have hl' : ∀ {L : List String} {ds : List Row} {a : AMarking},
-      Completes rows (L.filter fun t => !sp t) ds → live a → live (addAll a ds) :=
-    fun hc h => live_addAll hlive (completes_nonsplit hc) h
   induction h with
   | refl =>
     intro ds hds
@@ -413,95 +516,8 @@ theorem split_covers_executor {rows : List Row} {sp : String → Bool} {live : A
     show SReach rows sp live a0 ⟨addAll a0 [], []⟩
     rw [addAll_nil]
     exact Relation.ReflTransGen.refl
-  | @tail s1 s2 hr1 hstep ih =>
-    cases hstep with
-    | start r hr hl hen =>
-      intro ds hds
-      have hrow : ∃ d, (r.1, d) ∈ rows := ⟨r.2, hr⟩
-      cases hsp : sp r.1.name with
-      | true =>
-        have hf : (r.1.name :: s1.pend).filter (fun t => !sp t) =
-            s1.pend.filter (fun t => !sp t) := by
-          simp [hsp]
-        rw [hf] at hds
-        have hprev := ih ds hds
-        have hstep' := SStep.start (sp := sp) (live := live)
-          ⟨addAll s1.a ds, s1.pend.filter sp⟩ r hr hsp (hl' hds hl)
-          (enabledA_addAll (hunt hds) hrow hen)
-        simp only at hstep'
-        rw [startA_addAll (hunt hds) hrow hen] at hstep'
-        have hq : (r.1.name :: s1.pend).filter sp = r.1.name :: s1.pend.filter sp := by
-          simp [hsp]
-        rw [hq]
-        exact Relation.ReflTransGen.tail hprev hstep'
-      | false =>
-        have hf : (r.1.name :: s1.pend).filter (fun t => !sp t) =
-            r.1.name :: s1.pend.filter (fun t => !sp t) := by
-          simp [hsp]
-        rw [hf] at hds
-        -- the row of `ds` completing this start
-        have hmem : r.1.name ∈ ds.map fun r => r.1.name := hds.1.symm.subset List.mem_cons_self
-        obtain ⟨r', hr', hr'1⟩ := List.mem_map.mp hmem
-        obtain ⟨l1, l2, hsplit⟩ := List.append_of_mem hr'
-        have hperm : ds.Perm (r' :: (l1 ++ l2)) := hsplit ▸ List.perm_middle
-        have hsub : ∀ x ∈ l1 ++ l2, x ∈ ds := fun x hx => by
-          rw [hsplit]
-          rcases List.mem_append.mp hx with hx | hx
-          · exact List.mem_append_left _ hx
-          · exact List.mem_append_right _ (List.mem_cons_of_mem _ hx)
-        have hds' : Completes rows (s1.pend.filter fun t => !sp t) (l1 ++ l2) := by
-          refine ⟨?_, fun x hx => hds.2 x (hsub x hx)⟩
-          have h1 := (hperm.map fun r => r.1.name).symm.trans hds.1
-          rw [List.map_cons, hr'1] at h1
-          exact (List.perm_cons _).mp h1
-        have hprev := ih (l1 ++ l2) hds'
-        have hr'rows := hds.2 r' hr'
-        have heq : r'.1 = r.1 := hnames r' hr'rows r hr hr'1
-        have hr'sp : sp r'.1.name = false := by rw [heq]; exact hsp
-        have hen' : enabledA s1.a r'.1 = true := by rw [heq]; exact hen
-        have hrow' : ∃ d, (r'.1, d) ∈ rows := ⟨r'.2, hr'rows⟩
-        have hstep' := SStep.atomic (sp := sp) (live := live)
-          ⟨addAll s1.a (l1 ++ l2), s1.pend.filter sp⟩ r' hr'rows hr'sp (hl' hds' hl)
-          (enabledA_addAll (hunt hds') hrow' hen')
-        simp only at hstep'
-        rw [fireAD_eq_addD_startA, startA_addAll (hunt hds') hrow' hen', addD_addAll] at hstep'
-        have hq : (r.1.name :: s1.pend).filter sp = s1.pend.filter sp := by
-          simp [hsp]
-        rw [hq, addAll_perm hperm, addAll_cons, ← heq]
-        exact Relation.ReflTransGen.tail hprev hstep'
-    | complete r hr hl hp =>
-      intro ds hds
-      cases hsp : sp r.1.name with
-      | true =>
-        have hf : (s1.pend.erase r.1.name).filter (fun t => !sp t) =
-            s1.pend.filter (fun t => !sp t) :=
-          filter_erase_of_false (by simp [hsp])
-        rw [hf] at hds
-        have hprev := ih ds hds
-        have hin : r.1.name ∈ s1.pend.filter sp := List.mem_filter.mpr ⟨hp, hsp⟩
-        have hstep' := SStep.complete (sp := sp) (live := live)
-          ⟨addAll s1.a ds, s1.pend.filter sp⟩ r hr (hl' hds hl) hin
-        simp only at hstep'
-        rw [addD_addAll, ← filter_erase_of_true hsp] at hstep'
-        exact Relation.ReflTransGen.tail hprev hstep'
-      | false =>
-        have hin : r.1.name ∈ s1.pend.filter (fun t => !sp t) :=
-          List.mem_filter.mpr ⟨hp, by simp [hsp]⟩
-        have hds' : Completes rows (s1.pend.filter fun t => !sp t) (r :: ds) := by
-          refine ⟨?_, fun x hx => ?_⟩
-          · rw [List.map_cons]
-            have h1 := List.Perm.cons r.1.name hds.1
-            rw [filter_erase_of_true (f := fun t => !sp t) (by simp [hsp])] at h1
-            exact h1.trans (List.perm_cons_erase hin).symm
-          · rcases List.mem_cons.mp hx with rfl | hx
-            · exact hr
-            · exact hds.2 x hx
-        have hprev := ih (r :: ds) hds'
-        rw [addAll_cons] at hprev
-        show SReach rows sp live a0
-          ⟨addAll (addD s1.a r.2) ds, (s1.pend.erase r.1.name).filter sp⟩
-        rw [filter_erase_of_false hsp]
-        exact hprev
+  | tail _ hstep ih =>
+    exact split_step_covers hnames hcrit hlive (fun _ _ => Relation.ReflTransGen.tail) hstep ih
 
 /-- **The commutation lemma.** With no output tested non-monotonically, every interleaving of
 starts and completions is matched by an atomic run (`ReachAD`), which reaches the executor's

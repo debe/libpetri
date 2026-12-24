@@ -17,46 +17,46 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_003.lean"]
-    n5294["Libpetri.Spec.CORE_003_bare"]
-    n5295["Libpetri.Spec.CORE_003_engine_unchecked"]
-    n6032["Libpetri.Spec.CompatibleMarking"]
-    n10708["Libpetri.Spec.TokenCompatible"]
-    n13492["Libpetri.Spec.core003_M"]
-    n13493["Libpetri.Spec.core003_M_compatible"]
-    n13494["Libpetri.Spec.core003_compatB"]
-    n13495["Libpetri.Spec.core003_compat_iff"]
-    n13498["Libpetri.Spec.core003_has"]
-    n17528["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
+    n5641["Libpetri.Spec.CORE_003_bare"]
+    n5642["Libpetri.Spec.CORE_003_engine_unchecked"]
+    n6379["Libpetri.Spec.CompatibleMarking"]
+    n11090["Libpetri.Spec.TokenCompatible"]
+    n13891["Libpetri.Spec.core003_M"]
+    n13892["Libpetri.Spec.core003_M_compatible"]
+    n13893["Libpetri.Spec.core003_compatB"]
+    n13894["Libpetri.Spec.core003_compat_iff"]
+    n13897["Libpetri.Spec.core003_has"]
+    n17933["Libpetri.Spec.instDecidableTokenCompatibleNatOptionIdCore003_has"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (13 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (17 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (16 declarations, collapsed)"]
-  c145["📁 Libpetri/Spec/GlossaryQueue.lean (3 declarations, collapsed)"]
-  c54 --> c0
-  c91 --> c94
-  c94 --> c28
-  c94 --> c54
-  c145 --> c91
-  n5294 --> n6032
-  n5295 --> n5294
-  n5295 --> n13493
-  n6032 --> c145
-  n6032 --> n10708
-  n13492 --> c145
-  n13493 --> n6032
-  n13493 --> n13492
-  n13493 --> n17528
-  n13495 --> n10708
-  n13495 --> n13494
-  n13495 --> n13498
-  n17528 --> n13495
+  c60["📁 Libpetri/Novel/Seam/Net.lean (13 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (17 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (16 declarations, collapsed)"]
+  c151["📁 Libpetri/Spec/GlossaryQueue.lean (3 declarations, collapsed)"]
+  c60 --> c0
+  c97 --> c100
+  c100 --> c28
+  c100 --> c60
+  c151 --> c97
+  n5641 --> n6379
+  n5642 --> n5641
+  n5642 --> n13892
+  n6379 --> c151
+  n6379 --> n11090
+  n13891 --> c151
+  n13892 --> n6379
+  n13892 --> n13891
+  n13892 --> n17933
+  n13894 --> n11090
+  n13894 --> n13893
+  n13894 --> n13897
+  n17933 --> n13894
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5295 root
-  class c0,c28,c54,c91,c94,c145 collapsed
+  class n5642 root
+  class c0,c28,c60,c97,c100,c151 collapsed
 ```
 
 ### `Libpetri.Spec.CORE_003_unit_compatible`
@@ -72,105 +72,105 @@ Shared leaves of `Libpetri.Spec.CORE_003_unit_compatible` (direct dependencies t
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Novel/Seam/Net.lean"]
-    n1936["Libpetri.Novel.Seam.NInSpec"]
-    n1939["Libpetri.Novel.Seam.NInSpec.place"]
-    n1955["Libpetri.Novel.Seam.NTransition"]
-    n1957["Libpetri.Novel.Seam.NTransition.inputs"]
-    n1960["Libpetri.Novel.Seam.NTransition.reads"]
-    n1961["Libpetri.Novel.Seam.NTransition.resets"]
+    n2283["Libpetri.Novel.Seam.NInSpec"]
+    n2286["Libpetri.Novel.Seam.NInSpec.place"]
+    n2302["Libpetri.Novel.Seam.NTransition"]
+    n2304["Libpetri.Novel.Seam.NTransition.inputs"]
+    n2307["Libpetri.Novel.Seam.NTransition.reads"]
+    n2308["Libpetri.Novel.Seam.NTransition.resets"]
   end
   subgraph g1["Libpetri/Reference/Queue.lean"]
-    n3118["Libpetri.Reference.NoInputRead"]
-    n3330["Libpetri.Reference.QDelivered"]
-    n3331["Libpetri.Reference.QDelivered.inputs"]
-    n3333["Libpetri.Reference.QDelivered.reads"]
-    n3335["Libpetri.Reference.QMarking"]
-    n4206["Libpetri.Reference.qEmittedTo"]
+    n3465["Libpetri.Reference.NoInputRead"]
+    n3677["Libpetri.Reference.QDelivered"]
+    n3678["Libpetri.Reference.QDelivered.inputs"]
+    n3680["Libpetri.Reference.QDelivered.reads"]
+    n3682["Libpetri.Reference.QMarking"]
+    n4553["Libpetri.Reference.qEmittedTo"]
   end
   subgraph g2["Libpetri/Reference/Semantics.lean"]
-    n3454["Libpetri.Reference.Trans"]
-    n3455["Libpetri.Reference.Trans.core"]
+    n3801["Libpetri.Reference.Trans"]
+    n3802["Libpetri.Reference.Trans.core"]
   end
   subgraph g3["Libpetri/Spec/Ears.lean"]
-    n10284["Libpetri.Spec.StepShall"]
+    n10666["Libpetri.Spec.StepShall"]
   end
   subgraph g4["Libpetri/Spec/Glossary.lean"]
-    n10056["Libpetri.Spec.ReadArc"]
-    n10123["Libpetri.Spec.ResetArc"]
-    n17346["Libpetri.Spec.inPlaces"]
+    n10408["Libpetri.Spec.ReadArc"]
+    n10475["Libpetri.Spec.ResetArc"]
+    n17745["Libpetri.Spec.inPlaces"]
   end
   subgraph g5["Libpetri/Spec/GlossaryQueue.lean"]
-    n6116["Libpetri.Spec.Delivered"]
-    n7143["Libpetri.Spec.EmittedTo"]
-    n9999["Libpetri.Spec.QFireRel"]
-    n10010["Libpetri.Spec.QueueMarking"]
+    n6463["Libpetri.Spec.Delivered"]
+    n7490["Libpetri.Spec.EmittedTo"]
+    n10351["Libpetri.Spec.QFireRel"]
+    n10362["Libpetri.Spec.QueueMarking"]
   end
   subgraph g6["Libpetri/Spec/Req/CORE_003.lean"]
-    n5302["Libpetri.Spec.CORE_003_lines123"]
-    n6031["Libpetri.Spec.CompatibleDeposit"]
-    n6032["Libpetri.Spec.CompatibleMarking"]
-    n10708["Libpetri.Spec.TokenCompatible"]
-    n13500["Libpetri.Spec.core003_lines123_of_CORE_010"]
-    n13501["Libpetri.Spec.core003_mem_emittedTo"]
+    n5649["Libpetri.Spec.CORE_003_lines123"]
+    n6378["Libpetri.Spec.CompatibleDeposit"]
+    n6379["Libpetri.Spec.CompatibleMarking"]
+    n11090["Libpetri.Spec.TokenCompatible"]
+    n13899["Libpetri.Spec.core003_lines123_of_CORE_010"]
+    n13900["Libpetri.Spec.core003_mem_emittedTo"]
   end
   subgraph g7["Libpetri/Spec/Req/CORE_010.lean"]
-    n5307["Libpetri.Spec.CORE_010"]
+    n5654["Libpetri.Spec.CORE_010"]
   end
-  n1939 --> n1936
-  n1957 --> n1936
-  n1957 --> n1955
-  n1960 --> n1955
-  n1961 --> n1955
-  n3118 --> n1939
-  n3118 --> n1957
-  n3118 --> n1960
-  n3118 --> n3455
-  n3331 --> n3330
-  n3333 --> n3330
-  n3455 --> n1955
-  n3455 --> n3454
-  n5302 --> n3118
-  n5302 --> n3331
-  n5302 --> n3333
-  n5302 --> n6031
-  n5302 --> n6032
-  n5302 --> n9999
-  n5302 --> n10056
-  n5302 --> n10284
-  n5302 --> n17346
-  n5307 --> n3118
-  n5307 --> n3331
-  n5307 --> n3333
-  n5307 --> n7143
-  n5307 --> n9999
-  n5307 --> n10056
-  n5307 --> n10123
-  n5307 --> n10284
-  n5307 --> n17346
-  n6031 --> n10708
-  n6032 --> n10010
-  n6032 --> n10708
-  n6116 --> n3330
-  n7143 --> n4206
-  n9999 --> n3454
-  n9999 --> n6116
-  n9999 --> n10010
-  n10010 --> n3335
-  n10056 --> n1960
-  n10056 --> n3455
-  n10123 --> n1961
-  n10123 --> n3455
-  n13500 --> n5302
-  n13500 --> n5307
-  n13500 --> n13501
-  n13501 --> n7143
-  n17346 --> n1939
-  n17346 --> n1957
-  n17346 --> n3455
+  n2286 --> n2283
+  n2304 --> n2283
+  n2304 --> n2302
+  n2307 --> n2302
+  n2308 --> n2302
+  n3465 --> n2286
+  n3465 --> n2304
+  n3465 --> n2307
+  n3465 --> n3802
+  n3678 --> n3677
+  n3680 --> n3677
+  n3802 --> n2302
+  n3802 --> n3801
+  n5649 --> n3465
+  n5649 --> n3678
+  n5649 --> n3680
+  n5649 --> n6378
+  n5649 --> n6379
+  n5649 --> n10351
+  n5649 --> n10408
+  n5649 --> n10666
+  n5649 --> n17745
+  n5654 --> n3465
+  n5654 --> n3678
+  n5654 --> n3680
+  n5654 --> n7490
+  n5654 --> n10351
+  n5654 --> n10408
+  n5654 --> n10475
+  n5654 --> n10666
+  n5654 --> n17745
+  n6378 --> n11090
+  n6379 --> n10362
+  n6379 --> n11090
+  n6463 --> n3677
+  n7490 --> n4553
+  n10351 --> n3801
+  n10351 --> n6463
+  n10351 --> n10362
+  n10362 --> n3682
+  n10408 --> n2307
+  n10408 --> n3802
+  n10475 --> n2308
+  n10475 --> n3802
+  n13899 --> n5649
+  n13899 --> n5654
+  n13899 --> n13900
+  n13900 --> n7490
+  n17745 --> n2286
+  n17745 --> n2304
+  n17745 --> n3802
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13500 root
+  class n13899 root
 ```
 
 Axioms used:

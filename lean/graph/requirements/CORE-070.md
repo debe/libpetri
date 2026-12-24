@@ -16,55 +16,55 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Reference/Queue.lean"]
-    n3335["Libpetri.Reference.QMarking"]
-    n4206["Libpetri.Reference.qEmittedTo"]
+    n3682["Libpetri.Reference.QMarking"]
+    n4553["Libpetri.Reference.qEmittedTo"]
   end
   subgraph g1["Libpetri/Spec/Glossary.lean"]
-    n6084["Libpetri.Spec.CountMarking"]
-    n8766["Libpetri.Spec.Marked"]
+    n6431["Libpetri.Spec.CountMarking"]
+    n9113["Libpetri.Spec.Marked"]
   end
   subgraph g2["Libpetri/Spec/GlossaryQueue.lean"]
-    n7143["Libpetri.Spec.EmittedTo"]
-    n8767["Libpetri.Spec.MarkingOps"]
-    n8768["Libpetri.Spec.MarkingOps.add"]
-    n8769["Libpetri.Spec.MarkingOps.count"]
-    n8770["Libpetri.Spec.MarkingOps.empty"]
-    n8772["Libpetri.Spec.MarkingOps.ok"]
-    n8774["Libpetri.Spec.MarkingOps.removeFirst"]
-    n8775["Libpetri.Spec.MarkingOps.view"]
-    n8776["Libpetri.Spec.MarkingOps.σ"]
-    n10010["Libpetri.Spec.QueueMarking"]
+    n7490["Libpetri.Spec.EmittedTo"]
+    n9114["Libpetri.Spec.MarkingOps"]
+    n9115["Libpetri.Spec.MarkingOps.add"]
+    n9116["Libpetri.Spec.MarkingOps.count"]
+    n9117["Libpetri.Spec.MarkingOps.empty"]
+    n9119["Libpetri.Spec.MarkingOps.ok"]
+    n9121["Libpetri.Spec.MarkingOps.removeFirst"]
+    n9122["Libpetri.Spec.MarkingOps.view"]
+    n9123["Libpetri.Spec.MarkingOps.σ"]
+    n10362["Libpetri.Spec.QueueMarking"]
   end
   subgraph g3["Libpetri/Spec/Req/CORE_070.lean"]
-    n5787["Libpetri.Spec.CORE_070"]
-    n5788["Libpetri.Spec.CORE_070_adds"]
-    n5789["Libpetri.Spec.CORE_070_derivation"]
+    n6134["Libpetri.Spec.CORE_070"]
+    n6135["Libpetri.Spec.CORE_070_adds"]
+    n6136["Libpetri.Spec.CORE_070_derivation"]
   end
-  n5787 --> n8766
-  n5787 --> n8768
-  n5787 --> n8769
-  n5787 --> n8770
-  n5787 --> n8772
-  n5787 --> n8774
-  n5787 --> n8775
-  n5788 --> n5787
-  n5788 --> n7143
-  n5789 --> n5788
-  n7143 --> n4206
-  n8766 --> n6084
-  n8768 --> n8776
-  n8769 --> n8776
-  n8770 --> n8776
-  n8772 --> n8776
-  n8774 --> n8776
-  n8775 --> n8776
-  n8775 --> n10010
-  n8776 --> n8767
-  n10010 --> n3335
+  n6134 --> n9113
+  n6134 --> n9115
+  n6134 --> n9116
+  n6134 --> n9117
+  n6134 --> n9119
+  n6134 --> n9121
+  n6134 --> n9122
+  n6135 --> n6134
+  n6135 --> n7490
+  n6136 --> n6135
+  n7490 --> n4553
+  n9113 --> n6431
+  n9115 --> n9123
+  n9116 --> n9123
+  n9117 --> n9123
+  n9119 --> n9123
+  n9121 --> n9123
+  n9122 --> n9123
+  n9122 --> n10362
+  n9123 --> n9114
+  n10362 --> n3682
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5789 root
+  class n6136 root
 ```
 
 ### `Libpetri.Spec.CORE_070_ringStore`
@@ -74,43 +74,43 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_070.lean"]
-    n5787["Libpetri.Spec.CORE_070"]
-    n5815["Libpetri.Spec.CORE_070_ringStore"]
-    n14339["Libpetri.Spec.core070_le_max"]
-    n14344["Libpetri.Spec.core070_onePerPlace"]
-    n14345["Libpetri.Spec.core070_onePerPlace_wf"]
-    n14348["Libpetri.Spec.core070_proj_of_cnt_zero"]
-    n14350["Libpetri.Spec.core070_ringMarking"]
+    n6134["Libpetri.Spec.CORE_070"]
+    n6162["Libpetri.Spec.CORE_070_ringStore"]
+    n14738["Libpetri.Spec.core070_le_max"]
+    n14743["Libpetri.Spec.core070_onePerPlace"]
+    n14744["Libpetri.Spec.core070_onePerPlace_wf"]
+    n14747["Libpetri.Spec.core070_proj_of_cnt_zero"]
+    n14749["Libpetri.Spec.core070_ringMarking"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (1 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (53 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
-  c145["📁 Libpetri/Spec/GlossaryQueue.lean (13 declarations, collapsed)"]
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  c145 --> c91
-  c145 --> c106
-  n5787 --> c133
-  n5787 --> c145
-  n5815 --> n5787
-  n5815 --> n14339
-  n5815 --> n14345
-  n5815 --> n14348
-  n5815 --> n14350
-  n14339 --> c0
-  n14344 --> c105
-  n14345 --> n14344
-  n14348 --> c105
-  n14350 --> c145
+  c97["📁 Libpetri/Reference/Queue.lean (1 declarations, collapsed)"]
+  c111["📁 Libpetri/Ring/Core.lean (53 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (2 declarations, collapsed)"]
+  c151["📁 Libpetri/Spec/GlossaryQueue.lean (13 declarations, collapsed)"]
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  c151 --> c97
+  c151 --> c112
+  n6134 --> c139
+  n6134 --> c151
+  n6162 --> n6134
+  n6162 --> n14738
+  n6162 --> n14744
+  n6162 --> n14747
+  n6162 --> n14749
+  n14738 --> c0
+  n14743 --> c111
+  n14744 --> n14743
+  n14747 --> c111
+  n14749 --> c151
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n5815 root
-  class c0,c91,c105,c106,c108,c133,c145 collapsed
+  class n6162 root
+  class c0,c97,c111,c112,c114,c139,c151 collapsed
 ```
 
 Axioms used:

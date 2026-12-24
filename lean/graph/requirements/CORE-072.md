@@ -10,84 +10,84 @@ Theorems carrying this ID:
 flowchart TD
   subgraph g0["Libpetri/Basic.lean"]
     n21["Libpetri.Colour"]
-    n2723["Libpetri.PlaceId"]
+    n3070["Libpetri.PlaceId"]
   end
   subgraph g1["Libpetri/RetrodictExec.lean"]
-    n22831["Libpetri.demoPool"]
-    n22972["Libpetri.preFixProduce"]
-    n23066["🔒 Libpetri.unknown_place_drop"]
+    n23254["Libpetri.demoPool"]
+    n23395["Libpetri.preFixProduce"]
+    n23489["🔒 Libpetri.unknown_place_drop"]
   end
   subgraph g2["Libpetri/Ring/Core.lean"]
-    n2730["Libpetri.Pool"]
-    n2745["Libpetri.Pool.cap"]
-    n2746["Libpetri.Pool.cnt"]
-    n2774["Libpetri.Pool.head"]
-    n2792["Libpetri.Pool.len"]
-    n2796["Libpetri.Pool.mk"]
-    n2797["Libpetri.Pool.nplaces"]
-    n2798["Libpetri.Pool.offset"]
-    n2802["Libpetri.Pool.pool"]
-    n2845["Libpetri.Pool.slot"]
-    n2850["Libpetri.Pool.tail"]
+    n3077["Libpetri.Pool"]
+    n3092["Libpetri.Pool.cap"]
+    n3093["Libpetri.Pool.cnt"]
+    n3121["Libpetri.Pool.head"]
+    n3139["Libpetri.Pool.len"]
+    n3143["Libpetri.Pool.mk"]
+    n3144["Libpetri.Pool.nplaces"]
+    n3145["Libpetri.Pool.offset"]
+    n3149["Libpetri.Pool.pool"]
+    n3192["Libpetri.Pool.slot"]
+    n3197["Libpetri.Pool.tail"]
   end
   subgraph g3["Libpetri/Ring/Grow.lean"]
-    n2741["Libpetri.Pool.addLast"]
-    n2754["Libpetri.Pool.growRing"]
-    n2811["Libpetri.Pool.pushLast"]
+    n3088["Libpetri.Pool.addLast"]
+    n3101["Libpetri.Pool.growRing"]
+    n3158["Libpetri.Pool.pushLast"]
   end
   subgraph g4["Libpetri/RingArith.lean"]
-    n23007["Libpetri.ringPos"]
-    n23008["Libpetri.ringPosInv"]
+    n23430["Libpetri.ringPos"]
+    n23431["Libpetri.ringPosInv"]
   end
-  n2741 --> n2754
-  n2741 --> n2811
-  n2745 --> n2723
-  n2745 --> n2730
-  n2746 --> n2723
-  n2746 --> n2730
-  n2754 --> n2746
-  n2754 --> n2792
-  n2754 --> n2796
-  n2754 --> n2797
-  n2754 --> n2802
-  n2754 --> n2845
-  n2754 --> n2850
-  n2754 --> n23008
-  n2774 --> n2723
-  n2774 --> n2730
-  n2792 --> n2730
-  n2796 --> n21
-  n2796 --> n2723
-  n2796 --> n2730
-  n2797 --> n2730
-  n2798 --> n2723
-  n2798 --> n2730
-  n2802 --> n21
-  n2802 --> n2730
-  n2811 --> n2745
-  n2811 --> n2746
-  n2811 --> n2774
-  n2811 --> n2792
-  n2811 --> n2796
-  n2811 --> n2797
-  n2811 --> n2798
-  n2811 --> n2802
-  n2811 --> n2850
-  n2845 --> n2745
-  n2845 --> n2774
-  n2845 --> n2798
-  n2845 --> n23007
-  n2850 --> n2723
-  n2850 --> n2730
-  n22831 --> n2796
-  n22972 --> n2741
-  n23066 --> n22831
-  n23066 --> n22972
+  n3088 --> n3101
+  n3088 --> n3158
+  n3092 --> n3070
+  n3092 --> n3077
+  n3093 --> n3070
+  n3093 --> n3077
+  n3101 --> n3093
+  n3101 --> n3139
+  n3101 --> n3143
+  n3101 --> n3144
+  n3101 --> n3149
+  n3101 --> n3192
+  n3101 --> n3197
+  n3101 --> n23431
+  n3121 --> n3070
+  n3121 --> n3077
+  n3139 --> n3077
+  n3143 --> n21
+  n3143 --> n3070
+  n3143 --> n3077
+  n3144 --> n3077
+  n3145 --> n3070
+  n3145 --> n3077
+  n3149 --> n21
+  n3149 --> n3077
+  n3158 --> n3092
+  n3158 --> n3093
+  n3158 --> n3121
+  n3158 --> n3139
+  n3158 --> n3143
+  n3158 --> n3144
+  n3158 --> n3145
+  n3158 --> n3149
+  n3158 --> n3197
+  n3192 --> n3092
+  n3192 --> n3121
+  n3192 --> n3145
+  n3192 --> n23430
+  n3197 --> n3070
+  n3197 --> n3077
+  n23254 --> n3143
+  n23395 --> n3088
+  n23489 --> n23254
+  n23489 --> n23395
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23066 root
-  class n23066 locked
+  class n23489 root
+  class n23489 locked
 ```
 
 Axioms used:

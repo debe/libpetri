@@ -816,6 +816,576 @@
       ]
     },
     {
+      "name": "guarded_quiescent_iff",
+      "module": "Libpetri/Novel/RestTransitions.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "without environment steps, at a marking where the net has not stopped at a terminal place, and with every action in flight belonging to an unlisted transition: a state has no successor under the guard exactly when nothing is in flight and no transition is enabled, listed ones included; untimed, no priorities, name-blind"
+        }
+      ]
+    },
+    {
+      "name": "rest_covers_executor",
+      "module": "Libpetri/Novel/RestTransitions.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the guard loses no run: every state the executor reaches with a host that fires a listed transition only where no unlisted transition is enabled and no action is in flight is covered by the guarded split net, environment steps included; untimed, no priorities, name-blind"
+        }
+      ]
+    },
+    {
+      "name": "rest_rest_sound",
+      "module": "Libpetri/Novel/RestTransitions.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a rest of the executor with a host that keeps the premise is a reachable state of the guarded split net, so a quiescence Proven under the guard covers it"
+        }
+      ]
+    },
+    {
+      "name": "rest_safety_sound",
+      "module": "Libpetri/Novel/RestTransitions.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a Proven of an upward-closed marking property of the guarded split net holds at every state of the executor with a host that keeps the premise"
+        }
+      ]
+    },
+    {
+      "name": "blind_covers_executor",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "with actions in flight: a host that waits for every unlisted transition but the nu-joins, and for every action in flight, reaches only states the guarded split net without nu-joins in the guard covers; read on counts, nu-joins not split, untimed, no priorities"
+        }
+      ]
+    },
+    {
+      "name": "blind_covers_nu",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "with the nu-joins out of the guard the flat guarded net reaches the counts of every marking a run of the reference nu firing reaches whose listed firings are at name-aware rest, on a net without a key drain and without a drained forward; atomic firings, untimed, no priorities"
+        }
+      ]
+    },
+    {
+      "name": "blind_executor_safety_sound",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a Proven of an upward-closed property under the guard without nu-joins holds at every state, actions in flight included, of the executor with a host that waits for every unlisted transition but the nu-joins; read on counts, nu-joins not split"
+        }
+      ]
+    },
+    {
+      "name": "blind_safety_sound",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a name-blind Proven of a property of the token counts, read from the flat guarded net without nu-joins in the guard, holds at every marking a name-aware guarded run reaches; no key drain, no drained forward; not a quiescence property"
+        }
+      ]
+    },
+    {
+      "name": "blind_step_cases",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the s12 check is exhaustive: a step of the name-blind guarded net from a state with nothing in flight fires no nu-join and no listed transition at counts that enable one, or it is one of the two the verifier answers Unknown for"
+        }
+      ]
+    },
+    {
+      "name": "confirmed_is_nu_run",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a name-blind counterexample that fires no nu-join and fires each listed transition only where the counts enable no nu-join is, step for step on counts, a run of the reference nu firing whose listed firings are at name-aware rest; every declared outcome must be one the action can take, no drained forward; atomic firings, untimed"
+        }
+      ]
+    },
+    {
+      "name": "confirmed_quiescent_nu",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a confirmed name-blind counterexample that ends at a marking whose counts enable no transition, listed ones included, is a name-aware guarded run to a marking where no transition is enabled by name; hypotheses of confirmed_is_nu_run"
+        }
+      ]
+    },
+    {
+      "name": "guarded_linear_bound",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a weighting check_linear_bound_exact accepts over all rows, listed ones included and no guard read, excludes the demand from every marking the guarded net reaches, injections included"
+        }
+      ]
+    },
+    {
+      "name": "guarded_p_invariant",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a P-invariant validated over all rows, listed ones included, keeps its initial value at every marking the guarded net reaches; closed net"
+        }
+      ]
+    },
+    {
+      "name": "guarded_state_equation",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "firing counts of all rows, listed ones included and no guard read, solve the state-equation row of every non-injected place at every marking the guarded net reaches, so infeasibility of those rows keeps a Proven; nothing is claimed for the row of an injected place; a firing deposits at most one token per place"
+        }
+      ]
+    },
+    {
+      "name": "guarded_sub_split",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the guard only removes firings: every state the guarded split net reaches is reached by the split net in which listed and environment transitions fire freely, when neither is split; untimed"
+        }
+      ]
+    },
+    {
+      "name": "guarded_sub_unguarded",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the guard only removes firings: every marking the guarded flat net reaches is in ReachADInj of the same rows without the guard, injections included; untimed"
+        }
+      ]
+    },
+    {
+      "name": "join_in_guard_false_proven",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "necessity of s11: on a join over two different names a flat guard that keeps the nu-join never marks A and x together, while the nu net fires the listed transition at name-aware rest and does, so the name-blind Proven would be false"
+        }
+      ]
+    },
+    {
+      "name": "name_blind_violated_spurious",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "necessity of s12: a flat counterexample that fires no nu-join but fires a listed transition where the counts enable one marks A and x together, while the join is enabled by name and the nu net under the guard never does"
+        }
+      ]
+    },
+    {
+      "name": "nuGuarded_sub",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "every marking a name-aware guarded run reaches is reached by the reference nu net without the guard, so a Proven of a name-reading route that ignores the guard stands"
+        }
+      ]
+    },
+    {
+      "name": "unguarded_proven_sound",
+      "module": "Libpetri/Novel/RestTransitions/NameBlind.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a Proven read from any over-approximation of the reachable markings of the net without the guard holds of every marking the guarded net reaches: the reason the linear bound, the P-invariants, the siphon and trap check, the state equation and the firing bound may ignore the guard; the soundness of each method without the option is its own theorem"
+        }
+      ]
+    },
+    {
+      "name": "listed_row_shape",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A: a row of an accepted plan that writes no coloured place and is no join is untouched or a drain of one token of one coloured place, never a mint, and has no reset, consume-all, inhibitor or read arc on a coloured place"
+        }
+      ]
+    },
+    {
+      "name": "restA_quiescence_sound",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A: a quiescence Proven of the shipped coloured encoding with the rest guard on listed rows holds at every marking of the net with such a host where no transition, listed ones included, is enabled; untimed, transitions fire in one step"
+        }
+      ]
+    },
+    {
+      "name": "restA_safety_sound",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A: a safety Proven of the shipped coloured encoding with the rest guard on listed rows holds at every marking of the net with a host that fires listed transitions only where no blocking transition is enabled with an eligible name, whatever names the host writes to uncoloured places; untimed, transitions fire in one step"
+        }
+      ]
+    },
+    {
+      "name": "rest_guard_exact",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A: at every encoding state that represents a nu-reachable marking, the guard on a listed row holds exactly when no blocking row is enabled there, a nu-join only with an eligible name and a mint whenever its counts enable it; not a claim about encoding states that represent no reachable marking"
+        }
+      ]
+    },
+    {
+      "name": "rest_simulates",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A: the coloured encoding whose listed rows carry the guard that no blocking row is enabled in any colour covers every nu run that fires a listed row only where no blocking row is enabled, a join counting as enabled only with an eligible name; untimed, no priorities, transitions fire in one step"
+        }
+      ]
+    },
+    {
+      "name": "two_names_do_not_block",
+      "module": "Libpetri/Novel/RestTransitions/RouteA.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "Route A, acceptance criterion 6: on a net build_plan accepts, where a join holds tokens of two different names and only its counts enable it, a listed transition fires and the guarded encoding reaches the marking; at the initial marking the enabled mints block it"
+        }
+      ]
+    },
+    {
+      "name": "busy_expands_unlisted",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "in a Route B class that enables an unlisted transition, a nu-join only with an eligible name, the guarded expansion is that of the unlisted net"
+        }
+      ]
+    },
+    {
+      "name": "classifyS_listed_not_mint",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "when no listed transition writes a coloured place, classify gives none the Mint role, also when it is declared a mint or takes from a budget place"
+        }
+      ]
+    },
+    {
+      "name": "dominated_append_left",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the NU-052 premise over the unlisted net follows from the premise over the whole net: leaving the listed transitions out as pruners only weakens what is assumed of the executor"
+        }
+      ]
+    },
+    {
+      "name": "env_fed_blocker_loses_listed",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "under AlwaysAvailable an unlisted transition fed by an environment place counts as enabled in every Route B class, so the guard loses a listed firing the host makes while the environment is silent; the environment rule declines the net"
+        }
+      ]
+    },
+    {
+      "name": "env_restAt_of_exec",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "when no unlisted transition has an input, read or inhibitor arc on an environment place, the rest guard of Route B under AlwaysAvailable agrees with the executor for every number of environment tokens; the guard only, not coverage of runs with injections"
+        }
+      ]
+    },
+    {
+      "name": "fresh_host_name_loses_join",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "two host steps that bring in one name let the executor fire a join that the guarded Route B graph never fires when it reads the listed transitions as mints, with every other premise met; the coloured-output rule declines the net"
+        }
+      ]
+    },
+    {
+      "name": "guardedB_equivariant",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the Route B step under the rest guard gives classes with one key the same labelled successor keys, for any base layer, the timed one included"
+        }
+      ]
+    },
+    {
+      "name": "listed_enabled_has_succ",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on Route B a class whose marking enables a listed transition and no unlisted one has an edge of that listed transition, so it does not count as quiescent; the transition is no nu-join"
+        }
+      ]
+    },
+    {
+      "name": "nameless_join_does_not_block",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a nu-join whose inputs hold tokens of two different names does not hold back a listed transition on Route B, though its counts enable it"
+        }
+      ]
+    },
+    {
+      "name": "prune_with_listed_loses",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "if the NU-052 prune saw the listed transitions, a listed one would prune the only unlisted firing it must wait for and give a false rest, and would hide another listed transition the host may take; the guarded step keeps both edges"
+        }
+      ]
+    },
+    {
+      "name": "restAt_iff_execQuiescent",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on the Route B class of an executor marking the rest guard holds exactly when the executor can fire no unlisted transition that blocks, a nu-join being fireable only with a name the runtime match accepts; environment-free"
+        }
+      ]
+    },
+    {
+      "name": "restAt_key",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on Route B the rest guard, which counts a nu-join as enabled only with an eligible name, is invariant under renaming, so classes with one canonical key agree on it"
+        }
+      ]
+    },
+    {
+      "name": "rest_expands_every_listed",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "in a Route B class at rest every branch outcome of every enabled listed transition is an edge, whether or not another listed transition is enabled and whatever the priorities"
+        }
+      ]
+    },
+    {
+      "name": "rest_not_dominated",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "where the rest guard holds, the NU-052 prune over the unlisted transitions that block removes nothing, so not pruning a listed transition loses no reduction there"
+        }
+      ]
+    },
+    {
+      "name": "rest_reach_simulated",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on Route B, untimed, every marking the executor reaches with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, has a class in the guarded graph; atomic firings, no injection beside the arrival steps, arrival steps never block, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net), the host may write any uncoloured token; built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection"
+        }
+      ]
+    },
+    {
+      "name": "rest_routeB_quiescence_sound",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a quiescence Proven of a closed guarded Route B graph holds at every marking the untimed executor reaches and rests at with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, rest meaning that no transition, listed or not, can fire unless it is reapable; atomic firings, no injection beside the arrival steps, coloured places initially empty, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net); built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection"
+        }
+      ]
+    },
+    {
+      "name": "rest_routeB_safety_sound",
+      "module": "Libpetri/Novel/RestTransitions/RouteB.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a safety Proven of a closed guarded Route B graph holds at every marking the untimed executor reaches with a host that fires a listed transition only where no unlisted transition is enabled, a nu-join only with an eligible name, for properties of counts and of name alignment; atomic firings, no injection beside the arrival steps, coloured places initially empty, every transition in the Route B fragment, no listed transition writes a coloured place (the coloured-output rule declines such a net); built into the executor step, not proved: the action contracts and, under CONFLICT, the NU-052 priority premise of the unlisted transitions, and one total name projection"
+        }
+      ]
+    },
+    {
+      "name": "arrivals_joint_set_loses_dead",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on arrive: b -> e, u: p -> q, j: e + r -> bad with listed next: r -> s from {p: 1, r: 1, b: 1}, a stubborn set over arrivals and unlisted rows where an unlisted row is enabled, with every listed row and arrival elsewhere, never reaches the dead marking {e: 1, q: 1, s: 1} that the guarded graph reaches"
+        }
+      ]
+    },
+    {
+      "name": "arrivals_unlisted_set_loses_dead",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on arrive: b -> e, u: p -> q, w: e + p -> bad with listed next: q -> s from {p: 1, b: 1}, a stubborn set over the unlisted rows where one is enabled, with every listed row and arrival elsewhere, never reaches the dead marking {bad: 1} that the guarded graph reaches"
+        }
+      ]
+    },
+    {
+      "name": "one_set_false_rest",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on u: p -> q with listed next: r -> s from {p: 1, r: 1}, a stubborn set over all rows can hold the listed row alone; the guard drops it and the class has no successor although u is enabled"
+        }
+      ]
+    },
+    {
+      "name": "one_set_loses_dead",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "on u: x + r -> bad with listed a: p -> x and b: r -> s from {p: 1, r: 1}, one stubborn set over all rows under the plain dependency of [VER-024], filtered by the guard, never reaches the dead marking {x: 1, s: 1} that the guarded graph reaches; it is the closure with the fewest enabled rows at the initial marking"
+        }
+      ]
+    },
+    {
+      "name": "rest_closure_enumeration_exact_quiescence",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the closure of [VER-024] computed over the unlisted rows alone, from any enabled unlisted seed, gives a two-phase enumeration that decides quiescence of the guarded graph exactly when it closes; no environment rows, rows and not transitions"
+        }
+      ]
+    },
+    {
+      "name": "rest_reducedQuiescent_iff_dead",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a class of the two-phase reduced graph has no successor exactly when no row is enabled at it, listed rows included; no environment rows"
+        }
+      ]
+    },
+    {
+      "name": "rest_reduced_enumeration_exact_quiescence",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "when the [VER-017] build over the two-phase successors closes, its quiescent classes are exactly the dead markings the guarded graph reaches, so a quiescence property is decided exactly; class key taken as marking equality, no environment rows, rows and not transitions"
+        }
+      ]
+    },
+    {
+      "name": "rest_reduced_preserves_dead",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the two-phase selection loses no dead marking: every marking that enables no row, listed or not, and that the guarded graph reaches is reached by firing a stubborn set of the unlisted rows where one of them is enabled and every enabled listed row elsewhere; untimed, name-blind, no environment rows, rows and not transitions"
+        }
+      ]
+    },
+    {
+      "name": "rest_reduced_reach_sound",
+      "module": "Libpetri/Novel/RestTransitions/Stubborn.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "each step of the two-phase reduced graph is a step of the guarded graph, so a trace of the reduced graph fires a listed row only where no unlisted row is enabled; untimed, name-blind, no environment rows"
+        }
+      ]
+    },
+    {
+      "name": "arrival_blocks_witness",
+      "module": "Libpetri/Novel/RestTransitions/Witness.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a possible arrival must not block: on v: x -> (nothing), next: r -> s with an always enabled injection into x, a guard that counts the injection never fires next and loses the marking of s, which a host that keeps the premise reaches and the guard of the rule covers; AlwaysAvailable, one concrete net"
+        }
+      ]
+    },
+    {
+      "name": "in_flight_witness",
+      "module": "Libpetri/Novel/RestTransitions/Witness.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the clause on actions in flight is needed: on u: p -> q, v: q -> t, w: q + s -> bad, next: r -> s with nothing split, a host that ignores the running u and keeps the rest of the premise reaches bad, which no guarded run and no host that keeps the premise does; one concrete net, untimed"
+        }
+      ]
+    },
+    {
+      "name": "no_guard_witness",
+      "module": "Libpetri/Novel/RestTransitions/Witness.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "AC1 on a: in -> y + ans, c: y -> (nothing), next: ans -> in from {in: 1}: y reaches 2 without the guard, never under it, never on the executor with a host that keeps the premise, and the guarded net has exactly 3 reachable markings; untimed markings of the model, not the class count of an implementation"
+        }
+      ]
+    },
+    {
+      "name": "queued_token_witness",
+      "module": "Libpetri/Novel/RestTransitions/Witness.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "the clause on tokens still waiting is needed: on a: in -> y + ans, c: y -> (nothing), next: ans -> in with in under Bounded(1), a host that finds the net at rest and whose token enters after one queued token reaches in = 2, which no guarded run and no host that keeps the premise at the marking entered does; the queue is modelled by its effect, one environment step between check and entry"
+        }
+      ]
+    },
+    {
+      "name": "reset_listed_witness",
+      "module": "Libpetri/Novel/RestTransitions/Witness.lean",
+      "specIds": [
+        {
+          "id": "VER-026",
+          "fragment": "a listed transition is not split although unlisted transitions reset and inhibit its output: on turn: in -> ans, abort: stop -> aborted (resets in), idle: aborted, inhibitor in -> quiet with an arrival of stop, nothing is split and the guarded net covers every run of a host that keeps the premise, for every choice of listed rows; the criterion fails when next is read as unlisted"
+        }
+      ]
+    },
+    {
       "name": "buildPlan_premisesS",
       "module": "Libpetri/Novel/RouteA/Plan.lean",
       "specIds": [

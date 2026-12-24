@@ -13,36 +13,36 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n12773["Libpetri.Spec.cites_precompiled_refines"]
+    n13172["Libpetri.Spec.cites_precompiled_refines"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
   c2["📁 Libpetri/Conservation.lean (15 declarations, collapsed)"]
   c3["📁 Libpetri/Conservation/Pop.lean (8 declarations, collapsed)"]
   c4["📁 Libpetri/Enablement.lean (20 declarations, collapsed)"]
-  c99["📁 Libpetri/Refinement.lean (17 declarations, collapsed)"]
-  c100["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
-  c101["📁 Libpetri/Refinement/Model.lean (38 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
-  c1 --> c106
+  c105["📁 Libpetri/Refinement.lean (17 declarations, collapsed)"]
+  c106["📁 Libpetri/Refinement/Correspondence.lean (2 declarations, collapsed)"]
+  c107["📁 Libpetri/Refinement/Model.lean (38 declarations, collapsed)"]
+  c111["📁 Libpetri/Ring/Core.lean (54 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (7 declarations, collapsed)"]
+  c1 --> c112
   c2 --> c1
   c2 --> c3
-  c3 --> c105
+  c3 --> c111
   c4 --> c2
-  c99 --> c100
-  c100 --> c101
-  c101 --> c4
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  n12773 --> c99
+  c105 --> c106
+  c106 --> c107
+  c107 --> c4
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  n13172 --> c105
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n12773 root
-  class c0,c1,c2,c3,c4,c99,c100,c101,c105,c106,c108 collapsed
+  class n13172 root
+  class c0,c1,c2,c3,c4,c105,c106,c107,c111,c112,c114 collapsed
 ```
 
 Axioms used:

@@ -31,6 +31,12 @@ import Libpetri.Novel.FiringBound.Reaping
 import Libpetri.Novel.FiringBound.Witness
 import Libpetri.Novel.ForwardDeposit
 import Libpetri.Novel.InFlight
+import Libpetri.Novel.RestTransitions
+import Libpetri.Novel.RestTransitions.NameBlind
+import Libpetri.Novel.RestTransitions.RouteA
+import Libpetri.Novel.RestTransitions.RouteB
+import Libpetri.Novel.RestTransitions.Stubborn
+import Libpetri.Novel.RestTransitions.Witness
 import Libpetri.Novel.LinearBound
 import Libpetri.Novel.Pairwise
 import Libpetri.Novel.ReapAware
@@ -431,6 +437,7 @@ import Libpetri.Spec.Req.VER_022
 import Libpetri.Spec.Req.VER_023
 import Libpetri.Spec.Req.VER_024
 import Libpetri.Spec.Req.VER_025
+import Libpetri.Spec.Req.VER_026
 import Libpetri.Spec.Text
 import Libpetri.Spec.Text.CONC_001
 import Libpetri.Spec.Text.CONC_002
@@ -676,6 +683,7 @@ import Libpetri.Spec.Text.VER_022
 import Libpetri.Spec.Text.VER_023
 import Libpetri.Spec.Text.VER_024
 import Libpetri.Spec.Text.VER_025
+import Libpetri.Spec.Text.VER_026
 import Libpetri.Spec.Verifier.Bridges
 import Libpetri.Spec.Verifier.Graph
 import Libpetri.Spec.Verifier.OpenNet

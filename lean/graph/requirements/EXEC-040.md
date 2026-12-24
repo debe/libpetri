@@ -13,62 +13,62 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesTime.lean"]
-    n10599["Libpetri.Spec.TReach"]
-    n12881["Libpetri.Spec.clashT_X"]
-    n12882["Libpetri.Spec.clashT_at"]
-    n12885["Libpetri.Spec.clashT_inv"]
-    n12886["Libpetri.Spec.clashT_invR"]
-    n12887["Libpetri.Spec.clashT_invR_reach"]
-    n12889["Libpetri.Spec.clashT_inv_step"]
-    n12890["Libpetri.Spec.clashT_m0"]
-    n12891["Libpetri.Spec.clashT_mem"]
-    n12892["Libpetri.Spec.clashT_reaped"]
-    n12893["Libpetri.Spec.clashT_s0"]
-    n12894["Libpetri.Spec.clashT_u"]
-    n16658["Libpetri.Spec.exec040_rest_reaped_enabled"]
+    n10981["Libpetri.Spec.TReach"]
+    n13280["Libpetri.Spec.clashT_X"]
+    n13281["Libpetri.Spec.clashT_at"]
+    n13284["Libpetri.Spec.clashT_inv"]
+    n13285["Libpetri.Spec.clashT_invR"]
+    n13286["Libpetri.Spec.clashT_invR_reach"]
+    n13288["Libpetri.Spec.clashT_inv_step"]
+    n13289["Libpetri.Spec.clashT_m0"]
+    n13290["Libpetri.Spec.clashT_mem"]
+    n13291["Libpetri.Spec.clashT_reaped"]
+    n13292["Libpetri.Spec.clashT_s0"]
+    n13293["Libpetri.Spec.clashT_u"]
+    n17057["Libpetri.Spec.exec040_rest_reaped_enabled"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (16 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (20 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (37 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (5 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (14 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c133 --> c94
-  c147 --> c98
-  c147 --> c133
-  n10599 --> c98
-  n12881 --> c98
-  n12881 --> n12894
-  n12882 --> n12893
-  n12885 --> c98
-  n12885 --> n12890
-  n12886 --> c98
-  n12886 --> n12890
-  n12887 --> n10599
-  n12887 --> n12886
-  n12887 --> n12889
-  n12889 --> n12885
-  n12889 --> n12891
-  n12891 --> n12881
-  n12892 --> n12882
-  n12893 --> n12881
-  n12893 --> n12890
-  n12894 --> c94
-  n16658 --> c147
-  n16658 --> n12887
-  n16658 --> n12892
+  c60["📁 Libpetri/Novel/Seam/Net.lean (16 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (10 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (20 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (37 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (5 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (14 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c139 --> c100
+  c153 --> c104
+  c153 --> c139
+  n10981 --> c104
+  n13280 --> c104
+  n13280 --> n13293
+  n13281 --> n13292
+  n13284 --> c104
+  n13284 --> n13289
+  n13285 --> c104
+  n13285 --> n13289
+  n13286 --> n10981
+  n13286 --> n13285
+  n13286 --> n13288
+  n13288 --> n13284
+  n13288 --> n13290
+  n13290 --> n13280
+  n13291 --> n13281
+  n13292 --> n13280
+  n13292 --> n13289
+  n13293 --> c100
+  n17057 --> c153
+  n17057 --> n13286
+  n17057 --> n13291
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16658 root
-  class c0,c28,c54,c66,c94,c98,c133,c147 collapsed
+  class n17057 root
+  class c0,c28,c60,c72,c100,c104,c139,c153 collapsed
 ```
 
 Axioms used:

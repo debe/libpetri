@@ -16,92 +16,92 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/EXEC_cycle.lean"]
-    n6768["Libpetri.Spec.EXEC_020_cycle"]
-    n6777["Libpetri.Spec.EXEC_020_cycle_reference"]
-    n7481["Libpetri.Spec.Exec020Covers"]
-    n16393["Libpetri.Spec.exec020_covers_neverCommits"]
-    n16414["Libpetri.Spec.exec020c_deposits"]
-    n16415["Libpetri.Spec.exec020c_xstepW_M"]
-    n16763["Libpetri.Spec.execc20_acceptB"]
-    n16764["Libpetri.Spec.execc20_at"]
-    n16766["Libpetri.Spec.execc20_cfg"]
-    n16767["Libpetri.Spec.execc20_m0"]
-    n16769["Libpetri.Spec.execc20_t"]
-    n16773["Libpetri.Spec.execc20_two"]
-    n16795["Libpetri.Spec.execc_noCommit"]
-    n16796["Libpetri.Spec.execc_noCommitStep"]
-    n16797["Libpetri.Spec.execc_noCommit_meets"]
-    n16798["Libpetri.Spec.execc_noCommit_sub"]
-    n16803["Libpetri.Spec.execc_pre"]
-    n16812["Libpetri.Spec.execc_run"]
-    n16822["Libpetri.Spec.execc_tr"]
+    n7115["Libpetri.Spec.EXEC_020_cycle"]
+    n7124["Libpetri.Spec.EXEC_020_cycle_reference"]
+    n7828["Libpetri.Spec.Exec020Covers"]
+    n16792["Libpetri.Spec.exec020_covers_neverCommits"]
+    n16813["Libpetri.Spec.exec020c_deposits"]
+    n16814["Libpetri.Spec.exec020c_xstepW_M"]
+    n17162["Libpetri.Spec.execc20_acceptB"]
+    n17163["Libpetri.Spec.execc20_at"]
+    n17165["Libpetri.Spec.execc20_cfg"]
+    n17166["Libpetri.Spec.execc20_m0"]
+    n17168["Libpetri.Spec.execc20_t"]
+    n17172["Libpetri.Spec.execc20_two"]
+    n17194["Libpetri.Spec.execc_noCommit"]
+    n17195["Libpetri.Spec.execc_noCommitStep"]
+    n17196["Libpetri.Spec.execc_noCommit_meets"]
+    n17197["Libpetri.Spec.execc_noCommit_sub"]
+    n17202["Libpetri.Spec.execc_pre"]
+    n17211["Libpetri.Spec.execc_run"]
+    n17221["Libpetri.Spec.execc_tr"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c80["📁 Libpetri/Reference/Exec.lean (38 declarations, collapsed)"]
-  c91["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
-  c131["📁 Libpetri/Spec/Ears.lean (1 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
-  c140["📁 Libpetri/Spec/GlossaryExec.lean (156 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
-  c54 --> c0
-  c80 --> c140
-  c91 --> c94
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c103 --> c109
-  c133 --> c94
-  c140 --> c91
-  c140 --> c235
-  c147 --> c98
-  c147 --> c133
-  c235 --> c103
-  c235 --> c147
-  n6768 --> c131
-  n6768 --> n16414
-  n6777 --> n6768
-  n6777 --> n16415
-  n7481 --> c140
-  n16393 --> n7481
-  n16393 --> n16763
-  n16393 --> n16764
-  n16393 --> n16773
-  n16393 --> n16797
-  n16414 --> c140
-  n16415 --> c80
-  n16415 --> n16414
-  n16763 --> n16766
-  n16764 --> c80
-  n16764 --> n16766
-  n16764 --> n16767
-  n16764 --> n16803
-  n16764 --> n16812
-  n16766 --> c140
-  n16766 --> n16769
-  n16766 --> n16822
-  n16767 --> c91
-  n16769 --> c94
-  n16773 --> c140
-  n16795 --> n16796
-  n16796 --> c80
-  n16797 --> n6777
-  n16797 --> n16798
-  n16798 --> n16795
-  n16803 --> c140
-  n16812 --> c140
-  n16822 --> c94
+  c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c86["📁 Libpetri/Reference/Exec.lean (38 declarations, collapsed)"]
+  c97["📁 Libpetri/Reference/Queue.lean (14 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (15 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (14 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (5 declarations, collapsed)"]
+  c137["📁 Libpetri/Spec/Ears.lean (1 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (4 declarations, collapsed)"]
+  c146["📁 Libpetri/Spec/GlossaryExec.lean (156 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
+  c60 --> c0
+  c86 --> c146
+  c97 --> c100
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c109 --> c115
+  c139 --> c100
+  c146 --> c97
+  c146 --> c241
+  c153 --> c104
+  c153 --> c139
+  c241 --> c109
+  c241 --> c153
+  n7115 --> c137
+  n7115 --> n16813
+  n7124 --> n7115
+  n7124 --> n16814
+  n7828 --> c146
+  n16792 --> n7828
+  n16792 --> n17162
+  n16792 --> n17163
+  n16792 --> n17172
+  n16792 --> n17196
+  n16813 --> c146
+  n16814 --> c86
+  n16814 --> n16813
+  n17162 --> n17165
+  n17163 --> c86
+  n17163 --> n17165
+  n17163 --> n17166
+  n17163 --> n17202
+  n17163 --> n17211
+  n17165 --> c146
+  n17165 --> n17168
+  n17165 --> n17221
+  n17166 --> c97
+  n17168 --> c100
+  n17172 --> c146
+  n17194 --> n17195
+  n17195 --> c86
+  n17196 --> n7124
+  n17196 --> n17197
+  n17197 --> n17194
+  n17202 --> c146
+  n17211 --> c146
+  n17221 --> c100
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16393 root
-  class c0,c54,c66,c80,c91,c94,c98,c103,c109,c131,c133,c140,c147,c235 collapsed
+  class n16792 root
+  class c0,c60,c72,c86,c97,c100,c104,c109,c115,c137,c139,c146,c153,c241 collapsed
 ```
 
 ### `Libpetri.produceAll_spec`
@@ -111,24 +111,24 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Conservation.lean"]
-    n22980["Libpetri.produceAll"]
-    n22981["🔒 Libpetri.produceAll_spec"]
+    n23403["Libpetri.produceAll"]
+    n23404["🔒 Libpetri.produceAll_spec"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
-  c105["📁 Libpetri/Ring/Core.lean (29 declarations, collapsed)"]
-  c106["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
-  c108["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
-  c105 --> c0
-  c105 --> c108
-  c106 --> c105
-  n22980 --> c106
-  n22981 --> n22980
+  c111["📁 Libpetri/Ring/Core.lean (29 declarations, collapsed)"]
+  c112["📁 Libpetri/Ring/Grow.lean (40 declarations, collapsed)"]
+  c114["📁 Libpetri/RingArith.lean (6 declarations, collapsed)"]
+  c111 --> c0
+  c111 --> c114
+  c112 --> c111
+  n23403 --> c112
+  n23404 --> n23403
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22981 root
-  class n22981 locked
-  class c0,c105,c106,c108 collapsed
+  class n23404 root
+  class n23404 locked
+  class c0,c111,c112,c114 collapsed
 ```
 
 Axioms used:

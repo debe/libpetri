@@ -526,6 +526,25 @@ theorem sim_init {E : Enc} {m0 : CMarking} (P : Premises E m0) :
     rw [P.empty p hp]
     rfl
 
+/-- **One step of a ν run, matched.** A firing at a ν-reachable marking is matched by the rule of
+the same row at any state that represents the marking: the slot bound and the laws at the
+successor come from the run. `coloured_simulates` iterates it; `RestTransitions/RouteA.lean`
+iterates it under a guard on some rows. -/
+theorem coloured_step {E : Enc} {m0 : CMarking} (P : Premises E m0) {m m' : CMarking}
+    {e : EState} {σ : Name → Nat} {r : CRow} (h : ReachNu E.C E.rows m0 m)
+    (hsim : Sim E.C E.k m e σ) (hr : r ∈ E.rows) (hstep : NuStep E.C r m m') :
+    ∃ e' σ', EStep E r e e' ∧ Sim E.C E.k m' e' σ' := by
+  have hr' : ReachNu E.C E.rows m0 m' := Relation.ReflTransGen.tail h ⟨r, hr, hstep⟩
+  have hslots := colour_slots_suffice P.guardFree P.nodup P.below (P.seed ▸ P.cover) hr'
+  have hinv : ∀ y ∈ E.invs, dot y (alpha m') E.n = dot y E.a0 E.n := fun y hy => by
+    rw [P.seed]
+    exact laws_conserved
+      (fun tr htr => by
+        obtain ⟨r', hr'', rfl⟩ := List.mem_map.mp htr
+        exact P.laws y hy r' hr'')
+      (reachNu_flat P.guardFree hr')
+  exact sim_step (P.classOK r hr) (P.noSelfLoop r hr) (P.guardFree r hr) hstep hsim hslots hinv
+
 /-- **`coloured_simulates`.** Every ν-reachable marking is represented — token counts on the
 uncoloured columns, name counts per colour on the coloured ones, under a colour assignment
 injective on its live names — by a state the name-coloured CHC system reaches. -/
@@ -536,17 +555,7 @@ theorem coloured_simulates {E : Enc} {m0 : CMarking} (P : Premises E m0) {m : CM
   | @tail m1 m2 hr hs ih =>
     obtain ⟨e, σ, he, hsim⟩ := ih
     obtain ⟨r, hrm, hstep⟩ := hs
-    have hr' : ReachNu E.C E.rows m0 m2 := Relation.ReflTransGen.tail hr ⟨r, hrm, hstep⟩
-    have hslots := colour_slots_suffice P.guardFree P.nodup P.below (P.seed ▸ P.cover) hr'
-    have hinv : ∀ y ∈ E.invs, dot y (alpha m2) E.n = dot y E.a0 E.n := fun y hy => by
-      rw [P.seed]
-      exact laws_conserved
-        (fun tr htr => by
-          obtain ⟨r', hr'', rfl⟩ := List.mem_map.mp htr
-          exact P.laws y hy r' hr'')
-        (reachNu_flat P.guardFree hr')
-    obtain ⟨e', σ', hE, hsim'⟩ := sim_step (P.classOK r hrm) (P.noSelfLoop r hrm)
-      (P.guardFree r hrm) hstep hsim hslots hinv
+    obtain ⟨e', σ', hE, hsim'⟩ := coloured_step P hr hsim hrm hstep
     exact ⟨e', σ', Relation.ReflTransGen.tail he ⟨r, hrm, hE⟩, hsim'⟩
 
 /-- The represented state carries the ν marking's token counts as its aggregates — what every

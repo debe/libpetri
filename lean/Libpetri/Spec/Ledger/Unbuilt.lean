@@ -2,6 +2,7 @@ import Libpetri.Spec.Ledger
 import Libpetri.Spec.Text.ENV_015
 import Libpetri.Spec.Text.ENV_016
 import Libpetri.Spec.Text.EVT_031
+import Libpetri.Spec.Text.VER_026
 
 unbuilt_requirement UB_01
   title "Immediate termination"
@@ -33,4 +34,11 @@ unbuilt_requirement UB_04
   missing r#"live subscriptions on the event store. The Python binding has them
 (`InMemoryEventStore.subscribe` and `subscribe_stream`, built in `rust/libpetri-py`); the Rust
 crate's own `InMemoryEventStore` (`libpetri-event`) has none."#
+  status "open"
+
+unbuilt_requirement UB_05
+  title "Rest transitions"
+  requirements r#"VER-026."#
+  runtimes r#"Java, TypeScript, Rust, Python."#
+  missing r#"the verifier option `restTransitions` (`rest_transitions`). No runtime has it."#
   status "open"

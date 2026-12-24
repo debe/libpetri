@@ -18,92 +18,92 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Novel/TimedScg/Timing.lean"]
-    n2435["Libpetri.Novel.TimedScg.Timing"]
-    n2442["Libpetri.Novel.TimedScg.Timing.deadline"]
-    n2444["Libpetri.Novel.TimedScg.Timing.delayed"]
-    n2446["Libpetri.Novel.TimedScg.Timing.exact"]
-    n2448["Libpetri.Novel.TimedScg.Timing.immediate"]
-    n2462["Libpetri.Novel.TimedScg.Timing.window"]
-    n2552["Libpetri.Novel.TimedScg.instDecidableEqTiming"]
-    n2553["Libpetri.Novel.TimedScg.instDecidableEqTiming.decEq"]
+    n2782["Libpetri.Novel.TimedScg.Timing"]
+    n2789["Libpetri.Novel.TimedScg.Timing.deadline"]
+    n2791["Libpetri.Novel.TimedScg.Timing.delayed"]
+    n2793["Libpetri.Novel.TimedScg.Timing.exact"]
+    n2795["Libpetri.Novel.TimedScg.Timing.immediate"]
+    n2809["Libpetri.Novel.TimedScg.Timing.window"]
+    n2899["Libpetri.Novel.TimedScg.instDecidableEqTiming"]
+    n2900["Libpetri.Novel.TimedScg.instDecidableEqTiming.decEq"]
   end
   subgraph g1["Libpetri/Sched.lean"]
-    n4797["Libpetri.SchedKey"]
-    n4798["Libpetri.SchedKey.clock"]
-    n4799["Libpetri.SchedKey.lt"]
-    n4800["🔒 Libpetri.SchedKey.lt_asymm"]
-    n4803["Libpetri.SchedKey.mk"]
-    n4804["Libpetri.SchedKey.prio"]
-    n22854["🔒 Libpetri.eq_of_perm_of_sorted"]
+    n5144["Libpetri.SchedKey"]
+    n5145["Libpetri.SchedKey.clock"]
+    n5146["Libpetri.SchedKey.lt"]
+    n5147["🔒 Libpetri.SchedKey.lt_asymm"]
+    n5150["Libpetri.SchedKey.mk"]
+    n5151["Libpetri.SchedKey.prio"]
+    n23277["🔒 Libpetri.eq_of_perm_of_sorted"]
   end
   subgraph g2["Libpetri/Spec/Req/EXEC_002.lean"]
-    n6663["Libpetri.Spec.EXEC_002"]
-    n6688["Libpetri.Spec.EXEC_002_unique"]
-    n10059["Libpetri.Spec.ReadyIn"]
-    n10060["Libpetri.Spec.ReadyIn.FastPath"]
-    n10061["Libpetri.Spec.ReadyIn.clock"]
-    n10062["Libpetri.Spec.ReadyIn.instDecidableFastPath"]
-    n10063["Libpetri.Spec.ReadyIn.key"]
-    n10066["Libpetri.Spec.ReadyIn.n"]
-    n10072["Libpetri.Spec.ReadyIn.prio"]
-    n10073["Libpetri.Spec.ReadyIn.ready"]
-    n10074["Libpetri.Spec.ReadyIn.readyList"]
-    n10077["Libpetri.Spec.ReadyIn.tieLt"]
-    n10078["Libpetri.Spec.ReadyIn.timing"]
-    n10079["Libpetri.Spec.ReadyOrder"]
+    n7010["Libpetri.Spec.EXEC_002"]
+    n7035["Libpetri.Spec.EXEC_002_unique"]
+    n10411["Libpetri.Spec.ReadyIn"]
+    n10412["Libpetri.Spec.ReadyIn.FastPath"]
+    n10413["Libpetri.Spec.ReadyIn.clock"]
+    n10414["Libpetri.Spec.ReadyIn.instDecidableFastPath"]
+    n10415["Libpetri.Spec.ReadyIn.key"]
+    n10418["Libpetri.Spec.ReadyIn.n"]
+    n10424["Libpetri.Spec.ReadyIn.prio"]
+    n10425["Libpetri.Spec.ReadyIn.ready"]
+    n10426["Libpetri.Spec.ReadyIn.readyList"]
+    n10429["Libpetri.Spec.ReadyIn.tieLt"]
+    n10430["Libpetri.Spec.ReadyIn.timing"]
+    n10431["Libpetri.Spec.ReadyOrder"]
   end
-  n2442 --> n2435
-  n2444 --> n2435
-  n2446 --> n2435
-  n2448 --> n2435
-  n2462 --> n2435
-  n2552 --> n2553
-  n2553 --> n2442
-  n2553 --> n2444
-  n2553 --> n2446
-  n2553 --> n2448
-  n2553 --> n2462
-  n4798 --> n4797
-  n4799 --> n4798
-  n4799 --> n4804
-  n4800 --> n4799
-  n4803 --> n4797
-  n4804 --> n4797
-  n6663 --> n4799
-  n6663 --> n10060
-  n6663 --> n10063
-  n6663 --> n10074
-  n6663 --> n10077
-  n6663 --> n10079
-  n6688 --> n6663
-  n6688 --> n10062
-  n6688 --> n22854
-  n10060 --> n2448
-  n10060 --> n10066
-  n10060 --> n10072
-  n10060 --> n10078
-  n10061 --> n10059
-  n10062 --> n2552
-  n10062 --> n10060
-  n10063 --> n4803
-  n10063 --> n10061
-  n10063 --> n10072
-  n10066 --> n10059
-  n10072 --> n10059
-  n10073 --> n10059
-  n10074 --> n10066
-  n10074 --> n10073
-  n10077 --> n10061
-  n10077 --> n10072
-  n10078 --> n2435
-  n10078 --> n10059
-  n10079 --> n10059
-  n22854 --> n4800
+  n2789 --> n2782
+  n2791 --> n2782
+  n2793 --> n2782
+  n2795 --> n2782
+  n2809 --> n2782
+  n2899 --> n2900
+  n2900 --> n2789
+  n2900 --> n2791
+  n2900 --> n2793
+  n2900 --> n2795
+  n2900 --> n2809
+  n5145 --> n5144
+  n5146 --> n5145
+  n5146 --> n5151
+  n5147 --> n5146
+  n5150 --> n5144
+  n5151 --> n5144
+  n7010 --> n5146
+  n7010 --> n10412
+  n7010 --> n10415
+  n7010 --> n10426
+  n7010 --> n10429
+  n7010 --> n10431
+  n7035 --> n7010
+  n7035 --> n10414
+  n7035 --> n23277
+  n10412 --> n2795
+  n10412 --> n10418
+  n10412 --> n10424
+  n10412 --> n10430
+  n10413 --> n10411
+  n10414 --> n2899
+  n10414 --> n10412
+  n10415 --> n5150
+  n10415 --> n10413
+  n10415 --> n10424
+  n10418 --> n10411
+  n10424 --> n10411
+  n10425 --> n10411
+  n10426 --> n10418
+  n10426 --> n10425
+  n10429 --> n10413
+  n10429 --> n10424
+  n10430 --> n2782
+  n10430 --> n10411
+  n10431 --> n10411
+  n23277 --> n5147
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n6688 root
-  class n4800,n22854 locked
+  class n7035 root
+  class n5147,n23277 locked
 ```
 
 ### `Libpetri.Spec.TIME_014_bullet2_order_conflicts_EXEC_002`
@@ -113,70 +113,70 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesTime.lean"]
-    n10560["Libpetri.Spec.TIME_014_bullet2_order"]
-    n10561["Libpetri.Spec.TIME_014_bullet2_order_conflicts_EXEC_002"]
-    n12783["Libpetri.Spec.clash014_I"]
-    n12786["Libpetri.Spec.clash014_X"]
-    n12787["Libpetri.Spec.clash014_a"]
-    n12789["Libpetri.Spec.clash014_b"]
-    n12791["Libpetri.Spec.clash014_g"]
-    n12792["Libpetri.Spec.clash014_general"]
-    n12793["Libpetri.Spec.clash014_m'"]
-    n12794["Libpetri.Spec.clash014_reached"]
-    n12795["Libpetri.Spec.clash014_s"]
-    n12796["Libpetri.Spec.clash014_s0"]
-    n12797["Libpetri.Spec.clash014_s5"]
-    n12799["Libpetri.Spec.clash014_timing"]
+    n10942["Libpetri.Spec.TIME_014_bullet2_order"]
+    n10943["Libpetri.Spec.TIME_014_bullet2_order_conflicts_EXEC_002"]
+    n13182["Libpetri.Spec.clash014_I"]
+    n13185["Libpetri.Spec.clash014_X"]
+    n13186["Libpetri.Spec.clash014_a"]
+    n13188["Libpetri.Spec.clash014_b"]
+    n13190["Libpetri.Spec.clash014_g"]
+    n13191["Libpetri.Spec.clash014_general"]
+    n13192["Libpetri.Spec.clash014_m'"]
+    n13193["Libpetri.Spec.clash014_reached"]
+    n13194["Libpetri.Spec.clash014_s"]
+    n13195["Libpetri.Spec.clash014_s0"]
+    n13196["Libpetri.Spec.clash014_s5"]
+    n13198["Libpetri.Spec.clash014_timing"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
-  c54["📁 Libpetri/Novel/Seam/Net.lean (16 declarations, collapsed)"]
-  c66["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
-  c94["📁 Libpetri/Reference/Semantics.lean (20 declarations, collapsed)"]
-  c98["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
-  c103["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
-  c109["📁 Libpetri/Sched.lean (7 declarations, collapsed)"]
-  c133["📁 Libpetri/Spec/Glossary.lean (3 declarations, collapsed)"]
-  c147["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
-  c235["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
-  c54 --> c0
-  c94 --> c28
-  c94 --> c54
-  c98 --> c66
-  c98 --> c94
-  c103 --> c109
-  c133 --> c94
-  c147 --> c98
-  c147 --> c133
-  c235 --> c109
-  c235 --> c147
-  n10560 --> c235
-  n10561 --> c103
-  n10561 --> n10560
-  n10561 --> n12792
-  n12783 --> c235
-  n12783 --> n12795
-  n12786 --> c98
-  n12786 --> n12787
-  n12786 --> n12789
-  n12786 --> n12791
-  n12786 --> n12799
-  n12787 --> c94
-  n12789 --> c94
-  n12791 --> c94
-  n12792 --> n12794
-  n12793 --> n12797
-  n12794 --> n12783
-  n12795 --> n12793
-  n12796 --> n12786
-  n12797 --> n12796
-  n12799 --> c66
-  n12799 --> c94
+  c60["📁 Libpetri/Novel/Seam/Net.lean (16 declarations, collapsed)"]
+  c72["📁 Libpetri/Novel/TimedScg/Timing.lean (12 declarations, collapsed)"]
+  c100["📁 Libpetri/Reference/Semantics.lean (20 declarations, collapsed)"]
+  c104["📁 Libpetri/Reference/Timed.lean (35 declarations, collapsed)"]
+  c109["📁 Libpetri/RetrodictExec.lean (1 declarations, collapsed)"]
+  c115["📁 Libpetri/Sched.lean (7 declarations, collapsed)"]
+  c139["📁 Libpetri/Spec/Glossary.lean (3 declarations, collapsed)"]
+  c153["📁 Libpetri/Spec/GlossaryTime.lean (12 declarations, collapsed)"]
+  c241["📁 Libpetri/Spec/Req/EXEC_002.lean (16 declarations, collapsed)"]
+  c60 --> c0
+  c100 --> c28
+  c100 --> c60
+  c104 --> c72
+  c104 --> c100
+  c109 --> c115
+  c139 --> c100
+  c153 --> c104
+  c153 --> c139
+  c241 --> c115
+  c241 --> c153
+  n10942 --> c241
+  n10943 --> c109
+  n10943 --> n10942
+  n10943 --> n13191
+  n13182 --> c241
+  n13182 --> n13194
+  n13185 --> c104
+  n13185 --> n13186
+  n13185 --> n13188
+  n13185 --> n13190
+  n13185 --> n13198
+  n13186 --> c100
+  n13188 --> c100
+  n13190 --> c100
+  n13191 --> n13193
+  n13192 --> n13196
+  n13193 --> n13182
+  n13194 --> n13192
+  n13195 --> n13185
+  n13196 --> n13195
+  n13198 --> c72
+  n13198 --> c100
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n10561 root
-  class c0,c28,c54,c66,c94,c98,c103,c109,c133,c147,c235 collapsed
+  class n10943 root
+  class c0,c28,c60,c72,c100,c104,c109,c115,c139,c153,c241 collapsed
 ```
 
 ### `Libpetri.collect_ready_general_refines`
@@ -188,36 +188,36 @@ flowchart TD
   subgraph g0["Libpetri/Sched.lean"]
     n142["Libpetri.LevelBlocks"]
     n145["Libpetri.LevelBlocks.mk"]
-    n4797["Libpetri.SchedKey"]
-    n4798["Libpetri.SchedKey.clock"]
-    n4799["Libpetri.SchedKey.lt"]
-    n4800["🔒 Libpetri.SchedKey.lt_asymm"]
-    n4804["Libpetri.SchedKey.prio"]
-    n22793["🔒 Libpetri.collect_ready_general_refines"]
-    n22854["🔒 Libpetri.eq_of_perm_of_sorted"]
-    n22930["🔒 Libpetri.levelBlocks_sorted"]
-    n22955["🔒 Libpetri.pairwise_imp_mem"]
+    n5144["Libpetri.SchedKey"]
+    n5145["Libpetri.SchedKey.clock"]
+    n5146["Libpetri.SchedKey.lt"]
+    n5147["🔒 Libpetri.SchedKey.lt_asymm"]
+    n5151["Libpetri.SchedKey.prio"]
+    n23216["🔒 Libpetri.collect_ready_general_refines"]
+    n23277["🔒 Libpetri.eq_of_perm_of_sorted"]
+    n23353["🔒 Libpetri.levelBlocks_sorted"]
+    n23378["🔒 Libpetri.pairwise_imp_mem"]
   end
-  n142 --> n4797
+  n142 --> n5144
   n145 --> n142
-  n145 --> n4798
-  n145 --> n4804
-  n4798 --> n4797
-  n4799 --> n4798
-  n4799 --> n4804
-  n4800 --> n4799
-  n4804 --> n4797
-  n22793 --> n22854
-  n22793 --> n22930
-  n22854 --> n4800
-  n22930 --> n145
-  n22930 --> n4799
-  n22930 --> n22955
+  n145 --> n5145
+  n145 --> n5151
+  n5145 --> n5144
+  n5146 --> n5145
+  n5146 --> n5151
+  n5147 --> n5146
+  n5151 --> n5144
+  n23216 --> n23277
+  n23216 --> n23353
+  n23277 --> n5147
+  n23353 --> n145
+  n23353 --> n5146
+  n23353 --> n23378
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n22793 root
-  class n4800,n22793,n22854,n22930,n22955 locked
+  class n23216 root
+  class n5147,n23216,n23277,n23353,n23378 locked
 ```
 
 ### `Libpetri.tid_order_diverges`
@@ -228,28 +228,28 @@ flowchart TD
 flowchart TD
   subgraph g0["Libpetri/RetrodictExec.lean"]
     n140["Libpetri.Ka"]
-    n23053["🔒 Libpetri.tid_order_diverges"]
+    n23476["🔒 Libpetri.tid_order_diverges"]
   end
   subgraph g1["Libpetri/Sched.lean"]
-    n4797["Libpetri.SchedKey"]
-    n4798["Libpetri.SchedKey.clock"]
-    n4799["Libpetri.SchedKey.lt"]
-    n4803["Libpetri.SchedKey.mk"]
-    n4804["Libpetri.SchedKey.prio"]
+    n5144["Libpetri.SchedKey"]
+    n5145["Libpetri.SchedKey.clock"]
+    n5146["Libpetri.SchedKey.lt"]
+    n5150["Libpetri.SchedKey.mk"]
+    n5151["Libpetri.SchedKey.prio"]
   end
-  n140 --> n4803
-  n4798 --> n4797
-  n4799 --> n4798
-  n4799 --> n4804
-  n4803 --> n4797
-  n4804 --> n4797
-  n23053 --> n140
-  n23053 --> n4799
+  n140 --> n5150
+  n5145 --> n5144
+  n5146 --> n5145
+  n5146 --> n5151
+  n5150 --> n5144
+  n5151 --> n5144
+  n23476 --> n140
+  n23476 --> n5146
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23053 root
-  class n23053 locked
+  class n23476 root
+  class n23476 locked
 ```
 
 Axioms used:
