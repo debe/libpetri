@@ -132,6 +132,8 @@ fn json_files(dir: &Path) -> Vec<PathBuf> {
         .map(|rd| {
             rd.filter_map(|e| e.ok().map(|e| e.path()))
                 .filter(|p| p.extension().is_some_and(|x| x == "json"))
+                // The verifier has no rest transitions here yet: nets that list some are left out.
+                .filter(|p| !std::fs::read_to_string(p).is_ok_and(|s| s.contains("\"restTransitions\"")))
                 .collect()
         })
         .unwrap_or_default();

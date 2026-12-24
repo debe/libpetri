@@ -382,6 +382,13 @@ jobs:
           #print axioms Libpetri.Reference.verdict_violated_run
           #print axioms Libpetri.Reference.replayViolates_iff
           #print axioms Libpetri.Reference.Link.step_alpha_iff
+          #print axioms Libpetri.Reference.mem_restSucc_iff
+          #print axioms Libpetri.Reference.rest_explored_eq_reachable
+          #print axioms Libpetri.Reference.restVerdict_proven_iff
+          #print axioms Libpetri.Reference.restVerdict_violated_run
+          #print axioms Libpetri.Reference.restReplayViolates_iff
+          #print axioms Libpetri.Reference.restExplore_nil
+          #print axioms Libpetri.Reference.restVerdict_nil
           #print axioms Libpetri.Reference.stepOnce_ok
           #print axioms Libpetri.Reference.stepOnce_blocked
           #print axioms Libpetri.Reference.replaySituation_sound

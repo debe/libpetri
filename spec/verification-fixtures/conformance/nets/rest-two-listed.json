@@ -1,0 +1,19 @@
+{
+  "id": "rest-two-listed",
+  "places": ["a", "b", "x", "y", "z", "w"],
+  "marking": {"a": 1, "b": 1, "w": 1},
+  "transitions": [
+    {"name": "work", "inputs": [{"place": "w", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "n1", "inputs": [{"place": "a", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "x"}, "priority": 0},
+    {"name": "n2", "inputs": [{"place": "b", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "y"}, "priority": 0},
+    {"name": "both", "inputs": [{"place": "x", "kind": "one"}, {"place": "y", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "z"}, "priority": 0}
+  ],
+  "restTransitions": ["n1", "n2"],
+  "properties": [
+    {"id": "prop0", "type": "unreachable", "places": ["a", "y"]},
+    {"id": "prop1", "type": "unreachable", "places": ["b", "x"]},
+    {"id": "prop2", "type": "unreachable", "places": ["w", "x"]},
+    {"id": "prop3", "type": "unreachable", "places": ["z"]},
+    {"id": "prop4", "type": "deadlock-free", "sinks": ["z"]}
+  ]
+}

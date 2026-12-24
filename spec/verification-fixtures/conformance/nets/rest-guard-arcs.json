@@ -1,0 +1,16 @@
+{
+  "id": "rest-guard-arcs",
+  "places": ["two", "off", "gate", "ready", "go"],
+  "marking": {"two": 1, "off": 1, "ready": 1},
+  "transitions": [
+    {"name": "pair", "inputs": [{"place": "two", "kind": "exactly", "n": 2}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "held", "inputs": [{"place": "two", "kind": "one"}], "inhibitors": ["off"], "reads": [], "resets": [], "output": {"type": "place", "place": "two"}, "priority": 0},
+    {"name": "seen", "inputs": [{"place": "two", "kind": "one"}], "inhibitors": [], "reads": ["gate"], "resets": [], "output": {"type": "place", "place": "two"}, "priority": 0},
+    {"name": "next", "inputs": [{"place": "ready", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "go"}, "priority": 0}
+  ],
+  "restTransitions": ["next"],
+  "properties": [
+    {"id": "prop0", "type": "unreachable", "places": ["go"]},
+    {"id": "prop1", "type": "deadlock-free", "sinks": ["go", "off"]}
+  ]
+}

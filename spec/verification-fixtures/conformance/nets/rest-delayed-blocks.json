@@ -1,0 +1,17 @@
+{
+  "id": "rest-delayed-blocks",
+  "places": ["in", "y", "z", "ans"],
+  "marking": {"in": 1},
+  "transitions": [
+    {"name": "a", "inputs": [{"place": "in", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "y"}, {"type": "place", "place": "z"}, {"type": "place", "place": "ans"}]}, "priority": 0},
+    {"name": "d", "inputs": [{"place": "y", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0, "timing": {"kind": "delayed", "earliestMs": 5}},
+    {"name": "e", "inputs": [{"place": "z", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0, "timing": {"kind": "exact", "earliestMs": 5, "latestMs": 5}},
+    {"name": "next", "inputs": [{"place": "ans", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "in"}, "priority": 0}
+  ],
+  "restTransitions": ["next"],
+  "properties": [
+    {"id": "prop0", "type": "place-bound", "place": "y", "bound": 1},
+    {"id": "prop1", "type": "place-bound", "place": "z", "bound": 1},
+    {"id": "prop2", "type": "deadlock-free", "sinks": []}
+  ]
+}

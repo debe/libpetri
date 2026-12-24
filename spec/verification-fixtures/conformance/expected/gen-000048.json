@@ -1,4 +1,4 @@
-{ "id": "gen-000048", "reference": "bc237983b4b17a4a10bf509ed55157afee266b710bc771478227d76b96bc4538", "classes": 6, "complete": true,
+{ "id": "gen-000048", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 6, "complete": true,
   "results": [
     { "property": "prop0", "verdict": "violated", "trace": ["t0"] },
     { "property": "prop1", "verdict": "violated", "trace": ["t0"] },

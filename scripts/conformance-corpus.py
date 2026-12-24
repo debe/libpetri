@@ -30,6 +30,10 @@ corpus before timing existed. At least one transition of a timed net is
 reapable ([TIME-013]: ``deadline`` or ``window``), so its quiescence properties
 read reap-quiescence ([VER-002]).
 
+``rest-*`` and ``gen-rest-NNNNNN`` nets list rest transitions ([VER-026],
+``restTransitions``); the generated ones are drawn until the guard changes a
+verdict.
+
 The explorer below exists only to pick place bounds and quiescent counts near the
 reachable values, so both verdicts occur. It is NOT the reference: verdicts come
 from the Lean binary alone.
@@ -61,6 +65,10 @@ TIMEOUT_MS = 50
 TIMED_PERCENT = 20
 TIMING_SALT = 0x71A1_4EA9
 REAPABLE_KINDS = ("deadline", "window")
+REST_COUNT = 60  # generated nets with rest transitions ([VER-026])
+REST_STATES = 400  # the draws stay small
+REST_SEED = 0x2E57
+REST_SALT = 0x4E57_1157
 PROPERTY_TYPES = [
     "deadlock-free",
     "terminates-at-sink",
@@ -284,6 +292,35 @@ def gen_timing(seed: int, net: dict) -> None:
         ts[rng.below(len(ts))]["timing"] = {"kind": "deadline", "latestMs": 10}
 
 
+def gen_rest(seed: int) -> tuple[dict, list[dict]]:
+    """A net with one or two listed transitions ([VER-026]) and its properties: the first draw on
+    which the guard changes a verdict and some listed transition still fires. A route that
+    ignores the guard therefore answers at least one property of every such net wrongly."""
+    rng = Rng(seed ^ REST_SALT)
+    while True:
+        net = gen_net(rng.next())
+        names = [t["name"] for t in net["transitions"]]
+        if len(names) < 2:
+            continue
+        listed = {names[rng.below(len(names))] for _ in range(1 + rng.below(2))}
+        if len(listed) == len(names):
+            continue
+        free = Explorer(net)
+        free_states, free_complete = free.explore(REST_STATES)
+        net["listed"] = [n for n in names if n in listed]
+        ex = Explorer(net)
+        states, complete = ex.explore(REST_STATES)
+        if not (complete and free_complete) or len(states) == len(free_states):
+            continue
+        if not any(name in listed for m in states for name, _ in ex.successors(m)):
+            continue
+        properties = gen_props(rng.next(), net)
+        idx = {n: i for i, n in enumerate(net["names"])}
+        if any(any(bad(p, idx, ex, m) for m in states)
+               != any(bad(p, idx, ex, m) for m in free_states) for p in properties):
+            return net, properties
+
+
 def reapable(t: dict) -> bool:
     tm = t.get("timing")
     return tm is not None and tm["kind"] in REAPABLE_KINDS
@@ -364,8 +401,10 @@ class Explorer:
         )
 
     def successors(self, m):
+        listed = self.net.get("listed", ())
+        rest = bool(listed) and self.at_rest(m)
         for t, outcomes in self.ts:
-            if not self.enabled(t, m):
+            if not self.enabled(t, m) or (t["name"] in listed and not rest):
                 continue
             base = list(m)
             consumed = {}
@@ -384,11 +423,16 @@ class Explorer:
                         nxt[leaf[2]] += consumed.get(leaf[1], 0)
                 yield t["name"], tuple(nxt)
 
+    def at_rest(self, m) -> bool:
+        """[VER-026]: no unlisted transition is enabled, whatever its timing."""
+        listed = self.net.get("listed", ())
+        return not any(t["name"] not in listed and self.enabled(t, m) for t, _ in self.ts)
+
     def quiescent(self, m) -> bool:
         """Reap-quiescent ([VER-002], [TIME-013]): every enabled transition is reapable."""
         return not any(self.enabled(t, m) and not reapable(t) for t, _ in self.ts)
 
-    def explore(self):
+    def explore(self, max_states: int = MAX_STATES):
         m0 = tuple(self.net["initial"])
         seen = {m0}
         states = [m0]
@@ -399,7 +443,7 @@ class Explorer:
             for _, nxt in self.successors(m):
                 if nxt in seen:
                     continue
-                if max(nxt) > MAX_TOKENS or len(states) >= MAX_STATES:
+                if max(nxt) > MAX_TOKENS or len(states) >= max_states:
                     complete = False
                     continue
                 seen.add(nxt)
@@ -548,6 +592,7 @@ def net_json(net_id: str, net: dict, props: list[dict]) -> dict:
             }
             for t in net["transitions"]
         ],
+        **({"restTransitions": list(net["listed"])} if net.get("listed") else {}),
         "properties": props,
     }
 
@@ -594,10 +639,12 @@ def named_nets() -> list[tuple[str, str, dict]]:
     """(id, origin, net). `origin` names the fixture ids / regression the net ports."""
     nets = []
 
-    def add(net_id, origin, places, marking, transitions, properties):
+    def add(net_id, origin, places, marking, transitions, properties, rest=()):
         nets.append((net_id, origin, {
             "id": net_id, "places": places, "marking": marking,
-            "transitions": transitions, "properties": properties,
+            "transitions": transitions,
+            **({"restTransitions": list(rest)} if rest else {}),
+            "properties": properties,
         }))
 
     add("fixture-circular-chain",
@@ -756,6 +803,77 @@ def named_nets() -> list[tuple[str, str, dict]]:
         [T("t", ["p0"], P("p0"), timing={"kind": "deadline", "latestMs": 10})],
         props({"type": "deadlock-free", "sinks": []},
               {"type": "place-bound", "place": "p0", "bound": 1}))
+
+    # Rest transitions ([VER-026]). `-off` twins hold the same net with nothing listed.
+    turn = ([T("a", ["in"], AND(P("y"), P("ans"))), T("c", ["y"], None),
+             T("next", ["ans"], P("in"))])
+    turn_props = props({"type": "place-bound", "place": "y", "bound": 1},
+                       {"type": "deadlock-free", "sinks": ["ans"]},
+                       {"type": "mutual-exclusion", "places": ["in", "y"]},
+                       {"type": "terminates-at-sink", "sinks": ["ans"]})
+    add("rest-turn-off", "VER-026 AC1 without the option", ["in", "y", "ans"], {"in": 1}, turn, turn_props)
+    add("rest-turn", "VER-026 AC1", ["in", "y", "ans"], {"in": 1}, turn, turn_props, ["next"])
+    tick = T("tick", ["clock"], P("clock"))
+    add("rest-heartbeat", "VER-026 AC12: an unlisted heartbeat blocks for ever",
+        ["in", "y", "ans", "clock"], {"in": 1, "clock": 1}, turn + [tick],
+        props({"type": "place-bound", "place": "y", "bound": 1},
+              {"type": "unreachable", "places": ["ans", "clock"]}), ["next"])
+    guard = [T("u", ["p"], P("q")), T("w", ["q", "s"], P("bad")), T("v", ["q"], P("t")),
+             T("next", ["r"], P("s"))]
+    guard_props = props({"type": "unreachable", "places": ["bad"]},
+                        {"type": "unreachable", "places": ["s", "t"]},
+                        {"type": "deadlock-free", "sinks": ["s", "t"]})
+    places = ["p", "q", "r", "s", "t", "bad"]
+    add("rest-injection-off", "VER-026 AC3 without the option", places, {"p": 1, "r": 1}, guard, guard_props)
+    add("rest-injection", "VER-026 AC3", places, {"p": 1, "r": 1}, guard, guard_props, ["next"])
+    add("rest-two-listed", "VER-026 AC4: two listed transitions fire in either order",
+        ["a", "b", "x", "y", "z", "w"], {"a": 1, "b": 1, "w": 1},
+        [T("work", ["w"], None), T("n1", ["a"], P("x")), T("n2", ["b"], P("y")),
+         T("both", ["x", "y"], P("z"))],
+        props({"type": "unreachable", "places": ["a", "y"]},
+              {"type": "unreachable", "places": ["b", "x"]},
+              {"type": "unreachable", "places": ["w", "x"]},
+              {"type": "unreachable", "places": ["z"]},
+              {"type": "deadlock-free", "sinks": ["z"]}), ["n1", "n2"])
+    answer = T("answer", ["userIn"], AND(P("eventOut"), P("junk")))
+    go = T("turn:next", ["eventOut"], P("userIn"), resets=["junk"])
+    stop = T("turn:stop", ["eventOut"], P("stopped"))
+    session_props = props({"type": "deadlock-free", "sinks": ["eventOut", "stopped"]},
+                          {"type": "place-bound", "place": "junk", "bound": 1})
+    places = ["userIn", "eventOut", "junk", "stopped"]
+    add("rest-session", "VER-026: a session that goes on resets its junk", places, {"userIn": 1},
+        [answer, go], session_props, ["turn:next"])
+    add("rest-session-stop", "VER-026: a session that can also stop", places, {"userIn": 1},
+        [answer, go, stop], session_props, ["turn:next", "turn:stop"])
+    delayed = {"kind": "delayed", "earliestMs": 5}
+    exact = {"kind": "exact", "earliestMs": 5, "latestMs": 5}
+    add("rest-delayed-blocks", "VER-026: unlisted delayed and exact transitions block from enablement",
+        ["in", "y", "z", "ans"], {"in": 1},
+        [T("a", ["in"], AND(P("y"), P("z"), P("ans"))), T("d", ["y"], None, timing=delayed),
+         T("e", ["z"], None, timing=exact), T("next", ["ans"], P("in"))],
+        props({"type": "place-bound", "place": "y", "bound": 1},
+              {"type": "place-bound", "place": "z", "bound": 1},
+              {"type": "deadlock-free", "sinks": []}), ["next"])
+    arcs_props = props({"type": "unreachable", "places": ["go"]},
+                       {"type": "deadlock-free", "sinks": ["go", "off"]})
+    add("rest-guard-arcs", "VER-026: the guard reads cardinalities, reads and inhibitors",
+        ["two", "off", "gate", "ready", "go"], {"two": 1, "off": 1, "ready": 1},
+        [T("pair", [{"place": "two", "kind": "exactly", "n": 2}], None),
+         T("held", ["two"], P("two"), inhibitors=["off"]),
+         T("seen", ["two"], P("two"), reads=["gate"]),
+         T("next", ["ready"], P("go"))],
+        arcs_props, ["next"])
+    for k in (2, 3):
+        chains = range(k)
+        add(f"rest-fork-{k}", "VER-026 AC11: chains whose tail outlives the answer",
+            ["in", "ans"] + [f"{n}{i}" for i in chains for n in ("s", "d", "r")], {"in": 1},
+            [T("fork", ["in"], AND(*[P(f"s{i}") for i in chains]))]
+            + [T(f"run{i}", [f"s{i}"], AND(P(f"d{i}"), P(f"r{i}"))) for i in chains]
+            + [T(f"tail{i}", [f"r{i}"], None) for i in chains]
+            + [T("answer", [f"d{i}" for i in chains], P("ans")), T("next", ["ans"], P("in"))],
+            props({"type": "deadlock-free", "sinks": []},
+                  {"type": "place-bound", "place": "r0", "bound": 1},
+                  {"type": "quiescent-count", "places": ["ans"], "min": 1, "max": 1}), ["next"])
     return nets
 
 
@@ -777,6 +895,12 @@ def build_corpus(seed: int, count: int) -> tuple[dict[str, dict], dict]:
         gen_timing(s, spec)
         nets[net_id] = net_json(net_id, spec, gen_props(s, spec))
         origins[net_id] = f"generated, seed {s:#x}"
+    for i in range(REST_COUNT if count else 0):
+        s = REST_SEED + i
+        net_id = f"gen-rest-{i:06d}"
+        spec, properties = gen_rest(s)
+        nets[net_id] = net_json(net_id, spec, properties)
+        origins[net_id] = f"generated with rest transitions, seed {s:#x}"
     index = {
         "version": 1,
         "generator": "scripts/conformance-corpus.py",
@@ -897,6 +1021,7 @@ def stats(nets: dict[str, dict]) -> str:
                 }
                 for t in net["transitions"]
             ],
+            "listed": net.get("restTransitions", []),
         }
         ex = Explorer(spec)
         states, complete = ex.explore()

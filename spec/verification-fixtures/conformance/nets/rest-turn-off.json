@@ -1,0 +1,16 @@
+{
+  "id": "rest-turn-off",
+  "places": ["in", "y", "ans"],
+  "marking": {"in": 1},
+  "transitions": [
+    {"name": "a", "inputs": [{"place": "in", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "y"}, {"type": "place", "place": "ans"}]}, "priority": 0},
+    {"name": "c", "inputs": [{"place": "y", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "next", "inputs": [{"place": "ans", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "in"}, "priority": 0}
+  ],
+  "properties": [
+    {"id": "prop0", "type": "place-bound", "place": "y", "bound": 1},
+    {"id": "prop1", "type": "deadlock-free", "sinks": ["ans"]},
+    {"id": "prop2", "type": "mutual-exclusion", "places": ["in", "y"]},
+    {"id": "prop3", "type": "terminates-at-sink", "sinks": ["ans"]}
+  ]
+}

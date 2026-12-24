@@ -44,6 +44,7 @@ for reapability (clarification 7), as every untimed route does (VER-004). Termin
       "timing": { "kind": "window", "earliestMs": 3, "latestMs": 5 }
     }
   ],
+  "restTransitions": ["t"],
   "properties": [
     { "id": "p0", "type": "deadlock-free", "sinks": ["c"] },
     { "id": "p1", "type": "terminates-at-sink", "sinks": ["c"] },
@@ -75,6 +76,8 @@ for reapability (clarification 7), as every untimed route does (VER-004). Termin
   `latestMs` (> 0), `delayed` `earliestMs`, `window` both (`e ≤ l`), `exact` `earliestMs`
   (`latestMs`, if given, equal to it). Any other key or a missing bound makes the net invalid.
   `deadline` and `window` are **reapable** (TIME-013).
+- `restTransitions` (optional; absent = none): the rest transitions of VER-026, handed to the
+  verifier's option of that name (clarification 8).
 - `unreachable.places`: the property is violated by a reachable marking that marks **all** listed
   places (VER-002).
 - `mutual-exclusion.places` (two or more): violated by a reachable marking that marks **two** of
@@ -123,6 +126,16 @@ for reapability (clarification 7), as every untimed route does (VER-004). Termin
    reap-aware `Violates`. Languages verify these nets with their default reap-aware reading
    (no `assumeNoReaping`). About 20% of the generated nets carry timing, drawn from a stream of
    its own so the untimed nets are unchanged; `reap-*` are the named reaping cases.
+
+8. **Rest transitions** (VER-026). A transition named in `restTransitions` fires only at a marking
+   that enables no other transition of the net but listed ones, whatever its timing.
+   `lean/Libpetri/Reference/Rest.lean` explores and replays under that guard, and proves the
+   verdicts exact (`restVerdict_proven_iff`). The nets are closed and have no ν-join, so every
+   unlisted transition blocks. The reference refuses what VER-026 makes `Unknown` or rejects: a
+   name the net does not have, a listed transition that is not `immediate`, an unlisted
+   `deadline` or `window`. The corpus holds no such net. Every `gen-rest-*` net has a property
+   whose verdict the guard changes. The conformance rules below read "the reference firing rule"
+   as the guarded one.
 
 ## Expected verdict schema (`expected/<id>.json`)
 

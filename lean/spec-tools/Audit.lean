@@ -90,6 +90,7 @@ import Libpetri.Reference.ComposeBuild
 import Libpetri.Reference.ComposeDef
 import Libpetri.Reference.ComposeMerge
 import Libpetri.Reference.Decide
+import Libpetri.Reference.Rest
 import Libpetri.Reference.Events
 import Libpetri.Reference.EventsLink
 import Libpetri.Reference.Exec

@@ -1,0 +1,6 @@
+{ "id": "rest-fork-3", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 36, "complete": true,
+  "results": [
+    { "property": "prop0", "verdict": "proven" },
+    { "property": "prop1", "verdict": "proven" },
+    { "property": "prop2", "verdict": "proven" }
+  ] }

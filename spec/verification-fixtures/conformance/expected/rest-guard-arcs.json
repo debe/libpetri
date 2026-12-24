@@ -1,0 +1,5 @@
+{ "id": "rest-guard-arcs", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 2, "complete": true,
+  "results": [
+    { "property": "prop0", "verdict": "violated", "trace": ["next"] },
+    { "property": "prop1", "verdict": "violated", "trace": ["next"] }
+  ] }

@@ -96,12 +96,12 @@ def runNet (cap : Nat) (version : String) (outDir path : System.FilePath) : IO U
     IO.eprintln s!"{ld.id}: refused ({r})"
   | none =>
     let t0 ← IO.monoNanosNow
-    let r ← IO.lazyPure fun _ => exploreNet ld.net cap ld.m0
+    let r ← IO.lazyPure fun _ => restExplore ld.net ld.listed cap ld.m0
     let classes := r.1.size
     let t1 ← IO.monoNanosNow
     let results := ld.properties.map fun (pid, p) =>
       match p with
-      | .ok φ => (pid, verdict ld.net φ ld.m0 cap r)
+      | .ok φ => (pid, restVerdict ld.net ld.listed φ ld.m0 cap r)
       | .error e => (pid, Verdict.unknown e)
     IO.FS.writeFile (outDir / s!"{ld.id}.json") (render ld.id version classes r.2 results)
     let ms := (t1 - t0).toFloat / 1.0e6
@@ -119,11 +119,11 @@ def referenceMode (netsDir outDir : System.FilePath) (cap : Nat) : IO UInt32 := 
   return 0
 
 /-- The index of the first label no firing sequence can take, if any. -/
-def firstFailure (net : Net String) (m0 : Marking String) (tr : List String) : Option Nat :=
+def firstFailure (net : Net String) (L : List String) (m0 : Marking String) (tr : List String) : Option Nat :=
   let rec go : List String → List (Marking String) → Nat → Option Nat
     | [], _, _ => none
     | l :: ls, ms, i =>
-      let ms' := stepLabel net l ms
+      let ms' := restStepLabel net L l ms
       if ms'.isEmpty then some i else go ls ms' (i + 1)
   go tr [m0] 0
 
@@ -148,11 +148,11 @@ def replayMode (netPath tracesPath : System.FilePath) : IO UInt32 := do
         | some (_, .ok _) => none
     match err, ld.properties.find? (·.1 == pid) with
     | none, some (_, .ok φ) =>
-      let enabled := !(replay ld.net tr [ld.m0]).isEmpty
-      let violates := replayViolates ld.net φ ld.m0 tr
+      let enabled := !(restReplay ld.net ld.listed tr [ld.m0]).isEmpty
+      let violates := restReplayViolates ld.net ld.listed φ ld.m0 tr
       let ok := enabled && violates
       allOk := allOk && ok
-      let failed := match firstFailure ld.net ld.m0 tr with
+      let failed := match firstFailure ld.net ld.listed ld.m0 tr with
         | some i => s!", \"failedStep\": {i}"
         | none => ""
       out := out ++ [s!"  \{ \"property\": {jstr pid}, \"enabled\": {enabled}, " ++

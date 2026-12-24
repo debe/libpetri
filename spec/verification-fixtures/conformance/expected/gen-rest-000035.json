@@ -1,0 +1,7 @@
+{ "id": "gen-rest-000035", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 6, "complete": true,
+  "results": [
+    { "property": "prop0", "verdict": "violated", "trace": ["t5", "t2", "t2", "t5", "t2"] },
+    { "property": "prop1", "verdict": "proven" },
+    { "property": "prop2", "verdict": "violated", "trace": ["t5"] },
+    { "property": "prop3", "verdict": "proven" }
+  ] }

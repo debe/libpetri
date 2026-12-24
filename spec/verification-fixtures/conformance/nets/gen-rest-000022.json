@@ -1,0 +1,18 @@
+{
+  "id": "gen-rest-000022",
+  "places": ["p0", "p1", "p2"],
+  "marking": {"p0": 1, "p1": 1, "p2": 1, "s0": 1},
+  "transitions": [
+    {"name": "t0", "inputs": [{"place": "p2", "kind": "one"}], "inhibitors": [], "reads": [], "resets": ["p1"], "output": {"type": "place", "place": "p0"}, "priority": 0},
+    {"name": "t1", "inputs": [{"place": "p0", "kind": "one"}, {"place": "p1", "kind": "one"}], "inhibitors": [], "reads": [], "resets": ["p1"], "output": null, "priority": 0}
+  ],
+  "restTransitions": ["t0"],
+  "properties": [
+    {"id": "prop0", "type": "deadlock-free", "sinks": []},
+    {"id": "prop1", "type": "terminates-at-sink", "sinks": ["s0", "p2"]},
+    {"id": "prop2", "type": "place-bound", "place": "p2", "bound": 1},
+    {"id": "prop3", "type": "mutual-exclusion", "places": ["s0", "p1"]},
+    {"id": "prop4", "type": "unreachable", "places": ["p1"]},
+    {"id": "prop5", "type": "quiescent-count", "places": ["p0", "p2", "p1"], "min": 1, "max": 1}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "gen-rest-000048",
+  "places": ["p0", "p1"],
+  "marking": {"p1": 3, "s0": 2},
+  "transitions": [
+    {"name": "t0", "inputs": [{"place": "p1", "kind": "one"}], "inhibitors": [], "reads": [], "resets": ["p0"], "output": {"type": "place", "place": "p0"}, "priority": 0},
+    {"name": "t1", "inputs": [{"place": "p0", "kind": "all"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "xor", "children": [{"type": "place", "place": "p0"}, {"type": "place", "place": "p1"}]}, "priority": 0},
+    {"name": "t2", "inputs": [{"place": "p1", "kind": "atLeast", "n": 1}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "p0"}, "priority": 0}
+  ],
+  "restTransitions": ["t0", "t1"],
+  "properties": [
+    {"id": "prop0", "type": "place-bound", "place": "p1", "bound": 2},
+    {"id": "prop1", "type": "mutual-exclusion", "places": ["p0", "p1"]},
+    {"id": "prop2", "type": "unreachable", "places": ["s0"]}
+  ]
+}

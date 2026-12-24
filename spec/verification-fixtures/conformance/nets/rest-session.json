@@ -1,0 +1,14 @@
+{
+  "id": "rest-session",
+  "places": ["userIn", "eventOut", "junk", "stopped"],
+  "marking": {"userIn": 1},
+  "transitions": [
+    {"name": "answer", "inputs": [{"place": "userIn", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "eventOut"}, {"type": "place", "place": "junk"}]}, "priority": 0},
+    {"name": "turn:next", "inputs": [{"place": "eventOut", "kind": "one"}], "inhibitors": [], "reads": [], "resets": ["junk"], "output": {"type": "place", "place": "userIn"}, "priority": 0}
+  ],
+  "restTransitions": ["turn:next"],
+  "properties": [
+    {"id": "prop0", "type": "deadlock-free", "sinks": ["eventOut", "stopped"]},
+    {"id": "prop1", "type": "place-bound", "place": "junk", "bound": 1}
+  ]
+}

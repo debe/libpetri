@@ -1,4 +1,4 @@
-{ "id": "fixture-circular-chain", "reference": "bc237983b4b17a4a10bf509ed55157afee266b710bc771478227d76b96bc4538", "classes": 3, "complete": true,
+{ "id": "fixture-circular-chain", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 3, "complete": true,
   "results": [
     { "property": "prop0", "verdict": "proven" },
     { "property": "prop1", "verdict": "proven" },

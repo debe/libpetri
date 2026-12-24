@@ -3,6 +3,7 @@ import Libpetri.Reference.Semantics
 import Libpetri.Reference.Step
 import Libpetri.Reference.Search
 import Libpetri.Reference.Decide
+import Libpetri.Reference.Rest
 import Libpetri.Reference.Link
 import Libpetri.Reference.Situation
 
@@ -21,6 +22,8 @@ implementation:
 * `Search.lean` — the capped breadth-first exploration (`explore_complete_iff`).
 * `Decide.lean` — explored set = reachable set (`explored_eq_reachable`), exact verdicts
   (`verdict_proven_iff`), replayed traces (`verdict_violated_run`, `replayViolates_iff`).
+* `Rest.lean` — the same for a net with rest transitions ([VER-026]): exact verdicts
+  (`restVerdict_proven_iff`) and, with none listed, the ones above (`restVerdict_nil`).
 * `Link.lean` — the firing rule is the development's: `ForwardDeposit.StepCD`,
   `Seam.StepNC` / `Seam.NDeadlock`, and `Enumeration.rows_enumeration_exact`'s `ReachAD`.
 * `Situation.lean` — a situation's steps replayed one by one: each fired step is a firing

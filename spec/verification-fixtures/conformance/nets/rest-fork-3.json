@@ -1,0 +1,22 @@
+{
+  "id": "rest-fork-3",
+  "places": ["in", "ans", "s0", "d0", "r0", "s1", "d1", "r1", "s2", "d2", "r2"],
+  "marking": {"in": 1},
+  "transitions": [
+    {"name": "fork", "inputs": [{"place": "in", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "s0"}, {"type": "place", "place": "s1"}, {"type": "place", "place": "s2"}]}, "priority": 0},
+    {"name": "run0", "inputs": [{"place": "s0", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "d0"}, {"type": "place", "place": "r0"}]}, "priority": 0},
+    {"name": "run1", "inputs": [{"place": "s1", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "d1"}, {"type": "place", "place": "r1"}]}, "priority": 0},
+    {"name": "run2", "inputs": [{"place": "s2", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "and", "children": [{"type": "place", "place": "d2"}, {"type": "place", "place": "r2"}]}, "priority": 0},
+    {"name": "tail0", "inputs": [{"place": "r0", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "tail1", "inputs": [{"place": "r1", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "tail2", "inputs": [{"place": "r2", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": null, "priority": 0},
+    {"name": "answer", "inputs": [{"place": "d0", "kind": "one"}, {"place": "d1", "kind": "one"}, {"place": "d2", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "ans"}, "priority": 0},
+    {"name": "next", "inputs": [{"place": "ans", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "in"}, "priority": 0}
+  ],
+  "restTransitions": ["next"],
+  "properties": [
+    {"id": "prop0", "type": "deadlock-free", "sinks": []},
+    {"id": "prop1", "type": "place-bound", "place": "r0", "bound": 1},
+    {"id": "prop2", "type": "quiescent-count", "places": ["ans"], "min": 1, "max": 1}
+  ]
+}

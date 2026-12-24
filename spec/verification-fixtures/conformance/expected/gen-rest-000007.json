@@ -1,0 +1,9 @@
+{ "id": "gen-rest-000007", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 60, "complete": true,
+  "results": [
+    { "property": "prop0", "verdict": "proven" },
+    { "property": "prop1", "verdict": "violated", "trace": ["t3", "t3", "t4", "t4", "t1", "t0", "t0", "t0"] },
+    { "property": "prop2", "verdict": "violated", "trace": ["t3", "t3", "t3", "t4", "t4", "t4"] },
+    { "property": "prop3", "verdict": "violated", "trace": ["t2"] },
+    { "property": "prop4", "verdict": "violated", "trace": ["t3"] },
+    { "property": "prop5", "verdict": "proven" }
+  ] }

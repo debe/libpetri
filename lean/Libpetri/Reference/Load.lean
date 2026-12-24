@@ -375,21 +375,53 @@ structure Loaded where
   id         : String
   net        : Net String
   m0         : Marking String
+  /-- The rest transitions ([VER-026]). -/
+  listed     : List String
   /-- `(property id, property or refusal)`. -/
   properties : List (String × Err (Property String))
   /-- Why the whole net is refused, if it is. -/
   refusal    : Option String
 
-def parseNet (j : Json) : Err (Net String × Marking String) := do
-  onlyKeys j ["id", "places", "marking", "transitions", "properties"] "net"
+/-- The rest transitions ([VER-026]): names of the net's transitions. Every language answers
+`Unknown` for a listed transition that is not immediate and an unlisted reapable one, so such a
+net is refused. -/
+def parseListed (j : Json) (ts : List (Trans String × Bool)) : Err (List String) := do
+  let L ← match optField j "restTransitions" with
+    | some a => strs a "restTransitions"
+    | none => return []
+  for l in L do
+    if !ts.any (·.1.core.name == l) then
+      fail s!"invalid: rest transition '{l}' is not a transition of the net (VER-026)"
+  if L.isEmpty then return L
+  for (t, immediate) in ts do
+    if L.contains t.core.name then
+      if !immediate then
+        fail s!"out-of-scope: rest transition '{t.core.name}' is not immediate (VER-026)"
+    else if t.reapable then
+      fail s!"out-of-scope: unlisted transition '{t.core.name}' is reapable while rest \
+        transitions are listed (VER-026)"
+  return L
+
+/-- Whether a transition's timing is `immediate` (absent, or written out). -/
+def isImmediate (j : Json) : Bool :=
+  match optField j "timing" with
+  | none => true
+  | some t => t == Json.str "immediate" ||
+      [t.getObjVal? "type", t.getObjVal? "kind"].any fun
+        | .ok k => k == Json.str "immediate"
+        | .error _ => false
+
+def parseNet (j : Json) : Err (Net String × Marking String × List String) := do
+  onlyKeys j ["id", "places", "marking", "transitions", "restTransitions", "properties"] "net"
   let places ← match optField j "places" with
     | some a => strs a "places"
     | none => pure []
   let ts ← match optField j "transitions" with
-    | some a => do (← arr a "transitions").mapM parseTrans
+    | some a => do (← arr a "transitions").mapM fun t => return (← parseTrans t, isImmediate t)
     | none => pure []
-  let names := ts.map (·.core.name)
+  let names := ts.map (·.1.core.name)
   if !names.Nodup then fail "invalid: two transitions share a name"
+  let listed ← parseListed j ts
   let entries ← match optField j "marking" with
     | some m => do
       let o ← match m.getObj? with
@@ -397,7 +429,7 @@ def parseNet (j : Json) : Err (Net String × Marking String) := do
         | .error _ => fail "invalid: marking must be an object"
       o.toList.mapM fun (k, v) => do return (k, ← nat v s!"marking of '{k}'")
     | none => pure []
-  return ({ places := places, transitions := ts }, ofList entries)
+  return ({ places := places, transitions := ts.map (·.1) }, ofList entries, listed)
 
 def load (fallbackId : String) (j : Json) : Loaded :=
   let id := (j.getObjVal? "id" >>= Json.getStr?).toOption.getD fallbackId
@@ -407,9 +439,9 @@ def load (fallbackId : String) (j : Json) : Loaded :=
         ((p.getObjVal? "id" >>= Json.getStr?).toOption.getD s!"#{i}", parseProperty p)
     | .error _ => []
   match parseNet j with
-  | .ok (net, m0) => { id, net, m0, properties := props, refusal := none }
-  | .error e => { id, net := { places := [], transitions := [] }, m0 := [], properties := props,
-                  refusal := some e }
+  | .ok (net, m0, listed) => { id, net, m0, listed, properties := props, refusal := none }
+  | .error e => { id, net := { places := [], transitions := [] }, m0 := [], listed := [],
+                  properties := props, refusal := some e }
 
 /-! ### The build-check refusals on fixed specs
 

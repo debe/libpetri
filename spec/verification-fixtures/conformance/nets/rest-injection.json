@@ -1,0 +1,17 @@
+{
+  "id": "rest-injection",
+  "places": ["p", "q", "r", "s", "t", "bad"],
+  "marking": {"p": 1, "r": 1},
+  "transitions": [
+    {"name": "u", "inputs": [{"place": "p", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "q"}, "priority": 0},
+    {"name": "w", "inputs": [{"place": "q", "kind": "one"}, {"place": "s", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "bad"}, "priority": 0},
+    {"name": "v", "inputs": [{"place": "q", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "t"}, "priority": 0},
+    {"name": "next", "inputs": [{"place": "r", "kind": "one"}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "place", "place": "s"}, "priority": 0}
+  ],
+  "restTransitions": ["next"],
+  "properties": [
+    {"id": "prop0", "type": "unreachable", "places": ["bad"]},
+    {"id": "prop1", "type": "unreachable", "places": ["s", "t"]},
+    {"id": "prop2", "type": "deadlock-free", "sinks": ["s", "t"]}
+  ]
+}

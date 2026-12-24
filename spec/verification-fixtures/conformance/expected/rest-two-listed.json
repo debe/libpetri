@@ -1,0 +1,8 @@
+{ "id": "rest-two-listed", "reference": "d8129df8f62a7cc077d02b6ea93df56b929c8ce442f53986805b240a7358bd05", "classes": 6, "complete": true,
+  "results": [
+    { "property": "prop0", "verdict": "violated", "trace": ["work", "n2"] },
+    { "property": "prop1", "verdict": "violated", "trace": ["work", "n1"] },
+    { "property": "prop2", "verdict": "proven" },
+    { "property": "prop3", "verdict": "violated", "trace": ["work", "n1", "n2", "both"] },
+    { "property": "prop4", "verdict": "proven" }
+  ] }

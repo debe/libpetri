@@ -1,0 +1,20 @@
+{
+  "id": "gen-rest-000057",
+  "places": ["p0", "p1", "p2", "p3", "p4", "p5"],
+  "marking": {"p1": 2, "p4": 2, "p5": 3},
+  "transitions": [
+    {"name": "t0", "inputs": [{"place": "p5", "kind": "exactly", "n": 3}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "xor", "children": [{"type": "place", "place": "p4"}, {"type": "timeout", "afterMs": 50, "child": {"type": "forward", "from": "p5", "to": "p1"}}]}, "priority": 0},
+    {"name": "t1", "inputs": [{"place": "p4", "kind": "exactly", "n": 2}], "inhibitors": [], "reads": [], "resets": [], "output": {"type": "xor", "children": [{"type": "place", "place": "p0"}, {"type": "timeout", "afterMs": 50, "child": {"type": "forward", "from": "p4", "to": "p5"}}]}, "priority": 0},
+    {"name": "t2", "inputs": [{"place": "p1", "kind": "all"}, {"place": "p4", "kind": "atLeast", "n": 1}], "inhibitors": [], "reads": ["p2"], "resets": ["p2"], "output": {"type": "xor", "children": [{"type": "place", "place": "p1"}, {"type": "timeout", "afterMs": 50, "child": {"type": "forward", "from": "p1", "to": "p4"}}]}, "priority": 0},
+    {"name": "t3", "inputs": [{"place": "p5", "kind": "one"}], "inhibitors": [], "reads": [], "resets": ["p3"], "output": {"type": "place", "place": "p4"}, "priority": 0},
+    {"name": "t4", "inputs": [{"place": "p2", "kind": "atLeast", "n": 2}], "inhibitors": ["p0"], "reads": [], "resets": [], "output": {"type": "place", "place": "p3"}, "priority": 0}
+  ],
+  "restTransitions": ["t1"],
+  "properties": [
+    {"id": "prop0", "type": "terminates-at-sink", "sinks": ["p1"]},
+    {"id": "prop1", "type": "place-bound", "place": "p5", "bound": 3},
+    {"id": "prop2", "type": "mutual-exclusion", "places": ["p0", "p4"]},
+    {"id": "prop3", "type": "unreachable", "places": ["p2"]},
+    {"id": "prop4", "type": "quiescent-count", "places": ["p0", "p1", "p3"], "min": 1, "max": 5}
+  ]
+}
