@@ -83,6 +83,8 @@ export interface NetSpec {
   readonly places: readonly string[];
   readonly marking: ReadonlyMap<string, number>;
   readonly transitions: readonly TransitionSpec[];
+  /** The rest transitions ([VER-026]), empty when the file lists none. */
+  readonly restTransitions: readonly string[];
   readonly properties: readonly PropertySpec[];
 }
 
@@ -251,6 +253,7 @@ export function parseNet(raw: any): NetSpec {
     places: strings(id, raw.places, 'places'),
     marking,
     transitions,
+    restTransitions: strings(id, raw.restTransitions, 'restTransitions'),
     properties: (raw.properties ?? []).map((p: unknown) => parseProperty(id, p)),
   };
 }

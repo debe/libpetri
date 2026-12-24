@@ -10,7 +10,8 @@
  * 1. **Init**: `(assert (Reachable M0))` — the initial marking is reachable
  * 2. **Transition**: `Reachable(M') :- Reachable(M) ∧ enabled(M,t) ∧ fire(M,M',t) ∧
  *    M' ≥ 0 ∧ invariants(M') ∧ env-bounds(M')` — one rule per flat transition, plus
- *    one env-injection rule per injected environment place (VER-006)
+ *    one env-injection rule per injected environment place (VER-006). The rule of a listed
+ *    rest transition also conjoins the guard ({@link encodeAtRest}, VER-026)
  * 3. **Error**: `Error :- Reachable(M) ∧ violation(M)`; `(assert (not Error))`, so
  *    `sat` is PROVEN and `unsat` is VIOLATED
  *
@@ -26,6 +27,7 @@
  */
 import type { FlatNet } from '../encoding/flat-net.js';
 import type { FlatTransition } from '../encoding/flat-transition.js';
+import { blockingRows, listedRows } from '../rest-transitions.js';
 import type { MarkingState } from '../marking-state.js';
 import type { SmtProperty } from '../smt-property.js';
 import type { PInvariant } from '../invariant/p-invariant.js';
@@ -132,12 +134,14 @@ export function encodeNet(
   lines.push(`(assert (Reachable ${m0.join(' ')}))`);
   lines.push('');
 
+  const rest = encodeAtRest(flatNet, mVars);
   const equation = T > 0 ? stateEquationConditions(flatNet, initialMarking, npVars) : [];
   for (let k = 0; k < flatNet.transitions.length; k++) {
     const ft = flatNet.transitions[k]!;
     const strengthening = [...invariantConditions(invariants, mpVars)];
     if (T > 0) strengthening.push(...counterConditions(k, nVars, npVars), ...equation);
-    lines.push(encodeTransitionRule(flatNet, ft, mVars, mpVars, nVars, npVars, strengthening));
+    lines.push(encodeTransitionRule(flatNet, ft, mVars, mpVars, nVars, npVars, strengthening,
+      flatNet.restRoles?.[k] === 'listed' ? rest : []));
   }
   // Environment-injection rules (VER-006): NOT flat transitions, so the deadlock
   // encoding never sees them; no P-invariant strengthening, injection breaks
@@ -307,6 +311,31 @@ function firingConditions(
 }
 
 /**
+ * The guard of the rest transitions ([VER-026]) over the marking `m`: one conjunct per
+ * {@link blockingRows | blocking row}, saying its arcs do not enable it. Counts the tokens the
+ * marking holds, never those an environment place could still be given: `encodeQuiescent` reads
+ * those too ([VER-006]) and is not the guard. The name-blind reading, in which no ν-join blocks.
+ * Empty when no transition is listed.
+ */
+export function encodeAtRest(flatNet: FlatNet, m: readonly string[]): string[] {
+  if (listedRows(flatNet).length === 0) return [];
+  return blockingRows(flatNet, false).map((t) => {
+    const ft = flatNet.transitions[t]!;
+    const reasons: string[] = [];
+    for (let i = 0; i < m.length; i++) if (ft.preVector[i]! > 0) reasons.push(`(< ${m[i]} ${ft.preVector[i]})`);
+    for (const inh of ft.inhibitorPlaces) reasons.push(`(> ${m[inh]} 0)`);
+    for (const rd of ft.readPlaces) reasons.push(`(< ${m[rd]} 1)`);
+    return disabledFor(reasons);
+  });
+}
+
+/** "Some reason holds": `false` for a transition nothing can disable. */
+export function disabledFor(reasons: readonly string[]): string {
+  if (reasons.length === 0) return 'false';
+  return reasons.length === 1 ? reasons[0]! : `(or ${reasons.join(' ')})`;
+}
+
+/**
  * P-invariant conjuncts over the given marking variables. The step relation never
  * emits these: the certificate check keeps its relation UNSTRENGTHENED and conjoins
  * them into the candidate instead, where the VCs re-prove them.
@@ -355,9 +384,11 @@ function encodeTransitionRule(
   nVars: readonly string[],
   npVars: readonly string[],
   strengthening: readonly string[],
+  restConditions: readonly string[],
 ): string {
   const conditions = [`(Reachable ${[...mVars, ...nVars].join(' ')})`];
   conditions.push(...firingConditions(flatNet, ft, mVars, mpVars));
+  conditions.push(...restConditions);
   conditions.push(...strengthening);
   conditions.push(...envBoundConditions(flatNet, mpVars));
   const body = `(and ${conditions.join('\n            ')})`;
@@ -419,10 +450,12 @@ export function encodeStepRelationSmt2(flatNet: FlatNet, stateEquation = false):
   const mpVars = vars(P, 'p');
   const nVars = counterVars(T, '');
   const npVars = counterVars(T, 'p');
+  const rest = encodeAtRest(flatNet, mVars);
   const disjuncts: string[] = [];
   for (let k = 0; k < flatNet.transitions.length; k++) {
     const ft = flatNet.transitions[k]!;
     const conditions = firingConditions(flatNet, ft, mVars, mpVars);
+    if (flatNet.restRoles?.[k] === 'listed') conditions.push(...rest);
     // The counters move with the step (VER-016); the marking equation itself is
     // strengthening and stays out — the candidate carries it and the VCs re-prove it.
     if (T > 0) conditions.push(...counterConditions(k, nVars, npVars));

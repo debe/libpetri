@@ -102,6 +102,25 @@ export function unknownMintReason(net: PetriNet, declared: Iterable<string>): st
 }
 
 /**
+ * The coloured places of `net` ([NU-051]): every match transition's correlated inputs, plus
+ * (EXTENDED only) the declared carrier places and every join's relay targets ([NU-054]). BASE
+ * ignores relay declarations, as it ignores carriers.
+ */
+export function colouredPlaces(net: PetriNet, mode: FragmentMode, carrierPlaces: ReadonlySet<string>): Set<string> {
+  const coloured = new Set<string>();
+  for (const t of net.transitions) {
+    for (const key of t.matchSpec?.keys ?? []) coloured.add(key.place.name);
+  }
+  if (mode === 'extended') {
+    for (const c of carrierPlaces) coloured.add(c);
+    for (const t of net.transitions) {
+      for (const r of t.matchSpec?.relays ?? []) coloured.add(r.place.name);
+    }
+  }
+  return coloured;
+}
+
+/**
  * The transitions of `net` that write a coloured place of the fragment without consuming one and
  * are not in `mints`, in net order, when declaring them is all that keeps `net` out of the
  * fragment: {@link classify} admits `net` with every transition read as a mint and rejects it
@@ -187,24 +206,10 @@ export function classify(
   mintTransitions: ReadonlySet<string>,
   admitMatchless = false,
 ): NameFragment | null {
-  // 1. Coloured places = union of every match transition's correlated inputs,
-  //    plus (EXTENDED only) the declared carrier places and every join's relay
-  //    targets (NU-054). BASE ignores relay declarations, as it ignores carriers.
-  const coloured = new Set<string>();
-  let anyMatch = false;
-  for (const t of net.transitions) {
-    if (t.matchSpec !== null) {
-      anyMatch = true;
-      for (const key of t.matchSpec.keys) coloured.add(key.place.name);
-    }
-  }
-  if (!admitMatchless && (!anyMatch || coloured.size === 0)) return null;
-  if (mode === 'extended') {
-    for (const c of carrierPlaces) coloured.add(c);
-    for (const t of net.transitions) {
-      if (t.matchSpec !== null) for (const r of t.matchSpec.relays) coloured.add(r.place.name);
-    }
-  }
+  // 1. Coloured places.
+  const anyKey = [...net.transitions].some(t => t.matchSpec !== null && t.matchSpec.keys.length > 0);
+  if (!admitMatchless && !anyKey) return null;
+  const coloured = colouredPlaces(net, mode, carrierPlaces);
 
   // 1b. Soundness guard (BOTH modes): no coloured place may carry a reset, read,
   //     or inhibitor arc on any transition. Checked after the coloured set is

@@ -4,7 +4,8 @@
  * The witness search of the state-equation phase (VER-018): breadth-first from `M0` under
  * the exact abstract semantics ({@link enabledA} / {@link fireA}), firing each flat
  * transition at most as often as a candidate's counts allow, stopping at the first
- * violating marking. The counts bound the depth by their sum (Blondin, Haase and
+ * violating marking. A listed rest transition fires only where the guard of [VER-026] allows
+ * it. The counts bound the depth by their sum (Blondin, Haase and
  * Offtermatt, TACAS 2021).
  *
  * `found` is a real firing sequence, so its violation is confirmed. `none` means no run
@@ -16,7 +17,7 @@
  * under injection a completed search reports `exhausted`.
  */
 import type { FlatNet } from '../encoding/flat-net.js';
-import { enabledA, environmentCaps, fireA, type AbstractState } from './abstract-replayer.js';
+import { enabledA, environmentCaps, fireA, restGuard, type AbstractState } from './abstract-replayer.js';
 
 /** Outcome of {@link searchWithinCounts}. */
 export type WitnessOutcome =
@@ -51,6 +52,7 @@ export function searchWithinCounts(
   nodeBudget = 100_000,
 ): WitnessOutcome {
   const caps = environmentCaps(flatNet);
+  const mayFire = restGuard(flatNet);
   const nodes: SearchNode[] = [{ state: initial, remaining: counts, parent: -1, transition: -1 }];
   if (isBad(initial)) return { kind: 'found', states: [initial], steps: [], nodes: 1 };
   const seen = new Set<string>([key(initial, counts)]);
@@ -60,7 +62,7 @@ export function searchWithinCounts(
     for (let t = 0; t < transitions.length; t++) {
       if (node.remaining[t]! <= 0) continue;
       const ft = transitions[t]!;
-      if (!enabledA(node.state, ft)) continue;
+      if (!enabledA(node.state, ft) || !mayFire(node.state, t)) continue;
       const next = fireA(node.state, ft);
       if (caps.some(([idx, cap]) => next[idx]! > cap)) continue;
       const remaining = [...node.remaining];

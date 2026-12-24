@@ -9,6 +9,7 @@
 import type { PetriNet } from '../../core/petri-net.js';
 import { openNetDeclarations, type SmtVerifier } from '../smt-verifier.js';
 import { unknownMintReason } from '../analysis/name-fragment.js';
+import { REST_IN_OPEN_NET, unknownRestReason } from '../rest-transitions.js';
 import type { Verdict } from '../smt-verification-result.js';
 import { closeOpenNet } from './closure.js';
 import { withDesignedTerminals, type OpenNetContract } from './contract.js';
@@ -73,8 +74,8 @@ const SKIPPED_BY_MINT = 'a declared mint transition is not in the net (NU-010)';
  * ([VER-004]). `violated` lists every broken part with a shortest witness, and
  * `unknown` says why neither route decided.
  *
- * @throws when the net violates CORE-043, as every verifier does, or when the closure's
- *   names collide with the net's
+ * @throws when the net violates CORE-043, as every verifier does, when the closure's
+ *   names collide with the net's, or when `configureSmt` lists rest transitions ([VER-026])
  */
 export async function verifyOpenNet(
   net: PetriNet,
@@ -88,8 +89,9 @@ export async function verifyOpenNet(
   // mint that is not in the net is rejected before either route runs, as `SmtVerifier.verify`
   // rejects it.
   const declared = options.configureSmt === undefined
-    ? { carriers: new Set<string>(), mints: new Set<string>() }
+    ? { carriers: new Set<string>(), mints: new Set<string>(), rest: new Set<string>() }
     : openNetDeclarations(closed.net, options.configureSmt);
+  if (declared.rest.size > 0) throw new Error(unknownRestReason(closed.net, declared.rest) ?? REST_IN_OPEN_NET);
   const unknownMint = unknownMintReason(closed.net, declared.mints);
   // [VER-004]: a transition whose output another tests non-monotonically is verified as a start
   // and a completion step. The environment's steps stay atomic. Before the terminal rewrite, so a

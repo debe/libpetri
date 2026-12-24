@@ -25,6 +25,7 @@ import type { Verdict } from './smt-verification-result.js';
 import type { Deadline } from './total-budget.js';
 import { hasLatestBound, relaxLate } from './reaping.js';
 import { compareCodePoints } from '../core/internal/code-point-order.js';
+import { restNeverFired, restNeverFiredNote, type RestGuard } from './rest-transitions.js';
 
 const NOTE_EXACT =
   '\nNote: ν-join correlation decided exactly via the state-class-graph name-partition ' +
@@ -128,7 +129,8 @@ export type RouteBEnd =
 /**
  * @internal {@link verifyViaNameScg} for the verifier: `budgetDeclared` says whether the call
  * declares a budget place, which the truncation reason reads ([NU-050]), and the run's
- * {@link RouteBEnd} comes back with its outcome.
+ * {@link RouteBEnd} comes back with its outcome. `rest` holds the listed rest transitions
+ * ([VER-026]), `null` when there are none.
  */
 export function routeBRun(
   net: PetriNet,
@@ -147,6 +149,7 @@ export function routeBRun(
   reapable: ReadonlySet<string>,
   late: ReadonlySet<string>,
   budgetDeclared: boolean,
+  rest: RestGuard | null = null,
 ): { outcome: NuScgOutcome; end: RouteBEnd } | null {
   const reapableInNet = new Set([...net.transitions].map(t => t.name).filter(n => reapable.has(n)));
   const lifted = new Set(
@@ -156,6 +159,7 @@ export function routeBRun(
     return verifyNameScg(
       net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses, fragmentMode,
       carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, deadline, new Set(), budgetDeclared,
+      rest,
     );
   }
   const pruningOff = reapableInNet.size > 0 && prioritySemantics === 'conflict';
@@ -165,7 +169,7 @@ export function routeBRun(
   const ran = verifyNameScg(
     relaxLate(net, lifted), initial, property, sinkPlaces, environmentPlaces, environmentMode,
     maxClasses, fragmentMode, carrierPlaces, mintTransitions, semantics, conditionalSinks, deadline, restsOn,
-    budgetDeclared,
+    budgetDeclared, rest,
   );
   if (ran === null || ran.outcome.note === '' || lifted.size === 0) return ran;
   return { ...ran, outcome: { ...ran.outcome, note: ran.outcome.note + latenessNote(lifted, pruningOff) } };
@@ -195,6 +199,7 @@ function verifyNameScg(
   deadline: Deadline | null,
   reapable: ReadonlySet<string>,
   budgetDeclared: boolean,
+  rest: RestGuard | null,
 ): { outcome: NuScgOutcome; end: RouteBEnd } | null {
   const nameAlignment = isNameAlignment(property);
   const fragment = classify(net, fragmentMode, carrierPlaces, mintTransitions, nameAlignment);
@@ -220,9 +225,13 @@ function verifyNameScg(
   // Quiescence properties need expanded classes, so they build in full.
   const scg = NameStateClassGraph.build(
     net, initial, fragment, maxClasses, environmentPlaces, environmentMode, prioritySemantics, deadline,
-    safetyViolation(property),
+    safetyViolation(property), rest,
   );
   const complete = scg.isComplete();
+  const closed = (): string => {
+    const never = rest === null ? [] : restNeverFired(rest, new Set(scg.edges.map(e => e.transitionName)));
+    return closedNote(net) + (never.length === 0 ? '' : `${restNeverFiredNote(never)}\n`);
+  };
 
   // On truncation the same predicate runs over the explored prefix ([VER-012] AC3): every
   // stored class is a real reachable class, and only an expanded class counts as quiescent.
@@ -235,7 +244,7 @@ function verifyNameScg(
       transitions,
       note: scg.stoppedEarly()
         ? earlyStopNote(scg.classCount())
-        : complete ? closedNote(net) : prefixNote('ν name-aware state-class graph', maxClasses),
+        : complete ? closed() : prefixNote('ν name-aware state-class graph', maxClasses),
       classCount: scg.classCount(),
     };
     return { outcome, end: { kind: 'decided' } };
@@ -252,7 +261,7 @@ function verifyNameScg(
     verdict: { type: 'proven', method: 'ν name-partition SCG (NU-050, Route B)', inductiveInvariant: null },
     trace: [],
     transitions: [],
-    note: closedNote(net),
+    note: closed(),
     classCount: scg.classCount(),
   };
   return { outcome, end: { kind: 'decided' } };

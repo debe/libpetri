@@ -28,6 +28,7 @@ import { NameStateClass, baseKeyOf } from './name-state-class.js';
 import type { StateClass } from './state-class.js';
 import type { NameFragment, Role } from './name-fragment.js';
 import type { PrioritySemantics } from './priority-semantics.js';
+import { blocksRest, type RestGuard } from '../rest-transitions.js';
 
 export interface NameEdge {
   readonly from: number;
@@ -101,6 +102,7 @@ export class NameStateClassGraph {
     prioritySemantics: PrioritySemantics = 'none',
     deadline: Deadline | null = null,
     stopAt: ((marking: MarkingState, names: NameMarking) => boolean) | null = null,
+    rest: RestGuard | null = null,
   ): NameStateClassGraph {
     const envMode = environmentMode ?? ignore();
     // By name, as the plain graph does: an arc may name another object of an environment place.
@@ -157,8 +159,12 @@ export class NameStateClassGraph {
       // The enabled transitions of this class as objects — used by the
       // conflict-only priority prune below (NU-052).
       const enabled = current.base.enabledTransitions;
+      // [VER-026]: a listed transition fires only where no blocking one is enabled. `enabled`
+      // holds a ν-join only while it has an eligible name: the successor step gates it by name.
+      const working = rest !== null && enabled.some(t => blocksRest(rest, t));
       for (let idxL = 0; idxL < enabled.length; idxL++) {
         const transition = enabled[idxL]!;
+        if (working && rest!.listed.has(transition.name)) continue;
         // NU-052: under CONFLICT semantics, skip a firing the eager,
         // priority-ordered executor would never produce — a conflicting,
         // no-later-ready, strictly-higher-priority transition that actually fires
@@ -174,6 +180,7 @@ export class NameStateClassGraph {
             current.base.marking,
             current.names,
             fragment,
+            rest?.listed ?? NONE_LISTED,
           )
         ) {
           continue;
@@ -291,6 +298,8 @@ function internNames(
   return entry;
 }
 
+const NONE_LISTED: ReadonlySet<string> = new Set();
+
 /** Float slack for the class-relative earliest-ready comparison (matches the DBM's own EPSILON). */
 const READY_EPS = 1e-9;
 
@@ -330,10 +339,14 @@ function priorityDominated(
   marking: MarkingState,
   names: NameMarking,
   fragment: NameFragment,
+  listed: ReadonlySet<string>,
 ): boolean {
+  // [VER-026]: a listed rest transition does not prune. Nor is it pruned: one that reaches here
+  // is at rest, where every enabled transition is listed or an arrival.
   return enabled.some(
     (h, idxH) =>
       h !== l &&
+      !listed.has(h.name) &&
       h.priority > l.priority &&
       // VER-004: a pruner whose own action is in flight pre-empts nothing, since the Java and
       // TypeScript executors do not start it again while its action runs. A no-op on a net

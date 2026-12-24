@@ -8,6 +8,7 @@ import type { MarkingState } from './marking-state.js';
 import type { StateClassGraph } from './analysis/state-class-graph.js';
 import { buildStateSpace } from './scg-verifier.js';
 import type { Deadline } from './total-budget.js';
+import type { RestGuard } from './rest-transitions.js';
 
 /**
  * A remembered enumeration attempt: the graph closed, or it hit the budget `budget`. A truncated
@@ -52,8 +53,8 @@ export type StateSpaceLookup =
  *
  * Entries are keyed by the net instance the caller passed to `SmtVerifier.forNet` (held
  * weakly, so a dropped net frees its entries), by the transitions the in-flight split of
- * [VER-004] rewrote (none under `assumeAtomicFiring`), and by the initial marking as the caller
- * listed it. A different net instance, split or marking never hits another entry; an equal
+ * [VER-004] rewrote (none under `assumeAtomicFiring`), by the rest transitions of [VER-026], and by
+ * the initial marking as the caller listed it. A different net instance, split, rest list or marking never hits another entry; an equal
  * marking listed in another order, or built from other `Place` objects, misses too, so the
  * witness is identical to the one a query without the cache returns.
  *
@@ -127,6 +128,7 @@ export function resolveStateSpace(
   budget: number,
   deadline: Deadline | null = null,
   stubborn: boolean = false,
+  rest: RestGuard | null = null,
 ): StateSpaceLookup {
   const state = stateOf(cache);
   let byMarking = state.entries.get(keyNet);
@@ -136,7 +138,9 @@ export function resolveStateSpace(
   }
   // A reduced graph ([VER-024]) answers quiescence properties only: it never shares an entry
   // with the full graph of the same net and marking.
-  const key = `${stubborn ? 'stubborn|' : ''}${JSON.stringify(split)}|${markingKey(state, initial)}`;
+  // The guard of [VER-026] reads the listed transitions and the arrival steps.
+  const restKey = rest === null ? '' : `rest${JSON.stringify([[...rest.listed].sort(), [...rest.arrivalSteps].sort()])}|`;
+  const key = `${restKey}${stubborn ? 'stubborn|' : ''}${JSON.stringify(split)}|${markingKey(state, initial)}`;
   const entry = byMarking.get(key);
   if (entry?.kind === 'closed') {
     return budget > entry.graph.size()
@@ -148,7 +152,7 @@ export function resolveStateSpace(
   }
   // A build the total budget cuts off ([VER-013]) throws out of here before the entry is
   // written: it is not a truncation at `budget`, and the cache stays as it was.
-  const graph = buildStateSpace(buildNet, initial, budget, deadline, stubborn);
+  const graph = buildStateSpace(buildNet, initial, budget, deadline, stubborn, rest);
   byMarking.set(key, graph.isComplete() ? { kind: 'closed', graph } : { kind: 'truncated', budget, graph });
   return { kind: 'built', graph };
 }

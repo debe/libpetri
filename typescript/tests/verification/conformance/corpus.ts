@@ -71,8 +71,6 @@ export function readCorpus(dir: string | null): Corpus {
   const entries: CorpusEntry[] = [];
   const missingExpected: string[] = [];
   for (const file of nets) {
-    // The verifier has no rest transitions here yet: nets that list some are left out.
-    if (readFileSync(join(netsDir, file), 'utf8').includes('"restTransitions"')) continue;
     const id = file.slice(0, -'.json'.length);
     const expectedPath = join(dir, 'expected', file);
     if (existsSync(expectedPath)) entries.push({ id, netPath: join(netsDir, file), expectedPath });
@@ -144,6 +142,7 @@ async function runConfig(loaded: LoadedNet, index: number, cfg: RouteConfig): Pr
     .timeout(4_000)
     .totalBudget(12_000);
   if (lp.sinks.length > 0) v.sinkPlaces(...lp.sinks);
+  v.restTransitions(...loaded.spec.restTransitions);
   const r = await v.verify();
   switch (r.verdict.type) {
     case 'proven': return { verdict: 'proven', trace: [], traced: false };

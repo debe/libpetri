@@ -112,6 +112,15 @@ export function fire(t: TransitionSpec, m: Marking): Marking[] {
   });
 }
 
+/**
+ * The guard of [VER-026]: `t` may fire at `m` unless it is listed and an unlisted transition is
+ * enabled there.
+ */
+export function mayFire(net: NetSpec, t: TransitionSpec, m: Marking): boolean {
+  const listed = net.restTransitions;
+  return !listed.includes(t.name) || !net.transitions.some(u => !listed.includes(u.name) && enabled(u, m));
+}
+
 /** Reap-quiescent ([VER-002], [TIME-013]): every enabled transition is reapable. */
 export function quiescent(net: NetSpec, m: Marking): boolean {
   return !net.transitions.some(t => !reapable(t) && enabled(t, m));
@@ -169,10 +178,10 @@ export function replay(net: NetSpec, prop: PropertySpec, trace: readonly string[
     if (!t) return `step ${step}: unknown transition '${raw}'`;
     const next = new Map<string, Marking>();
     for (const s of states) {
-      if (!enabled(t, s)) continue;
+      if (!enabled(t, s) || !mayFire(net, t, s)) continue;
       for (const n of fire(t, s)) next.set(key(n), n);
     }
-    if (next.size === 0) return `step ${step}: '${raw}' not enabled in {${states.map(key).join(' | ')}}`;
+    if (next.size === 0) return `step ${step}: '${raw}' not enabled, or not at rest, in {${states.map(key).join(' | ')}}`;
     states = [...next.values()];
   }
   return states.some(s => bad(net, prop, s))

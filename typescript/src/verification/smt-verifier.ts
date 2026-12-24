@@ -36,7 +36,7 @@ import { buildColouredPlan, encodeColoured, type ColouredPlan } from './z3/name-
 import { slotBoundReportLine, solveSlotBound, type LpAnswer, type SlotBound } from './z3/slot-bound-lp.js';
 import { MAX_CLASSES_OPTION, routeBRun, type RouteBEnd } from './nu-scg-verifier.js';
 import { isNameAlignment, routeBOnlyReason } from './name-alignment.js';
-import { verifyViaStateClassGraph, decideOverStateSpace, isUntimed, NOTE_ENUMERATED } from './scg-verifier.js';
+import { buildStateSpace, decideOverStateSpace, firedTransitions, isUntimed, NOTE_ENUMERATED } from './scg-verifier.js';
 import { prefixNote } from './graph-decision.js';
 import { closeArrivals } from './open-net/closure.js';
 import {
@@ -47,7 +47,7 @@ import {
 import type { ScgOutcome } from './scg-verifier.js';
 import { resolveStateSpace, type StateSpaceCache } from './state-space-cache.js';
 import {
-  classify, contractNote, declaredMints, keyDrainReason, keyDrains, undeclaredMints, undeclaredMintsPointer,
+  classify, colouredPlaces, contractNote, declaredMints, keyDrainReason, keyDrains, undeclaredMints, undeclaredMintsPointer,
   unknownMintReason, type KeyDrain,
   type FragmentMode, type NameFragment,
 } from './analysis/name-fragment.js';
@@ -56,7 +56,7 @@ import { placeNames } from '../core/internal/place-names.js';
 import type { PrioritySemantics } from './analysis/priority-semantics.js';
 import { decode } from './z3/counterexample-decoder.js';
 import {
-  replayCounterexample, vectorize, toMarkingState, stepName, satisfiesBad, type AbstractState,
+  enabledA, replayCounterexample, vectorize, toMarkingState, stepName, satisfiesBad, type AbstractState,
   type ReplayOutcome,
 } from './z3/abstract-replayer.js';
 import { requireOutputProducingActions } from '../core/internal/output-action-check.js';
@@ -64,6 +64,10 @@ import { deadArcMessage, findDeadArcs } from '../core/internal/dead-arcs.js';
 import { StateClassGraph } from './analysis/state-class-graph.js';
 import { drainedForward, drainedForwardReason } from './analysis/branch-outcomes.js';
 import { Deadline, TotalBudgetExhausted, VerificationCancelled, VerificationStopped } from './total-budget.js';
+import {
+  restColouredWrite, restEnvironmentTest, restNeverFired, restNeverFiredNote, restNote, restRefusal, restRoles,
+  unknownRestReason, type RestGuard,
+} from './rest-transitions.js';
 import { lateTransitions, noReapingAssumptionNote, noReapingRouteBNote, reapAwareNote, reapableTransitions } from './reaping.js';
 
 /**
@@ -120,14 +124,18 @@ export let closeOpenNetSteps: (
 ) => SmtVerifier;
 
 /**
- * The carrier places and mint transitions an open-net `configureSmt` hook declares ([NU-051],
- * [NU-010]), read by applying the hook to a probe verifier on `net`. Internal to the open-net
+ * The carrier places, mint transitions and rest transitions an open-net `configureSmt` hook
+ * declares ([NU-051], [NU-010], [VER-026]), read by applying the hook to a probe verifier on `net`. Internal to the open-net
  * route, like {@link closeOpenNetSteps}.
  */
 export let openNetDeclarations: (
   net: PetriNet,
   configure: (verifier: SmtVerifier) => SmtVerifier,
-) => { readonly carriers: ReadonlySet<string>; readonly mints: ReadonlySet<string> };
+) => {
+  readonly carriers: ReadonlySet<string>;
+  readonly mints: ReadonlySet<string>;
+  readonly rest: ReadonlySet<string>;
+};
 
 export class SmtVerifier {
   /*
@@ -148,6 +156,8 @@ export class SmtVerifier {
   private readonly _budgetPlaces = new Set<string>();
   /** Transitions declared to mint a fresh ν-name (NU-010); see {@link mintTransitions}. */
   private readonly _mintTransitions = new Set<string>();
+  /** Transitions that fire only at rest ([VER-026]); see {@link restTransitions}. */
+  private readonly _restTransitions = new Set<string>();
   private _environmentMode: EnvironmentAnalysisMode = alwaysAvailable();
   private _timeoutMs: number = 60_000;
   private _totalBudgetMs: number | null = null;
@@ -175,13 +185,16 @@ export class SmtVerifier {
    * cannot hold because a transition it needs split cannot be ({@link applyInFlight}).
    */
   private _effectivePriority: PrioritySemantics = 'none';
+  /** The injection and decline steps of this run's `arrivals` closure ([VER-006]). */
+  private _arrivalSteps: ReadonlySet<string> = new Set();
   /**
-   * The `undeclaredMintsPointer` of this run's net, when only an undeclared mint keeps it off
-   * the ν routes ([NU-010]); `null` otherwise. Set per run by {@link runPipeline}.
+   * What keeps this run's net off the ν routes when one declaration does: a rest transition that
+   * writes a coloured place (`restColouredWrite`, [VER-026]), else an undeclared mint
+   * (`undeclaredMintsPointer`, [NU-010]); `null` otherwise. Set per run by {@link runPipeline}.
    */
-  private _undeclaredPointer: string | null = null;
-  /** The first of the undeclared mints {@link _undeclaredPointer} names, or `null` ([VER-003]). */
-  private _undeclaredFirst: string | null = null;
+  private _offNuRoutes: string | null = null;
+  /** The first transition {@link _offNuRoutes} names, or `null` ([VER-003]). */
+  private _offNuRoutesTransition: string | null = null;
   /** Quiescence read strictly, as if no transition were reaped ([TIME-013]); see {@link assumeNoReaping}. */
   private _assumeNoReaping = false;
   /**
@@ -210,7 +223,11 @@ export class SmtVerifier {
       const probe = new SmtVerifier(net);
       probe._probe = true;
       const configured = configure(probe);
-      return { carriers: new Set(configured._carrierPlaces), mints: new Set(configured._mintTransitions) };
+      return {
+        carriers: new Set(configured._carrierPlaces),
+        mints: new Set(configured._mintTransitions),
+        rest: new Set(configured._restTransitions),
+      };
     };
   }
   /** The report line of the in-flight split ([VER-004]), once {@link applyInFlight} ran. */
@@ -347,6 +364,8 @@ export class SmtVerifier {
     this.net = closed.net;
     this._initialMarking = closed.initialMarking;
     this._arrivals = { min, max, places: envPlaces.map(p => p.name), injected: closed.injected };
+    const own = everyTransition(this.callerNet);
+    this._arrivalSteps = new Set([...everyTransition(this.net)].filter(n => !own.has(n)));
     this._environmentPlaces.clear();
   }
 
@@ -392,7 +411,7 @@ export class SmtVerifier {
    * One the split cannot express is recorded, and no route answers. After the inert places and
    * before the terminal rewrite, so a terminal's inhibitor counts as a test and also inhibits
    * each completion step. The transitions the arrivals closure added model the environment and
-   * stay atomic.
+   * stay atomic, and so do the rest transitions, each one step of the host ([VER-026]).
    *
    * Two readings add to the split (`SplitDemand`): a `quiescentCount` with a lower bound on
    * a net with a terminal place (`quiescentCountDemand`), and conflict priority where
@@ -401,15 +420,11 @@ export class SmtVerifier {
    * this verification instead (`'none'`) and the report says why (`conflictOffNote`).
    */
   private applyInFlight(): void {
-    const environment = new Set(this._environmentSteps);
-    if (this._arrivals !== null) {
-      const own = new Set([...this.callerNet.transitions].map(t => t.name));
-      for (const t of this.net.transitions) if (!own.has(t.name)) environment.add(t.name);
-    }
+    const environment = new Set([...this._environmentSteps, ...this._arrivalSteps, ...this._restTransitions]);
     const base = inFlightTransitions(this.net, environment);
     const terminal = quiescentCountDemand(this.net, this._property);
     const withTerminal = inFlightTransitionsFor(this.net, environment, terminal);
-    const conflict = this.conflictPruningApplies() ? conflictDemand(this.net) : emptyDemand();
+    const conflict = this.conflictPruningApplies() ? conflictDemand(this.net, this._restTransitions) : emptyDemand();
     let reasons: SplitReasons = {
       tested: base.length > 0,
       terminal: withTerminal.length > base.length,
@@ -483,6 +498,7 @@ export class SmtVerifier {
     this._sinkPlaces = new Set(this._callerSinkPlaces);
     this._conditionalSinks = this._callerConditionalSinks.map(c => ({ marker: c.marker, places: new Set(c.places) }));
     this._arrivals = null;
+    this._arrivalSteps = new Set();
     this._inFlightLine = null;
     this._inFlightRefusal = null;
     this._inFlightSplit = [];
@@ -555,9 +571,54 @@ export class SmtVerifier {
     return this;
   }
 
-  /** The transitions the ν routes may read as mints (NU-010): the declared ones and those consuming a declared budget place. */
+  /**
+   * The transitions the ν routes may read as mints (NU-010): the declared ones and those consuming
+   * a declared budget place. A rest transition among them never is one: both routes decline before
+   * they read it ({@link restColouredWrite}, [VER-026]).
+   */
   private declaredMints(): Set<string> {
     return declaredMints(this.net, this._budgetPlaces, this._mintTransitions);
+  }
+
+  /**
+   * Lists rest transitions (VER-026): transitions that model a step the host takes only once the
+   * net is at rest, such as `next: answer → userIn`, which opens the next turn of a session. The
+   * verifier fires a listed transition only at a marking whose arcs enable no unlisted one, so the
+   * tokens of two turns do not mix. No executor reads this option.
+   *
+   * The verdict speaks for a host that keeps that premise: at the marking where it takes the step,
+   * no unlisted transition is enabled, no action is in flight and no token accepted before it is
+   * still waiting to enter. The report names the listed transitions and states the premise; the
+   * verifier cannot check the host.
+   *
+   * A listed transition must be `immediate` and no ν-join, and no unlisted transition may have a
+   * `deadline` or `window` timing; otherwise the verdict is `unknown`, naming the transition. Not
+   * available with `verifyOpenNet`. Accumulating. Throws, naming the transition, if one is not in
+   * the net.
+   */
+  restTransitions(...transitions: (Transition | string)[]): this {
+    const names = transitions.map(t => (typeof t === 'string' ? t : t.name));
+    // A probe of the open-net route records the names; verifyOpenNet rejects them itself.
+    const unknown = this._probe ? null : unknownRestReason(this.callerNet, names);
+    if (unknown !== null) throw new Error(unknown);
+    for (const name of names) this._restTransitions.add(name);
+    return this;
+  }
+
+  /** The guard every route applies ([VER-026]), or `null` with no transition listed. */
+  private get rest(): RestGuard | null {
+    return this._restTransitions.size === 0
+      ? null
+      : { listed: this._restTransitions, arrivalSteps: this._arrivalSteps };
+  }
+
+  /**
+   * Why the ν routes decline this net for a rest transition that writes a coloured place
+   * ([VER-026]), or `null`.
+   */
+  private restColouredWrite(): { reason: string; transition: string } | null {
+    return restColouredWrite(
+      this.net, this._restTransitions, colouredPlaces(this.net, this._fragmentMode, this._carrierPlaces));
   }
 
   timeout(ms: number): this {
@@ -708,10 +769,12 @@ export class SmtVerifier {
     return this._assumeNoReaping ? new Set() : lateTransitions(this.net);
   }
 
-  /** The flat net every encoder reads, its reapable transitions marked. */
+  /** The flat net every encoder reads, its reapable transitions and its rest roles marked. */
   private flatNet(): FlatNet {
     const reapable = this.reapableSet;
-    return flatten(this.net, this._environmentPlaces, this._environmentMode, t => reapable.has(t.name));
+    const flat = flatten(this.net, this._environmentPlaces, this._environmentMode, t => reapable.has(t.name));
+    const rest = this.rest;
+    return rest === null ? flat : { ...flat, restRoles: restRoles(rest, flat) };
   }
 
   /**
@@ -994,9 +1057,11 @@ export class SmtVerifier {
 
   /**
    * Whether the enumeration reads a stubborn-set reduced graph ([VER-024]): a quiescence
-   * property, on a net without a drained forward ([IO-014]).
+   * property, on a net without a drained forward ([IO-014]). Arrival steps beside rest
+   * transitions need the full graph ([VER-026]).
    */
   private get stubbornEnumeration(): boolean {
+    if (this.rest !== null && this._arrivalSteps.size > 0) return false;
     switch (this._property.type) {
       case 'deadlock-free':
       case 'terminates-at-sink':
@@ -1112,6 +1177,8 @@ export class SmtVerifier {
     if (!hasMatch || !nuBounded || flatNet.environmentInjection.size > 0) return { plan: null, encoding: null };
     // VER-006 AC10: an arrival into a coloured place is not a mint.
     if (this.colouredArrivalReason() !== null) return { plan: null, encoding: null };
+    // VER-026: neither is a rest transition.
+    if (this.restColouredWrite() !== null) return { plan: null, encoding: null };
     const plan = buildColouredPlan(
       this.net, flatNet, this._initialMarking, this.declaredMints(),
       this._fragmentMode, this._carrierPlaces, lp, onSlotBound,
@@ -1137,6 +1204,8 @@ export class SmtVerifier {
    *
    * @throws Error for a name-alignment property ([NU-055]): only Route B decides it, and Route B
    *   sends no script, so there is none to return.
+   * @throws Error naming the transition when the rest transitions make every route decline
+   *   ([VER-026]).
    */
   encodeScripts(): EncodedScripts {
     // NU-055: only Route B, which sends no script, decides a name-alignment property.
@@ -1144,6 +1213,8 @@ export class SmtVerifier {
     // NU-010: scripts without a declaration the caller made would not be the scripts it asked for.
     const unknownMint = unknownMintReason(this.callerNet, this._mintTransitions);
     if (unknownMint !== null) throw new Error(unknownMint);
+    const restRefused = restRefusal(this.callerNet, this._restTransitions);
+    if (restRefused !== null) throw new Error(restRefused.reason);
     // CORE-043: the caller's net, once, before any rewrite.
     requireOutputProducingActions(this.callerNet);
     this.prepare();
@@ -1329,6 +1400,11 @@ export class SmtVerifier {
       report.push(this._inFlightLine);
       report.push('');
     }
+    // [VER-026]: the listed rest transitions and the premise on the host.
+    if (this._restTransitions.size > 0) {
+      report.push(restNote(this._restTransitions));
+      report.push('');
+    }
     // CORE-037: read / inhibitor / reset arcs that can never have an effect. Read off the net
     // the caller passed — the terminal rewrite's inhibitors are the verifier's own.
     const marked = new Set(this._initialMarking.placesWithTokens().map(p => p.name));
@@ -1410,6 +1486,27 @@ export class SmtVerifier {
       );
     }
 
+    // VER-026: what cannot be listed, or stand unlisted beside a listed transition. Read off the
+    // caller's net, whatever `assumeNoReaping` says.
+    const restRefused = restRefusal(this.callerNet, this._restTransitions);
+    if (restRefused !== null) {
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', restRefused.reason).transition = restRefused.transition;
+      report.push('=== RESULT ===\n');
+      report.push(`UNKNOWN: ${restRefused.reason}`);
+      return buildResult(
+        { type: 'unknown', reason: restRefused.reason }, report.join('\n'), [], [], [], [],
+        performance.now() - start,
+        {
+          places: placeNames(this.net.places).size,
+          transitions: [...this.net.transitions].length,
+          invariantsFound: 0,
+          structuralResult: 'n/a (rest transitions)',
+        },
+        null,
+        'unavailable',
+      );
+    }
+
     // VER-004: every route fires a transition atomically. A net whose in-flight actions
     // matter and that the split cannot express gets no answer from any of them.
     if (this._inFlightRefusal !== null) {
@@ -1458,15 +1555,20 @@ export class SmtVerifier {
     // NU-010: a transition that writes a coloured place without consuming one and is not
     // declared to mint keeps the net off both ν routes. Name it where a route declines or the ν
     // guard answers unknown.
-    this._undeclaredPointer = null;
-    this._undeclaredFirst = null;
-    if (hasMatch || nameAlignment) {
+    // VER-026: a rest transition that writes a coloured place keeps it off too, and is named first.
+    this._offNuRoutes = null;
+    this._offNuRoutesTransition = null;
+    const restWrite = hasMatch || nameAlignment ? this.restColouredWrite() : null;
+    if (restWrite !== null) {
+      this._offNuRoutes = restWrite.reason;
+      this._offNuRoutesTransition = restWrite.transition;
+    } else if (hasMatch || nameAlignment) {
       const undeclared = undeclaredMints(
         this.net, this._fragmentMode, this._carrierPlaces, this.declaredMints(), nameAlignment,
       );
       if (undeclared.length > 0) {
-        this._undeclaredPointer = undeclaredMintsPointer(undeclared);
-        this._undeclaredFirst = undeclared[0]!;
+        this._offNuRoutes = undeclaredMintsPointer(undeclared);
+        this._offNuRoutesTransition = undeclared[0]!;
       }
     }
 
@@ -1495,13 +1597,13 @@ export class SmtVerifier {
           'ν-net Route B inconclusive (name-partition truncated); deferring to ' +
           'Route A coloured IC3/PDR (NU-053).',
         );
-      } else if (this._undeclaredPointer !== null) {
+      } else if (this._offNuRoutes !== null) {
         // EXTENDED was requested but Route B built no graph: the net is outside the
         // coloured-consumer fragment (classify declined), or a coloured place starts marked.
         // Surface a short note instead of a silent cliff, then verify via the name-blind
         // pipeline below (NU-051, §5 diagnosability). That pipeline is no over-approximation on
         // a net with a key drain, where the ν guard refuses its `proven` ([NU-050]).
-        report.push(`ν-net Route B declined: ${this._undeclaredPointer}.`);
+        report.push(`ν-net Route B declined: ${this._offNuRoutes}.`);
       } else if (this._fragmentMode === 'extended') {
         const why = routeB.marked === null
           ? EXTENDED_FRAGMENT_DECLINE
@@ -1581,7 +1683,7 @@ export class SmtVerifier {
     // graph does not model; on truncation the SMT pipeline below runs unchanged.
     if (enumerationRoute) {
       this.enter(run, ENUMERATION, 'enumeration');
-      const { enumerated, cacheLine } = this.enumerate(run.deadline);
+      const { enumerated, cacheLine, neverFired } = this.enumerate(run.deadline);
       if (enumerated.kind === 'decided') {
         if (cacheLine !== null) report.push(cacheLine);
         report.push('=== Bounded state-space enumeration (VER-017) ===');
@@ -1589,6 +1691,7 @@ export class SmtVerifier {
         if (this.stubbornEnumeration) report.push('  Stubborn-set reduction (VER-024): on');
         report.push('  P-invariants: not computed (no encoding is built on this route)');
         report.push(enumerated.truncated ? prefixNote('state-class graph', this._enumerationMaxClasses) : NOTE_ENUMERATED);
+        if (neverFired.length > 0) report.push(restNeverFiredNote(neverFired));
         if (enumerated.transitions.length > 0) {
           report.push(`  Counterexample trace: ${enumerated.trace.length} states, ${enumerated.transitions.length} transitions`);
         }
@@ -1842,6 +1945,9 @@ export class SmtVerifier {
     const colouredArrival = hasMatch && nuBounded ? this.colouredArrivalReason() : null;
     if (colouredArrival !== null) {
       report.push(`  ν-encoding: name-blind over-approximation (${colouredArrival})`);
+    }
+    if (restWrite !== null && nuBounded) {
+      report.push(`  ν-encoding: name-blind over-approximation (${restWrite.reason})`);
     }
 
     // Linear state-equation bound (VER-015): a reachability-safety property whose
@@ -2220,20 +2326,27 @@ export class SmtVerifier {
   /**
    * Runs the VER-017 enumeration, through the {@link StateSpaceCache} when one is set.
    * `cacheLine` is the report line for a cached graph, a cached truncation or a cache the
-   * arrivals closure bypasses, else `null`.
+   * arrivals closure bypasses, else `null`. `neverFired` names the rest transitions no edge of the
+   * graph fires ([VER-026]), empty when the graph did not close.
    */
-  private enumerate(deadline: Deadline | null): { enumerated: ScgOutcome; cacheLine: string | null } {
+  private enumerate(
+    deadline: Deadline | null,
+  ): { enumerated: ScgOutcome; cacheLine: string | null; neverFired: readonly string[] } {
+    const rest = this.rest;
+    const neverFired = (graph: StateClassGraph, closed: boolean): readonly string[] =>
+      rest === null || !closed ? [] : restNeverFired(rest, firedTransitions(graph));
     const cache = this._stateSpaceCache;
     // [VER-017] AC7: the key names the caller's net, and the arrivals closure is a new net with
     // new source places on every call, so it could never hit; the cache is bypassed and the
     // report says so.
     const closedByArrivals = this._arrivals !== null && this._arrivals.injected.length > 0;
     if (cache === null || closedByArrivals) {
+      const graph = buildStateSpace(
+        this.net, this._initialMarking, this._enumerationMaxClasses, deadline, this.stubbornEnumeration, rest,
+      );
       return {
-        enumerated: verifyViaStateClassGraph(
-          this.net, this._initialMarking, this._property, this._sinkPlaces,
-          this._enumerationMaxClasses, this._conditionalSinks, deadline, this.stubbornEnumeration,
-        ),
+        enumerated: decideOverStateSpace(graph, this._property, this._sinkPlaces, this._conditionalSinks),
+        neverFired: neverFired(graph, graph.isComplete()),
         cacheLine: cache === null
           ? null
           : 'Bounded state-space enumeration: state-space cache not used — the net was closed by '
@@ -2242,7 +2355,7 @@ export class SmtVerifier {
     }
     const lookup = resolveStateSpace(
       cache, this.callerNet, this._inFlightSplit, this.net, this._initialMarking,
-      this._enumerationMaxClasses, deadline, this.stubbornEnumeration,
+      this._enumerationMaxClasses, deadline, this.stubbornEnumeration, rest,
     );
     // The key includes the marking's listing and Place objects, so a reused graph's witness is
     // the one a cold build would return; only the initial MarkingState object is the first
@@ -2259,6 +2372,7 @@ export class SmtVerifier {
         enumerated: enumerated.kind === 'truncated'
           ? { kind: 'truncated', classCount: this._enumerationMaxClasses }
           : enumerated,
+        neverFired: [],
         cacheLine: enumerated.kind === 'truncated'
           ? `Bounded state-space enumeration: cached truncation at ${this._enumerationMaxClasses} classes (VER-017); ` +
             'verifying via the SMT pipeline.'
@@ -2268,6 +2382,7 @@ export class SmtVerifier {
     }
     return {
       enumerated,
+      neverFired: neverFired(lookup.graph, lookup.graph.isComplete()),
       cacheLine: lookup.kind === 'reused'
         ? `Bounded state-space enumeration: reused cached state space (${lookup.graph.size()} classes) (VER-017).`
         : null,
@@ -2529,7 +2644,7 @@ export class SmtVerifier {
       try {
         const graph = StateClassGraph.build(
           this.net, this._initialMarking, this._enumerationMaxClasses, undefined, undefined,
-          { deadline: run.deadline },
+          { deadline: run.deadline, rest: this.rest },
         );
         // [TIME-013]: a class also rests where every enabled transition is reapable. The graph
         // fires every transition on time, so it does not hold the runs a late executor takes
@@ -2644,7 +2759,10 @@ export class SmtVerifier {
     // A verdict that reads its count or names would be vacuous, so refuse here and
     // never defer to Route A, which declines under injection too and would lose the reason.
     const mints = this.declaredMints();
-    const fragment = classify(this.net, this._fragmentMode, this._carrierPlaces, mints, nameAlignment);
+    const restWrite = this.restColouredWrite();
+    const fragment = restWrite !== null
+      ? null
+      : classify(this.net, this._fragmentMode, this._carrierPlaces, mints, nameAlignment);
     // The injection refusals apply only where Route B would build the graph: inside the
     // fragment, and with the coloured places empty, since otherwise the pipeline below decides
     // the property. A name-alignment property (NU-055) skips the second test: nothing below
@@ -2666,7 +2784,7 @@ export class SmtVerifier {
             this.net, fragment, this._property, this._sinkPlaces, this._conditionalSinks,
             this._environmentPlaces, this._environmentMode, this.routeBPriority(),
             quiescenceVacuous,
-          )
+          ) ?? restEnvironmentTest(this.net, this._restTransitions, this._environmentPlaces, this._environmentMode)
         : null);
     if (envReason !== null) {
       this.recordRouteBDecline(run, envReason, null);
@@ -2674,13 +2792,13 @@ export class SmtVerifier {
       report.push(`  Declined under environment injection: ${envReason}`);
       return routeBResult({ type: 'unknown', reason: envReason });
     }
-    const ran = routeBRun(
+    const ran = restWrite !== null ? null : routeBRun(
       this.net, this._initialMarking, this._property, this._sinkPlaces,
       this._environmentPlaces, this._environmentMode, this._nuMaxClasses,
       this._fragmentMode, this._carrierPlaces, mints, priority,
       this._conditionalSinks, run.deadline, this.reapableSet, this.lateSet,
       // [NU-050]: the truncation reason advises a budget place only when none is declared.
-      nuBounded,
+      nuBounded, this.rest,
     );
     const outcome = ran?.outcome ?? null;
     // Route B truncating to unknown on a bounded quiescence ν-net is not the
@@ -2729,8 +2847,8 @@ export class SmtVerifier {
     }
     // NU-055: outside the fragment no other route decides a name-alignment property.
     if (isNameAlignment(this._property)) {
-      const reason = nameAlignmentDecline(this._property, this._fragmentMode, this._undeclaredPointer);
-      this.recordRouteBDecline(run, reason, this._undeclaredFirst);
+      const reason = nameAlignmentDecline(this._property, this._fragmentMode, this._offNuRoutes);
+      this.recordRouteBDecline(run, reason, this._offNuRoutesTransition);
       report.push('=== ν-net Route B: name-aware state-class graph (NU-050) ===');
       report.push(`  Declined: ${reason}`);
       return routeBResult({ type: 'unknown', reason });
@@ -2739,9 +2857,9 @@ export class SmtVerifier {
     // marked; the two are told apart for the reason.
     const marked = this.markedColoured(fragment);
     const why = marked === null
-      ? fragmentDecline(this._fragmentMode, this._undeclaredPointer)
+      ? fragmentDecline(this._fragmentMode, this._offNuRoutes)
       : markedColouredDecline(marked);
-    this.recordRouteBDecline(run, why, marked === null ? this._undeclaredFirst : null);
+    this.recordRouteBDecline(run, why, marked === null ? this._offNuRoutesTransition : null);
     return { kind: 'passed', why, deferred: false, marked };
   }
 
@@ -2823,8 +2941,8 @@ export class SmtVerifier {
     if (drain !== undefined && reason === keyDrainReason(nu.keyDrains)) {
       entry.transition = drain.transition;
       entry.place = drain.place;
-    } else if (this._undeclaredPointer !== null && reason.endsWith(this._undeclaredPointer)) {
-      entry.transition = this._undeclaredFirst;
+    } else if (this._offNuRoutes !== null && reason.endsWith(this._offNuRoutes)) {
+      entry.transition = this._offNuRoutesTransition;
     }
     return result;
   }
@@ -2975,7 +3093,7 @@ export class SmtVerifier {
     }
     // NU-010: an undeclared mint that alone keeps the net off the ν routes is named.
     const withPointer = (reason: string): string =>
-      this._undeclaredPointer === null ? reason : `${reason}; ${this._undeclaredPointer}`;
+      this._offNuRoutes === null ? reason : `${reason}; ${this._offNuRoutes}`;
     if (!isReachabilitySafety(this._property)) {
       return downgradeToUnknown(
         result,
@@ -3009,7 +3127,8 @@ export class SmtVerifier {
    * the line saying what it made of the counterexample and its section, replaces this one.
    * Otherwise the `violated` stands only when the counterexample fires no matched transition
    * (s23). A counterexample with no confirmed firing sequence counts as one that fires a
-   * matched transition.
+   * matched transition. One that fires a rest transition where the counts enable a ν-join does
+   * not stand either: the pipeline cannot tell whether the join holds the step back ([VER-026]).
    *
    * Route B has not run before in the call: its trigger in {@link runPipeline} is false for a
    * reachability-safety property with a budget place, the only verdict {@link applyNuGuard}
@@ -3024,16 +3143,19 @@ export class SmtVerifier {
     result: SmtVerificationResult, nu: NuGuard, flatNet: FlatNet, entry: Attempt,
   ): SmtVerificationResult {
     const fired = firedMatched(result, flatNet);
+    const restPastJoin = restFiredPastJoin(result, flatNet);
     const matched = (): string[] => [...this.net.transitions].filter(t => t.matchSpec !== null).map(t => t.name);
     // [VER-003]: the phase's entry comes before Route B's, as the hand-over did.
     entry.outcome = 'refused';
     entry.reason = fired === null
       ? `the name-blind counterexample was not replayed, so it may fire the matched transition(s) ${quoted(matched())}; ` +
         'handed to Route B (NU-050)'
+      : restPastJoin !== null
+        ? `${restPastJoin.text}; handed to Route B (NU-050)`
       : fired.length === 0
         ? 'the name-blind counterexample fires no matched transition; handed to Route B (NU-050)'
         : `the name-blind counterexample fires the matched transition(s) ${quoted(fired)}; handed to Route B (NU-050)`;
-    entry.transition = fired?.[0] ?? null;
+    entry.transition = restPastJoin?.listed ?? fired?.[0] ?? null;
     const section: string[] = [];
     let routeB: RouteBAttempt;
     try {
@@ -3067,6 +3189,9 @@ export class SmtVerifier {
           `${quoted(matched())}, whose name equality the encoding does not check, and Route B did not ` +
           `decide: ${why} (NU-050)`,
       );
+    }
+    if (restPastJoin !== null) {
+      return downgradeToUnknown(result, `${restPastJoin.text}, and Route B did not decide: ${why} (NU-050)`);
     }
     if (fired.length > 0) {
       return downgradeToUnknown(
@@ -3133,6 +3258,34 @@ function firedMatched(result: SmtVerificationResult, flatNet: FlatNet): string[]
     if (name !== undefined && !fired.includes(name)) fired.push(name);
   }
   return fired;
+}
+
+/**
+ * The first step of the confirmed counterexample of `result` that fires a rest transition at a
+ * marking whose counts enable a ν-join ([VER-026]), as the reason names both; `null` when none
+ * does. The name-blind pipeline lets no ν-join block, since counts do not say whether it has an
+ * eligible name, so such a step may be one the host does not take.
+ */
+function restFiredPastJoin(
+  result: SmtVerificationResult, flatNet: FlatNet,
+): { readonly listed: string; readonly text: string } | null {
+  if (flatNet.restRoles === undefined || result.counterexampleConfirmed !== true) return null;
+  const rows = flatNet.transitions.map((ft, t) => ({ ft, role: flatNet.restRoles![t]! }));
+  const listed = new Map(rows.filter(r => r.role === 'listed').map(r => [r.ft.name, r.ft.source.name]));
+  const joins = rows.filter(r => r.role === 'join').map(r => r.ft);
+  for (const [i, step] of result.counterexampleTransitions.entries()) {
+    const name = listed.get(step);
+    if (name === undefined) continue;
+    const at = vectorize(result.counterexampleTrace[i]!, flatNet);
+    const join = joins.find(ft => enabledA(at, ft));
+    if (join === undefined) continue;
+    return {
+      listed: name,
+      text: `the name-blind counterexample fires the rest transition '${name}' at a marking whose counts enable the ` +
+        `matched transition '${join.source.name}', which holds it back when the names match (VER-026)`,
+    };
+  }
+  return null;
 }
 
 /** `names`, each in single quotes, comma-separated. */

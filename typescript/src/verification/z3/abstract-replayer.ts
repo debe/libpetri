@@ -36,6 +36,7 @@ import type { Place } from '../../core/place.js';
 import { strandingExcuses, type ConditionalSinks } from '../rest-set.js';
 import { MarkingState } from '../marking-state.js';
 import { flatNetIndexOf } from '../encoding/flat-net.js';
+import { blockingRows, listedRows } from '../rest-transitions.js';
 import { routeBOnlyReason } from '../name-alignment.js';
 
 /** An abstract marking: token count per flat place index. */
@@ -130,6 +131,18 @@ export function injectA(state: AbstractState, idx: number): number[] {
   return next;
 }
 
+/**
+ * The guard of the rest transitions ([VER-026]) as a predicate on a flat row at a state: a listed
+ * row may fire only where no blocking row is enabled by the tokens held; every other row always
+ * may. Name-blind, so no ν-join blocks. Built once per net and search.
+ */
+export function restGuard(flatNet: FlatNet): (state: AbstractState, t: number) => boolean {
+  const listed = new Set(listedRows(flatNet));
+  if (listed.size === 0) return () => true;
+  const blocking = blockingRows(flatNet, false).map(t => flatNet.transitions[t]!);
+  return (state, t) => !listed.has(t) || !blocking.some(ft => enabledA(state, ft));
+}
+
 /** A successor state together with the step that produced it. */
 export interface Successor {
   readonly state: number[];
@@ -149,6 +162,8 @@ interface ReplayIndex {
   readonly envInj: ReadonlyMap<number, number | null>;
   /** `environmentBounds` as `[place index, cap]` pairs: `M'[idx] <= cap`. */
   readonly envCaps: readonly (readonly [number, number])[];
+  /** Whether the rest guard ([VER-026]) lets a row fire at a state. */
+  readonly mayFire: (state: AbstractState, t: number) => boolean;
 }
 
 function buildIndex(flatNet: FlatNet): ReplayIndex {
@@ -158,7 +173,7 @@ function buildIndex(flatNet: FlatNet): ReplayIndex {
     const idx = flatNet.placeIndex.get(name);
     if (idx != null) envInj.set(idx, bound);
   }
-  return { flatNet, resetSets, envInj, envCaps: environmentCaps(flatNet) };
+  return { flatNet, resetSets, envInj, envCaps: environmentCaps(flatNet), mayFire: restGuard(flatNet) };
 }
 
 /** `environmentBounds` as `[place index, cap]` pairs (`M'[idx] <= cap`), in the net's own order. */
@@ -183,7 +198,8 @@ function withinEnvBounds(index: ReplayIndex, state: AbstractState): boolean {
  * All abstract successors of a state under the UNSTRENGTHENED step relation:
  * every enabled flat transition whose successor also respects the environment
  * post-caps, plus one injection per modeled environment place whose guard
- * admits it (`M[p] < k` for `Bounded(k)`, always for `AlwaysAvailable`).
+ * admits it (`M[p] < k` for `Bounded(k)`, always for `AlwaysAvailable`). A listed rest
+ * transition fires only where the guard of [VER-026] allows it ({@link restGuard}).
  */
 export function successors(state: AbstractState, flatNet: FlatNet): Successor[] {
   return successorsIndexed(buildIndex(flatNet), state);
@@ -194,7 +210,7 @@ function successorsIndexed(index: ReplayIndex, state: AbstractState): Successor[
   const transitions = index.flatNet.transitions;
   for (let t = 0; t < transitions.length; t++) {
     const ft = transitions[t]!;
-    if (!enabledA(state, ft)) continue;
+    if (!enabledA(state, ft) || !index.mayFire(state, t)) continue;
     const next = fireIndexed(state, ft, index.resetSets[t]!);
     // The encoder conjoins envBounds(M') into every transition disjunct: a
     // firing that would push an environment place over its cap is NOT a step of

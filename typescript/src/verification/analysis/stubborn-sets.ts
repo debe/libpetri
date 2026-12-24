@@ -31,8 +31,9 @@ export class StubbornSets {
   /** Per place, the transitions with it among their inputs or resets. */
   private readonly decreasers: ReadonlyMap<string, readonly number[]>;
 
-  constructor(net: PetriNet) {
-    this.transitions = [...net.transitions];
+  /** `without` names transitions left out of the net before any set is chosen: the listed rest transitions ([VER-026]). */
+  constructor(net: PetriNet, without: ReadonlySet<string> = new Set()) {
+    this.transitions = [...net.transitions].filter(t => !without.has(t.name));
     this.index = new Map(this.transitions.map((t, i) => [t, i]));
     const n = this.transitions.length;
     const tests: Set<string>[] = [];

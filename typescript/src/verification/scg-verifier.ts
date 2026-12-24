@@ -45,6 +45,7 @@ import { StateClassGraph } from './analysis/state-class-graph.js';
 import { StubbornSets } from './analysis/stubborn-sets.js';
 import type { StateClass } from './analysis/state-class.js';
 import type { Deadline } from './total-budget.js';
+import type { RestGuard } from './rest-transitions.js';
 
 /**
  * Whether every transition is `immediate`, so the state-class graph explores the
@@ -127,7 +128,8 @@ export function stateSpaceBuildCount(): number {
  * Builds the state-class graph the route reads, up to `maxClasses` classes. The graph depends
  * only on `net` and `initial`; the property and the sinks only read it ([VER-017]). With
  * `stubborn`, the graph is reduced by stubborn sets ([VER-024]) and answers quiescence
- * properties only.
+ * properties only. With `rest`, a listed transition fires only at rest ([VER-026]); a caller that
+ * also asks for `stubborn` must have no arrival step in the net.
  */
 export function buildStateSpace(
   net: PetriNet,
@@ -135,11 +137,13 @@ export function buildStateSpace(
   maxClasses: number,
   deadline: Deadline | null = null,
   stubborn: boolean = false,
+  rest: RestGuard | null = null,
 ): StateClassGraph {
   builds++;
   return StateClassGraph.build(net, initial, maxClasses, undefined, undefined, {
     deadline,
-    stubborn: stubborn ? new StubbornSets(net) : null,
+    stubborn: stubborn ? new StubbornSets(net, rest?.listed) : null,
+    rest,
   });
 }
 
@@ -211,6 +215,13 @@ export function decideOverStateSpace(
     classCount: classes.length,
     truncated: false,
   };
+}
+
+/** The transitions some edge of `graph` fires, by name. */
+export function firedTransitions(graph: StateClassGraph): Set<string> {
+  const fired = new Set<string>();
+  for (const c of graph.stateClasses()) for (const t of graph.outgoingBranchEdges(c).keys()) fired.add(t.name);
+  return fired;
 }
 
 /** Shortest firing sequence from the initial class to `target`, as markings and transition names. */

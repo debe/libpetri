@@ -80,7 +80,9 @@ import type { FragmentMode } from '../analysis/name-fragment.js';
 import { timeoutWrites } from '../analysis/branch-outcomes.js';
 import {
   countViolationCondition, indexOrdered, injectionMap, type SmtEncoding, strandedConditions,
+  disabledFor,
 } from './smt-encoder.js';
+import { blockingRows, listedRows } from '../rest-transitions.js';
 
 /** How a transition relates to the coloured (correlation-carrying) places. */
 type Klass =
@@ -398,16 +400,18 @@ export function encodeColoured(
   lines.push('');
 
   // Transition rules.
+  const rest = encodeColouredAtRest(plan, lay, flat);
   for (let ti = 0; ti < plan.classes.length; ti++) {
     const cls = plan.classes[ti]!;
     const ft = flat.transitions[ti]!;
+    const guard = flat.restRoles?.[ti] === 'listed' ? rest : [];
     switch (cls.kind) {
       case 'untouched':
-        lines.push(encodeRule(plan, lay, invariants, (enab, upd) => uncolouredIncidence(lay, plan, ft, enab, upd)));
+        lines.push(encodeRule(plan, lay, invariants, guard, (enab, upd) => uncolouredIncidence(lay, plan, ft, enab, upd)));
         break;
       case 'mint':
         for (let c = 0; c < k; c++) {
-          lines.push(encodeRule(plan, lay, invariants, (enab, upd) => {
+          lines.push(encodeRule(plan, lay, invariants, guard, (enab, upd) => {
             uncolouredIncidence(lay, plan, ft, enab, upd);
             // Globally fresh colour: c must be empty in every coloured place.
             for (const q of plan.coloured) enab.push(`(= ${lay.cur[lay.colCol[q]![c]!]} 0)`);
@@ -420,7 +424,7 @@ export function encodeColoured(
         break;
       case 'join':
         for (let c = 0; c < k; c++) {
-          lines.push(encodeRule(plan, lay, invariants, (enab, upd) => {
+          lines.push(encodeRule(plan, lay, invariants, guard, (enab, upd) => {
             uncolouredIncidence(lay, plan, ft, enab, upd);
             // Same colour c present in every correlated input.
             for (const ip of cls.colouredIn) {
@@ -448,7 +452,7 @@ export function encodeColoured(
         // `+ 1` would leave only the `+ 1`.
         const selfLoop = cls.colouredOut.includes(cls.inputCol);
         for (let c = 0; c < k; c++) {
-          lines.push(encodeRule(plan, lay, invariants, (enab, upd) => {
+          lines.push(encodeRule(plan, lay, invariants, guard, (enab, upd) => {
             uncolouredIncidence(lay, plan, ft, enab, upd);
             const icol = lay.colCol[cls.inputCol]![c]!;
             enab.push(`(>= ${lay.cur[icol]} 1)`);
@@ -481,14 +485,17 @@ export function encodeColoured(
 /**
  * Builds one transition CHC rule. `fill` contributes the enablement guards and the
  * changed-column updates; every other column is copied unchanged, changed columns get
- * a non-negativity guard, and the (lifted) P-invariants constrain the successor.
+ * a non-negativity guard, and the (lifted) P-invariants constrain the successor. `guard` is the
+ * rest guard of a listed transition's row ([VER-026]), empty for every other.
  */
-function encodeRule(plan: ColouredPlan, lay: Layout, invariants: readonly PInvariant[], fill: Fill): string {
+function encodeRule(
+  plan: ColouredPlan, lay: Layout, invariants: readonly PInvariant[], guard: readonly string[], fill: Fill,
+): string {
   const enab: string[] = [];
   const upd: Update[] = [];
   fill(enab, upd);
 
-  const conditions: string[] = [`(Reachable ${lay.cur.join(' ')})`, ...enab];
+  const conditions: string[] = [`(Reachable ${lay.cur.join(' ')})`, ...enab, ...guard];
 
   // A changed column gets its update + non-negativity guard; every other column is
   // copied unchanged. Each column is updated at most once: a second write would replace the
@@ -762,6 +769,23 @@ function colouredDisabledTerm(cls: Klass, plan: ColouredPlan, lay: Layout): stri
       return `(and ${perColour.join(' ')})`;
     }
   }
+}
+
+/**
+ * The guard of the rest transitions ([VER-026]) over the current columns: one conjunct per
+ * {@link blockingRows | blocking row}, saying it is not enabled. This route reads names, so a
+ * ν-join blocks too, and only where some colour enables it. Environment places count the tokens
+ * they hold. Empty when no transition is listed.
+ */
+function encodeColouredAtRest(plan: ColouredPlan, lay: Layout, flat: FlatNet): string[] {
+  if (listedRows(flat).length === 0) return [];
+  return blockingRows(flat, true).map((t) => {
+    const reasons: string[] = [];
+    uncolouredDisable(flat.transitions[t]!, lay, plan, new Map(), reasons);
+    const term = colouredDisabledTerm(plan.classes[t]!, plan, lay);
+    if (term != null) reasons.push(term);
+    return disabledFor(reasons);
+  });
 }
 
 /** Joins coloured violation conjuncts. Empty is vacuously true. */

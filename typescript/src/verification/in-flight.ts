@@ -178,11 +178,11 @@ export function quiescentCountDemand(net: PetriNet, property: SmtProperty): Spli
 /**
  * The transitions of `net` that can pre-empt another under conflict priority ([NU-052]): each `H`
  * with a strictly higher priority than some other transition that consumes one of `H`'s input
- * places. In net order.
+ * places. In net order. A rest transition in `listed` neither prunes nor is pruned ([VER-026]).
  * @internal
  */
-export function conflictPruners(net: PetriNet): string[] {
-  const all = [...net.transitions];
+export function conflictPruners(net: PetriNet, listed: ReadonlySet<string> = new Set()): string[] {
+  const all = [...net.transitions].filter(t => !listed.has(t.name));
   return all
     .filter(h => {
       const inputs = new Set([...h.inputPlaces()].map(p => p.name));
@@ -196,11 +196,11 @@ export function conflictPruners(net: PetriNet): string[] {
 /**
  * What conflict priority ([NU-052]) adds to the split: every pruner of {@link conflictPruners} is
  * forced, and its input and read places are tested, since more tokens there can enable it and so
- * disable the transition it pre-empts.
+ * disable the transition it pre-empts. The rest transitions in `listed` take no part ([VER-026]).
  * @internal
  */
-export function conflictDemand(net: PetriNet): SplitDemand {
-  const pruners = new Set(conflictPruners(net));
+export function conflictDemand(net: PetriNet, listed: ReadonlySet<string> = new Set()): SplitDemand {
+  const pruners = new Set(conflictPruners(net, listed));
   const demand = emptyDemand();
   for (const h of net.transitions) {
     if (!pruners.has(h.name)) continue;

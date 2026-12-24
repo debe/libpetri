@@ -16,6 +16,7 @@ import { compareCodePoints } from '../../core/internal/code-point-order.js';
 import { environmentPlaceNames } from '../../core/internal/place-names.js';
 import { Deadline } from '../total-budget.js';
 import type { StubbornSets } from './stubborn-sets.js';
+import { blocksRest, type RestGuard } from '../rest-transitions.js';
 import type { TotalBudgetExhausted } from '../total-budget.js';
 
 /** Edge that tracks which XOR branch was taken. */
@@ -56,6 +57,12 @@ export interface StateClassGraphOptions {
    * quiescence property may read it.
    */
   readonly stubborn?: StubbornSets | null;
+  /**
+   * The rest transitions ([VER-026]): a class that enables a blocking transition expands no
+   * listed one. With `stubborn`, whose sets must then leave the listed ones out, a set is chosen
+   * at such a class only, and a class at rest expands every enabled transition.
+   */
+  readonly rest?: RestGuard | null;
 }
 
 const IMMEDIATE: Timing = immediate();
@@ -163,9 +170,13 @@ export class StateClassGraph {
       poll();
 
       const current = stateClasses[expanded++]!;
-      const expand = options.stubborn == null
-        ? current.enabledTransitions
-        : options.stubborn.select(current.marking, current.enabledTransitions);
+      const enabled = current.enabledTransitions;
+      const rest = options.rest ?? null;
+      const working = rest === null || enabled.some(t => blocksRest(rest, t));
+      const fireable = rest !== null && working ? enabled.filter(t => !rest.listed.has(t.name)) : enabled;
+      const expand = options.stubborn == null || !working
+        ? fireable
+        : options.stubborn.select(current.marking, fireable);
 
       for (const transition of expand) {
         const virtualTransitions = expandTransition(transition);

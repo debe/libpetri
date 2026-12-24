@@ -36,13 +36,14 @@ import type { ConditionalSinks } from '../rest-set.js';
 import type { Place } from '../../core/place.js';
 import { rethrowIfProgrammingError } from '../programming-error.js';
 import {
-  conjoin, encodePropertyViolation, intTerm, resolveEnvInjection, sumTerms,
+  conjoin, encodeAtRest, encodePropertyViolation, intTerm, resolveEnvInjection, sumTerms,
 } from './smt-encoder.js';
 import { classifyFirstLine, extractDefineFuns } from './smt-text.js';
 import {
-  enabledA, environmentCaps, fireA, injectA, stepName, vectorize, violationPredicate, type AbstractState,
+  enabledA, environmentCaps, fireA, injectA, restGuard, stepName, vectorize, violationPredicate, type AbstractState,
 } from './abstract-replayer.js';
 import { isNameAlignment, routeBOnlyReason } from '../name-alignment.js';
+import { listedRows } from '../rest-transitions.js';
 
 /** A ranking and the firing bound it gives: `weights·C_t ≤ −1` on every transition that can fire. */
 export interface FiringBound {
@@ -235,6 +236,7 @@ export function encodeBoundedRun(
   // place-index order, exactly the rules the HORN encoding adds; idling moves past them.
   const injections = resolveEnvInjection(flatNet);
   const idle = T + injections.length;
+  const listed = listedRows(flatNet);
   // Per place, the selectors that change it, last first: the `ite` chain nests inward from the
   // last. An injection into the place comes after its transitions, so it is the innermost.
   const nesting: number[][] = Array.from({ length: P }, () => []);
@@ -259,6 +261,13 @@ export function encodeBoundedRun(
       const guard = guardConditions(ft, (p) => m(i, p));
       lines.push(`(assert (=> (= s${i} ${t}) ${conjoin(guard)}))`);
     });
+    // [VER-026]: one guard per step for all listed rows, over the tokens held before it.
+    if (listed.length > 0) {
+      const rest = encodeAtRest(flatNet, Array.from({ length: P }, (_, p) => m(i, p)));
+      const steps = listed.map((t) => `(= s${i} ${t})`);
+      const step = steps.length === 1 ? steps[0]! : `(or ${steps.join(' ')})`;
+      if (rest.length > 0) lines.push(`(assert (=> ${step} ${conjoin(rest)}))`);
+    }
     injections.forEach((inj, j) => {
       if (inj.bound != null) lines.push(`(assert (=> (= s${i} ${T + j}) (< ${m(i, inj.pid)} ${inj.bound})))`);
     });
@@ -374,6 +383,7 @@ function runStepper(
 ): (state: AbstractState, t: number) => { state: AbstractState; name: string } | null {
   const caps = environmentCaps(flatNet);
   const injections = resolveEnvInjection(flatNet);
+  const mayFire = restGuard(flatNet);
   const T = flatNet.transitions.length;
   return (state, t) => {
     if (t >= T) {
@@ -385,7 +395,7 @@ function runStepper(
       };
     }
     const ft = flatNet.transitions[t]!;
-    if (!enabledA(state, ft)) return null;
+    if (!enabledA(state, ft) || !mayFire(state, t)) return null;
     const next = fireA(state, ft);
     if (caps.some(([idx, cap]) => next[idx]! > cap)) return null;
     return { state: next, name: ft.name };
