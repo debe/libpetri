@@ -6,6 +6,7 @@ import org.libpetri.analysis.MarkingState;
 import org.libpetri.analysis.NameFragment;
 import org.libpetri.analysis.NameStateClassGraph;
 import org.libpetri.analysis.PrioritySemantics;
+import org.libpetri.analysis.RestGuard;
 import org.libpetri.core.EnvironmentPlace;
 import org.libpetri.core.PetriNet;
 import org.libpetri.core.Place;
@@ -17,6 +18,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +65,17 @@ final class NuScgVerifier {
     /** The note of a closed graph built on {@code net} ({@link #NOTE_EXACT} or {@link #NOTE_ON_TIME}). */
     private static String closedNote(PetriNet net) {
         return net.transitions().stream().anyMatch(t -> Reaping.hasLatestBound(t.timing())) ? NOTE_ON_TIME : NOTE_EXACT;
+    }
+
+    /** {@link #closedNote(PetriNet)}, with the line on the rest transitions {@code scg} never fires ([VER-026]). */
+    private static String closedNote(PetriNet net, NameStateClassGraph scg, RestGuard rest) {
+        if (rest == null) {
+            return closedNote(net);
+        }
+        var fired = new HashSet<String>();
+        scg.edges().forEach(e -> fired.add(e.transitionName()));
+        var never = RestTransitions.neverFiredNote(rest, fired);
+        return never == null ? closedNote(net) : closedNote(net) + never + "\n";
     }
 
     /**
@@ -157,12 +170,14 @@ final class NuScgVerifier {
             Set<String> late
     ) {
         return verifyReaping(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
-            fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, reapable, late, false);
+            fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, reapable, late, false,
+            null);
     }
 
     /**
      * {@link #verifyReaping} for the verifier: {@code budgetDeclared} says whether the call declares
-     * a budget place, which the truncation reason reads ([NU-050]).
+     * a budget place, which the truncation reason reads ([NU-050]), and {@code rest} holds the
+     * listed rest transitions ([VER-026]), {@code null} for none.
      */
     static Outcome verifyReaping(
             PetriNet net,
@@ -179,7 +194,8 @@ final class NuScgVerifier {
             List<RestSet.ConditionalSinks> conditionalSinks,
             Set<String> reapable,
             Set<String> late,
-            boolean budgetDeclared
+            boolean budgetDeclared,
+            RestGuard rest
     ) {
         var reapableInNet = new LinkedHashSet<String>();
         var lifted = new LinkedHashSet<String>();
@@ -194,7 +210,7 @@ final class NuScgVerifier {
         if (reapableInNet.isEmpty() && lifted.isEmpty()) {
             return verify(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
                 fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, true, Set.of(),
-                budgetDeclared);
+                budgetDeclared, rest);
         }
         boolean pruningOff = !reapableInNet.isEmpty() && prioritySemantics == PrioritySemantics.CONFLICT;
         var semantics = reapableInNet.isEmpty() ? prioritySemantics : PrioritySemantics.NONE;
@@ -202,7 +218,7 @@ final class NuScgVerifier {
         Set<String> restsOn = GraphDecision.safetyViolation(property) == null ? reapableInNet : Set.of();
         var outcome = verify(Reaping.relaxLate(net, lifted), initial, property, sinkPlaces, environmentPlaces,
             environmentMode, maxClasses, fragmentMode, carrierPlaces, mintTransitions, semantics, conditionalSinks, true, restsOn,
-            budgetDeclared);
+            budgetDeclared, rest);
         if (outcome == null || outcome.note().isEmpty() || lifted.isEmpty()) {
             return outcome;
         }
@@ -237,7 +253,7 @@ final class NuScgVerifier {
     ) {
         return verify(net, initial, property, sinkPlaces, environmentPlaces, environmentMode, maxClasses,
             fragmentMode, carrierPlaces, mintTransitions, prioritySemantics, conditionalSinks, earlyStop, Set.of(),
-            false);
+            false, null);
     }
 
     private static Outcome verify(
@@ -255,7 +271,8 @@ final class NuScgVerifier {
             List<RestSet.ConditionalSinks> conditionalSinks,
             boolean earlyStop,
             Set<String> reapable,
-            boolean budgetDeclared
+            boolean budgetDeclared,
+            RestGuard rest
     ) {
         boolean nameAlignment = NameAlignment.isNameAlignment(property);
         var fragment = NameFragment.classify(net, fragmentMode, carrierPlaces, mintTransitions, nameAlignment);
@@ -281,7 +298,7 @@ final class NuScgVerifier {
         var violates = earlyStop ? GraphDecision.safetyViolation(property) : null;
         var scg = NameStateClassGraph.buildStoppingAt(
                 net, initial, fragment, maxClasses, environmentPlaces, environmentMode, prioritySemantics,
-                violates == null ? null : (g, idx) -> violates.violates(view(g, Set.of()), idx));
+                violates == null ? null : (g, idx) -> violates.violates(view(g, Set.of()), idx), rest);
 
         boolean complete = scg.isComplete();
         // On truncation the same predicate runs over the explored prefix ([VER-012] AC3,
@@ -297,7 +314,7 @@ final class NuScgVerifier {
             var path = counterexamplePath(scg, violating);
             return new Outcome(new SmtVerificationResult.Verdict.Violated(), path.markings(), path.transitions(),
                 scg.stoppedAt() >= 0 ? earlyStopNote(scg.classCount())
-                    : complete ? closedNote(net) : GraphDecision.prefixNote("ν name-aware state-class graph", maxClasses),
+                    : complete ? closedNote(net, scg, rest) : GraphDecision.prefixNote("ν name-aware state-class graph", maxClasses),
                 scg.classCount());
         }
         if (!complete) {
@@ -309,7 +326,7 @@ final class NuScgVerifier {
         }
         return new Outcome(
             new SmtVerificationResult.Verdict.Proven("ν name-partition SCG (NU-050, Route B)", null),
-            List.of(), List.of(), closedNote(net), scg.classCount());
+            List.of(), List.of(), closedNote(net, scg, rest), scg.classCount());
     }
 
     /**

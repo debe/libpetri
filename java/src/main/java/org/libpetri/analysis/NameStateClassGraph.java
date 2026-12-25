@@ -178,6 +178,28 @@ public final class NameStateClassGraph {
             PrioritySemantics prioritySemantics,
             ClassTest stopAt
     ) {
+        return buildStoppingAt(net, initialMarking, fragment, maxClasses, environmentPlaces, environmentMode,
+            prioritySemantics, stopAt, null);
+    }
+
+    /**
+     * {@link #buildStoppingAt(PetriNet, MarkingState, NameFragment, int, Set, EnvironmentAnalysisMode,
+     * PrioritySemantics, ClassTest)} under the guard of the rest transitions ([VER-026]), {@code null}
+     * for none.
+     *
+     * <p>Internal API: not part of the public contract.
+     */
+    public static NameStateClassGraph buildStoppingAt(
+            PetriNet net,
+            MarkingState initialMarking,
+            NameFragment fragment,
+            int maxClasses,
+            Set<EnvironmentPlace<?>> environmentPlaces,
+            EnvironmentAnalysisMode environmentMode,
+            PrioritySemantics prioritySemantics,
+            ClassTest stopAt,
+            RestGuard rest
+    ) {
         var envPlaces = new HashSet<Place<?>>();
         for (var ep : environmentPlaces) {
             envPlaces.add(ep.place());
@@ -237,16 +259,22 @@ public final class NameStateClassGraph {
             var current = graph.classes.get(curIdx);
 
             var enabled = current.base.enabledTransitions();
+            // [VER-026]: a listed transition fires only where no blocking one is enabled. `enabled`
+            // holds a ν-join only while it has an eligible name: the successor step gates it by name.
+            boolean working = rest != null && rest.working(enabled);
             for (int idxL = 0; idxL < enabled.size(); idxL++) {
                 var transition = enabled.get(idxL);
+                if (working && rest.lists(transition)) {
+                    continue;
+                }
                 if (prioritySemantics == PrioritySemantics.CONFLICT
                         && priorityDominated(transition, idxL, enabled, current.base.readyEarliest(),
-                                current.base.marking(), current.names, fragment)) {
+                                current.base.marking(), current.names, fragment, rest)) {
                     // A ready, conflicting, strictly-higher-priority transition would win this
                     // token at the executor, so this firing is not runtime-reachable (NU-052).
                     continue;
                 }
-                var role = fragment.role(transition.name());
+                var role = fragment.role(transition);
                 for (var vt : StateClassGraph.expandTransition(transition)) {
                     // Name-layer steps of this firing (the join may yield 0). The base successor
                     // is computed per step: a ν-join holds a clock only while one name is present
@@ -396,10 +424,12 @@ public final class NameStateClassGraph {
      */
     private static boolean priorityDominated(
             Transition l, int idxL, List<Transition> enabled, double[] readyEarliest,
-            MarkingState marking, NameMarking names, NameFragment fragment) {
+            MarkingState marking, NameMarking names, NameFragment fragment, RestGuard rest) {
         for (int idxH = 0; idxH < enabled.size(); idxH++) {
             var h = enabled.get(idxH);
-            if (h == l) {
+            // [VER-026]: a listed rest transition does not prune. Nor is it pruned: one that reaches
+            // here is at rest, where every enabled transition is listed or an arrival.
+            if (h == l || (rest != null && rest.lists(h))) {
                 continue;
             }
             if (h.priority() > l.priority()
@@ -423,7 +453,7 @@ public final class NameStateClassGraph {
      * and such a transition must not pre-empt a conflicting firing.
      */
     private static boolean willFire(Transition h, NameMarking names, NameFragment fragment) {
-        return switch (fragment.role(h.name())) {
+        return switch (fragment.role(h)) {
             case NameFragment.Role.Join j -> !enablingSymbols(names, j.colouredIn()).isEmpty();
             case NameFragment.Role.Consume c -> !names.symbolsIn(c.colouredInput()).isEmpty();
             // Explicit (not `default`) so a future Role variant forces a compile-time
@@ -489,7 +519,7 @@ public final class NameStateClassGraph {
      * count is its symbol count).
      */
     private static boolean nameEnabled(Transition t, NameMarking names, NameFragment fragment) {
-        return !(fragment.role(t.name()) instanceof NameFragment.Role.Join j)
+        return !(fragment.role(t) instanceof NameFragment.Role.Join j)
             || !enablingSymbols(names, j.colouredIn()).isEmpty();
     }
 

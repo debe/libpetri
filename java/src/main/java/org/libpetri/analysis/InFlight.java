@@ -235,13 +235,21 @@ public final class InFlight {
      * consumes one of {@code H}'s input places. In net order.
      */
     public static List<String> conflictPruners(PetriNet net) {
+        return conflictPruners(net, Set.of());
+    }
+
+    /**
+     * {@link #conflictPruners(PetriNet)} without the rest transitions in {@code listed}, which
+     * neither prune nor are pruned ([VER-026]).
+     */
+    static List<String> conflictPruners(PetriNet net, Set<String> listed) {
+        var all = net.transitions().stream().filter(t -> !listed.contains(t.name())).toList();
         var out = new ArrayList<String>();
-        for (var h : net.transitions()) {
+        for (var h : all) {
             var inputs = new HashSet<String>();
             h.inputPlaces().forEach(p -> inputs.add(p.name()));
-            boolean prunes = net.transitions().stream().anyMatch(l ->
-                !l.name().equals(h.name())
-                    && h.priority() > l.priority()
+            boolean prunes = all.stream().anyMatch(l ->
+                h.priority() > l.priority()
                     && l.inputPlaces().stream().anyMatch(p -> inputs.contains(p.name())));
             if (prunes) {
                 out.add(h.name());
@@ -256,7 +264,12 @@ public final class InFlight {
      * tokens there can enable it and so disable the transition it pre-empts.
      */
     public static SplitDemand conflictDemand(PetriNet net) {
-        var pruners = new HashSet<>(conflictPruners(net));
+        return conflictDemand(net, Set.of());
+    }
+
+    /** {@link #conflictDemand(PetriNet)}, in which the rest transitions in {@code listed} take no part ([VER-026]). */
+    public static SplitDemand conflictDemand(PetriNet net, Set<String> listed) {
+        var pruners = new HashSet<>(conflictPruners(net, listed));
         var tested = new HashSet<String>();
         var forced = new HashSet<String>();
         for (var h : net.transitions()) {

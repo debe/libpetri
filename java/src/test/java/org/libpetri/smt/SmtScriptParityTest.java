@@ -165,7 +165,7 @@ class SmtScriptParityTest {
         compare(id, goldenDir.resolve("witness.smt2"), scripts.witness());
     }
 
-    private static void compare(String id, Path golden, String actual) throws IOException {
+    static void compare(String id, Path golden, String actual) throws IOException {
         if (!Files.isRegularFile(golden)) {
             assertNull(actual, () -> "SCRIPT PARITY FINDING [" + id + "]: this encoding emits "
                 + golden.getFileName() + " but no golden exists at " + golden

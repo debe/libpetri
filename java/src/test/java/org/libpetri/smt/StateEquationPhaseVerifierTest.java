@@ -216,9 +216,10 @@ class StateEquationPhaseVerifierTest {
     void withholdsThePhasesProofWhenItsCertificateFailsAndContinues() {
         // The phase's check is the only one that forces the counter-augmented step relation.
         SmtVerifier.CertificateCheck failingPhase = (cert, flat, m0, property, sinks, invariants, z3, timeout,
-                conditional, stateEquation) -> stateEquation
+                conditional, stateEquation, rest) -> stateEquation
             ? new CertificateChecker.Result.Failed(CertificateChecker.Vc.SAFETY, "injected")
-            : CertificateChecker.check(cert, flat, m0, property, sinks, invariants, z3, timeout, conditional, false);
+            : CertificateChecker.check(cert, flat, m0, property, sinks, invariants, z3, timeout, conditional, false,
+                rest);
         var join = StateEquationNets.joinWithSkip();
 
         var bounded = joinVerifier(join).certificateChecker(failingPhase).verify();

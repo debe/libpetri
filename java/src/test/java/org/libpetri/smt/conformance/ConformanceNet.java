@@ -32,6 +32,7 @@ public record ConformanceNet(
     List<String> declaredPlaces,
     Map<String, Integer> marking,
     List<TSpec> transitions,
+    List<String> restTransitions,
     List<PropSpec> properties
 ) {
 
@@ -123,7 +124,8 @@ public record ConformanceNet(
         for (JsonNode p : root.get("properties")) {
             properties.add(parseProperty(id, p));
         }
-        return new ConformanceNet(id, declared, marking, List.copyOf(transitions), List.copyOf(properties));
+        return new ConformanceNet(id, declared, marking, List.copyOf(transitions),
+            strings(root.get("restTransitions")), List.copyOf(properties));
     }
 
     private static Timing parseTiming(String id, JsonNode node) {

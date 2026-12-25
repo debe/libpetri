@@ -8,6 +8,7 @@ import org.libpetri.smt.ProgrammingError;
 import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.encoding.FlatTransition;
 
 import java.math.BigInteger;
@@ -291,6 +292,24 @@ public final class BoundedRun {
             List<RestSet.ConditionalSinks> conditionalSinks,
             int depth
     ) {
+        return encodeBoundedRun(flatNet, initial, property, sinkPlaces, conditionalSinks, depth, RestRows.NONE);
+    }
+
+    /**
+     * {@link #encodeBoundedRun(FlatNet, int[], SmtProperty, Collection, List, int)} with the rest
+     * transitions ([VER-026]): each step carries one guard for all listed ones, over the tokens
+     * held before it.
+     */
+    public static String encodeBoundedRun(
+            FlatNet flatNet,
+            int[] initial,
+            SmtProperty property,
+            Collection<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            int depth,
+            RestRows rest
+    ) {
+        List<Integer> listed = rest.rows(RestRows.Role.LISTED);
         int placeCount = flatNet.placeCount();
         int transitionCount = flatNet.transitionCount();
         // The encoder's `envBounds(M')` conjunct. Vacuous for the firing-bound phase, which
@@ -340,6 +359,20 @@ public final class BoundedRun {
             for (int t = 0; t < transitionCount; t++) {
                 var guard = guardConditions(flatNet.transitions().get(t), initial, i);
                 lines.add("(assert (=> (= s" + i + " " + t + ") " + SmtEncoder.conjoin(guard) + "))");
+            }
+            if (!listed.isEmpty()) {
+                var held = new ArrayList<String>(placeCount);
+                for (int p = 0; p < placeCount; p++) {
+                    held.add(marking(initial, i, p));
+                }
+                List<String> atRest = SmtEncoder.encodeAtRest(flatNet, rest, held);
+                if (!atRest.isEmpty()) {
+                    var steps = new ArrayList<String>(listed.size());
+                    for (int t : listed) {
+                        steps.add("(= s" + i + " " + t + ")");
+                    }
+                    lines.add("(assert (=> " + SmtEncoder.disabledFor(steps) + " " + SmtEncoder.conjoin(atRest) + "))");
+                }
             }
             for (int j = 0; j < injections.size(); j++) {
                 var injection = injections.get(j);
@@ -453,7 +486,17 @@ public final class BoundedRun {
     public static ReplayedRun replayRun(
             FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad
     ) {
-        return walk(flatNet, initial, firings, isBad, false);
+        return replayRun(flatNet, initial, firings, isBad, RestRows.NONE);
+    }
+
+    /**
+     * {@link #replayRun(FlatNet, int[], List, Predicate)} with the rest transitions ([VER-026]): a
+     * run that fires a listed one where the guard forbids it does not replay.
+     */
+    public static ReplayedRun replayRun(
+            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad, RestRows rest
+    ) {
+        return walk(flatNet, initial, firings, isBad, AbstractReplayer.restGuard(flatNet, rest), false);
     }
 
     /**
@@ -464,7 +507,8 @@ public final class BoundedRun {
      * or no marking of the run violates.
      */
     private static ReplayedRun walk(
-            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad, boolean firstViolation
+            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad,
+            AbstractReplayer.RestGuardA guard, boolean firstViolation
     ) {
         List<int[]> caps = SmtEncoder.envBounds(flatNet);
         List<SmtEncoder.Injection> injections = SmtEncoder.resolveEnvInjection(flatNet);
@@ -491,7 +535,7 @@ public final class BoundedRun {
                 continue;
             }
             var ft = flatNet.transitions().get(t);
-            if (!AbstractReplayer.enabledA(state, ft)) {
+            if (!AbstractReplayer.enabledA(state, ft) || !guard.mayFire(state, t)) {
                 return null;
             }
             state = AbstractReplayer.fireA(state, ft);
@@ -712,6 +756,25 @@ public final class BoundedRun {
             FiringBoundSolver solver,
             Options options
     ) {
+        return runFiringBoundPhase(flatNet, initialMarking, property, sinkPlaces, conditionalSinks, solver,
+            options, RestRows.NONE);
+    }
+
+    /**
+     * {@link #runFiringBoundPhase(FlatNet, MarkingState, SmtProperty, Set, List, FiringBoundSolver, Options)}
+     * with the rest transitions ([VER-026]). The bounded runs carry their guard; the ranking does
+     * not, since it bounds every run without it.
+     */
+    public static FiringBoundOutcome runFiringBoundPhase(
+            FlatNet flatNet,
+            MarkingState initialMarking,
+            SmtProperty property,
+            Set<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            FiringBoundSolver solver,
+            Options options,
+            RestRows rest
+    ) {
         // NU-055: a run of counts carries no names.
         if (NameAlignment.isNameAlignment(property)) {
             return new FiringBoundOutcome.Inconclusive(NameAlignment.routeBOnlyReason(property), null, List.of());
@@ -754,7 +817,7 @@ public final class BoundedRun {
         int depth = (int) Math.min(Math.min(8, k), maxDepth);
         while (true) {
             Reply reply = ask(solver, clock,
-                encodeBoundedRun(flatNet, initial, property, sinkPlaces, conditionalSinks, depth), Phase.BMC);
+                encodeBoundedRun(flatNet, initial, property, sinkPlaces, conditionalSinks, depth, rest), Phase.BMC);
             if (reply.failure() != null) {
                 return new FiringBoundOutcome.Inconclusive(reply.failure(), bound, depths);
             }
@@ -768,7 +831,7 @@ public final class BoundedRun {
             depths.add(new DepthStep(depth, "sat".equals(answer) ? DepthAnswer.SAT : DepthAnswer.UNSAT));
             if ("sat".equals(answer)) {
                 List<Integer> firings = decodeBoundedRun(reply.stdout(), flatNet.transitionCount(), depth);
-                ReplayedRun replayed = firings == null ? null : replayRun(flatNet, initial, firings, isBad);
+                ReplayedRun replayed = firings == null ? null : replayRun(flatNet, initial, firings, isBad, rest);
                 if (replayed == null) {
                     return new FiringBoundOutcome.Inconclusive(
                         "the bounded run did not replay under the exact semantics", bound, depths);
@@ -844,6 +907,25 @@ public final class BoundedRun {
             long budgetMs,
             int depth
     ) {
+        return runWitnessPhase(flatNet, initialMarking, property, sinkPlaces, conditionalSinks, solver,
+            budgetMs, depth, RestRows.NONE);
+    }
+
+    /**
+     * {@link #runWitnessPhase(FlatNet, MarkingState, SmtProperty, Set, List, FiringBoundSolver, long, int)}
+     * with the rest transitions ([VER-026]), whose guard the query, the replay and the trim carry.
+     */
+    public static WitnessOutcome runWitnessPhase(
+            FlatNet flatNet,
+            MarkingState initialMarking,
+            SmtProperty property,
+            Set<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            FiringBoundSolver solver,
+            long budgetMs,
+            int depth,
+            RestRows rest
+    ) {
         if (depth <= 0) {
             throw new IllegalArgumentException("depth must be positive, got " + depth);
         }
@@ -856,7 +938,7 @@ public final class BoundedRun {
         Predicate<int[]> isBad = AbstractReplayer.violationPredicate(flatNet, property, sinkPlaces, conditionalSinks);
         int stepCount = flatNet.transitionCount() + SmtEncoder.resolveEnvInjection(flatNet).size();
         Reply reply = ask(solver, clock,
-            encodeBoundedRun(flatNet, initial, property, sinkPlaces, conditionalSinks, depth), Phase.WITNESS);
+            encodeBoundedRun(flatNet, initial, property, sinkPlaces, conditionalSinks, depth, rest), Phase.WITNESS);
         if (reply.failure() != null) {
             return new WitnessOutcome.Inconclusive(reply.failure());
         }
@@ -868,10 +950,11 @@ public final class BoundedRun {
             return new WitnessOutcome.Inconclusive("the bounded run at depth " + depth + " answered unknown");
         }
         List<Integer> firings = decodeBoundedRun(reply.stdout(), stepCount, depth);
-        if (firings == null || replayRun(flatNet, initial, firings, isBad) == null) {
+        if (firings == null || replayRun(flatNet, initial, firings, isBad, rest) == null) {
             return new WitnessOutcome.Inconclusive("the bounded run did not replay under the exact semantics");
         }
-        ReplayedRun trimmed = replayRun(flatNet, initial, trimRun(flatNet, initial, firings, isBad), isBad);
+        ReplayedRun trimmed = replayRun(
+            flatNet, initial, trimRun(flatNet, initial, firings, isBad, rest), isBad, rest);
         return new WitnessOutcome.Violated(trimmed.states(), trimmed.steps());
     }
 
@@ -895,7 +978,15 @@ public final class BoundedRun {
     public static List<Integer> trimRun(
             FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad
     ) {
-        List<Integer> run = violatingPrefix(flatNet, initial, firings, isBad);
+        return trimRun(flatNet, initial, firings, isBad, RestRows.NONE);
+    }
+
+    /** {@link #trimRun(FlatNet, int[], List, Predicate)} with the rest transitions ([VER-026]). */
+    public static List<Integer> trimRun(
+            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad, RestRows rest
+    ) {
+        var guard = AbstractReplayer.restGuard(flatNet, rest);
+        List<Integer> run = violatingPrefix(flatNet, initial, firings, isBad, guard);
         if (run == null) {
             throw new IllegalArgumentException("the run does not replay to a violation");
         }
@@ -909,7 +1000,7 @@ public final class BoundedRun {
                 VerificationDeadline.checkpoint();
                 var candidate = new ArrayList<>(run);
                 candidate.remove(k);
-                var shorter = violatingPrefix(flatNet, initial, candidate, isBad);
+                var shorter = violatingPrefix(flatNet, initial, candidate, isBad, guard);
                 if (shorter != null) {
                     run = shorter;
                     dropped = true;
@@ -924,9 +1015,10 @@ public final class BoundedRun {
      * when {@code initial} violates; {@code null} when no prefix does.
      */
     private static List<Integer> violatingPrefix(
-            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad
+            FlatNet flatNet, int[] initial, List<Integer> firings, Predicate<int[]> isBad,
+            AbstractReplayer.RestGuardA guard
     ) {
-        ReplayedRun reached = walk(flatNet, initial, firings, isBad, true);
+        ReplayedRun reached = walk(flatNet, initial, firings, isBad, guard, true);
         return reached == null ? null : List.copyOf(firings.subList(0, reached.steps().size()));
     }
 

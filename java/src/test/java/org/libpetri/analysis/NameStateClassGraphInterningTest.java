@@ -151,7 +151,7 @@ class NameStateClassGraphInterningTest {
     }
 
     private static List<String> successorKeys(
-            NameFragment fragment, String transition, NameMarking names, Set<Place<?>> outputs, int fresh) {
+            NameFragment fragment, Transition transition, NameMarking names, Set<Place<?>> outputs, int fresh) {
         var keys = new ArrayList<String>();
         for (var nm : NameStateClassGraph.nameSuccessors(
                 fragment.role(transition), names, outputs, fragment, new int[]{fresh})) {
@@ -165,7 +165,8 @@ class NameStateClassGraphInterningTest {
     void nameSuccessorsAreEquivariantUnderRenaming() {
         // The hypothesis Interning.lean rests on: a renamed layer (same canonical key) has
         // successors with the same canonical keys, for every role, given fresh counters.
-        var fragment = NameFragment.classify(fixture(true), FragmentMode.EXTENDED, Set.of(), AllMints.of(fixture(true)));
+        var net = fixture(true);
+        var fragment = NameFragment.classify(net, FragmentMode.EXTENDED, Set.of(), AllMints.of(net));
         var names = new NameMarking();
         names.add(C1.name(), 3, 1);
         names.add(C2.name(), 3, 1);
@@ -174,11 +175,12 @@ class NameStateClassGraphInterningTest {
         assertEquals(names.canonicalKey(fragment.colouredOrder), renamed.canonicalKey(fragment.colouredOrder));
 
         Set<Place<?>> outputs = Set.of(C1, C2, Q);
-        for (var t : List.of("MC", "J", "H", "D")) {
+        for (var name : List.of("MC", "J", "H", "D")) {
+            var t = net.transitions().stream().filter(x -> x.name().equals(name)).findFirst().orElseThrow();
             assertEquals(
                 successorKeys(fragment, t, names, outputs, 8),
                 successorKeys(fragment, t, renamed, outputs, 12),
-                t);
+                name);
         }
     }
 

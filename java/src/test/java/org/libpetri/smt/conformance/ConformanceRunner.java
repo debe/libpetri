@@ -193,15 +193,7 @@ public final class ConformanceRunner {
             return List.of();
         }
         try (Stream<Path> s = Files.list(nets)) {
-            var files = s.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
-            var kept = new java.util.ArrayList<Path>();
-            for (Path f : files) {
-                // The verifier has no rest transitions here yet: nets that list some are left out.
-                if (!Files.readString(f).contains("\"restTransitions\"")) {
-                    kept.add(f);
-                }
-            }
-            return List.copyOf(kept);
+            return s.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -351,6 +343,7 @@ public final class ConformanceRunner {
             .assumeAtomicFiring(route.atomic())
             .initialMarking(net.initialMarking())
             .property(net.toSmt(prop))
+            .restTransitions(net.restTransitions().toArray(String[]::new))
             .sinkPlaces(net.sinks(prop))
             .enumerationMaxClasses(route.enumBudget())
             .linearBound(route.linearBound())

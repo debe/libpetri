@@ -1,6 +1,7 @@
 package org.libpetri.smt;
 
 import org.libpetri.analysis.MarkingState;
+import org.libpetri.analysis.RestGuard;
 import org.libpetri.analysis.StateClassGraph;
 import org.libpetri.core.PetriNet;
 import org.libpetri.core.Place;
@@ -38,13 +39,13 @@ import java.util.function.IntFunction;
  *
  * <p><b>Keying.</b> An entry is keyed by the net <em>as the caller passed it</em>, by
  * identity, by the transitions the in-flight split of [VER-004] rewrote (none under
- * {@code assumeAtomicFiring}), and by the initial marking, structurally and in the order it
- * lists its places (a witness's markings inherit that order). A structurally equal net built
- * separately, or an equal marking listed in another order, misses; that is allowed, it only
- * costs a build. The inert-place, in-flight and terminal ([EXEC-042]) rewrites are a
- * deterministic function of the net and the transitions split, so the verifier keys on the net
- * before them and a net with terminals hits across queries, while a graph of the atomic net
- * never answers a query that runs on the split one.
+ * {@code assumeAtomicFiring}), by the rest transitions of [VER-026], and by the initial marking,
+ * structurally and in the order it lists its places (a witness's markings inherit that order). A
+ * structurally equal net built separately, or an equal marking listed in another order, misses;
+ * that is allowed, it only costs a build. The inert-place, in-flight and terminal ([EXEC-042])
+ * rewrites are a deterministic function of the net and the transitions split, so the verifier
+ * keys on the net before them and a net with terminals hits across queries, while a graph of the
+ * atomic net never answers a query that runs on the split one.
  *
  * <p><b>Budgets.</b> A <em>closed</em> graph of {@code C} classes is reused for any class
  * budget greater than {@code C}; a budget of {@code C} or less would have truncated and is
@@ -86,21 +87,23 @@ public final class StateSpaceCache {
      * share a graph, or the second caller's witness would list places in the first's order.
      */
     private record Key(
-            PetriNet net, List<String> split, MarkingState initial, List<Place<?>> listing, boolean stubborn) {
-        Key(PetriNet net, List<String> split, MarkingState initial, boolean stubborn) {
-            this(net, List.copyOf(split), initial, List.copyOf(initial.placesWithTokens()), stubborn);
+            PetriNet net, List<String> split, MarkingState initial, List<Place<?>> listing, boolean stubborn,
+            RestGuard rest) {
+        Key(PetriNet net, List<String> split, MarkingState initial, boolean stubborn, RestGuard rest) {
+            this(net, List.copyOf(split), initial, List.copyOf(initial.placesWithTokens()), stubborn, rest);
         }
 
         @Override
         public boolean equals(Object o) {
             return o instanceof Key k && k.net == net && k.split.equals(split)
-                && k.initial.equals(initial) && k.listing.equals(listing) && k.stubborn == stubborn;
+                && k.initial.equals(initial) && k.listing.equals(listing) && k.stubborn == stubborn
+                && Objects.equals(k.rest, rest);
         }
 
         @Override
         public int hashCode() {
-            return 31 * (31 * (31 * System.identityHashCode(net) + split.hashCode()) + initial.hashCode())
-                + Boolean.hashCode(stubborn);
+            return 31 * (31 * (31 * (31 * System.identityHashCode(net) + split.hashCode()) + initial.hashCode())
+                + Boolean.hashCode(stubborn)) + Objects.hashCode(rest);
         }
     }
 
@@ -195,7 +198,17 @@ public final class StateSpaceCache {
      */
     Lookup lookup(PetriNet key, List<String> split, MarkingState initial, int budget, boolean stubborn,
             IntFunction<StateClassGraph> build) {
-        var k = new Key(Objects.requireNonNull(key), split, Objects.requireNonNull(initial), stubborn);
+        return lookup(key, split, initial, budget, stubborn, null, build);
+    }
+
+    /**
+     * {@link #lookup(PetriNet, List, MarkingState, int, boolean, IntFunction)} for a graph built
+     * under the guard {@code rest} ([VER-026]), {@code null} for none. Another set of listed
+     * transitions is another graph.
+     */
+    Lookup lookup(PetriNet key, List<String> split, MarkingState initial, int budget, boolean stubborn,
+            RestGuard rest, IntFunction<StateClassGraph> build) {
+        var k = new Key(Objects.requireNonNull(key), split, Objects.requireNonNull(initial), stubborn, rest);
         while (true) {
             var existing = entries.get(k);
             if (existing == null) {

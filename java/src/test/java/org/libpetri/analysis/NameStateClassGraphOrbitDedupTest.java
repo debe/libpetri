@@ -163,7 +163,7 @@ class NameStateClassGraphOrbitDedupTest {
                 .outputs(Out.place(done)).build())
             .build());
         var fragment = NameFragment.classify(net, FragmentMode.EXTENDED, Set.of(), AllMints.of(net));
-        var role = fragment.role("B");
+        var role = fragment.role(net.transitions().stream().filter(t -> t.name().equals("B")).findFirst().orElseThrow());
         assertTrue(role instanceof NameFragment.Role.Join j && j.relayTo().equals(Set.of("Y", "q")), role.toString());
 
         // Symbols 1 and 2 have equal signatures (p=1, Y=1); symbol 3 also sits on q.

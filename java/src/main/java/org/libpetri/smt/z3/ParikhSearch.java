@@ -1,6 +1,7 @@
 package org.libpetri.smt.z3;
 
 import org.libpetri.smt.encoding.FlatNet;
+import org.libpetri.smt.encoding.RestRows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -105,6 +106,17 @@ public final class ParikhSearch {
     public static WitnessOutcome searchWithinCounts(
             FlatNet flatNet, int[] initial, long[] counts, Predicate<int[]> isBad, int nodeBudget
     ) {
+        return searchWithinCounts(flatNet, initial, counts, isBad, nodeBudget, RestRows.NONE);
+    }
+
+    /**
+     * {@link #searchWithinCounts(FlatNet, int[], long[], Predicate, int)} with the rest transitions
+     * ([VER-026]): a listed one fires only where the guard allows it.
+     */
+    public static WitnessOutcome searchWithinCounts(
+            FlatNet flatNet, int[] initial, long[] counts, Predicate<int[]> isBad, int nodeBudget, RestRows rest
+    ) {
+        var guard = AbstractReplayer.restGuard(flatNet, rest);
         var caps = new ArrayList<int[]>();
         for (var entry : flatNet.environmentBounds().entrySet()) {
             int idx = flatNet.indexOf(entry.getKey());
@@ -134,7 +146,7 @@ public final class ParikhSearch {
                     continue;
                 }
                 var ft = transitions.get(t);
-                if (!AbstractReplayer.enabledA(node.state(), ft)) {
+                if (!AbstractReplayer.enabledA(node.state(), ft) || !guard.mayFire(node.state(), t)) {
                     continue;
                 }
                 int[] next = AbstractReplayer.fireA(node.state(), ft);

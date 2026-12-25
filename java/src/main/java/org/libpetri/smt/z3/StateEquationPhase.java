@@ -7,6 +7,7 @@ import org.libpetri.smt.ProgrammingError;
 import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.z3.StateEquationQuery.Candidate;
 import org.libpetri.smt.z3.StateEquationQuery.MarkingInequality;
 import org.libpetri.smt.z3.StateEquationQuery.Origin;
@@ -229,11 +230,30 @@ public final class StateEquationPhase {
             StateEquationSolver solver,
             Options options
     ) {
+        return runStateEquationPhase(flatNet, initialMarking, property, sinkPlaces, conditionalSinks, solver,
+            options, RestRows.NONE);
+    }
+
+    /**
+     * {@link #runStateEquationPhase(FlatNet, MarkingState, SmtProperty, Set, List, StateEquationSolver, Options)}
+     * with the rest transitions ([VER-026]). Only the witness search reads them: the marking
+     * equation holds of every run, so a proof stands without the guard.
+     */
+    public static StateEquationOutcome runStateEquationPhase(
+            FlatNet flatNet,
+            MarkingState initialMarking,
+            SmtProperty property,
+            Set<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            StateEquationSolver solver,
+            Options options,
+            RestRows rest
+    ) {
         // NU-055: the marking equation sees no names.
         if (NameAlignment.isNameAlignment(property)) {
             return new StateEquationOutcome.Inconclusive(NameAlignment.routeBOnlyReason(property), List.of(), 0, null);
         }
-        var run = new Run(flatNet, initialMarking, property, sinkPlaces, conditionalSinks, solver, options);
+        var run = new Run(flatNet, initialMarking, property, sinkPlaces, conditionalSinks, solver, options, rest);
         return run.loop();
     }
 
@@ -278,6 +298,7 @@ public final class StateEquationPhase {
         private final List<RestSet.ConditionalSinks> conditionalSinks;
         private final StateEquationSolver solver;
         private final Options options;
+        private final RestRows rest;
         private final BoundedRun.Deadline clock;
         private final int[] initial;
         private final long weightBound;
@@ -286,7 +307,8 @@ public final class StateEquationPhase {
         private int queries;
 
         Run(FlatNet flatNet, MarkingState initialMarking, SmtProperty property, Set<Place<?>> sinkPlaces,
-                List<RestSet.ConditionalSinks> conditionalSinks, StateEquationSolver solver, Options options) {
+                List<RestSet.ConditionalSinks> conditionalSinks, StateEquationSolver solver, Options options,
+                RestRows rest) {
             this.flatNet = flatNet;
             this.initialMarking = initialMarking;
             this.property = property;
@@ -294,6 +316,7 @@ public final class StateEquationPhase {
             this.conditionalSinks = conditionalSinks;
             this.solver = solver;
             this.options = options;
+            this.rest = rest;
             this.clock = new BoundedRun.Deadline(options.budgetMs());
             this.initial = AbstractReplayer.toVector(flatNet, initialMarking);
             // A bound like `N·out + q <= N` weighs a flag by the capacity of the queue it guards,
@@ -333,7 +356,7 @@ public final class StateEquationPhase {
                 // `None` and `Exhausted` both leave the candidate to the refinements: neither is a
                 // run, and only a run decides the property this way.
                 var witness = ParikhSearch.searchWithinCounts(
-                    flatNet, initial, candidate.counts(), isBad, options.witnessNodes());
+                    flatNet, initial, candidate.counts(), isBad, options.witnessNodes(), rest);
                 if (witness instanceof ParikhSearch.WitnessOutcome.Found found) {
                     return new StateEquationOutcome.Violated(found.states(), found.steps(), refinements, queries);
                 }

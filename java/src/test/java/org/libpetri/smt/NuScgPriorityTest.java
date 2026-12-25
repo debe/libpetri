@@ -178,9 +178,10 @@ class NuScgPriorityTest {
     }
 
     private static boolean reachesDeadletter(PetriNet net, MarkingState initial, PrioritySemantics ps) {
-        var fragment = NameFragment.classify(net, FragmentMode.EXTENDED, Set.of(), AllMints.of(net));
+        var bound = StructureOnly.bind(net);
+        var fragment = NameFragment.classify(bound, FragmentMode.EXTENDED, Set.of(), AllMints.of(bound));
         var graph = NameStateClassGraph.build(
-            StructureOnly.bind(net), initial, fragment, 10_000, Set.of(), EnvironmentAnalysisMode.ignore(), ps);
+            bound, initial, fragment, 10_000, Set.of(), EnvironmentAnalysisMode.ignore(), ps);
         for (int i = 0; i < graph.classCount(); i++) {
             if (graph.markingOf(i).tokens(DEADLETTER) > 0) {
                 return true;

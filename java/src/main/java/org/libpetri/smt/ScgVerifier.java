@@ -233,6 +233,15 @@ public final class ScgVerifier {
             List.of(), List.of(), classes.size());
     }
 
+    /** The transitions some edge of {@code graph} fires, by name. */
+    static Set<String> firedTransitions(StateClassGraph graph) {
+        var fired = new HashSet<String>();
+        for (var c : graph.stateClasses()) {
+            graph.outgoingBranchEdges(c).keySet().forEach(t -> fired.add(t.name()));
+        }
+        return fired;
+    }
+
     private record Path(List<MarkingState> markings, List<String> transitions) {}
 
     /**

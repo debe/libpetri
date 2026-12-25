@@ -6,6 +6,7 @@ import org.libpetri.analysis.FragmentMode;
 import org.libpetri.analysis.MarkingState;
 import org.libpetri.analysis.NameFragment;
 import org.libpetri.analysis.PrioritySemantics;
+import org.libpetri.analysis.RestGuard;
 import org.libpetri.analysis.StateClassGraph;
 import org.libpetri.core.EnvironmentPlace;
 import org.libpetri.core.PetriNet;
@@ -20,6 +21,7 @@ import org.libpetri.smt.encoding.FlatNet;
 import org.libpetri.smt.encoding.FlatTransition;
 import org.libpetri.smt.encoding.IncidenceMatrix;
 import org.libpetri.smt.encoding.NetFlattener;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.invariant.PInvariant;
 import org.libpetri.smt.invariant.PInvariantComputer;
 import org.libpetri.smt.invariant.StructuralCheck;
@@ -148,6 +150,8 @@ public final class SmtVerifier {
     private final Set<String> budgetPlaces = new HashSet<>();
     /** Transitions declared to mint a fresh ν-name (NU-010); see {@link #mintTransitions}. */
     private final Set<String> mintTransitions = new HashSet<>();
+    /** Transitions that fire only at rest ([VER-026]); see {@link #restTransitions(String...)}. */
+    private final Set<String> restTransitions = new HashSet<>();
     private EnvironmentAnalysisMode environmentMode = EnvironmentAnalysisMode.alwaysAvailable();
 
     /**
@@ -406,8 +410,14 @@ public final class SmtVerifier {
      * @param places   the environment places, by name, in registration order
      * @param injected the places an injection transition feeds ({@code places}, or none when
      *                 {@code k} is {@code 0})
+     * @param steps    the injection and decline steps the closure added, by name
      */
-    private record ArrivalsRewrite(int min, int k, List<String> places, List<String> injected) {}
+    private record ArrivalsRewrite(int min, int k, List<String> places, List<String> injected, Set<String> steps) {}
+
+    /** The injection and decline steps of the {@code arrivals} closure ([VER-006]), empty without one. */
+    private Set<String> arrivalSteps() {
+        return arrivals == null ? Set.of() : arrivals.steps();
+    }
 
     /**
      * The {@code arrivals(k)} rewrite ([VER-006]): closes the net over its environment places
@@ -445,7 +455,9 @@ public final class SmtVerifier {
             net = closed.net();
             initialMarking = closed.initialMarking();
         }
-        arrivals = new ArrivalsRewrite(min, k, names, k > 0 ? names : List.of());
+        var steps = everyTransition(net);
+        steps.removeAll(everyTransition(callerNet));
+        arrivals = new ArrivalsRewrite(min, k, names, k > 0 ? names : List.of(), steps);
         environmentPlaces.clear();
     }
 
@@ -523,7 +535,7 @@ public final class SmtVerifier {
      * {@link #applyInFlight}, {@link #applyNetTerminals()}). The arrivals closure runs again, and
      * every rewrite after it, when the environment mode, the environment places or the initial
      * marking changed since the last call. The rest are redone from {@link #preSplitNet} whenever an input of the split changed since the
-     * last call ({@link #assumeAtomicFiring}, {@link #carrierPlaces}, the environment steps), so a
+     * last call ({@link #assumeAtomicFiring}, {@link #carrierPlaces}, the environment steps, the rest transitions), so a
      * verifier reused after changing one of them does not keep the old split. Otherwise they are
      * idempotent. The lock makes the rewrite safe when several threads share this verifier, and
      * publishes what it wrote.
@@ -549,8 +561,11 @@ public final class SmtVerifier {
             preSplitNet = net;
         }
         var conflict = conflictPruningApplies(preSplitNet)
-            ? InFlight.conflictDemand(preSplitNet) : InFlight.SplitDemand.NONE;
-        var inputs = new InFlightInputs(assumeAtomicFiring, Set.copyOf(carrierPlaces), environmentSteps,
+            ? InFlight.conflictDemand(preSplitNet, restTransitions) : InFlight.SplitDemand.NONE;
+        // [VER-026]: a rest transition is one step of the host, so it stays atomic too.
+        var atomicSteps = new HashSet<>(environmentSteps);
+        atomicSteps.addAll(restTransitions);
+        var inputs = new InFlightInputs(assumeAtomicFiring, Set.copyOf(carrierPlaces), atomicSteps,
             quiescentCountDemand(preSplitNet), conflict);
         if (!first && inputs.equals(inFlightInputs)) {
             applyInertPlaces();
@@ -559,7 +574,7 @@ public final class SmtVerifier {
         net = preSplitNet;
         inFlightInputs = inputs;
         applyInertPlaces();
-        applyInFlight(inputs.terminal(), inputs.conflict());
+        applyInFlight(inputs.environment(), inputs.terminal(), inputs.conflict());
         applyNetTerminals();
     }
 
@@ -603,7 +618,8 @@ public final class SmtVerifier {
      * One the split cannot express is recorded, and no route answers. After the inert places and
      * before the terminal rewrite, so a terminal's inhibitor counts as a test and also inhibits
      * each completion step. The transitions the arrivals closure added model the environment and
-     * stay atomic. {@link #prepare()} runs it on the unsplit net, again whenever its inputs change.
+     * stay atomic, and so do the rest transitions, each one step of the host ([VER-026]).
+     * {@link #prepare()} runs it on the unsplit net, again whenever its inputs change.
      *
      * <p>Two readings add to the split ({@link InFlight.SplitDemand}): a {@code QuiescentCount}
      * with a lower bound on a net with a terminal place ({@code terminal}), and conflict priority
@@ -611,21 +627,14 @@ public final class SmtVerifier {
      * cannot be split, conflict priority is turned off for this verification instead
      * ({@link #effectivePriority()}) and the report says why ({@link InFlight#conflictOffNote}).
      */
-    private void applyInFlight(InFlight.SplitDemand terminal, InFlight.SplitDemand conflict) {
+    private void applyInFlight(
+            Set<String> atomicSteps, InFlight.SplitDemand terminal, InFlight.SplitDemand conflict) {
         inFlightLine = null;
         inFlightRefusal = null;
         inFlightSplit = List.of();
         conflictOff = false;
-        var environment = new HashSet<>(environmentSteps);
-        if (arrivals != null) {
-            var own = new HashSet<String>();
-            callerNet.transitions().forEach(t -> own.add(t.name()));
-            for (var t : net.transitions()) {
-                if (!own.contains(t.name())) {
-                    environment.add(t.name());
-                }
-            }
-        }
+        var environment = new HashSet<>(atomicSteps);
+        environment.addAll(arrivalSteps());
         var base = InFlight.transitions(net, environment);
         var withTerminal = InFlight.transitions(net, environment, terminal);
         boolean conflictReason = !conflict.forced().isEmpty();
@@ -792,8 +801,83 @@ public final class SmtVerifier {
     }
 
     /**
+     * Lists rest transitions ([VER-026]): transitions that model a step the host takes only once
+     * the net is at rest, such as {@code next: answer -> userIn}, which opens the next turn of a
+     * session. The verifier fires a listed transition only at a marking whose arcs enable no
+     * unlisted one, so the tokens of two turns do not mix. No executor reads this option.
+     *
+     * <p>The verdict speaks for a host that keeps that premise: at the marking where it takes the
+     * step, no unlisted transition is enabled, no action is in flight and no token accepted before
+     * it is still waiting to enter. The report names the listed transitions and states the premise;
+     * the verifier cannot check the host.
+     *
+     * <p>A listed transition must be {@code immediate} and no &nu;-join, and no unlisted transition
+     * may have a {@code deadline} or {@code window} timing; otherwise the verdict is
+     * {@code Unknown}, naming the transition. Not available with an open-net contract
+     * ([VER-022]). Accumulating.
+     *
+     * @throws IllegalArgumentException if a name is not a transition of the net, naming every such
+     *     name
+     */
+    public SmtVerifier restTransitions(String... names) {
+        String unknown = RestTransitions.unknownReason(callerNet, Arrays.asList(names));
+        if (unknown != null) {
+            throw new IllegalArgumentException(unknown);
+        }
+        this.restTransitions.addAll(Arrays.asList(names));
+        return this;
+    }
+
+    /** {@link #restTransitions(String...)} by transition. */
+    public SmtVerifier restTransitions(Transition... transitions) {
+        return restTransitions(Arrays.stream(transitions).map(Transition::name).toArray(String[]::new));
+    }
+
+    /** The transitions listed with {@link #restTransitions}, by name ([VER-026]). */
+    public Set<String> configuredRestTransitions() {
+        return Set.copyOf(restTransitions);
+    }
+
+    /** The guard every route applies ([VER-026]), or {@code null} with no transition listed. */
+    private RestGuard restGuard() {
+        return restTransitions.isEmpty() ? null : new RestGuard(restTransitions, arrivalSteps());
+    }
+
+    /** What each row of {@code flatNet} does in {@link #restGuard()}. */
+    private RestRows restRows(FlatNet flatNet) {
+        return RestRows.of(restGuard(), flatNet);
+    }
+
+    /**
+     * Why the &nu; routes decline this net for a rest transition that writes a coloured place
+     * ([VER-026]), or {@code null}.
+     */
+    private RestTransitions.Refusal restColouredWrite() {
+        return RestTransitions.colouredWrite(
+            net, restTransitions, NameFragment.colouredPlaces(net, fragmentMode, carrierPlaces));
+    }
+
+    /**
+     * What keeps the net off both &nu; routes when one declaration does, and the first transition it
+     * names: a rest transition that writes a coloured place ([VER-026]), else a transition that
+     * writes one without consuming one and is not declared to mint ([NU-010]). {@code null} when
+     * neither does.
+     */
+    private RestTransitions.Refusal offNuRoutes(boolean nameAlignment) {
+        var restWrite = restColouredWrite();
+        if (restWrite != null) {
+            return restWrite;
+        }
+        var undeclared = NameFragment.undeclaredMints(
+            net, fragmentMode, carrierPlaces, declaredMints(), nameAlignment);
+        return undeclared.isEmpty() ? null
+            : new RestTransitions.Refusal(NameFragment.undeclaredMintsPointer(undeclared), undeclared.getFirst());
+    }
+
+    /**
      * The transitions the &nu; routes may read as mints (NU-010): the declared ones and those
-     * consuming a declared budget place.
+     * consuming a declared budget place. A rest transition among them never is one: both routes
+     * decline before they read it ({@link #restColouredWrite}, [VER-026]).
      */
     private Set<String> declaredMints() {
         return NameFragment.declaredMints(net, budgetPlaces, mintTransitions);
@@ -1234,9 +1318,13 @@ public final class SmtVerifier {
 
     /**
      * Whether the enumeration reads a stubborn-set reduced graph ([VER-024]): a quiescence
-     * property, on a net without a drained forward ([IO-014]).
+     * property, on a net without a drained forward ([IO-014]). Arrival steps beside rest
+     * transitions need the full graph ([VER-026]).
      */
     private boolean stubbornEnumeration() {
+        if (!restTransitions.isEmpty() && !arrivalSteps().isEmpty()) {
+            return false;
+        }
         boolean quiescence = switch (property) {
             case SmtProperty.DeadlockFree _, SmtProperty.TerminatesAtSink _,
                  SmtProperty.JoinedOrDeadLettered _, SmtProperty.QuiescentCount _ -> true;
@@ -1657,6 +1745,10 @@ public final class SmtVerifier {
         if (inFlightLine != null) {
             report.append(inFlightLine).append("\n\n");
         }
+        // [VER-026]: the listed rest transitions and the premise on the host.
+        if (!restTransitions.isEmpty()) {
+            report.append(RestTransitions.note(restTransitions)).append("\n\n");
+        }
         // [CORE-037]: a read, inhibitor or reset arc on a place nothing can mark acts on
         // nothing. A warning only — never a verdict.
         var envPlaces = new HashSet<Place<?>>();
@@ -1723,6 +1815,24 @@ public final class SmtVerifier {
                 SmtVerificationResult.Route.UNAVAILABLE);
         }
 
+        // [VER-026]: what cannot be listed, or stand unlisted beside a listed transition. Read off
+        // the caller's net, whatever assumeNoReaping says.
+        var restRefused = RestTransitions.refusal(callerNet, restTransitions);
+        if (restRefused != null) {
+            record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED,
+                restRefused.reason()).transition = restRefused.transition();
+            report.append("=== RESULT ===\n\n");
+            report.append("UNKNOWN: ").append(restRefused.reason()).append("\n");
+            return buildResult(
+                new SmtVerificationResult.Verdict.Unknown(restRefused.reason()),
+                report.toString(), List.of(), List.of(), List.of(), List.of(),
+                Duration.between(start, Instant.now()),
+                new SmtVerificationResult.SmtStatistics(
+                    net.places().size(), net.transitions().size(), 0,
+                    "n/a (rest transitions)"),
+                SmtVerificationResult.Route.UNAVAILABLE);
+        }
+
         // [VER-004]: every route fires a transition atomically. A net whose in-flight actions
         // matter and that the split cannot express gets no answer from any of them.
         if (inFlightRefusal != null) {
@@ -1754,17 +1864,11 @@ public final class SmtVerifier {
         boolean nameAlignment = NameAlignment.isNameAlignment(property);
         // [NU-010]: a transition that writes a coloured place without consuming one and is not
         // declared to mint keeps the net off both ν routes. Name it where a route declines or the
-        // ν guard answers Unknown.
-        String undeclaredPointer = null;
-        String undeclaredFirst = null;
-        if (hasMatch || nameAlignment) {
-            var undeclared = NameFragment.undeclaredMints(
-                net, fragmentMode, carrierPlaces, declaredMints(), nameAlignment);
-            if (!undeclared.isEmpty()) {
-                undeclaredPointer = NameFragment.undeclaredMintsPointer(undeclared);
-                undeclaredFirst = undeclared.getFirst();
-            }
-        }
+        // ν guard answers Unknown. [VER-026]: a rest transition that writes a coloured place keeps
+        // it off too, and is named first.
+        var off = hasMatch || nameAlignment ? offNuRoutes(nameAlignment) : null;
+        String offNuRoutes = off == null ? null : off.reason();
+        String offNuRoutesTransition = off == null ? null : off.transition();
 
         // NU-054: BASE reads a join's coloured output as a re-mint whatever it declares, so a
         // relay declaration changes nothing there. Say so, and name the mode that uses it.
@@ -1788,7 +1892,7 @@ public final class SmtVerifier {
         // name-blind pipeline, whose verdicts the ν guard decides (NU-050). A name-alignment
         // property (NU-055) never falls through: Route B alone decides it.
         if (nameAlignment || (hasMatch && (!isReachabilitySafety(property) || !nuBounded))) {
-            var run = routeB(report, start, conditional, nameAlignment, nuBounded, undeclaredPointer, undeclaredFirst);
+            var run = routeB(report, start, conditional, nameAlignment, nuBounded, offNuRoutes, offNuRoutesTransition);
             if (run.result() != null) {
                 return run.result();
             }
@@ -1797,16 +1901,16 @@ public final class SmtVerifier {
                     + "Route A coloured IC3/PDR (NU-053).\n");
             } else if (nameAlignment) {
                 // NU-055: outside the fragment no other route decides a name-alignment property.
-                String decline = nameAlignmentDecline(property, fragmentMode, undeclaredPointer);
-                recordRouteBDecline(decline, undeclaredFirst);
+                String decline = nameAlignmentDecline(property, fragmentMode, offNuRoutes);
+                recordRouteBDecline(decline, offNuRoutesTransition);
                 return routeBDeclined(report, "Declined", decline, start);
-            } else if (undeclaredPointer != null) {
+            } else if (offNuRoutes != null) {
                 // EXTENDED was requested but Route B built no graph: the net is outside the
                 // coloured-consumer fragment (classify returned null), or a coloured place starts
                 // marked. Surface a short note instead of a silent fall-back, then continue on the
                 // name-blind pipeline. That pipeline is no over-approximation on a net with a key
                 // drain, where the ν guard refuses its Proven (NU-050).
-                report.append("ν-net Route B declined: ").append(undeclaredPointer).append(".\n\n");
+                report.append("ν-net Route B declined: ").append(offNuRoutes).append(".\n\n");
             } else if (fragmentMode == FragmentMode.EXTENDED) {
                 report.append(run.marked() == null
                         ? EXTENDED_DECLINED
@@ -1815,7 +1919,7 @@ public final class SmtVerifier {
             }
         }
         var nu = new NuFallback(hasMatch, nuBounded, hasMatch ? NameFragment.keyDrains(net) : List.of(),
-            undeclaredPointer, undeclaredFirst, conditional, start);
+            offNuRoutes, offNuRoutesTransition, conditional, start);
 
         boolean enumerationRoute = !hasMatch
                 && environmentPlaces.isEmpty()
@@ -1881,7 +1985,9 @@ public final class SmtVerifier {
         if (enumerationRoute) {
             enter(ENUMERATION, SmtVerificationResult.Route.ENUMERATION);
             boolean stubborn = stubbornEnumeration();
+            var rest = restGuard();
             ScgVerifier.Outcome enumerated;
+            StateClassGraph graph;
             // Under arrivals(k) the graph is of the closed net, which depends on the environment
             // places as well as on the caller's net and marking: it would share a cache entry
             // with a query that closed the net over other places, so the cache is not used.
@@ -1891,11 +1997,8 @@ public final class SmtVerifier {
                     report.append("Bounded state-space enumeration: state-space cache not used — the net was "
                         + "closed by arrivals(k) (VER-006, VER-017).\n");
                 }
-                enumerated = stubborn
-                    ? ScgVerifier.decide(StateClassGraph.buildStubborn(net, initialMarking, enumerationMaxClasses),
-                        property, sinkPlaces, conditional, false)
-                    : ScgVerifier.verify(
-                        net, initialMarking, property, sinkPlaces, enumerationMaxClasses, conditional);
+                graph = StateClassGraph.buildAtRest(net, initialMarking, enumerationMaxClasses, stubborn, rest);
+                enumerated = ScgVerifier.decide(graph, property, sinkPlaces, conditional, false);
             } else {
                 // Keyed by the caller's net and the in-flight split ([VER-004]): the inert-place,
                 // split and terminal rewrites are a new instance per verification, but a
@@ -1904,13 +2007,13 @@ public final class SmtVerifier {
                 // assumeAtomicFiring, answer a query that runs on the split net.
                 var encoded = net;
                 var lookup = stateSpaceCache.lookup(callerNet, inFlightSplit, initialMarking,
-                    enumerationMaxClasses, stubborn, budget -> stubborn
-                        ? StateClassGraph.buildStubborn(encoded, initialMarking, budget)
-                        : StateClassGraph.build(encoded, initialMarking, budget));
+                    enumerationMaxClasses, stubborn, rest,
+                    budget -> StateClassGraph.buildAtRest(encoded, initialMarking, budget, stubborn, rest));
+                graph = lookup.graph();
                 // A lookup answered as truncated still reads the graph it has — the truncated
                 // build, or a cached one at least as large — as an explored prefix: a violation
                 // in it stands, nothing is proven from it ([VER-017]).
-                enumerated = ScgVerifier.decide(lookup.graph(), property, sinkPlaces, conditional, !lookup.closed());
+                enumerated = ScgVerifier.decide(graph, property, sinkPlaces, conditional, !lookup.closed());
                 if (enumerated instanceof ScgVerifier.Outcome.Truncated) {
                     enumerated = new ScgVerifier.Outcome.Truncated(lookup.classCount());
                 }
@@ -1935,6 +2038,10 @@ public final class SmtVerifier {
                 report.append(decided.truncated()
                     ? GraphDecision.prefixNote("state-class graph", enumerationMaxClasses)
                     : ScgVerifier.NOTE_ENUMERATED);
+                if (rest != null && !decided.truncated()) {
+                    String never = RestTransitions.neverFiredNote(rest, ScgVerifier.firedTransitions(graph));
+                    if (never != null) report.append(never).append("\n");
+                }
                 if (!decided.transitions().isEmpty()) {
                     report.append("  Counterexample trace: ").append(decided.trace().size())
                           .append(" states, ").append(decided.transitions().size())
@@ -2181,6 +2288,10 @@ public final class SmtVerifier {
         if (colouredArrival != null) {
             report.append("  ν-encoding: name-blind over-approximation (").append(colouredArrival).append(")\n");
         }
+        var restWrite = hasMatch && nuBounded ? restColouredWrite() : null;
+        if (restWrite != null) {
+            report.append("  ν-encoding: name-blind over-approximation (").append(restWrite.reason()).append(")\n");
+        }
 
         // Linear state-equation bound (VER-015): a reachability-safety property whose
         // violating markings exceed some `y·M <= y·M0` with `y >= 0`, `y·C <= 0` is
@@ -2338,7 +2449,7 @@ public final class SmtVerifier {
             // C3: request the refutation proof the replay decoder reads.
             encoding = SmtEncoder.encode(
                 flatNet, initialMarking, property, invariants, sinkPlaces, counterexampleReplay,
-                conditional, stateEquation);
+                conditional, stateEquation, restRows(flatNet));
             if (stateEquation) {
                 report.append("  State equation: encoded over ").append(encoding.counterCount())
                     .append(" firing counters (VER-016)\n");
@@ -2406,7 +2517,7 @@ public final class SmtVerifier {
                         try {
                             certOutcome = certificateChecker.run(
                                 formula, flatNet, initialMarking, property, sinkPlaces,
-                                invariants, z3, timeout, conditional, stateEquation);
+                                invariants, z3, timeout, conditional, stateEquation, restRows(flatNet));
                         } catch (VerificationDeadline.Stopped stopped) {
                             // The query's verdict is taken back whatever stops the call here
                             // ([VER-003]); the stop then charges the certificate check.
@@ -2526,7 +2637,7 @@ public final class SmtVerifier {
                 // abstraction itself cannot reproduce.
                 var assessment = assessCounterexample(
                     flatNet, initialMarking, decoded, property, sinkPlaces, conditional,
-                    replayStateSetOverride, replayNodeBudget);
+                    replayStateSetOverride, replayNodeBudget, restRows(flatNet));
                 yield switch (assessment) {
                     case ReplayAssessment.Confirmed(var trace, var firings) -> {
                         report.append("  Counterexample replay: CONFIRMED — the decoded states chain ")
@@ -2635,8 +2746,8 @@ public final class SmtVerifier {
         StateClassGraph graph;
         try {
             VerificationDeadline.checkpoint();
-            graph = StateClassGraph.build(net, initialMarking, Math.max(0, enumerationMaxClasses),
-                Set.of(), EnvironmentAnalysisMode.ignore(), StateClassGraph.Options.TIMED);
+            graph = StateClassGraph.buildAtRest(
+                net, initialMarking, Math.max(0, enumerationMaxClasses), false, restGuard());
         } catch (VerificationDeadline.Stopped e) {
             // The verdict was reached before the stop and stands; only the check is undecided.
             if (e instanceof VerificationDeadline.Cancelled) {
@@ -2833,7 +2944,7 @@ public final class SmtVerifier {
         var outcome = StateEquationPhase.runStateEquationPhase(
             flatNet, initialMarking, property, sinkPlaces, conditional,
             (script, phase, ms) -> runPhaseScript(z3, script, phase.label(), ms),
-            StateEquationPhase.Options.DEFAULT.withBudgetMs(timeoutMillis()));
+            StateEquationPhase.Options.DEFAULT.withBudgetMs(timeoutMillis()), restRows(flatNet));
         for (var r : outcome.refinements()) {
             report.append("    Refinement (").append(r.origin().label()).append("): ")
                 .append(StateEquationQuery.formatInequality(flatNet, r)).append("\n");
@@ -2868,7 +2979,7 @@ public final class SmtVerifier {
                     try {
                         checked = certificateChecker.run(
                             certificate, flatNet, initialMarking, property, sinkPlaces, List.of(),
-                            z3, timeout, conditional, true);
+                            z3, timeout, conditional, true, restRows(flatNet));
                     } catch (RuntimeException e) {
                         ProgrammingError.rethrowIfProgrammingError(e);
                         checked = new CertificateChecker.Result.Unavailable("certificate check threw: " + e);
@@ -2924,7 +3035,7 @@ public final class SmtVerifier {
         var outcome = BoundedRun.runFiringBoundPhase(
             flatNet, initialMarking, property, sinkPlaces, conditional,
             (script, phase, ms) -> runPhaseScript(z3, script, phase.label(), ms),
-            BoundedRun.Options.DEFAULT.withBudgetMs(Math.max(1, Math.floorDiv(timeoutMillis(), 2))));
+            BoundedRun.Options.DEFAULT.withBudgetMs(Math.max(1, Math.floorDiv(timeoutMillis(), 2))), restRows(flatNet));
         switch (outcome) {
             case BoundedRun.FiringBoundOutcome.Unbounded unbounded -> {
                 if (unbounded.repeatable() == null) {
@@ -3011,7 +3122,7 @@ public final class SmtVerifier {
             outcome = BoundedRun.runWitnessPhase(
                 flatNet, initialMarking, property, sinkPlaces, conditional,
                 (script, phase, ms) -> runPhaseScript(z3, script, phase.label(), ms),
-                witnessBudgetMillis(), witnessDepth);
+                witnessBudgetMillis(), witnessDepth, restRows(flatNet));
         } catch (VerificationDeadline.Stopped stopped) {
             // [VER-013]: the total budget ran out or the call was cancelled, in the query or in
             // the trim. The header still gets its one status line; verify() reports the rest.
@@ -3180,6 +3291,10 @@ public final class SmtVerifier {
         if (colouredArrivalReason() != null) {
             return new ColouredAttempt(null, null);
         }
+        // [VER-026]: neither is a rest transition.
+        if (restColouredWrite() != null) {
+            return new ColouredAttempt(null, null);
+        }
         // A function rather than an answer: buildPlan calls it only after its structural
         // checks, so a net they refuse never runs the simplex.
         var plan = NameColouredEncoder.buildPlan(
@@ -3189,7 +3304,8 @@ public final class SmtVerifier {
             return new ColouredAttempt(null, null);
         }
         return new ColouredAttempt(plan, NameColouredEncoder.encode(
-            plan, flatNet, initialMarking, property, invariants, sinkPlaces, conditionalSinkList()));
+            plan, flatNet, initialMarking, property, invariants, sinkPlaces, conditionalSinkList(),
+            restRows(flatNet)));
     }
 
     /** A coloured plan and the encoding built from it; see {@link #colouredAttempt}. */
@@ -3202,16 +3318,22 @@ public final class SmtVerifier {
      * See {@link EncodedScripts}.
      *
      * @throws IllegalStateException for a name-alignment property ([NU-055]): only Route B decides
-     *     it, and Route B sends no script, so there is none to return
+     *     it, and Route B sends no script, so there is none to return; and naming the transition
+     *     when the rest transitions make every route decline ([VER-026])
      */
     public EncodedScripts encodeScripts() {
         // NU-055: only Route B, which sends no script, decides a name-alignment property.
         if (NameAlignment.isNameAlignment(property)) {
             throw new IllegalStateException(NameAlignment.routeBOnlyReason(property));
         }
+        var restRefused = RestTransitions.refusal(callerNet, restTransitions);
+        if (restRefused != null) {
+            throw new IllegalStateException(restRefused.reason());
+        }
         OutputActionCheck.requireOutputProducingActions(callerNet);
         prepare();
         FlatNet flatNet = flatNet();
+        RestRows rest = restRows(flatNet);
         // AUTO decides from the same fact here as in verify() — whether the basis lost a law
         // to the H1 guard — so the script this reports is the script that would be sent.
         // Deciding it differently (AUTO read as OFF) made the parity goldens pin something
@@ -3243,15 +3365,15 @@ public final class SmtVerifier {
         }
         var flat = SmtEncoder.encode(
             flatNet, initialMarking, property, invariants, sinkPlaces, counterexampleReplay,
-            conditional, stateEquation);
+            conditional, stateEquation, rest);
         String certificate = CertificateChecker.vcScript(
             placeholderCertificate(flatNet.placeCount() + flat.counterCount()), flatNet,
-            initialMarking, property, sinkPlaces, invariants, conditional, stateEquation);
+            initialMarking, property, sinkPlaces, invariants, conditional, stateEquation, rest);
         // The witness run ([VER-025]) exactly when verify() would send it on the flat encoding.
         String witness = witnessPhaseApplies(hasMatch)
             ? BoundedRun.encodeBoundedRun(
                 flatNet, AbstractReplayer.toVector(flatNet, initialMarking), property, sinkPlaces,
-                conditional, witnessDepth)
+                conditional, witnessDepth, rest)
             : null;
         return new EncodedScripts(flat.smt2(), certificate, false, bound, stateEquationQuery, witness);
     }
@@ -3626,12 +3748,12 @@ public final class SmtVerifier {
     /**
      * The ν facts of one {@link #verify()} call that the guard reads, computed once: whether the
      * net has match transitions, whether a budget place is declared, the key drains
-     * ({@link NameFragment#keyDrains}), the undeclared-mint pointer ([NU-010]), and what Route B
-     * needs to run.
+     * ({@link NameFragment#keyDrains}), what keeps the net off the &nu; routes
+     * ({@link #offNuRoutes}), and what Route B needs to run.
      */
     private record NuFallback(
-        boolean hasMatch, boolean nuBounded, List<NameFragment.KeyDrain> keyDrains, String undeclared,
-        String undeclaredFirst, List<RestSet.ConditionalSinks> conditional, Instant start
+        boolean hasMatch, boolean nuBounded, List<NameFragment.KeyDrain> keyDrains, String offNuRoutes,
+        String offNuRoutesTransition, List<RestSet.ConditionalSinks> conditional, Instant start
     ) {}
 
     /**
@@ -3686,14 +3808,14 @@ public final class SmtVerifier {
             return downgradeToUnknown(result, withPointer(
                 "ν-matching transitions present and the property depends on quiescence "
                 + "(deadlock / joined-or-dead-lettered); the name-blind over-approximation "
-                + "cannot decide it soundly — deferred to the exact ν-analysis (NU-050)", nu.undeclared()));
+                + "cannot decide it soundly — deferred to the exact ν-analysis (NU-050)", nu.offNuRoutes()));
         }
         if (!nu.nuBounded()) {
             return downgradeToUnknown(result, withPointer(
                 "ν-matching transitions present with unbounded fresh names (no budget place "
                 + "declared via budgetPlaces(...)); reachability over unbounded fresh names is "
                 + "undecidable (NU-040) — declare the budget place(s) that gate minting to "
-                + "verify within the bounded fragment", nu.undeclared()));
+                + "verify within the bounded fragment", nu.offNuRoutes()));
         }
         // Bounded reachability-safety outside the name-coloured fragment, on a net without a
         // key drain: the flat net over-approximates the net, so a Proven holds.
@@ -3711,7 +3833,8 @@ public final class SmtVerifier {
      * result, with the line saying what it made of the counterexample before its section, replaces
      * this one. Otherwise the {@code Violated} stands only when the counterexample fires no matched
      * transition (s23). A counterexample with no replayed run counts as one that fires a matched
-     * transition.
+     * transition. One that fires a rest transition where the counts enable a &nu;-join does not stand
+     * either: the pipeline cannot tell whether the join holds the step back ([VER-026]).
      *
      * <p>Route B has not run before in the call: its trigger in {@link #verify()} is false for a
      * reachability-safety property with a budget place, the only verdict {@link #applyNuGuard}
@@ -3721,6 +3844,7 @@ public final class SmtVerifier {
             SmtVerificationResult result, NuFallback nu, FlatNet flatNet, Draft entry
     ) {
         var fired = firedMatched(result, flatNet);
+        var restPastJoin = restFiredPastJoin(result, flatNet, restRows(flatNet));
         var matched = new ArrayList<String>();
         for (var t : net.transitions()) {
             if (t.matchSpec() != null) matched.add(t.name());
@@ -3730,15 +3854,18 @@ public final class SmtVerifier {
         entry.reason = fired == null
             ? "the name-blind counterexample was not replayed, so it may fire the matched transition(s) "
                 + quoted(matched) + "; handed to Route B (NU-050)"
+            : restPastJoin != null
+                ? restPastJoin.reason() + "; handed to Route B (NU-050)"
             : fired.isEmpty()
                 ? "the name-blind counterexample fires no matched transition; handed to Route B (NU-050)"
                 : "the name-blind counterexample fires the matched transition(s) " + quoted(fired)
                     + "; handed to Route B (NU-050)";
-        entry.transition = fired == null || fired.isEmpty() ? null : fired.getFirst();
+        entry.transition = restPastJoin != null ? restPastJoin.transition()
+            : fired == null || fired.isEmpty() ? null : fired.getFirst();
         RouteBRun run;
         try {
-            run = routeB(new StringBuilder(), nu.start(), nu.conditional(), false, nu.nuBounded(), nu.undeclared(),
-                nu.undeclaredFirst());
+            run = routeB(new StringBuilder(), nu.start(), nu.conditional(), false, nu.nuBounded(), nu.offNuRoutes(),
+                nu.offNuRoutesTransition());
         } catch (VerificationDeadline.Stopped stopped) {
             // [VER-013]: out of budget or cancelled before Route B decided. The name-blind
             // verdict is decided below as one Route B did not decide.
@@ -3764,6 +3891,10 @@ public final class SmtVerifier {
             return downgradeToUnknown(result, "the name-blind counterexample was not replayed, so it may fire "
                 + "the matched transition(s) " + quoted(matched) + ", whose name equality the encoding does not "
                 + "check, and Route B did not decide: " + why + " (NU-050)");
+        }
+        if (restPastJoin != null) {
+            return downgradeToUnknown(result, restPastJoin.reason() + ", and Route B did not decide: " + why
+                + " (NU-050)");
         }
         if (!fired.isEmpty()) {
             return downgradeToUnknown(result, "the name-blind counterexample fires the matched transition(s) "
@@ -3800,6 +3931,42 @@ public final class SmtVerifier {
         return List.copyOf(fired);
     }
 
+    /**
+     * The first step of the confirmed counterexample of {@code result} that fires a rest transition
+     * at a marking whose counts enable a &nu;-join ([VER-026]), as the reason names both, and the rest
+     * transition; {@code null} when none does. The name-blind pipeline lets no &nu;-join block, since
+     * counts do not say whether it has an eligible name, so such a step may be one the host does not
+     * take.
+     */
+    private static RestTransitions.Refusal restFiredPastJoin(
+            SmtVerificationResult result, FlatNet flatNet, RestRows rest) {
+        if (rest.isEmpty() || !Boolean.TRUE.equals(result.counterexampleConfirmed())) {
+            return null;
+        }
+        var listed = new HashMap<String, String>();
+        for (int t : rest.rows(RestRows.Role.LISTED)) {
+            var ft = flatNet.transitions().get(t);
+            listed.put(ft.name(), ft.source().name());
+        }
+        var joins = rest.rows(RestRows.Role.JOIN).stream().map(flatNet.transitions()::get).toList();
+        var steps = result.counterexampleTransitions();
+        for (int i = 0; i < steps.size(); i++) {
+            String name = listed.get(steps.get(i));
+            if (name == null) {
+                continue;
+            }
+            int[] at = AbstractReplayer.toVector(flatNet, result.counterexampleTrace().get(i));
+            for (var join : joins) {
+                if (AbstractReplayer.enabledA(at, join)) {
+                    return new RestTransitions.Refusal("the name-blind counterexample fires the rest transition '"
+                        + name + "' at a marking whose counts enable the matched transition '" + join.source().name()
+                        + "', which holds it back when the names match (VER-026)", name);
+                }
+            }
+        }
+        return null;
+    }
+
     /** {@code 'a', 'b'}. */
     private static String quoted(List<String> names) {
         var out = new StringBuilder();
@@ -3818,9 +3985,9 @@ public final class SmtVerifier {
             result.counterexampleTiming(), result.elapsed(), result.statistics());
     }
 
-    /** {@code reason}, then the undeclared-mint pointer when there is one ([NU-010]). */
-    private static String withPointer(String reason, String undeclared) {
-        return undeclared == null ? reason : reason + "; " + undeclared;
+    /** {@code reason}, then what keeps the net off the &nu; routes when there is such a pointer. */
+    private static String withPointer(String reason, String offNuRoutes) {
+        return offNuRoutes == null ? reason : reason + "; " + offNuRoutes;
     }
 
     private static SmtVerificationResult downgradeToUnknown(
@@ -3920,8 +4087,8 @@ public final class SmtVerifier {
                 if (!nu.keyDrains().isEmpty() && reason.equals(NameFragment.keyDrainReason(nu.keyDrains()))) {
                     entry.transition = nu.keyDrains().getFirst().transition();
                     entry.place = nu.keyDrains().getFirst().place();
-                } else if (nu.undeclared() != null && reason.endsWith(nu.undeclared())) {
-                    entry.transition = nu.undeclaredFirst();
+                } else if (nu.offNuRoutes() != null && reason.endsWith(nu.offNuRoutes())) {
+                    entry.transition = nu.offNuRoutesTransition();
                 }
             }
         } else if (result.route() != SmtVerificationResult.Route.NU_SCG) {
@@ -4068,12 +4235,11 @@ public final class SmtVerifier {
             return result;
         }
         enter(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG);
-        var undeclared = NameFragment.undeclaredMints(net, fragmentMode, carrierPlaces, declaredMints(), false);
+        var off = offNuRoutes(false);
         RouteBRun run;
         try {
             run = routeB(new StringBuilder(), running.start, conditionalSinkList(), false, true,
-                undeclared.isEmpty() ? null : NameFragment.undeclaredMintsPointer(undeclared),
-                undeclared.isEmpty() ? null : undeclared.getFirst());
+                off == null ? null : off.reason(), off == null ? null : off.transition());
         } catch (VerificationDeadline.Stopped stopped) {
             run = new RouteBRun(null, false, routeBStopped(stopped), null);
         }
@@ -4259,21 +4425,22 @@ public final class SmtVerifier {
             SmtProperty property, Set<Place<?>> sinkPlaces
     ) {
         return assessCounterexample(flatNet, initialMarking, decoded, property, sinkPlaces,
-            List.of(), null, AbstractReplayer.DEFAULT_NODE_BUDGET);
+            List.of(), null, AbstractReplayer.DEFAULT_NODE_BUDGET, RestRows.NONE);
     }
 
     /**
      * {@link #assessCounterexample(FlatNet, MarkingState, CounterexampleDecoder.DecodedStates,
      * SmtProperty, Set)} with the conditional sink declarations ([VER-014]) and the two
      * test seams applied: {@code stateSetOverride} replaces the decoded anchor set when
-     * non-null, {@code nodeBudget} the replay's node budget.
+     * non-null, {@code nodeBudget} the replay's node budget. {@code rest} holds the rest
+     * transitions the replay guards ([VER-026]).
      */
     static ReplayAssessment assessCounterexample(
             FlatNet flatNet, MarkingState initialMarking,
             CounterexampleDecoder.DecodedStates decoded,
             SmtProperty property, Set<Place<?>> sinkPlaces,
             List<RestSet.ConditionalSinks> conditionalSinks,
-            Set<MarkingState> stateSetOverride, int nodeBudget
+            Set<MarkingState> stateSetOverride, int nodeBudget, RestRows rest
     ) {
         Set<MarkingState> states =
             stateSetOverride != null ? stateSetOverride : decoded.states();
@@ -4286,7 +4453,7 @@ public final class SmtVerifier {
         try {
             outcome = AbstractReplayer.replay(
                 flatNet, initialMarking, states, property, sinkPlaces, conditionalSinks,
-                AbstractReplayer.MAX_SEGMENT_STEPS, nodeBudget);
+                AbstractReplayer.MAX_SEGMENT_STEPS, nodeBudget, rest);
         } catch (RuntimeException | StackOverflowError e) {
             // A replay that ran out of room degrades like a truncated search — it never
             // withdraws a verdict on its own, and a StackOverflowError on a deep net IS
@@ -4354,7 +4521,8 @@ public final class SmtVerifier {
             Z3Solver solver,
             Duration timeout,
             List<RestSet.ConditionalSinks> conditionalSinks,
-            boolean stateEquation);
+            boolean stateEquation,
+            RestRows rest);
     }
 
     /**
@@ -4412,7 +4580,7 @@ public final class SmtVerifier {
      */
     private RouteBRun routeB(
             StringBuilder report, Instant start, List<RestSet.ConditionalSinks> conditional,
-            boolean nameAlignment, boolean nuBounded, String undeclaredPointer, String undeclaredFirst
+            boolean nameAlignment, boolean nuBounded, String offNuRoutes, String offNuRoutesTransition
     ) {
         enter(ROUTE_B_PHASE, SmtVerificationResult.Route.NU_SCG);
         // [VER-006] AC8: under modelled injection the graph holds an environment place as
@@ -4420,7 +4588,9 @@ public final class SmtVerifier {
         // that observes either is vacuous. Decline before building it, and do not defer to
         // Route A: it declines under injection too, and the reason would be lost.
         var mints = declaredMints();
-        var fragment = NameFragment.classify(net, fragmentMode, carrierPlaces, mints, nameAlignment);
+        var restWrite = restColouredWrite();
+        var fragment = restWrite != null ? null
+            : NameFragment.classify(net, fragmentMode, carrierPlaces, mints, nameAlignment);
         boolean quiescenceVacuous = !isReachabilitySafety(property)
             && SmtEncoder.quiescenceUnreachable(
                 flatNet());
@@ -4444,25 +4614,29 @@ public final class SmtVerifier {
                 net, fragment, property, sinkPlaces, conditional, environmentPlaces, environmentMode,
                 priority, quiescenceVacuous)
             : null;
+        if (envObservation == null && routeBBuilds.test(fragment)) {
+            envObservation = RestTransitions.environmentTest(net, restTransitions, environmentPlaces, environmentMode);
+        }
         if (envObservation != null) {
             recordRouteBDecline(envObservation, null);
             return new RouteBRun(routeBDeclined(report, "Declined under environment injection", envObservation, start),
                 false, envObservation, null);
         }
         // [NU-050]: the truncation reason advises a budget place only when none is declared.
-        var outcome = NuScgVerifier.verifyReaping(
+        var outcome = restWrite != null ? null : NuScgVerifier.verifyReaping(
             net, initialMarking, property, sinkPlaces, environmentPlaces, environmentMode, nuMaxClasses,
-            fragmentMode, carrierPlaces, mints, priority, conditional, reapableSet(), lateSet(), !budgetPlaces.isEmpty());
+            fragmentMode, carrierPlaces, mints, priority, conditional, reapableSet(), lateSet(), !budgetPlaces.isEmpty(),
+            restGuard());
         if (outcome == null) {
             // Route B builds no graph outside its fragment, nor on a net whose coloured place
             // starts marked; the two are told apart for the reason.
             String marked = fragment == null ? null : fragment.firstMarked(initialMarking);
             String why = marked != null ? markedColouredDecline(marked)
-                : undeclaredPointer != null ? undeclaredPointer
+                : offNuRoutes != null ? offNuRoutes
                 : fragmentMode == FragmentMode.BASE ? BASE_DECLINED : EXTENDED_DECLINED;
             // A name-alignment decline is recorded where the pipeline words it ([NU-055]).
             if (!nameAlignment) {
-                recordRouteBDecline(why, marked != null ? null : undeclaredFirst);
+                recordRouteBDecline(why, marked != null ? null : offNuRoutesTransition);
             }
             return new RouteBRun(null, false, why, marked);
         }
@@ -4550,9 +4724,9 @@ public final class SmtVerifier {
      * missing (NU-010), and EXTENDED under BASE (AC3). Never says the property was verified
      * another way: nothing else decides it.
      */
-    private static String nameAlignmentDecline(SmtProperty property, FragmentMode mode, String undeclaredPointer) {
-        String why = undeclaredPointer != null
-            ? undeclaredPointer
+    private static String nameAlignmentDecline(SmtProperty property, FragmentMode mode, String offNuRoutes) {
+        String why = offNuRoutes != null
+            ? offNuRoutes
             : mode == FragmentMode.BASE ? BASE_DECLINED : EXTENDED_DECLINED;
         return why + "; " + NameAlignment.routeBOnlyReason(property) + ", so the verdict is unknown";
     }

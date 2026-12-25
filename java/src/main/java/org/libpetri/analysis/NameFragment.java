@@ -66,12 +66,13 @@ public final class NameFragment {
 
     final List<String> colouredOrder;
     private final Set<String> coloured;
-    private final Map<String, Role> roles;
+    /** By transition identity: two transitions may share a name (CORE-021). */
+    private final Map<Transition, Role> roles;
     private final List<String> mints;
     private final List<String> relays;
 
     private NameFragment(
-            List<String> colouredOrder, Set<String> coloured, Map<String, Role> roles,
+            List<String> colouredOrder, Set<String> coloured, Map<Transition, Role> roles,
             List<String> mints, List<String> relays) {
         this.colouredOrder = colouredOrder;
         this.coloured = coloured;
@@ -111,6 +112,35 @@ public final class NameFragment {
             }
         }
         return out;
+    }
+
+    /**
+     * The coloured places of {@code net} ([NU-051]): every match transition's correlated inputs,
+     * plus (EXTENDED only) the declared carrier places and every join's relay targets ([NU-054]).
+     * BASE ignores relay declarations, as it ignores carriers. In code-point order: the coloured
+     * order indexes the name layer in every implementation.
+     */
+    public static TreeSet<String> colouredPlaces(PetriNet net, FragmentMode mode, Set<String> carrierPlaces) {
+        var coloured = new TreeSet<String>(CodePointOrder.COMPARATOR);
+        for (var t : net.transitions()) {
+            if (t.matchSpec() != null) {
+                t.matchSpec().keys().forEach(key -> coloured.add(key.place().name()));
+            }
+        }
+        if (mode == FragmentMode.EXTENDED) {
+            // Declared carrier places thread a minted name from the fork to the join
+            // inputs, so they are part of the coloured (name-partitioned) set.
+            coloured.addAll(carrierPlaces);
+            // A join's relay targets carry the name it matched onward (NU-054), so they are
+            // coloured too, which also brings them under the arc exclusion of the fragment and
+            // the off-key rule of the join role.
+            for (var t : net.transitions()) {
+                if (t.matchSpec() != null) {
+                    t.matchSpec().relays().forEach(relay -> coloured.add(relay.place().name()));
+                }
+            }
+        }
+        return coloured;
     }
 
     /**
@@ -270,8 +300,14 @@ public final class NameFragment {
         return null;
     }
 
-    Role role(String transition) {
-        return roles.getOrDefault(transition, new Role.Ordinary());
+    /** The role of a transition of the classified net. */
+    Role role(Transition transition) {
+        var role = roles.get(transition);
+        if (role == null) {
+            throw new IllegalArgumentException(
+                "transition '" + transition.name() + "' is not in the classified net");
+        }
+        return role;
     }
 
     /**
@@ -322,35 +358,12 @@ public final class NameFragment {
     public static NameFragment classify(
             PetriNet net, FragmentMode mode, Set<String> carrierPlaces, Set<String> mintTransitions,
             boolean admitMatchless) {
-        // Code-point order: the coloured order indexes the name layer in every implementation.
-        var coloured = new TreeSet<String>(CodePointOrder.COMPARATOR);
-        boolean anyMatch = false;
-        for (var t : net.transitions()) {
-            if (t.matchSpec() != null) {
-                anyMatch = true;
-                for (var key : t.matchSpec().keys()) {
-                    coloured.add(key.place().name());
-                }
-            }
-        }
-        if (!admitMatchless && (!anyMatch || coloured.isEmpty())) {
+        boolean anyKey = net.transitions().stream()
+            .anyMatch(t -> t.matchSpec() != null && !t.matchSpec().keys().isEmpty());
+        if (!admitMatchless && !anyKey) {
             return null;
         }
-        if (mode == FragmentMode.EXTENDED) {
-            // Declared carrier places thread a minted name from the fork to the join
-            // inputs, so they are part of the coloured (name-partitioned) set.
-            coloured.addAll(carrierPlaces);
-            // A join's relay targets carry the name it matched onward (NU-054), so they are
-            // coloured too — which also brings them under the arc exclusion below and the
-            // off-key rule of the join role.
-            for (var t : net.transitions()) {
-                if (t.matchSpec() != null) {
-                    for (var relay : t.matchSpec().relays()) {
-                        coloured.add(relay.place().name());
-                    }
-                }
-            }
-        }
+        var coloured = colouredPlaces(net, mode, carrierPlaces);
 
         // Soundness guard (BOTH modes): no coloured place may carry a reset, read, or
         // inhibitor arc on any transition. Such an arc would be silently misclassified
@@ -367,7 +380,7 @@ public final class NameFragment {
             }
         }
 
-        var roles = new HashMap<String, Role>();
+        var roles = new HashMap<Transition, Role>();
         var mintNames = new ArrayList<String>();
         var relayNames = new ArrayList<String>();
         for (var t : net.transitions()) {
@@ -517,7 +530,7 @@ public final class NameFragment {
             } else {
                 role = new Role.Ordinary();
             }
-            roles.put(t.name(), role);
+            roles.put(t, role);
         }
 
         return new NameFragment(new ArrayList<>(coloured), coloured, roles, mintNames, relayNames);

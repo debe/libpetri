@@ -161,6 +161,16 @@ public final class ReferenceSemantics {
         return out;
     }
 
+    /**
+     * The guard of [VER-026]: {@code t} may fire at {@code m} unless it is listed and an unlisted
+     * transition is enabled there.
+     */
+    static boolean mayFire(ConformanceNet net, TSpec t, Map<String, Integer> m) {
+        var listed = net.restTransitions();
+        return !listed.contains(t.name())
+            || net.transitions().stream().noneMatch(u -> !listed.contains(u.name()) && enabled(u, m));
+    }
+
     /** Reap-quiescent ([VER-002], [TIME-013]): every enabled transition is reapable. */
     static boolean quiescent(ConformanceNet net, Map<String, Integer> m) {
         return net.transitions().stream().noneMatch(t -> !t.reapable() && enabled(t, m));
@@ -226,12 +236,12 @@ public final class ReferenceSemantics {
             }
             var next = new LinkedHashSet<Map<String, Integer>>();
             for (var s : states) {
-                if (enabled(t, s)) {
+                if (enabled(t, s) && mayFire(net, t, s)) {
                     next.addAll(fire(t, s));
                 }
             }
             if (next.isEmpty()) {
-                return Optional.of("step " + step + ": '" + name + "' is not enabled in " + states);
+                return Optional.of("step " + step + ": '" + name + "' is not enabled, or not at rest, in " + states);
             }
             states = next;
         }

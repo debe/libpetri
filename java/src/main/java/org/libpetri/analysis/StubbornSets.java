@@ -39,7 +39,15 @@ final class StubbornSets {
 
     /** Computes the footprints of every transition of {@code net}. */
     StubbornSets(PetriNet net) {
-        this.transitions = List.copyOf(net.transitions());
+        this(net, Set.of());
+    }
+
+    /**
+     * {@code without} names transitions left out of the net before any set is chosen: the listed
+     * rest transitions ([VER-026]).
+     */
+    StubbornSets(PetriNet net, Set<String> without) {
+        this.transitions = net.transitions().stream().filter(t -> !without.contains(t.name())).toList();
         int n = transitions.size();
         var tests = new ArrayList<Set<String>>();
         var writes = new ArrayList<Set<String>>();

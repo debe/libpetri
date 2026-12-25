@@ -1484,7 +1484,7 @@ class SmtVerifierTest {
             .stateEquationPhase(false)
             .firingBound(false)
             .timeout(Duration.ofSeconds(10))
-            .certificateChecker((_, _, _, _, _, _, _, _, _, _) ->
+            .certificateChecker((_, _, _, _, _, _, _, _, _, _, _) ->
                 new CertificateChecker.Result.Failed(
                     CertificateChecker.Vc.SAFETY, "injected corrupt certificate"))
             .verify();
@@ -1518,7 +1518,7 @@ class SmtVerifierTest {
             .stateEquationPhase(false)
             .firingBound(false)
             .timeout(Duration.ofSeconds(10))
-            .certificateChecker((_, _, _, _, _, _, _, _, _, _) -> {
+            .certificateChecker((_, _, _, _, _, _, _, _, _, _, _) -> {
                 throw new RuntimeException("simulated solver failure");
             })
             .verify();
@@ -1578,7 +1578,7 @@ class SmtVerifierTest {
             .firingBound(false)
             .timeout(Duration.ofSeconds(10))
             .certificateCheck(false)
-            .certificateChecker((_, _, _, _, _, _, _, _, _, _) -> {
+            .certificateChecker((_, _, _, _, _, _, _, _, _, _, _) -> {
                 throw new AssertionError("checker must not run when opted out");
             })
             .verify();

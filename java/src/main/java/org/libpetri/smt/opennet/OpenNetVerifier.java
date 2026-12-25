@@ -6,6 +6,7 @@ import org.libpetri.core.internal.TerminalEncoding;
 import org.libpetri.analysis.InFlight;
 import org.libpetri.core.internal.VerificationDeadline;
 import org.libpetri.smt.Reaping;
+import org.libpetri.smt.RestTransitions;
 import org.libpetri.smt.SmtVerifier;
 import org.libpetri.smt.SmtVerificationResult.Verdict;
 
@@ -70,7 +71,8 @@ public final class OpenNetVerifier {
      * @throws IllegalStateException    when the net violates [CORE-043], as every verifier does
      * @throws IllegalArgumentException when the closure's names collide with the net's, or when the
      *     {@code configureSmt} hook declares a mint transition or a carrier place the closed net
-     *     does not have (checked on a probe verifier before either route runs, [NU-010])
+     *     does not have, or lists a rest transition ([VER-026]; checked on a probe verifier before
+     *     either route runs, [NU-010])
      */
     public static OpenNetResult verifyOpenNet(PetriNet net, OpenNetContract contract, OpenNetOptions options) {
         long start = System.nanoTime();
@@ -79,7 +81,12 @@ public final class OpenNetVerifier {
         // read off a probe verifier of the closed net. The split below refuses a writer into a
         // carrier as the SMT route's own would, and a declared mint that is not in the net is
         // rejected here, before either route runs, as SmtVerifier.mintTransitions rejects it.
-        var carriers = options.configureSmt().apply(SmtVerifier.forNet(closed.net())).configuredCarrierPlaces();
+        var probe = options.configureSmt().apply(SmtVerifier.forNet(closed.net()));
+        // [VER-026]: the contract already says when the environment may arrive.
+        if (!probe.configuredRestTransitions().isEmpty()) {
+            throw new IllegalArgumentException(RestTransitions.IN_OPEN_NET);
+        }
+        var carriers = probe.configuredCarrierPlaces();
         // [VER-004]: a transition whose output another tests non-monotonically is verified as a
         // start and a completion step. The environment's steps stay atomic. Before the terminal
         // rewrite, so a terminal counts as a test, inhibits the completion steps too and excuses

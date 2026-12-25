@@ -6,6 +6,7 @@ import org.libpetri.smt.ProgrammingError;
 import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.invariant.PInvariant;
 
 import java.time.Duration;
@@ -150,9 +151,30 @@ public final class CertificateChecker {
             List<RestSet.ConditionalSinks> conditionalSinks,
             boolean stateEquation
     ) {
+        return check(certificate, flatNet, initialMarking, property, sinkPlaces, invariants,
+            solver, timeout, conditionalSinks, stateEquation, RestRows.NONE);
+    }
+
+    /**
+     * {@link #check(String, FlatNet, MarkingState, SmtProperty, Collection, List, Z3Solver, Duration, List, boolean)}
+     * with the rest transitions ([VER-026]), whose guard the step relation of VC2 carries.
+     */
+    public static Result check(
+            String certificate,
+            FlatNet flatNet,
+            MarkingState initialMarking,
+            SmtProperty property,
+            Collection<Place<?>> sinkPlaces,
+            List<PInvariant> invariants,
+            Z3Solver solver,
+            Duration timeout,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            boolean stateEquation,
+            RestRows rest
+    ) {
         try {
             return doCheck(certificate, flatNet, initialMarking, property, sinkPlaces,
-                invariants, solver, timeout, conditionalSinks, stateEquation);
+                invariants, solver, timeout, conditionalSinks, stateEquation, rest);
         } catch (RuntimeException e) {
             // A defect here is not a verification outcome: reporting it as "certificate
             // unavailable" would downgrade a PROVEN on the strength of a bug, and the bug
@@ -166,7 +188,7 @@ public final class CertificateChecker {
             String certificate, FlatNet flatNet, MarkingState initialMarking,
             SmtProperty property, Collection<Place<?>> sinkPlaces, List<PInvariant> invariants,
             Z3Solver solver, Duration timeout,
-            List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation
+            List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation, RestRows rest
     ) {
         if (certificate == null) {
             return new Result.Unavailable(
@@ -183,7 +205,7 @@ public final class CertificateChecker {
 
         var vcs = VerificationConditions.build(
             certificate, flatNet, initialMarking, property, sinkPlaces, invariants,
-            conditionalSinks, stateEquation);
+            conditionalSinks, stateEquation, rest);
 
         List<String> results;
         try {
@@ -222,9 +244,22 @@ public final class CertificateChecker {
             SmtProperty property, Collection<Place<?>> sinkPlaces, List<PInvariant> invariants,
             List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation
     ) {
+        return vcScript(certificate, flatNet, initialMarking, property, sinkPlaces, invariants,
+            conditionalSinks, stateEquation, RestRows.NONE);
+    }
+
+    /**
+     * {@link #vcScript(String, FlatNet, MarkingState, SmtProperty, Collection, List, List, boolean)}
+     * with the rest transitions ([VER-026]).
+     */
+    public static String vcScript(
+            String certificate, FlatNet flatNet, MarkingState initialMarking,
+            SmtProperty property, Collection<Place<?>> sinkPlaces, List<PInvariant> invariants,
+            List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation, RestRows rest
+    ) {
         return VerificationConditions.build(
             certificate, flatNet, initialMarking, property, sinkPlaces, invariants,
-            conditionalSinks, stateEquation).script();
+            conditionalSinks, stateEquation, rest).script();
     }
 
     /** Why the net and invariants cannot be indexed safely, or {@code null}. */
@@ -316,7 +351,7 @@ public final class CertificateChecker {
         static VerificationConditions build(
                 String certificate, FlatNet flatNet, MarkingState initialMarking,
                 SmtProperty property, Collection<Place<?>> sinkPlaces, List<PInvariant> invariants,
-                List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation
+                List<RestSet.ConditionalSinks> conditionalSinks, boolean stateEquation, RestRows rest
         ) {
             int p = flatNet.placeCount();
             // With the state equation (VER-016) the certificate ranges over the places AND
@@ -381,7 +416,7 @@ public final class CertificateChecker {
             }
 
             // VC2 (consecution): closed under the unstrengthened step relation.
-            String step = SmtEncoder.encodeStepRelationSmt2(flatNet, stateEquation);
+            String step = SmtEncoder.encodeStepRelationSmt2(flatNet, stateEquation, rest);
             var vc2 = new ArrayList<>(nonNegative);
             vc2.add("(assert " + candidate.of(mVars, nVars) + ")");
             vc2.add("(assert " + step + ")");

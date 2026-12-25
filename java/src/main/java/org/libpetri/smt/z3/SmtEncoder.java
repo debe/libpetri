@@ -7,6 +7,7 @@ import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
 import org.libpetri.smt.encoding.FlatTransition;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.invariant.PInvariant;
 import org.libpetri.smt.invariant.PInvariantComputer;
 
@@ -120,6 +121,26 @@ public final class SmtEncoder {
             List<RestSet.ConditionalSinks> conditionalSinks,
             boolean stateEquation
     ) {
+        return encode(flatNet, initialMarking, property, invariants, sinkPlaces, produceProofs,
+            conditionalSinks, stateEquation, RestRows.NONE);
+    }
+
+    /**
+     * {@link #encode(FlatNet, MarkingState, SmtProperty, List, Collection, boolean, List, boolean)}
+     * with the rest transitions ([VER-026]): the rule of a listed one also conjoins the guard
+     * ({@link #encodeAtRest}).
+     */
+    public static SmtEncoding encode(
+            FlatNet flatNet,
+            MarkingState initialMarking,
+            SmtProperty property,
+            List<PInvariant> invariants,
+            Collection<Place<?>> sinkPlaces,
+            boolean produceProofs,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            boolean stateEquation,
+            RestRows rest
+    ) {
         int p = flatNet.placeCount();
         int t = stateEquation ? flatNet.transitionCount() : 0;
         var lines = new ArrayList<String>();
@@ -153,6 +174,7 @@ public final class SmtEncoder {
         List<String> equation = t > 0
             ? stateEquationConditions(flatNet, initialMarking, npVars, mpVars)
             : List.of();
+        List<String> atRest = encodeAtRest(flatNet, rest, mVars);
         for (int k = 0; k < flatNet.transitionCount(); k++) {
             var ft = flatNet.transitions().get(k);
             var strengthening = new ArrayList<>(invariantConditions(invariants, mpVars));
@@ -160,7 +182,8 @@ public final class SmtEncoder {
                 strengthening.addAll(counterConditions(k, nVars, npVars));
                 strengthening.addAll(equation);
             }
-            lines.add(encodeTransitionRule(flatNet, ft, mVars, mpVars, nVars, npVars, strengthening));
+            lines.add(encodeTransitionRule(flatNet, ft, mVars, mpVars, nVars, npVars, strengthening,
+                rest.listed(k) ? atRest : List.of()));
         }
         // Environment-injection rules (VER-006): NOT flat transitions, so the deadlock
         // encoding never sees them; no P-invariant strengthening, injection breaks
@@ -400,6 +423,43 @@ public final class SmtEncoder {
     }
 
     /**
+     * The guard of the rest transitions ([VER-026]) over the marking {@code m}: one conjunct per
+     * {@linkplain RestRows#blockingRows blocking row}, saying its arcs do not enable it. It counts
+     * the tokens the marking holds, never those an environment place could still be given: the
+     * quiescence of the error rule reads those too ([VER-006]) and is not the guard. The name-blind
+     * reading, in which no &nu;-join blocks. Empty when no transition is listed.
+     */
+    static List<String> encodeAtRest(FlatNet flatNet, RestRows rest, List<String> m) {
+        var conditions = new ArrayList<String>();
+        for (int t : rest.blockingRows(false)) {
+            var ft = flatNet.transitions().get(t);
+            var reasons = new ArrayList<String>();
+            for (int i = 0; i < m.size(); i++) {
+                if (ft.preVector()[i] > 0) {
+                    reasons.add("(< " + m.get(i) + " " + ft.preVector()[i] + ")");
+                }
+            }
+            for (int inh : ft.inhibitorPlaces()) {
+                reasons.add("(> " + m.get(inh) + " 0)");
+            }
+            for (int rd : ft.readPlaces()) {
+                reasons.add("(< " + m.get(rd) + " 1)");
+            }
+            conditions.add(disabledFor(reasons));
+        }
+        return conditions;
+    }
+
+    /** "Some reason holds": {@code false} for a transition nothing can disable. */
+    static String disabledFor(List<String> reasons) {
+        return switch (reasons.size()) {
+            case 0 -> "false";
+            case 1 -> reasons.getFirst();
+            default -> "(or " + String.join(" ", reasons) + ")";
+        };
+    }
+
+    /**
      * P-invariant conjuncts over the given marking variables. The step relation never
      * emits these: the certificate check keeps its relation UNSTRENGTHENED and conjoins
      * them into the candidate instead, where the VCs re-prove them.
@@ -452,11 +512,12 @@ public final class SmtEncoder {
 
     private static String encodeTransitionRule(
             FlatNet flatNet, FlatTransition ft, List<String> mVars, List<String> mpVars,
-            List<String> nVars, List<String> npVars, List<String> strengthening
+            List<String> nVars, List<String> npVars, List<String> strengthening, List<String> guard
     ) {
         var conditions = new ArrayList<String>();
         conditions.add("(Reachable " + String.join(" ", concat(mVars, nVars)) + ")");
         conditions.addAll(firingConditions(flatNet, ft, mVars, mpVars));
+        conditions.addAll(guard);
         conditions.addAll(strengthening);
         conditions.addAll(envBoundConditions(flatNet, mpVars));
         String body = "(and " + String.join("\n            ", conditions) + ")";
@@ -517,16 +578,25 @@ public final class SmtEncoder {
      * and the VCs re-prove it.
      */
     public static String encodeStepRelationSmt2(FlatNet flatNet, boolean stateEquation) {
+        return encodeStepRelationSmt2(flatNet, stateEquation, RestRows.NONE);
+    }
+
+    /** {@link #encodeStepRelationSmt2(FlatNet, boolean)} with the rest transitions ([VER-026]). */
+    static String encodeStepRelationSmt2(FlatNet flatNet, boolean stateEquation, RestRows rest) {
         int p = flatNet.placeCount();
         int t = stateEquation ? flatNet.transitionCount() : 0;
         List<String> mVars = vars(p, "");
         List<String> mpVars = vars(p, "p");
         List<String> nVars = counterVars(t, "");
         List<String> npVars = counterVars(t, "p");
+        List<String> atRest = encodeAtRest(flatNet, rest, mVars);
         var disjuncts = new ArrayList<String>();
         for (int k = 0; k < flatNet.transitionCount(); k++) {
             var ft = flatNet.transitions().get(k);
             var conditions = firingConditions(flatNet, ft, mVars, mpVars);
+            if (rest.listed(k)) {
+                conditions.addAll(atRest);
+            }
             if (t > 0) {
                 conditions.addAll(counterConditions(k, nVars, npVars));
             }

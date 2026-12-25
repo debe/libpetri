@@ -7,6 +7,7 @@ import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
 import org.libpetri.smt.encoding.FlatTransition;
+import org.libpetri.smt.encoding.RestRows;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -175,6 +176,25 @@ public final class AbstractReplayer {
         return next;
     }
 
+    /** Whether the guard of the rest transitions ([VER-026]) lets the flat row {@code t} fire at {@code m}. */
+    @FunctionalInterface
+    interface RestGuardA {
+        boolean mayFire(int[] m, int t);
+    }
+
+    /**
+     * The guard of the rest transitions ([VER-026]): a listed row may fire only where no blocking
+     * row is enabled by the tokens held; every other row always may. Name-blind, so no &nu;-join
+     * blocks. Built once per search.
+     */
+    static RestGuardA restGuard(FlatNet flatNet, RestRows rest) {
+        if (rest.isEmpty()) {
+            return (_, _) -> true;
+        }
+        var blocking = rest.blockingRows(false).stream().map(flatNet.transitions()::get).toList();
+        return (m, t) -> !rest.listed(t) || blocking.stream().noneMatch(ft -> enabledA(m, ft));
+    }
+
     /**
      * All abstract successors of {@code m} under the unstrengthened step
      * relation ({@code SmtEncoder.encodeStepRelation}): enabled transitions
@@ -183,9 +203,15 @@ public final class AbstractReplayer {
      * (VER-006). Injection steps are labeled {@code inject(<place>)}.
      */
     public static List<Step> successors(FlatNet flatNet, int[] m) {
+        return successors(flatNet, restGuard(flatNet, RestRows.NONE), m);
+    }
+
+    /** {@link #successors(FlatNet, int[])} under the guard of the rest transitions ([VER-026]). */
+    static List<Step> successors(FlatNet flatNet, RestGuardA rest, int[] m) {
         var out = new ArrayList<Step>();
-        for (var ft : flatNet.transitions()) {
-            if (!enabledA(m, ft)) {
+        for (int t = 0; t < flatNet.transitionCount(); t++) {
+            var ft = flatNet.transitions().get(t);
+            if (!enabledA(m, ft) || !rest.mayFire(m, t)) {
                 continue;
             }
             int[] next = fireA(m, ft);
@@ -492,6 +518,20 @@ public final class AbstractReplayer {
             List<RestSet.ConditionalSinks> conditionalSinks,
             int maxSegmentSteps, int budget
     ) {
+        return replay(flatNet, initialMarking, decodedStates, property, sinkPlaces, conditionalSinks,
+            maxSegmentSteps, budget, RestRows.NONE);
+    }
+
+    /**
+     * {@link #replay(FlatNet, MarkingState, Set, SmtProperty, Set, List, int, int)} with the rest
+     * transitions ([VER-026]): a listed one fires only where {@link #restGuard} allows it.
+     */
+    public static ReplayOutcome replay(
+            FlatNet flatNet, MarkingState initialMarking, Set<MarkingState> decodedStates,
+            SmtProperty property, Set<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks,
+            int maxSegmentSteps, int budget, RestRows rest
+    ) {
         if (decodedStates.isEmpty()) {
             return new ReplayOutcome.Exhausted("no decoded states to replay");
         }
@@ -507,6 +547,7 @@ public final class AbstractReplayer {
         }
 
         // Resolved once, then shared by every state the search tests.
+        RestGuardA guard = restGuard(flatNet, rest);
         Predicate<int[]> bad = violationPredicate(flatNet, property, sinkPlaces, conditionalSinks);
         if (bad.test(m0.counts())) {
             return new ReplayOutcome.Confirmed(
@@ -530,7 +571,7 @@ public final class AbstractReplayer {
                 segmentPruned = true;
                 continue; // the next step would leave the segment unanchored
             }
-            for (var step : successors(flatNet, node.state().counts())) {
+            for (var step : successors(flatNet, guard, node.state().counts())) {
                 Vec succ = new Vec(step.state());
                 int segment = anchors.contains(succ) ? 0 : node.segment() + 1;
                 Integer best = bestSegment.get(succ);

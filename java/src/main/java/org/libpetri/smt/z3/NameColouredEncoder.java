@@ -9,6 +9,7 @@ import org.libpetri.smt.RestSet;
 import org.libpetri.smt.SmtProperty;
 import org.libpetri.smt.encoding.FlatNet;
 import org.libpetri.smt.encoding.FlatTransition;
+import org.libpetri.smt.encoding.RestRows;
 import org.libpetri.smt.invariant.PInvariant;
 
 import java.util.ArrayList;
@@ -536,6 +537,17 @@ public final class NameColouredEncoder {
             ColouredPlan plan, FlatNet flat, MarkingState initial, SmtProperty property,
             List<PInvariant> invariants, Collection<Place<?>> sinkPlaces,
             List<RestSet.ConditionalSinks> conditionalSinks) {
+        return encode(plan, flat, initial, property, invariants, sinkPlaces, conditionalSinks, RestRows.NONE);
+    }
+
+    /**
+     * {@link #encode(ColouredPlan, FlatNet, MarkingState, SmtProperty, List, Collection, List)} with
+     * the rest transitions ([VER-026]): every rule of a listed one also conjoins the guard.
+     */
+    public static SmtEncoder.SmtEncoding encode(
+            ColouredPlan plan, FlatNet flat, MarkingState initial, SmtProperty property,
+            List<PInvariant> invariants, Collection<Place<?>> sinkPlaces,
+            List<RestSet.ConditionalSinks> conditionalSinks, RestRows rest) {
         int p = flat.placeCount();
         int k = plan.k;
         Layout lay = new Layout(plan, p);
@@ -567,16 +579,18 @@ public final class NameColouredEncoder {
         lines.add("");
 
         // Transition rules.
+        List<String> atRest = encodeColouredAtRest(plan, lay, flat, rest);
         for (int ti = 0; ti < plan.classes.size(); ti++) {
+            List<String> guard = rest.listed(ti) ? atRest : List.of();
             Klass cls = plan.classes.get(ti);
             FlatTransition ft = flat.transitions().get(ti);
             switch (cls) {
-                case Untouched _ -> lines.add(encodeRule(plan, lay, invariants,
+                case Untouched _ -> lines.add(encodeRule(plan, lay, invariants, guard,
                     (enab, upd) -> uncolouredIncidence(lay, plan, ft, enab, upd)));
                 case Mint m -> {
                     for (int c = 0; c < k; c++) {
                         final int cc = c;
-                        lines.add(encodeRule(plan, lay, invariants, (enab, upd) -> {
+                        lines.add(encodeRule(plan, lay, invariants, guard, (enab, upd) -> {
                             uncolouredIncidence(lay, plan, ft, enab, upd);
                             // Globally fresh colour: cc must be empty in every coloured place.
                             for (int q : plan.coloured) {
@@ -592,7 +606,7 @@ public final class NameColouredEncoder {
                 case Join j -> {
                     for (int c = 0; c < k; c++) {
                         final int cc = c;
-                        lines.add(encodeRule(plan, lay, invariants, (enab, upd) -> {
+                        lines.add(encodeRule(plan, lay, invariants, guard, (enab, upd) -> {
                             uncolouredIncidence(lay, plan, ft, enab, upd);
                             // Same colour cc present in every correlated input.
                             for (int ip : j.colouredIn()) {
@@ -623,7 +637,7 @@ public final class NameColouredEncoder {
                     boolean selfLoop = contains(co.colouredOut(), co.inputCol());
                     for (int c = 0; c < k; c++) {
                         final int cc = c;
-                        lines.add(encodeRule(plan, lay, invariants, (enab, upd) -> {
+                        lines.add(encodeRule(plan, lay, invariants, guard, (enab, upd) -> {
                             uncolouredIncidence(lay, plan, ft, enab, upd);
                             int icol = lay.colCol[co.inputCol()][cc];
                             enab.add("(>= " + lay.cur.get(icol) + " 1)");
@@ -723,9 +737,11 @@ public final class NameColouredEncoder {
      * Builds one transition CHC rule. {@code fill} contributes the enablement guards and
      * the changed-column updates; every other column is copied unchanged, changed columns
      * get a non-negativity guard, and the (lifted) P-invariants constrain the successor.
+     * {@code guard} is the rest guard of a listed transition's row ([VER-026]), empty for every
+     * other.
      */
     private static String encodeRule(
-            ColouredPlan plan, Layout lay, List<PInvariant> invariants, Fill fill) {
+            ColouredPlan plan, Layout lay, List<PInvariant> invariants, List<String> guard, Fill fill) {
         List<String> enab = new ArrayList<>();
         List<Update> upd = new ArrayList<>();
         fill.apply(enab, upd);
@@ -736,6 +752,7 @@ public final class NameColouredEncoder {
         List<String> conditions = new ArrayList<>();
         conditions.add("(Reachable " + String.join(" ", lay.cur) + ")");
         conditions.addAll(enab);
+        conditions.addAll(guard);
 
         // A changed column gets its update + non-negativity guard; every other column is
         // copied unchanged. Each column is updated at most once.
@@ -1060,6 +1077,26 @@ public final class NameColouredEncoder {
                 yield "(and " + String.join(" ", perColour) + ")";
             }
         };
+    }
+
+    /**
+     * The guard of the rest transitions ([VER-026]) over the current columns: one conjunct per
+     * {@linkplain RestRows#blockingRows blocking row}, saying it is not enabled. This route reads
+     * names, so a &nu;-join blocks too, and only where some colour enables it. Environment places
+     * count the tokens they hold. Empty when no transition is listed.
+     */
+    private static List<String> encodeColouredAtRest(ColouredPlan plan, Layout lay, FlatNet flat, RestRows rest) {
+        var conditions = new ArrayList<String>();
+        for (int t : rest.blockingRows(true)) {
+            var reasons = new ArrayList<String>();
+            uncolouredDisable(flat.transitions().get(t), lay, plan, Map.of(), reasons);
+            String term = colouredDisabledTerm(plan.classes.get(t), plan, lay);
+            if (term != null) {
+                reasons.add(term);
+            }
+            conditions.add(SmtEncoder.disabledFor(reasons));
+        }
+        return conditions;
     }
 
     // === small helpers ===

@@ -509,7 +509,7 @@ public final class StateClassGraph {
             EnvironmentAnalysisMode environmentMode,
             Options options
     ) {
-        return build(net, initialMarking, maxClasses, environmentPlaces, environmentMode, options, null);
+        return build(net, initialMarking, maxClasses, environmentPlaces, environmentMode, options, null, null);
     }
 
     /**
@@ -525,7 +525,25 @@ public final class StateClassGraph {
      */
     public static StateClassGraph buildStubborn(PetriNet net, MarkingState initialMarking, int maxClasses) {
         return build(net, initialMarking, maxClasses, Set.of(), EnvironmentAnalysisMode.ignore(),
-            Options.TIMED, new StubbornSets(net));
+            Options.TIMED, new StubbornSets(net), null);
+    }
+
+    /**
+     * {@link #build(PetriNet, MarkingState, int)}, or with {@code stubborn}
+     * {@link #buildStubborn}, under the guard of the rest transitions ([VER-026]): a class that
+     * enables a blocking transition expands no listed one. The stubborn set is then chosen at such
+     * a class only, among the unlisted transitions, and a class at rest expands every enabled one;
+     * a caller that asks for {@code stubborn} must have no arrival step in the net.
+     *
+     * <p>Internal API: not part of the public contract.
+     *
+     * @param rest the listed transitions, {@code null} for none
+     */
+    public static StateClassGraph buildAtRest(
+            PetriNet net, MarkingState initialMarking, int maxClasses, boolean stubborn, RestGuard rest) {
+        var sets = !stubborn ? null : rest == null ? new StubbornSets(net) : new StubbornSets(net, rest.listed());
+        return build(net, initialMarking, maxClasses, Set.of(), EnvironmentAnalysisMode.ignore(),
+            Options.TIMED, sets, rest);
     }
 
     private static StateClassGraph build(
@@ -535,7 +553,8 @@ public final class StateClassGraph {
             Set<EnvironmentPlace<?>> environmentPlaces,
             EnvironmentAnalysisMode environmentMode,
             Options options,
-            StubbornSets stubborn
+            StubbornSets stubborn,
+            RestGuard rest
     ) {
         if (!environmentPlaces.isEmpty() && environmentMode instanceof EnvironmentAnalysisMode.Arrivals) {
             throw EnvironmentAnalysisMode.Arrivals.notModelled("StateClassGraph");
@@ -577,9 +596,14 @@ public final class StateClassGraph {
             // Pure Berthomieu-Diaz with XOR branch expansion:
             // Each enabled transition is expanded into virtual transitions (one per XOR branch).
             // This maps XOR semantics to standard CPN conflict while keeping the algorithm unchanged.
-            var expand = stubborn == null
-                ? current.enabledTransitions()
-                : stubborn.select(current.marking(), current.enabledTransitions());
+            var expand = current.enabledTransitions();
+            boolean working = rest == null || rest.working(expand);
+            if (rest != null && working) {
+                expand = expand.stream().filter(t -> !rest.lists(t)).toList();
+            }
+            if (stubborn != null && working) {
+                expand = stubborn.select(current.marking(), expand);
+            }
             for (var transition : expand) {
                 // Expand transition into virtual transitions (one per XOR branch)
                 var virtualTransitions = expandTransition(transition);
