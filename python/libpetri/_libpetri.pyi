@@ -650,6 +650,7 @@ def verify_net(
     cancel: CancelToken | None = ...,
     assume_no_reaping: bool = ...,
     assume_atomic_firing: bool = ...,
+    rest_transitions: list[str] | None = ...,
 ) -> VerificationResult:
     """``sink_places_when`` maps a marker place name to the place names where a
     token may rest while the marker holds a token, declared in dict order
@@ -676,7 +677,9 @@ def verify_net(
     ``assume_atomic_firing`` reads every firing as one step instead of splitting a
     transition an inhibitor, reset, drain or terminal place makes observable
     mid-action (VER-004). ``mint_transitions`` names the declared mints (NU-010);
-    a name that is no transition of ``net`` makes the verdict ``"unknown"``."""
+    a name that is no transition of ``net`` makes the verdict ``"unknown"``.
+    ``rest_transitions`` names the host steps that
+    fire only at rest (VER-026)."""
 def verify_subnet(
     subnet: SubnetDef,
     harness: VerificationHarness,
@@ -699,6 +702,7 @@ def verify_subnet(
     timed_counterexample_check: bool | None = ...,
     assume_no_reaping: bool | None = ...,
     assume_atomic_firing: bool | None = ...,
+    rest_transitions: list[str] | None = ...,
 ) -> SubnetVerificationResult:
     """MOD-051. Names are the synthetic net's: ``mint_transitions`` (NU-010) spells a
     subnet transition ``sut/<transition>``, as the place keywords spell ``sut/<place>``."""
@@ -723,6 +727,7 @@ def encode_smt_scripts(
     witness_depth: int = ...,
     assume_no_reaping: bool = ...,
     assume_atomic_firing: bool = ...,
+    rest_transitions: list[str] | None = ...,
 ) -> dict[str, str | bool | None]:
     """Returns ``horn``, ``certificate``, ``coloured``, ``bound`` -- the linear
     state-equation bound query, present exactly when ``verify_net`` would send it
@@ -735,7 +740,17 @@ def encode_smt_scripts(
     (VER-025; ``0`` returns ``witness: None``, a negative depth raises
     ``ValueError``) shape the scripts as they do for ``verify_net``, and so do ``assume_no_reaping`` (TIME-013) and
     ``assume_atomic_firing`` (VER-004). A ``mint_transitions`` name that is no
-    transition of ``net`` raises ``ValueError`` (NU-010)."""
+    transition of ``net`` raises ``ValueError`` (NU-010).
+    ``rest_transitions`` (VER-026) no
+    route answers for raise ``StructureError``."""
+def split_in_flight(
+    net: Net,
+    *,
+    coloured_places: list[str] | None = ...,
+    environment_transitions: list[str] | None = ...,
+) -> tuple[Net, list[str]]:
+    """The net ``verify_net`` reads ``net`` as when actions take time (VER-004), and the
+    names of the transitions it split. ``ValueError`` where the split is refused."""
 def z3_available() -> bool: ...
 
 # Open-net verification (VER-022); present only when HAS_Z3.

@@ -794,8 +794,10 @@ pub(crate) fn parse_witness_depth(depth: i64) -> PyResult<usize> {
 /// By default a transition whose output another tests with an inhibitor, reset or
 /// drain is verified as a start and a `complete:<name>` step, since the executor
 /// fires other transitions while its action is in flight.
+/// `rest_transitions` (VER-026) names the transitions that model a step of the host:
+/// each fires only where the arcs enable no unlisted transition.
 #[pyfunction(name = "verify_net")]
-#[pyo3(signature = (net, property, *, initial_marking = None, environment_places = None, environment_mode = None, sink_places = None, budget_places = None, timeout_ms = 60_000, nu_max_classes = None, fragment_mode = None, carrier_places = None, mint_transitions = None, priority_semantics = None, certificate_check = true, counterexample_replay = true, semiflow_invariants = None, sink_places_when = None, linear_bound = true, state_equation = false, enumeration_max_classes = None, partial_order_reduction = true, state_equation_phase = true, firing_bound = true, witness_depth = 8, state_space_cache = None, total_budget_ms = None, timed_counterexample_check = false, cancel = None, assume_no_reaping = false, assume_atomic_firing = false))]
+#[pyo3(signature = (net, property, *, initial_marking = None, environment_places = None, environment_mode = None, sink_places = None, budget_places = None, timeout_ms = 60_000, nu_max_classes = None, fragment_mode = None, carrier_places = None, mint_transitions = None, priority_semantics = None, certificate_check = true, counterexample_replay = true, semiflow_invariants = None, sink_places_when = None, linear_bound = true, state_equation = false, enumeration_max_classes = None, partial_order_reduction = true, state_equation_phase = true, firing_bound = true, witness_depth = 8, state_space_cache = None, total_budget_ms = None, timed_counterexample_check = false, cancel = None, assume_no_reaping = false, assume_atomic_firing = false, rest_transitions = None))]
 fn py_verify_net(
     py: Python<'_>,
     net: &PyPetriNet,
@@ -828,6 +830,7 @@ fn py_verify_net(
     cancel: Option<PyRef<'_, PyCancelToken>>,
     assume_no_reaping: bool,
     assume_atomic_firing: bool,
+    rest_transitions: Option<Vec<String>>,
 ) -> PyResult<PyVerificationResult> {
     #[cfg(feature = "z3")]
     {
@@ -929,6 +932,8 @@ fn py_verify_net(
                 .assume_no_reaping(assume_no_reaping)
                 // VER-004: every firing read as one step (off by default: split).
                 .assume_atomic_firing(assume_atomic_firing)
+                // VER-026: the host steps that wait for rest.
+                .rest_transitions(rest_transitions.unwrap_or_default())
                 .timeout(timeout_ms);
             // VER-013: the optional wall-clock cap on the whole call, and the
             // caller's cancellation, which shares its stop.
@@ -965,7 +970,7 @@ fn py_verify_net(
     }
     #[cfg(not(feature = "z3"))]
     {
-        let _ = (py, net, property, initial_marking, environment_places, environment_mode, sink_places, budget_places, timeout_ms, nu_max_classes, fragment_mode, carrier_places, mint_transitions, priority_semantics, certificate_check, counterexample_replay, semiflow_invariants, sink_places_when, linear_bound, state_equation, enumeration_max_classes, partial_order_reduction, state_equation_phase, firing_bound, witness_depth, state_space_cache, total_budget_ms, timed_counterexample_check, cancel, assume_no_reaping, assume_atomic_firing);
+        let _ = (py, net, property, initial_marking, environment_places, environment_mode, sink_places, budget_places, timeout_ms, nu_max_classes, fragment_mode, carrier_places, mint_transitions, priority_semantics, certificate_check, counterexample_replay, semiflow_invariants, sink_places_when, linear_bound, state_equation, enumeration_max_classes, partial_order_reduction, state_equation_phase, firing_bound, witness_depth, state_space_cache, total_budget_ms, timed_counterexample_check, cancel, assume_no_reaping, assume_atomic_firing, rest_transitions);
         Ok(PyVerificationResult::unknown("z3 feature not enabled"))
     }
 }
@@ -983,8 +988,10 @@ fn py_verify_net(
 /// with the reason `verify_net` gives for its Unknown verdict. A name-alignment property
 /// (NU-055) raises `StructureError` (a `ValueError`): only Route B decides it, and Route B
 /// sends no script.
+/// `rest_transitions` (VER-026) that no route answers for, or that name no transition of
+/// `net`, raise `StructureError` with that reason.
 #[pyfunction(name = "encode_smt_scripts")]
-#[pyo3(signature = (net, property, *, initial_marking = None, environment_places = None, environment_mode = None, sink_places = None, budget_places = None, fragment_mode = None, carrier_places = None, mint_transitions = None, counterexample_replay = true, semiflow_invariants = None, sink_places_when = None, linear_bound = true, state_equation = false, state_equation_phase = true, witness_depth = 8, assume_no_reaping = false, assume_atomic_firing = false))]
+#[pyo3(signature = (net, property, *, initial_marking = None, environment_places = None, environment_mode = None, sink_places = None, budget_places = None, fragment_mode = None, carrier_places = None, mint_transitions = None, counterexample_replay = true, semiflow_invariants = None, sink_places_when = None, linear_bound = true, state_equation = false, state_equation_phase = true, witness_depth = 8, assume_no_reaping = false, assume_atomic_firing = false, rest_transitions = None))]
 fn py_encode_smt_scripts(
     py: Python<'_>,
     net: &PyPetriNet,
@@ -1006,6 +1013,7 @@ fn py_encode_smt_scripts(
     witness_depth: i64,
     assume_no_reaping: bool,
     assume_atomic_firing: bool,
+    rest_transitions: Option<Vec<String>>,
 ) -> PyResult<Py<PyDict>> {
     #[cfg(feature = "z3")]
     {
@@ -1062,7 +1070,8 @@ fn py_encode_smt_scripts(
                 // TIME-013: the quiescence clause keeps reapable transitions only
                 // under the strict reading.
                 .assume_no_reaping(assume_no_reaping)
-                .assume_atomic_firing(assume_atomic_firing);
+                .assume_atomic_firing(assume_atomic_firing)
+                .rest_transitions(rest_transitions.unwrap_or_default());
             for (marker, places) in sink_places_when {
                 verifier = verifier.sink_places_when(marker, places);
             }
@@ -1079,8 +1088,33 @@ fn py_encode_smt_scripts(
     }
     #[cfg(not(feature = "z3"))]
     {
-        let _ = (py, net, property, initial_marking, environment_places, environment_mode, sink_places, budget_places, fragment_mode, carrier_places, mint_transitions, counterexample_replay, semiflow_invariants, sink_places_when, linear_bound, state_equation, state_equation_phase, witness_depth, assume_no_reaping, assume_atomic_firing);
+        let _ = (py, net, property, initial_marking, environment_places, environment_mode, sink_places, budget_places, fragment_mode, carrier_places, mint_transitions, counterexample_replay, semiflow_invariants, sink_places_when, linear_bound, state_equation, state_equation_phase, witness_depth, assume_no_reaping, assume_atomic_firing, rest_transitions);
         Err(pyo3::exceptions::PyRuntimeError::new_err("z3 feature not enabled"))
+    }
+}
+
+/// The net the verifier reads a firing of `net` as (VER-004): each transition whose output
+/// another tests with an inhibitor, reset or drain, or that marks a terminal place, becomes
+/// a start that marks `inflight:<name>` and a `complete:<name>` step that deposits. Returns
+/// that net and the names of the split transitions in net order, `(net, [])` when none
+/// needs it. `coloured_places` carry a ν name beyond the match keys and relay targets, as
+/// declared carriers do; `environment_transitions` model the environment and stay one
+/// step. A net the split cannot express raises `ValueError` with the reason.
+#[pyfunction(name = "split_in_flight")]
+#[pyo3(signature = (net, *, coloured_places = None, environment_transitions = None))]
+fn py_split_in_flight(
+    net: &PyPetriNet,
+    coloured_places: Option<Vec<String>>,
+    environment_transitions: Option<Vec<String>>,
+) -> PyResult<(PyPetriNet, Vec<String>)> {
+    use libpetri::verification::in_flight::{InFlight, split_in_flight};
+    let coloured = coloured_places.unwrap_or_default().into_iter().collect();
+    let environment = environment_transitions.unwrap_or_default().into_iter().collect();
+    match panic_to_py(|| split_in_flight(net.net(), &coloured, &environment))? {
+        InFlight::Atomic => Ok((net.clone(), Vec::new())),
+        InFlight::Split { net, split } => Ok((PyPetriNet::from_net(net), split)),
+        InFlight::Refused { reason } => Err(PyValueError::new_err(reason)),
+        other => Err(PyValueError::new_err(format!("unexpected in-flight split {other:?}"))),
     }
 }
 
@@ -1114,7 +1148,7 @@ fn py_z3_available() -> bool {
 /// (NU-010), so without the declarations the net stays off them and the verdict comes
 /// from the name-blind pipeline.
 #[pyfunction(name = "verify_subnet")]
-#[pyo3(signature = (subnet, harness, *, environment_mode = None, timeout_ms = None, total_budget_ms = None, cancel = None, sink_places = None, sink_places_when = None, enumeration_max_classes = None, partial_order_reduction = None, state_space_cache = None, budget_places = None, carrier_places = None, mint_transitions = None, fragment_mode = None, nu_max_classes = None, priority_semantics = None, timed_counterexample_check = None, assume_no_reaping = None, assume_atomic_firing = None))]
+#[pyo3(signature = (subnet, harness, *, environment_mode = None, timeout_ms = None, total_budget_ms = None, cancel = None, sink_places = None, sink_places_when = None, enumeration_max_classes = None, partial_order_reduction = None, state_space_cache = None, budget_places = None, carrier_places = None, mint_transitions = None, fragment_mode = None, nu_max_classes = None, priority_semantics = None, timed_counterexample_check = None, assume_no_reaping = None, assume_atomic_firing = None, rest_transitions = None))]
 fn py_verify_subnet(
     py: Python<'_>,
     subnet: &PySubnetDef,
@@ -1137,6 +1171,7 @@ fn py_verify_subnet(
     timed_counterexample_check: Option<bool>,
     assume_no_reaping: Option<bool>,
     assume_atomic_firing: Option<bool>,
+    rest_transitions: Option<Vec<String>>,
 ) -> PyResult<PySubnetVerificationResult> {
     // Same default as `verify`: AlwaysAvailable, under which a `proven` holds for any
     // environment. Under Ignore VER-006 refuses to certify (MOD-051 AC3).
@@ -1209,12 +1244,15 @@ fn py_verify_subnet(
             if let Some(on) = assume_atomic_firing {
                 v = v.assume_atomic_firing(on);
             }
+            if let Some(names) = &rest_transitions {
+                v = v.rest_transitions(names.iter().cloned());
+            }
             v
         });
     }
     #[cfg(not(feature = "z3"))]
     {
-        let _ = (timeout_ms, total_budget_ms, cancel, sink_places, sink_places_when, enumeration_max_classes, partial_order_reduction, state_space_cache, budget_places, carrier_places, mint_transitions, fragment_mode, nu_max_classes, priority_semantics, timed_counterexample_check, assume_no_reaping, assume_atomic_firing);
+        let _ = (timeout_ms, total_budget_ms, cancel, sink_places, sink_places_when, enumeration_max_classes, partial_order_reduction, state_space_cache, budget_places, carrier_places, mint_transitions, fragment_mode, nu_max_classes, priority_semantics, timed_counterexample_check, assume_no_reaping, assume_atomic_firing, rest_transitions);
     }
     let mut rust_harness = VerificationHarness::<()>::new();
     #[cfg(feature = "z3")]
@@ -1299,5 +1337,6 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_verify_subnet, m)?)?;
     m.add_function(wrap_pyfunction!(py_z3_available, m)?)?;
     m.add_function(wrap_pyfunction!(py_encode_smt_scripts, m)?)?;
+    m.add_function(wrap_pyfunction!(py_split_in_flight, m)?)?;
     Ok(())
 }

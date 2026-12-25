@@ -69,8 +69,6 @@ def load_corpus(root: Path | None) -> tuple[Corpus | None, str]:
         return None, "conformance corpus directory not found"
     nets_dir = root / "nets"
     nets = sorted(nets_dir.glob("*.json")) if nets_dir.is_dir() else []
-    # The verifier has no rest transitions here yet: nets that list some are left out.
-    nets = [f for f in nets if '"restTransitions"' not in f.read_text()]
     if not nets:
         return None, f"conformance corpus absent: no nets under {nets_dir}"
     cases, missing = [], []
@@ -100,6 +98,7 @@ class ConfNet:
     marking: dict[str, int]
     transitions: list[dict[str, Any]]
     properties: list[dict[str, Any]]
+    rest_transitions: list[str] = field(default_factory=list)
     raw: dict[str, Any] = field(repr=False, default_factory=dict)
 
     @property
@@ -126,6 +125,7 @@ def parse_net(doc: dict[str, Any]) -> ConfNet:
         marking={k: int(v) for k, v in (doc.get("marking") or {}).items()},
         transitions=transitions,
         properties=list(doc.get("properties", [])),
+        rest_transitions=list(doc.get("restTransitions", [])),
         raw=doc,
     )
 
@@ -343,6 +343,15 @@ def fire(t: dict[str, Any], m: dict[str, int]) -> list[dict[str, int]]:
     return out
 
 
+def may_fire(net: ConfNet, t: dict[str, Any], m: dict[str, int]) -> bool:
+    """The guard of [VER-026]: ``t`` may fire at ``m`` unless it is listed and an unlisted
+    transition is enabled there."""
+    listed = net.rest_transitions
+    return t["name"] not in listed or not any(
+        enabled(u, m) for u in net.transitions if u["name"] not in listed
+    )
+
+
 def quiescent(net: ConfNet, m: dict[str, int]) -> bool:
     """Reap-quiescent ([VER-002], [TIME-013]): every enabled transition is reapable."""
     return not any(enabled(t, m) and not reapable(t) for t in net.transitions)
@@ -397,11 +406,11 @@ def replay(net: ConfNet, prop: dict[str, Any], trace: list[str]) -> str | None:
             return f"step {step}: unknown transition {raw!r}"
         nxt: dict[Marking, dict[str, int]] = {}
         for s in states.values():
-            if enabled(t, s):
+            if enabled(t, s) and may_fire(net, t, s):
                 for n in fire(t, s):
                     nxt.setdefault(_freeze(n), n)
         if not nxt:
-            return f"step {step}: {raw!r} not enabled in any of {sorted(states)}"
+            return f"step {step}: {raw!r} not enabled, or not at rest, in any of {sorted(states)}"
         states = nxt
     if any(bad(net, prop, s) for s in states.values()):
         return None
@@ -576,6 +585,7 @@ def run_route(built: Any, net: ConfNet, prop: dict[str, Any], setup: RouteSetup)
         # The Lean reference fires atomically and does not model the in-flight split of
         # VER-004: the atomic pass compares on that reading, the default pass on the split.
         assume_atomic_firing=setup.atomic,
+        rest_transitions=net.rest_transitions,
     )
 
 

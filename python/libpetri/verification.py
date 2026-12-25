@@ -244,14 +244,14 @@ def _coerce_transition_name(transition: Any, prefix: str = "") -> str:
     raise TypeError("expected a Transition or transition-name string")
 
 
-def _coerce_mint_transitions(transitions: Any, prefix: str = "") -> list[str]:
-    """The ``mint_transitions`` names (NU-010). A bare string is refused: iterating it
-    would declare one mint per character."""
+def _coerce_transitions(keyword: str, transitions: Any, prefix: str = "") -> list[str]:
+    """The names given to ``keyword``. A bare string is refused: iterating it would
+    declare one transition per character."""
     if transitions is None:
         return []
     if isinstance(transitions, (str, bytes)):
         raise TypeError(
-            "mint_transitions takes an iterable of transitions or names, not a single "
+            f"{keyword} takes an iterable of transitions or names, not a single "
             f"string: pass [{transitions!r}]"
         )
     return [_coerce_transition_name(t, prefix) for t in transitions]
@@ -289,6 +289,7 @@ def verify(
     cancel: CancelToken | None = None,
     assume_no_reaping: bool = False,
     assume_atomic_firing: bool = False,
+    rest_transitions: Iterable[BuiltTransition | str] | None = None,
 ) -> VerificationResult:
     """Verify ``property`` against ``net`` via SMT (Z3).
 
@@ -579,6 +580,18 @@ def verify(
     transition again while it is in flight says that only the Rust executor does
     that (CONC-002). ``assume_atomic_firing=True`` reads every firing as one step,
     and the report then says the verdict rests on that assumption.
+
+    ``rest_transitions`` (VER-026) lists the transitions (``Transition`` objects or
+    names) that model a step the *host* takes only once the net is at rest, such as the
+    next turn of a session. Each fires only at a marking whose arcs enable no unlisted
+    transition, so work that outlives an answer finishes before the next turn and the
+    state space of a session that never ends can close. The verdict speaks for a host
+    that keeps to that: it injects only when the executor is quiescent, no action is in
+    flight and nothing it injected is still queued. The report says so; the verifier
+    cannot check it. A listed transition must be ``immediate`` and no ν-join, and no
+    unlisted one may have ``deadline`` or ``window`` timing; otherwise the verdict is
+    ``unknown`` and names the transition, as it does for a name that is no transition
+    of ``net``. A single string raises ``TypeError``.
     """
     return _ext.verify_net(
         _coerce_net(net),
@@ -596,7 +609,7 @@ def verify(
         nu_max_classes=nu_max_classes,
         fragment_mode=fragment_mode,
         carrier_places=[_coerce_place_name(p) for p in (carrier_places or ())],
-        mint_transitions=_coerce_mint_transitions(mint_transitions),
+        mint_transitions=_coerce_transitions("mint_transitions", mint_transitions),
         priority_semantics=priority_semantics,
         certificate_check=certificate_check,
         counterexample_replay=counterexample_replay,
@@ -615,6 +628,7 @@ def verify(
         cancel=cancel,
         assume_no_reaping=assume_no_reaping,
         assume_atomic_firing=assume_atomic_firing,
+        rest_transitions=_coerce_transitions("rest_transitions", rest_transitions),
     )
 
 
@@ -646,6 +660,7 @@ def verify_subnet(
     timed_counterexample_check: bool | None = None,
     assume_no_reaping: bool | None = None,
     assume_atomic_firing: bool | None = None,
+    rest_transitions: Iterable[BuiltTransition | str] | None = None,
 ) -> SubnetVerificationResult:
     """Verifies a subnet in isolation under a harness (MOD-051).
 
@@ -680,7 +695,8 @@ def verify_subnet(
     subnet's ``Transition`` objects, each read as ``"sut/<its name>"``, or name
     strings spelled as the synthetic net spells them (``"sut/<transition>"``); a
     single string raises ``TypeError``, and a name that is no transition of the
-    synthetic net makes the verdict ``unknown``.
+    synthetic net makes the verdict ``unknown``. ``rest_transitions`` (VER-026) takes
+    its transitions the same way.
     """
     places = lambda ps: None if ps is None else [_coerce_place_name(p) for p in ps]  # noqa: E731
     return _ext.verify_subnet(
@@ -702,7 +718,7 @@ def verify_subnet(
         mint_transitions=(
             None
             if mint_transitions is None
-            else _coerce_mint_transitions(mint_transitions, prefix="sut/")
+            else _coerce_transitions("mint_transitions", mint_transitions, prefix="sut/")
         ),
         fragment_mode=fragment_mode,
         nu_max_classes=nu_max_classes,
@@ -710,6 +726,11 @@ def verify_subnet(
         timed_counterexample_check=timed_counterexample_check,
         assume_no_reaping=assume_no_reaping,
         assume_atomic_firing=assume_atomic_firing,
+        rest_transitions=(
+            None
+            if rest_transitions is None
+            else _coerce_transitions("rest_transitions", rest_transitions, prefix="sut/")
+        ),
     )
 
 
@@ -734,6 +755,7 @@ def encode_smt_scripts(
     witness_depth: int = 8,
     assume_no_reaping: bool = False,
     assume_atomic_firing: bool = False,
+    rest_transitions: Iterable[BuiltTransition | str] | None = None,
 ) -> dict:
     """The SMT-LIB2 scripts :func:`verify` would send to z3 for this configuration,
     without running a solver (VER-013 AC1); the cross-language golden tests diff
@@ -772,6 +794,9 @@ def encode_smt_scripts(
     (:func:`name_aligned`, :func:`quiescent_name_aligned`, NU-055) raises
     ``StructureError`` (a ``ValueError``): only Route B decides it, and Route B
     sends no script.
+    ``rest_transitions`` (VER-026) guards the listed transitions in every query as
+    :func:`verify` does; where every route refuses the list, this raises
+    ``StructureError`` with that reason.
     """
     return _ext.encode_smt_scripts(
         _coerce_net(net),
@@ -787,7 +812,7 @@ def encode_smt_scripts(
         budget_places=[_coerce_place_name(p) for p in (budget_places or ())],
         fragment_mode=fragment_mode,
         carrier_places=[_coerce_place_name(p) for p in (carrier_places or ())],
-        mint_transitions=_coerce_mint_transitions(mint_transitions),
+        mint_transitions=_coerce_transitions("mint_transitions", mint_transitions),
         counterexample_replay=counterexample_replay,
         semiflow_invariants=semiflow_invariants,
         sink_places_when=_coerce_sink_places_when(sink_places_when),
@@ -797,6 +822,37 @@ def encode_smt_scripts(
         witness_depth=witness_depth,
         assume_no_reaping=assume_no_reaping,
         assume_atomic_firing=assume_atomic_firing,
+        rest_transitions=_coerce_transitions("rest_transitions", rest_transitions),
+    )
+
+
+def split_in_flight(
+    net: BuiltNet,
+    *,
+    coloured_places: Iterable[PlaceLike] | None = None,
+    environment_transitions: Iterable[BuiltTransition | str] | None = None,
+) -> tuple[BuiltNet, list[str]]:
+    """The net :func:`verify` reads ``net`` as when actions take time (VER-004), and the
+    names of the transitions it split, in net order.
+
+    A split transition becomes a start, which consumes and marks ``inflight:<name>``, and
+    ``complete:<name>``, which deposits. A transition is split when another one tests an
+    output of it with an inhibitor, reset or drain (``all``, ``at_least``), or when it
+    marks a terminal place. A net that needs no split comes back as it is, with an empty
+    list. ``verify`` splits more for some properties and for
+    ``priority_semantics="conflict"``; that depends on the query and is not part of this.
+
+    ``coloured_places`` are places whose tokens carry a ν name beyond the match keys and
+    relay targets, as ``carrier_places`` do. ``environment_transitions`` model the
+    environment and stay one step. Raises ``ValueError`` where the split cannot express a
+    transition, with the reason :func:`verify` gives for its ``unknown``.
+    """
+    return _ext.split_in_flight(
+        _coerce_net(net),
+        coloured_places=[_coerce_place_name(p) for p in (coloured_places or ())],
+        environment_transitions=_coerce_transitions(
+            "environment_transitions", environment_transitions
+        ),
     )
 
 
@@ -1066,7 +1122,7 @@ def verify_open_net(
         cancel=cancel,
         assume_no_reaping=assume_no_reaping,
         assume_atomic_firing=assume_atomic_firing,
-        mint_transitions=_coerce_mint_transitions(mint_transitions),
+        mint_transitions=_coerce_transitions("mint_transitions", mint_transitions),
     )
 
 

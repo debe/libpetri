@@ -127,6 +127,7 @@ from .verification import (
     quiescent_name_aligned as quiescent_name_aligned,
     unreachable as unreachable,
     encode_smt_scripts as encode_smt_scripts,
+    split_in_flight as split_in_flight,
     verify as verify,
     verify_open_net as verify_open_net,
     verify_subnet as verify_subnet,

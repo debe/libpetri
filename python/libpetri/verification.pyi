@@ -120,6 +120,7 @@ def verify(
     cancel: CancelToken | None = ...,
     assume_no_reaping: bool = ...,
     assume_atomic_firing: bool = ...,
+    rest_transitions: Iterable[BuiltTransition | str] | None = ...,
 ) -> VerificationResult:
     """``sink_places_when`` declares, in dict order, the places where a token may
     rest while its marker place holds a token (VER-014). ``linear_bound`` (default
@@ -168,7 +169,10 @@ def verify(
     names) whose action writes a freshly minted name (``ctx.fresh_name()``); the ν
     routes read a write as a fresh name only for a declared mint or a transition
     consuming a declared budget place. A name that is no transition of ``net``
-    makes the verdict ``"unknown"``; a single string raises ``TypeError``."""
+    makes the verdict ``"unknown"``; a single string raises ``TypeError``.
+    ``rest_transitions`` (VER-026) lists the
+    transitions that model a step of the host: each fires only where the arcs enable no
+    unlisted transition, and the verdict speaks for a host that waits for that."""
 def verify_subnet(
     subnet: BuiltSubnetDef,
     harness: VerificationHarness | Iterable[SmtProperty],
@@ -191,6 +195,7 @@ def verify_subnet(
     timed_counterexample_check: bool | None = ...,
     assume_no_reaping: bool | None = ...,
     assume_atomic_firing: bool | None = ...,
+    rest_transitions: Iterable[BuiltTransition | str] | None = ...,
 ) -> SubnetVerificationResult:
     """MOD-051. The keywords after ``environment_mode`` are forwarded to each
     per-property verification, so ``total_budget_ms`` caps each property's call, not
@@ -200,7 +205,8 @@ def verify_subnet(
     place the mint consumes): the ν routes read a write as a fresh name only for a
     declared mint (NU-010). ``mint_transitions`` takes the subnet's ``Transition``
     objects, each read as ``"sut/<its name>"``, or name strings spelled
-    ``"sut/<transition>"``; a single string raises ``TypeError``."""
+    ``"sut/<transition>"``; a single string raises ``TypeError``.
+    ``rest_transitions`` (VER-026) takes its transitions the same way."""
 def encode_smt_scripts(
     net: BuiltNet,
     property: SmtProperty,
@@ -222,6 +228,7 @@ def encode_smt_scripts(
     witness_depth: int = ...,
     assume_no_reaping: bool = ...,
     assume_atomic_firing: bool = ...,
+    rest_transitions: Iterable[BuiltTransition | str] | None = ...,
 ) -> dict[str, str | bool | None]:
     """Returns ``horn``, ``certificate``, ``coloured``, ``bound`` -- the linear
     state-equation bound query, present exactly when :func:`verify` would send it
@@ -237,7 +244,17 @@ def encode_smt_scripts(
     transitions in a quiescence clause, which leaves them out by default;
     ``assume_atomic_firing`` (VER-004) encodes the net without the in-flight split.
     ``mint_transitions`` (NU-010) declares the mints as :func:`verify` takes them; a
-    name that is no transition of ``net`` raises ``ValueError``."""
+    name that is no transition of ``net`` raises ``ValueError``.
+    ``rest_transitions`` (VER-026) guards the listed
+    transitions; a list no route answers for raises ``StructureError``."""
+def split_in_flight(
+    net: BuiltNet,
+    *,
+    coloured_places: Iterable[PlaceLike] | None = ...,
+    environment_transitions: Iterable[BuiltTransition | str] | None = ...,
+) -> tuple[BuiltNet, list[str]]:
+    """The net :func:`verify` reads ``net`` as when actions take time (VER-004), and the
+    names of the transitions it split. ``ValueError`` where the split is refused."""
 def z3_available() -> bool: ...
 
 class OpenNetContract:
