@@ -308,12 +308,12 @@ lean = ["Libpetri/Soundness.lean", "Libpetri/Retrodict.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/smt_encoder.rs"
 fn = "encode_net"
-lean = ["Libpetri/Basic.lean", "Libpetri/Soundness.lean", "Libpetri/Retrodict.lean", "Libpetri/Strengthening.lean", "Libpetri/StateEquation.lean", "Libpetri/Novel/Seam/Index.lean", "Libpetri/Novel/Seam/Sound.lean"]
+lean = ["Libpetri/Basic.lean", "Libpetri/Soundness.lean", "Libpetri/Retrodict.lean", "Libpetri/Strengthening.lean", "Libpetri/StateEquation.lean", "Libpetri/Novel/Seam/Index.lean", "Libpetri/Novel/Seam/Sound.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/smt_encoder.rs"
 fn = "encode_transition_rule"
-lean = ["Libpetri/Basic.lean", "Libpetri/Soundness.lean", "Libpetri/Novel/EnvSemantics/Step.lean"]
+lean = ["Libpetri/Basic.lean", "Libpetri/Soundness.lean", "Libpetri/Novel/EnvSemantics/Step.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/smt_encoder.rs"
@@ -339,7 +339,7 @@ lean = ["Libpetri/Priority.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/name_state_class_graph.rs"
 fn = "priority_dominated"
-lean = ["Libpetri/Priority.lean", "Libpetri/Novel/RouteB/Graph.lean"]
+lean = ["Libpetri/Priority.lean", "Libpetri/Novel/RouteB/Graph.lean", "Libpetri/Novel/RestTransitions/RouteB.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/name_state_class_graph.rs"
@@ -682,19 +682,19 @@ lean = ["Libpetri/Novel/Enumeration.lean", "Libpetri/Novel/TimedScg/Succ.lean", 
 [[pin]]
 file = "rust/libpetri-verification/src/state_class_graph.rs"
 fn = "build_core"
-lean = ["Libpetri/Novel/Enumeration.lean", "Libpetri/Novel/TimedScg/Succ.lean", "Libpetri/Novel/TimedScg/Run.lean", "Libpetri/Novel/TimedScg/Retrodict.lean", "Libpetri/Novel/Stubborn.lean"]
+lean = ["Libpetri/Novel/Enumeration.lean", "Libpetri/Novel/TimedScg/Succ.lean", "Libpetri/Novel/TimedScg/Run.lean", "Libpetri/Novel/TimedScg/Retrodict.lean", "Libpetri/Novel/Stubborn.lean", "Libpetri/Novel/RestTransitions/Stubborn.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/state_class_graph.rs"
 fn = "build_stubborn"
-lean = ["Libpetri/Novel/Stubborn.lean"]
+lean = ["Libpetri/Novel/Stubborn.lean", "Libpetri/Novel/RestTransitions/Stubborn.lean"]
 
 # Stubborn.lean: the stubborn-set reduction of [VER-024]. A type pin hashes the impl
 # blocks too, so `new`, `select`, `closure` and `scapegoat` are covered.
 [[pin]]
 file = "rust/libpetri-verification/src/stubborn_sets.rs"
 fn = "StubbornSets"
-lean = ["Libpetri/Novel/Stubborn.lean"]
+lean = ["Libpetri/Novel/Stubborn.lean", "Libpetri/Novel/RestTransitions/Stubborn.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/state_class_graph.rs"
@@ -796,7 +796,7 @@ lean = ["Libpetri/Novel/Certificate.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/smt_encoder.rs"
 fn = "encode_step_relation_smt2"
-lean = ["Libpetri/Novel/Certificate.lean", "Libpetri/Novel/EnvSemantics/Step.lean"]
+lean = ["Libpetri/Novel/Certificate.lean", "Libpetri/Novel/EnvSemantics/Step.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/smt_encoder.rs"
@@ -1024,7 +1024,7 @@ lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "name_blind_violated"
-lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean", "Libpetri/Spec/Req/NU_050_fallback.lean"]
+lean = ["Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RouteB/Retrodict.lean", "Libpetri/Spec/Req/NU_050_fallback.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
 
 # The Route B run both fallbacks share (lines 2 and 4 of the block): it decides on `Violated`,
 # or on `Proven` unless `Ignore` refuses it.
@@ -1126,12 +1126,7 @@ lean = ["Libpetri/Novel/TimedScg/Timing.lean", "Libpetri/Novel/TimedScg/Succ.lea
 
 [[pin]]
 file = "rust/libpetri-verification/src/state_class_graph.rs"
-fn = "timing_latest"
-lean = ["Libpetri/Novel/TimedScg/Timing.lean", "Libpetri/Novel/TimedScg/Succ.lean"]
-
-[[pin]]
-file = "rust/libpetri-verification/src/state_class_graph.rs"
-fn = "timing_earliest"
+fn = "clock_bounds"
 lean = ["Libpetri/Novel/TimedScg/Timing.lean", "Libpetri/Novel/TimedScg/Succ.lean"]
 
 [[pin]]
@@ -1172,7 +1167,7 @@ lean = ["Libpetri/Novel/TimedScg/Run.lean", "Libpetri/Novel/TimedScg/Progress.le
 [[pin]]
 file = "rust/libpetri-verification/src/name_state_class_graph.rs"
 fn = "build_until"
-lean = ["Libpetri/Novel/TimedScg/Retrodict.lean", "Libpetri/Novel/RouteB/Graph.lean", "Libpetri/Novel/RouteB/Decide.lean"]
+lean = ["Libpetri/Novel/TimedScg/Retrodict.lean", "Libpetri/Novel/RouteB/Graph.lean", "Libpetri/Novel/RouteB/Decide.lean", "Libpetri/Novel/RestTransitions/RouteB.lean"]
 
 # ---- FiringBound/ (firing-bound phase) ----
 
@@ -1194,7 +1189,7 @@ lean = ["Libpetri/Novel/FiringBound/Ranking.lean", "Libpetri/Novel/FiringBound/B
 [[pin]]
 file = "rust/libpetri-verification/src/bounded_run.rs"
 fn = "encode_bounded_run"
-lean = ["Libpetri/Novel/FiringBound/Bmc.lean"]
+lean = ["Libpetri/Novel/FiringBound/Bmc.lean", "Libpetri/Novel/RestTransitions.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/bounded_run.rs"
@@ -1233,7 +1228,7 @@ lean = ["Libpetri/Novel/FiringBound/Phase.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/bounded_run.rs"
 fn = "StepRelation"
-lean = ["Libpetri/Novel/FiringBound/Bmc.lean", "Libpetri/Novel/FiringBound/Witness.lean"]
+lean = ["Libpetri/Novel/FiringBound/Bmc.lean", "Libpetri/Novel/FiringBound/Witness.lean", "Libpetri/Novel/RestTransitions.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/bounded_run.rs"
@@ -1364,7 +1359,7 @@ lean = ["Libpetri/Novel/RouteB/Classify.lean", "Libpetri/Novel/RouteA/Plan.lean"
 [[pin]]
 file = "rust/libpetri-verification/src/name_coloured_encoder.rs"
 fn = "encode_coloured"
-lean = ["Libpetri/Novel/RouteA/Model.lean", "Libpetri/Novel/RouteA/Shipped.lean"]
+lean = ["Libpetri/Novel/RouteA/Model.lean", "Libpetri/Novel/RouteA/Shipped.lean", "Libpetri/Novel/RestTransitions/RouteA.lean"]
 
 [[pin]]
 file = "rust/libpetri-core/src/match_spec.rs"
@@ -1455,7 +1450,7 @@ lean = ["Libpetri/Novel/InFlight.lean"]
 [[pin]]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "with_in_flight"
-lean = ["Libpetri/Novel/InFlight.lean", "Libpetri/Novel/TerminalRewrite.lean", "Libpetri/Novel/RouteB.lean"]
+lean = ["Libpetri/Novel/InFlight.lean", "Libpetri/Novel/TerminalRewrite.lean", "Libpetri/Novel/RouteB.lean", "Libpetri/Novel/RestTransitions.lean"]
 
 [[pin]]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
@@ -2198,3 +2193,55 @@ lean = ["Libpetri/Spec/Req/VER_013.lean"]
 file = "rust/libpetri-runtime/src/executor_core/executor.rs"
 fn = "warn_dead_arcs"
 lean = ["Libpetri/Spec/Req/CORE_037_B.lean"]
+
+# ---- the rest transitions (VER-026) ----
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "RestGuard"
+lean = ["Libpetri/Novel/RestTransitions.lean", "Libpetri/Novel/RestTransitions/RouteB.lean", "Libpetri/Novel/RestTransitions/Stubborn.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "mark_rest_rows"
+lean = ["Libpetri/Novel/RestTransitions.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean", "Libpetri/Novel/RestTransitions/RouteA.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "blocking_rows"
+lean = ["Libpetri/Novel/RestTransitions/NameBlind.lean", "Libpetri/Novel/RestTransitions/RouteA.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "rest_refusal"
+lean = ["Libpetri/Novel/RestTransitions.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "rest_coloured_write"
+lean = ["Libpetri/Novel/RestTransitions/RouteA.lean", "Libpetri/Novel/RestTransitions/RouteB.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/rest_transitions.rs"
+fn = "rest_environment_test"
+lean = ["Libpetri/Novel/RestTransitions/RouteB.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/smt_encoder.rs"
+fn = "encode_at_rest"
+lean = ["Libpetri/Novel/RestTransitions.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/abstract_replay.rs"
+fn = "RestFiring"
+lean = ["Libpetri/Novel/RestTransitions.lean", "Libpetri/Novel/RestTransitions/NameBlind.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/name_coloured_encoder.rs"
+fn = "encode_coloured_at_rest"
+lean = ["Libpetri/Novel/RestTransitions/RouteA.lean"]
+
+[[pin]]
+file = "rust/libpetri-verification/src/smt_verifier.rs"
+fn = "rest_fired_past_join"
+lean = ["Libpetri/Novel/RestTransitions/NameBlind.lean"]

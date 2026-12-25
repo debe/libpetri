@@ -3,6 +3,7 @@ use crate::net_flattener::{FlatNet, FlatTransition};
 use crate::p_invariant::{PInvariant, nonlinear_places};
 use crate::property::SmtProperty;
 use crate::rest_set::{ConditionalSinks, stranding_excuses};
+use crate::rest_transitions::{blocking_rows, is_listed};
 
 /// Encoded SMT-LIB2 string for Z3 Spacer (CHC/Horn clauses).
 ///
@@ -153,6 +154,7 @@ pub fn encode_net(
     } else {
         Vec::new()
     };
+    let rest = encode_at_rest(flat, |i| m_vars[i].clone());
     for (k, ft) in flat.transitions.iter().enumerate() {
         let mut strengthening = invariant_conditions(invariants, &mp_vars);
         if t_count > 0 {
@@ -166,6 +168,7 @@ pub fn encode_net(
             &mp_vars,
             &n_vars,
             &np_vars,
+            if is_listed(ft) { &rest } else { &[] },
             &strengthening,
             env_bounds,
         );
@@ -403,6 +406,38 @@ fn firing_conditions(
     conditions
 }
 
+/// The guard of the rest transitions ([VER-026]) over the marking `m`: one conjunct per
+/// [`blocking_rows`] row, saying its arcs do not enable it. Counts the tokens the marking
+/// holds, never those an environment place could still be given: [`encode_quiescent`] reads
+/// those too ([VER-006]) and is not the guard. The name-blind reading, in which no ν-join
+/// blocks. Empty when no transition is listed.
+pub(crate) fn encode_at_rest(flat: &FlatNet, m: impl Fn(usize) -> String) -> Vec<String> {
+    blocking_rows(flat, false)
+        .into_iter()
+        .map(|t| {
+            let ft = &flat.transitions[t];
+            let mut reasons = Vec::new();
+            for i in 0..flat.place_count {
+                if ft.pre[i] > 0 {
+                    reasons.push(format!("(< {} {})", m(i), ft.pre[i]));
+                }
+            }
+            reasons.extend(ft.inhibitor_places.iter().map(|&p| format!("(> {} 0)", m(p))));
+            reasons.extend(ft.read_places.iter().map(|&p| format!("(< {} 1)", m(p))));
+            any_of(&reasons)
+        })
+        .collect()
+}
+
+/// The disjunction of `conditions`: `false` when empty, the bare condition when singleton.
+pub(crate) fn any_of(conditions: &[String]) -> String {
+    match conditions {
+        [] => "false".to_string(),
+        [single] => single.clone(),
+        _ => format!("(or {})", conditions.join(" ")),
+    }
+}
+
 /// P-invariant conjuncts over the given marking variables (the CHC path
 /// applies them to the next marking). The step relation
 /// (`encode_step_relation_smt2`) never emits these — the certificate check
@@ -474,6 +509,7 @@ fn injection_conditions(
 ///            enabled(M, t)
 ///            fire(M, M', t)
 ///            non-negativity(M')
+///            at-rest(M)                 ; a listed rest transition only ([VER-026])
 ///            strengthening(M', n, n')   ; invariants, then counters + equation
 ///            env-bounds(M'))
 ///       (Reachable m0p ... mP-1p n0p ... nT-1p))))
@@ -489,6 +525,7 @@ fn encode_transition_rule(
     mp_vars: &[String],
     n_vars: &[String],
     np_vars: &[String],
+    rest: &[String],
     strengthening: &[String],
     env_bounds: &[(String, usize)],
 ) -> String {
@@ -499,6 +536,7 @@ fn encode_transition_rule(
     // Reachable(m0, ..., mP-1, n0, ..., nT-1)
     conditions.push(reachable_atom(m_vars, n_vars));
     conditions.extend(firing_conditions(flat, ft, m_vars, mp_vars));
+    conditions.extend(rest.iter().cloned());
     conditions.extend(strengthening.iter().cloned());
     conditions.extend(env_bound_conditions(flat, env_bounds, mp_vars));
 
@@ -600,9 +638,13 @@ pub(crate) fn encode_step_relation_smt2(
     let np_vars = counter_vars(t_count, "p");
     let env_inject = resolve_env_injection(flat, env_injection);
 
+    let rest = encode_at_rest(flat, |i| m_vars[i].clone());
     let mut disjuncts = Vec::new();
     for (k, ft) in flat.transitions.iter().enumerate() {
         let mut conditions = firing_conditions(flat, ft, &m_vars, &mp_vars);
+        if is_listed(ft) {
+            conditions.extend(rest.iter().cloned());
+        }
         if t_count > 0 {
             conditions.extend(counter_conditions(Some(k), &n_vars, &np_vars));
         }

@@ -6,6 +6,7 @@ use libpetri_core::transition::Transition;
 
 use crate::branch_outcomes;
 use crate::reaping;
+use crate::rest_transitions::RestRow;
 
 /// One way a firing of a transition can end ([`branch_outcomes::outcomes`]), with its
 /// pre and post vectors. A transition with one outcome gives one flat transition under
@@ -29,6 +30,9 @@ pub struct FlatTransition {
     /// not keep a marking from resting, so every quiescence encoding skips it
     /// ([VER-002] reap-quiescence, [`crate::reaping`]).
     pub reapable: bool,
+    /// What the row does in the guard of the listed rest transitions ([VER-026]); `None`
+    /// when none is listed.
+    pub(crate) rest: Option<RestRow>,
 }
 
 impl FlatTransition {
@@ -44,6 +48,7 @@ impl FlatTransition {
             reset_places: Vec::new(),
             consume_all: Vec::new(),
             reapable: false,
+            rest: None,
         }
     }
 
@@ -182,6 +187,7 @@ pub fn flatten_with_reapable(net: &PetriNet, reapable: &dyn Fn(&Transition) -> b
                 reset_places: reset_places.clone(),
                 consume_all: consume_all_places.clone(),
                 reapable: reapable(t),
+                rest: None,
             });
         }
     }

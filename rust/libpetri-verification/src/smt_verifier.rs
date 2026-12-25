@@ -27,9 +27,10 @@ use crate::priority_semantics::PrioritySemantics;
 use crate::property::SmtProperty;
 use crate::reaping;
 use crate::rest_set::{ConditionalSinks, describe_sinks};
+use crate::rest_transitions::{self, RestGuard, RestRefusal, RestRole};
 use crate::scg_verifier::{self, ScgOutcome};
 use crate::slot_bound_lp;
-use crate::state_class_graph::{StateClassGraph, StateClassGraphOptions};
+use crate::state_class_graph::StateClassGraph;
 use crate::state_space_cache::{StateSpaceCache, StateSpaceKey, StateSpaceLookup};
 use crate::result::{
     AttemptLimit, AttemptOutcome, CounterexampleTiming, RouteAttempt, Verdict, VerificationResult,
@@ -95,6 +96,9 @@ pub struct SmtVerifier<'a> {
     /// Transitions declared to mint a fresh ν-name ([NU-010]), beside those that
     /// consume a budget place. See [`SmtVerifier::mint_transition`].
     mint_transitions: HashSet<String>,
+    /// Transitions that fire only at rest ([VER-026]). See
+    /// [`SmtVerifier::rest_transition`].
+    rest_transitions: BTreeSet<String>,
     timeout_ms: u64,
     /// Class-count cap for the ν-aware state-class-graph name-partition analysis
     /// ([NU-050], Route B). When the symbolic name-aware graph would exceed this,
@@ -187,11 +191,14 @@ pub struct SmtVerifier<'a> {
     /// Why the net cannot be verified with its in-flight actions modelled
     /// ([`crate::in_flight`], [VER-004]); every route declines when set.
     in_flight_refusal: Option<String>,
-    /// Why a mint ([NU-010]) or carrier ([NU-051]) declaration names no transition or
-    /// place of the caller's net. Judged when `verify()` is entered, before any rewrite
-    /// adds a transition or place the caller never declared; every route declines when
-    /// set.
+    /// Why a rest ([VER-026]), mint ([NU-010]) or carrier ([NU-051]) declaration names no
+    /// transition or place of the caller's net. Judged when `verify()` is entered, before
+    /// any rewrite adds a transition or place the caller never declared; every route
+    /// declines when set.
     declaration_refusal: Option<String>,
+    /// Why no route may answer with the listed rest transitions ([VER-026]), and the
+    /// transition it names. Judged with [`Self::declaration_refusal`], on the caller's net.
+    rest_refusal: Option<RestRefusal>,
     /// The transitions a closure added to model the environment ([VER-006] `Arrivals`):
     /// they run no action, so the in-flight split leaves them atomic.
     environment_steps: HashSet<String>,
@@ -252,6 +259,7 @@ impl<'a> SmtVerifier<'a> {
             conditional_sinks: Vec::new(),
             budget_places: HashSet::new(),
             mint_transitions: HashSet::new(),
+            rest_transitions: BTreeSet::new(),
             // 60 s, as in TypeScript and Java. The phases of [VER-018], [VER-019] and
             // [VER-025] take their budgets from it (the whole of it, half, and an eighth),
             // so a different default decides a query that runs between two of them in one
@@ -286,6 +294,7 @@ impl<'a> SmtVerifier<'a> {
             reapable: None,
             in_flight_refusal: None,
             declaration_refusal: None,
+            rest_refusal: None,
             environment_steps: HashSet::new(),
             attempts: Vec::new(),
             #[cfg(test)]
@@ -432,8 +441,54 @@ impl<'a> SmtVerifier<'a> {
         self
     }
 
+    /// Lists a rest transition ([VER-026]): a transition that models a step the host takes
+    /// only once the net is at rest, such as `next: answer → user_in`, which opens the next
+    /// turn of a session. The verifier fires a listed transition only at a marking whose
+    /// arcs enable no unlisted one, so the tokens of two turns do not mix. No executor
+    /// reads this option.
+    ///
+    /// The verdict speaks for a host that keeps that premise: at the marking where it takes
+    /// the step, no unlisted transition is enabled, no action is in flight and no token
+    /// accepted before it is still waiting to enter. The report names the listed
+    /// transitions and states the premise; the verifier cannot check the host.
+    ///
+    /// A listed transition must be `immediate` and no ν-join, and no unlisted transition
+    /// may have a `deadline` or `window` timing; otherwise the verdict is `Unknown`, naming
+    /// the transition. A name that is not a transition of the net makes the verdict
+    /// `Unknown`, naming it. Not available with
+    /// [`verify_open_net`](crate::open_net::verify_open_net).
+    pub fn rest_transition(mut self, transition: impl Into<String>) -> Self {
+        self.rest_transitions.insert(transition.into());
+        self
+    }
+
+    /// Lists several rest transitions. See [`SmtVerifier::rest_transition`].
+    pub fn rest_transitions(mut self, transitions: impl IntoIterator<Item = String>) -> Self {
+        self.rest_transitions.extend(transitions);
+        self
+    }
+
+    /// The guard every route applies ([VER-026]), or `None` with no transition listed.
+    fn rest_guard(&self) -> Option<RestGuard> {
+        (!self.rest_transitions.is_empty()).then(|| RestGuard {
+            listed: self.rest_transitions.clone(),
+            arrival_steps: self.environment_steps.iter().cloned().collect(),
+        })
+    }
+
+    /// Why the ν routes decline this net for a rest transition that writes a coloured place
+    /// ([VER-026]), or `None`.
+    fn rest_coloured_write(&self) -> Option<RestRefusal> {
+        if self.rest_transitions.is_empty() {
+            return None;
+        }
+        let coloured = name_fragment::coloured_places(self.net, self.fragment_mode, &self.carrier_places);
+        rest_transitions::rest_coloured_write(self.net, &self.rest_transitions, &coloured)
+    }
+
     /// The transitions the ν routes may read as mints ([NU-010]): the declared ones
-    /// and those consuming a declared budget place.
+    /// and those consuming a declared budget place. A rest transition among them never is
+    /// one: both routes decline before they read it ([`Self::rest_coloured_write`]).
     fn declared_mints(&self) -> BTreeSet<String> {
         name_fragment::declared_mints(self.net, &self.budget_places, &self.mint_transitions)
     }
@@ -608,7 +663,8 @@ impl<'a> SmtVerifier<'a> {
     }
 
     /// Whether the enumeration reads a stubborn-set reduced graph ([VER-024]): a
-    /// quiescence property, on a net without a drained forward ([IO-014]).
+    /// quiescence property, on a net without a drained forward ([IO-014]). Arrival steps
+    /// beside rest transitions need the full graph ([VER-026]).
     fn stubborn_enumeration(&self) -> bool {
         matches!(
             self.property,
@@ -617,6 +673,7 @@ impl<'a> SmtVerifier<'a> {
                 | SmtProperty::JoinedOrDeadLettered { .. }
                 | SmtProperty::QuiescentCount { .. }
         ) && self.partial_order_reduction
+            && (self.rest_transitions.is_empty() || self.environment_steps.is_empty())
             && branch_outcomes::drained_forward(self.net).is_none()
     }
 
@@ -795,8 +852,10 @@ impl<'a> SmtVerifier<'a> {
         let _stop = total_budget::enter(self.total_budget_ms, self.cancel_token.clone());
         // [TIME-013]: the reapable transitions are named on the caller's net.
         self.name_reapable();
-        // [NU-010] / [NU-051]: so are the declarations, as `encode_scripts` judges them.
+        // [VER-026] / [NU-010] / [NU-051]: so are the declarations, as `encode_scripts`
+        // judges them.
         self.declaration_refusal = self.unknown_declaration_reason();
+        self.rest_refusal = rest_transitions::rest_refusal(self.net, &self.rest_transitions);
         // [CORE-037]: judged on the net as the caller built it, with the
         // environment places the caller registered — the rewrites' arcs are the
         // verifier's own, not the caller's.
@@ -854,7 +913,8 @@ impl<'a> SmtVerifier<'a> {
     /// such transition runs `f` on `self` unchanged, so its scripts stay byte-identical.
     /// A net the split cannot express runs `f` with the refusal recorded, and no route
     /// answers. Before the terminal rewrite, so a terminal's inhibitor counts as a test
-    /// and also inhibits each completion step.
+    /// and also inhibits each completion step. The transitions a closure added stay atomic,
+    /// and so do the rest transitions, each one step of the host ([VER-026]).
     ///
     /// Two readings add to the split ([`in_flight::SplitDemand`]): a `QuiescentCount`
     /// with a lower bound on a net with a terminal place
@@ -864,12 +924,13 @@ impl<'a> SmtVerifier<'a> {
     /// turned off for this verification instead ([`PrioritySemantics::None`]) and the
     /// report says why ([`in_flight::conflict_off_note`]).
     fn with_in_flight<R>(mut self, f: impl for<'b> FnOnce(SmtVerifier<'b>, Option<String>) -> R) -> R {
-        let environment = self.environment_steps.clone();
+        let mut environment = self.environment_steps.clone();
+        environment.extend(self.rest_transitions.iter().cloned());
         let base = in_flight::in_flight_transitions(self.net, &environment);
         let terminal = in_flight::quiescent_count_demand(self.net, &self.property);
         let with_terminal = in_flight::in_flight_transitions_for(self.net, &environment, &terminal);
         let conflict = if self.conflict_pruning_applies() {
-            in_flight::conflict_demand(self.net)
+            in_flight::conflict_demand(self.net, &self.rest_transitions)
         } else {
             in_flight::SplitDemand::default()
         };
@@ -915,11 +976,12 @@ impl<'a> SmtVerifier<'a> {
         }
     }
 
-    /// Why a declared mint transition ([NU-010]) or carrier place ([NU-051]) cannot be
-    /// used on `self.net`: the mint reason first, then the carrier one. `None` when both
-    /// declarations name members of the net.
+    /// Why a listed rest transition ([VER-026]), a declared mint transition ([NU-010]) or a
+    /// carrier place ([NU-051]) cannot be used on `self.net`, in that order. `None` when
+    /// every declaration names a member of the net.
     fn unknown_declaration_reason(&self) -> Option<String> {
-        name_fragment::unknown_mint_reason(self.net, &self.mint_transitions)
+        rest_transitions::unknown_rest_reason(self.net, &self.rest_transitions)
+            .or_else(|| name_fragment::unknown_mint_reason(self.net, &self.mint_transitions))
             .or_else(|| name_fragment::unknown_carrier_reason(self.net, &self.carrier_places))
     }
 
@@ -950,6 +1012,7 @@ impl<'a> SmtVerifier<'a> {
                 self.net,
                 &self.initial_marking,
                 self.stubborn_enumeration(),
+                self.rest_guard(),
             ));
         }
         // [EXEC-042] / [VER-014]: a net's own terminal places apply with no
@@ -967,10 +1030,13 @@ impl<'a> SmtVerifier<'a> {
         let arrivals_line = verifier.arrivals.as_ref().map(ArrivalsApplied::report_line);
         // [TIME-013] / [VER-004]: Route B keeps timing, so its assumption line differs.
         let reaping_lines = (verifier.reaping_line(false), verifier.reaping_line(true));
+        // [VER-026]: the listed rest transitions and the premise on the host.
+        let rest_line = (!verifier.rest_transitions.is_empty())
+            .then(|| format!("{}\n", rest_transitions::rest_note(&verifier.rest_transitions)));
         let result = verifier.verify_net();
         let reaping_line =
             if result.route == VerificationRoute::NuScg { reaping_lines.1 } else { reaping_lines.0 };
-        let notes: String = [reaping_line, in_flight_line].into_iter().flatten().collect();
+        let notes: String = [reaping_line, in_flight_line, rest_line].into_iter().flatten().collect();
         finish(result, &timed, dead_arcs, arrivals_line.as_deref(), (!notes.is_empty()).then_some(notes.as_str()))
     }
 
@@ -1002,25 +1068,35 @@ impl<'a> SmtVerifier<'a> {
     }
 
     /// Runs the enumeration route, through the state-space cache when one is set.
-    /// Returns the outcome and, when the cache answered, the report line saying so.
-    fn enumerate(&self) -> (ScgOutcome, Option<String>) {
+    /// Returns the outcome, the report line saying so when the cache answered, and the rest
+    /// transitions no edge of the graph fires ([VER-026]), empty when the graph did not
+    /// close.
+    fn enumerate(&self) -> (ScgOutcome, Option<String>, Vec<String>) {
         let stubborn = self.stubborn_enumeration();
+        let rest = self.rest_guard();
+        let never_fired = |graph: &StateClassGraph| match &rest {
+            Some(rest) if graph.is_complete() => {
+                rest.never_fired(&graph.edges().iter().map(|e| e.transition_name.as_str()).collect())
+            }
+            _ => Vec::new(),
+        };
         let build = |budget: usize| {
             if stubborn {
-                StateClassGraph::build_stubborn(self.net, &self.initial_marking, budget)
+                StateClassGraph::build_stubborn(self.net, &self.initial_marking, budget, rest.as_ref())
             } else {
-                StateClassGraph::build(self.net, &self.initial_marking, budget)
+                StateClassGraph::build_at_rest(self.net, &self.initial_marking, budget, rest.as_ref())
             }
         };
         let (Some(cache), Some(key)) = (&self.state_space_cache, &self.state_space_key) else {
+            let graph = build(self.enumeration_max_classes);
             let outcome = scg_verifier::decide_over_state_space(
-                &build(self.enumeration_max_classes),
+                &graph,
                 &self.initial_marking,
                 &self.property,
                 &self.sink_places,
                 &self.conditional_sinks,
             );
-            return (outcome, None);
+            return (outcome, None, never_fired(&graph));
         };
         let budget = self.enumeration_max_classes;
         let lookup = cache.lookup(key.clone(), budget, || build(budget));
@@ -1039,16 +1115,16 @@ impl<'a> SmtVerifier<'a> {
             )
         };
         match lookup {
-            StateSpaceLookup::Built(graph) => (decide(&graph, false), None),
+            StateSpaceLookup::Built(graph) => (decide(&graph, false), None, never_fired(&graph)),
             // Stopped while waiting on a concurrent build ([VER-013]).
-            StateSpaceLookup::Stopped => (ScgOutcome::Stopped { class_count: 0 }, None),
+            StateSpaceLookup::Stopped => (ScgOutcome::Stopped { class_count: 0 }, None, Vec::new()),
             StateSpaceLookup::Reused(graph) => {
                 let line = format!(
                     "Bounded state-space enumeration: reused cached state space ({} classes) \
                      (VER-017).\n",
                     graph.class_count()
                 );
-                (decide(&graph, false), Some(line))
+                (decide(&graph, false), Some(line), never_fired(&graph))
             }
             // The cached graph — a remembered truncation, or a closed graph larger
             // than this budget — is read as an explored prefix ([VER-017]): a
@@ -1062,14 +1138,14 @@ impl<'a> SmtVerifier<'a> {
                          (VER-017); its explored prefix ({} classes) was read.\n",
                         graph.class_count()
                     );
-                    (decided, Some(line))
+                    (decided, Some(line), Vec::new())
                 }
                 _ => {
                     let line = format!(
                         "Bounded state-space enumeration: cached truncation at {budget} classes \
                          (VER-017); verifying via the SMT pipeline.\n"
                     );
-                    (ScgOutcome::Truncated { class_count: budget }, Some(line))
+                    (ScgOutcome::Truncated { class_count: budget }, Some(line), Vec::new())
                 }
             },
         }
@@ -1089,6 +1165,7 @@ impl<'a> SmtVerifier<'a> {
             conditional_sinks: self.conditional_sinks,
             budget_places: self.budget_places,
             mint_transitions: self.mint_transitions,
+            rest_transitions: self.rest_transitions,
             timeout_ms: self.timeout_ms,
             nu_max_classes: self.nu_max_classes,
             fragment_mode: self.fragment_mode,
@@ -1116,6 +1193,7 @@ impl<'a> SmtVerifier<'a> {
             reapable: self.reapable,
             in_flight_refusal: self.in_flight_refusal,
             declaration_refusal: self.declaration_refusal,
+            rest_refusal: self.rest_refusal,
             environment_steps: self.environment_steps,
             attempts: self.attempts,
             #[cfg(test)]
@@ -1285,6 +1363,30 @@ impl<'a> SmtVerifier<'a> {
             );
         }
 
+        // [VER-026]: what cannot be listed, or stand unlisted beside a listed transition,
+        // whatever `assume_no_reaping` says.
+        if let Some(RestRefusal { reason, transition }) = self.rest_refusal.clone() {
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone())
+                .transition = Some(transition);
+            let elapsed_ms = start.elapsed().as_millis() as u64;
+            report.push_str(&format!("Property: {}\n", describe(self.property.description())));
+            report.push_str(&format!("UNKNOWN: {reason}\n"));
+            report.push_str(&format!("\nElapsed: {elapsed_ms}ms\n"));
+            return build_result(
+                Verdict::Unknown { reason },
+                VerificationRoute::Unavailable,
+                report,
+                elapsed_ms,
+                VerificationStatistics {
+                    places: self.net.places().len(),
+                    transitions: self.net.transitions().len(),
+                    invariants_found: 0,
+                    structural_result: "n/a (rest transitions)".into(),
+                },
+                Diagnostics::none(),
+            );
+        }
+
         // [VER-004]: every route fires a transition atomically. A net whose in-flight
         // actions matter and that the split cannot express gets no answer from any of
         // them.
@@ -1324,10 +1426,11 @@ impl<'a> SmtVerifier<'a> {
         }
 
         // [NU-010]: a transition that writes a coloured place without consuming one and is
-        // not declared to mint keeps the net off both ν routes. Name it where a route
-        // declines or the ν guard answers Unknown.
-        let undeclared = self.undeclared_mints(has_match, name_alignment);
-        let undeclared_pointer = undeclared.pointer();
+        // not declared to mint keeps the net off both ν routes, and so does a rest
+        // transition that writes one ([VER-026]). Name it where a route declines or the ν
+        // guard answers Unknown.
+        let off_nu = self.off_nu_routes(has_match, name_alignment);
+        let off_nu_pointer = off_nu.pointer();
 
         // ν-net Route B ([NU-050]): the name-aware state-class-graph name-partition
         // quotient decides ν-join correlation EXACTLY — including name×time and
@@ -1374,8 +1477,8 @@ impl<'a> SmtVerifier<'a> {
                     );
                 }
                 RouteB::Outside if !name_alignment => self.record_route_b_decline(
-                    fragment_decline(self.fragment_mode, undeclared_pointer.as_deref()),
-                    undeclared.first(),
+                    fragment_decline(self.fragment_mode, off_nu_pointer.as_deref()),
+                    off_nu.first(),
                 ),
                 RouteB::Outside => {}
                 RouteB::MarkedColoured(place) => {
@@ -1389,8 +1492,8 @@ impl<'a> SmtVerifier<'a> {
             // property.
             if name_alignment {
                 let reason =
-                    name_alignment_decline(&self.property, self.fragment_mode, undeclared_pointer.as_deref());
-                self.record_route_b_decline(reason.clone(), undeclared.first());
+                    name_alignment_decline(&self.property, self.fragment_mode, off_nu_pointer.as_deref());
+                self.record_route_b_decline(reason.clone(), off_nu.first());
                 let property = describe(self.property.description());
                 return self.route_b_declined(report, &property, "Declined", reason, start);
             }
@@ -1400,7 +1503,7 @@ impl<'a> SmtVerifier<'a> {
             // name-blind pipeline below ([NU-051], §5 diagnosability). That pipeline is
             // no over-approximation on a net with a key drain, where the ν guard refuses
             // its `Proven` ([NU-050]).
-            if let Some(pointer) = undeclared_pointer.as_deref().filter(|_| !defer_to_route_a) {
+            if let Some(pointer) = off_nu_pointer.as_deref().filter(|_| !defer_to_route_a) {
                 report.push_str(&format!("ν-net Route B declined: {pointer}.\n"));
             } else if self.fragment_mode == FragmentMode::Extended && !defer_to_route_a {
                 let why = marked_coloured.as_deref().map_or_else(
@@ -1500,7 +1603,7 @@ impl<'a> SmtVerifier<'a> {
         // pipeline below runs unchanged.
         if enumeration_route {
             step!(ENUMERATION, VerificationRoute::Enumeration, net_statistics(self.net));
-            let (enumerated, cache_line) = self.enumerate();
+            let (enumerated, cache_line, never_fired) = self.enumerate();
             match enumerated {
                 ScgOutcome::Decided {
                     verdict,
@@ -1531,6 +1634,10 @@ impl<'a> SmtVerifier<'a> {
                         ));
                     } else {
                         report.push_str(scg_verifier::NOTE_ENUMERATED);
+                    }
+                    if !never_fired.is_empty() {
+                        report.push_str(&rest_transitions::rest_never_fired_note(&never_fired));
+                        report.push('\n');
                     }
                     if !transitions.is_empty() {
                         report.push_str(&format!(
@@ -1907,6 +2014,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
             if let Some(reason) = self.coloured_arrival_reason() {
                 report.push_str(&format!("  ν-encoding: name-blind over-approximation ({reason})\n"));
             }
+            if let Some(RestRefusal { reason, .. }) = self.rest_coloured_write() {
+                report.push_str(&format!("  ν-encoding: name-blind over-approximation ({reason})\n"));
+            }
         }
 
         // A property naming a place outside the net would encode to a vacuous
@@ -1979,7 +2089,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     false,
                     &key_drains,
                     &property,
-                    undeclared_pointer.as_deref(),
+                    off_nu_pointer.as_deref(),
                     &mut report,
                 );
                 self.record_guarded(
@@ -1988,7 +2098,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
                     false,
                     &verdict,
                     &key_drains,
-                    &undeclared,
+                    &off_nu,
                 );
                 let elapsed_ms = start.elapsed().as_millis() as u64;
                 report.push_str(&format!("\nElapsed: {}ms\n", elapsed_ms));
@@ -2101,7 +2211,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
         // nothing below.
         if coloured_plan.is_none() && self.witness_phase_applies(&property, has_match, nu_bounded) {
             step!(WITNESS_PHASE, VerificationRoute::Smt, stats());
-            if let Some(result) = self.witness_decision(&phase_context, has_match, &undeclared, &mut report) {
+            if let Some(result) = self.witness_decision(&phase_context, has_match, &off_nu, &mut report) {
                 return result;
             }
         }
@@ -2197,7 +2307,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
             coloured_plan.is_some(),
             &key_drains,
             &property,
-            undeclared_pointer.as_deref(),
+            off_nu_pointer.as_deref(),
             &mut report,
         );
         // [VER-003]: the query's entry, settled once the checks below have spoken.
@@ -2206,7 +2316,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
             Some(reason) => {
                 self.record_unknown(IC3_QUERY, VerificationRoute::Smt, reason);
             }
-            None => self.record_guarded(IC3_QUERY, VerificationRoute::Smt, by_name, &verdict, &key_drains, &undeclared),
+            None => self.record_guarded(IC3_QUERY, VerificationRoute::Smt, by_name, &verdict, &key_drains, &off_nu),
         }
         self.attempts[ic3].by_name = by_name;
 
@@ -2245,9 +2355,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
         // different names. Only a replayed counterexample says which transitions it
         // fires.
         if verdict.is_violated() && has_match && coloured_plan.is_none() {
-            let fired = (counterexample_confirmed == Some(true)).then_some(decoded_trace.transitions.as_slice());
+            let fired = (counterexample_confirmed == Some(true)).then_some(&decoded_trace);
             let prop_desc = describe(property.description());
-            match self.name_blind_violated(&flat, fired, &prop_desc, &undeclared, ic3, &mut report) {
+            match self.name_blind_violated(&flat, fired, &prop_desc, &off_nu, ic3, &mut report) {
                 NameBlindViolated::Keep => {}
                 NameBlindViolated::RouteB(outcome) => return self.route_b_result(outcome, report, start),
                 NameBlindViolated::Unknown(reason) => {
@@ -2308,12 +2418,14 @@ no constraint the encoding does not already have; they may still differ in FORM)
     /// `verify()` never emits.
     ///
     /// # Panics
-    /// When a declared mint transition ([`mint_transition`](Self::mint_transition)) is not
-    /// a transition of the net, or a declared carrier place
+    /// When a listed rest transition ([`rest_transition`](Self::rest_transition)) or a
+    /// declared mint transition ([`mint_transition`](Self::mint_transition)) is not a
+    /// transition of the net, or a declared carrier place
     /// ([`carrier_place`](Self::carrier_place)) is not a place of it, with the reason
     /// [`verify`](Self::verify) answers `Unknown` with
     /// ([`name_fragment::unknown_mint_reason`], [`name_fragment::unknown_carrier_reason`]):
-    /// scripts without the declaration would not be the ones the caller asked about. And
+    /// scripts without the declaration would not be the ones the caller asked about. When
+    /// the rest transitions make every route refuse ([VER-026]), with that reason. And
     /// for a name-alignment property ([NU-055]): only Route B decides it, and Route B
     /// sends no script, so there is none to return.
     pub fn encode_scripts(mut self) -> EncodedScripts {
@@ -2322,6 +2434,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
             panic!("{}", self.property.route_b_only_reason());
         }
         if let Some(reason) = self.unknown_declaration_reason() {
+            panic!("{reason}");
+        }
+        if let Some(RestRefusal { reason, .. }) = rest_transitions::rest_refusal(self.net, &self.rest_transitions) {
             panic!("{reason}");
         }
         self.name_reapable();
@@ -2552,6 +2667,10 @@ no constraint the encoding does not already have; they may still differ in FORM)
         if self.coloured_arrival_reason().is_some() {
             return None;
         }
+        // [VER-026]: neither is a write of a rest transition.
+        if self.rest_coloured_write().is_some() {
+            return None;
+        }
         let plan = name_coloured_encoder::build_plan(
             self.net,
             flat,
@@ -2744,7 +2863,7 @@ no constraint the encoding does not already have; they may still differ in FORM)
         &mut self,
         cx: &PhaseContext<'_>,
         has_match: bool,
-        undeclared: &Undeclared,
+        off_nu: &OffNuRoutes,
         report: &mut String,
     ) -> Option<VerificationResult> {
         let flat = cx.flat;
@@ -2807,7 +2926,11 @@ no constraint the encoding does not already have; they may still differ in FORM)
                 );
                 // [NU-050]: on a net with match transitions the run is name-blind.
                 if has_match {
-                    match self.name_blind_violated(cx.flat, Some(&steps), &cx.prop_desc, undeclared, entry, report) {
+                    let run = DecodedTrace {
+                        trace: states.iter().map(|state| abstract_state_to_marking(cx.flat, state)).collect(),
+                        transitions: steps.clone(),
+                    };
+                    match self.name_blind_violated(cx.flat, Some(&run), &cx.prop_desc, off_nu, entry, report) {
                         NameBlindViolated::Keep => self.settle(entry, &Verdict::Violated, steps.len()),
                         NameBlindViolated::RouteB(outcome) => {
                             return Some(self.route_b_result(outcome, std::mem::take(report), cx.start));
@@ -3713,8 +3836,8 @@ const EXTENDED_DECLINE: &str = "ν-net Route B (EXTENDED) declined: net outside 
 /// Why Route B declines a net outside the fragment of `mode`. Names the undeclared mints
 /// when declaring them is all that is missing ([NU-010]), and EXTENDED under BASE
 /// ([NU-055] AC3).
-fn fragment_decline(mode: FragmentMode, undeclared_pointer: Option<&str>) -> String {
-    match (undeclared_pointer, mode) {
+fn fragment_decline(mode: FragmentMode, off_nu_pointer: Option<&str>) -> String {
+    match (off_nu_pointer, mode) {
         (Some(pointer), _) => pointer.to_string(),
         (None, FragmentMode::Base) => "net outside the BASE fragment, which colours the match keys alone \
              (a non-match transition consumes a coloured place, a join writes a coloured place, or a \
@@ -3750,20 +3873,23 @@ const LINEAR_BOUND_LABEL: &str = "Linear state-equation bound";
 /// The reason of a phase that handed over and wrote no line saying why ([VER-003]).
 const HANDED_OVER: &str = "handed over without a verdict";
 
-/// The undeclared mints that keep a net off both ν routes ([NU-010]), in the order the
-/// pointer names them, and the pointer.
-struct Undeclared {
-    names: Vec<String>,
+/// What keeps a net off both ν routes when one declaration does: a rest transition that
+/// writes a coloured place ([`rest_transitions::rest_coloured_write`], [VER-026]), else an
+/// undeclared mint ([`name_fragment::undeclared_mints_pointer`], [NU-010]). The pointer
+/// says so, and `first` is the first transition it names.
+#[derive(Default)]
+struct OffNuRoutes {
     pointer: Option<String>,
+    first: Option<String>,
 }
 
-impl Undeclared {
+impl OffNuRoutes {
     fn pointer(&self) -> Option<String> {
         self.pointer.clone()
     }
 
     fn first(&self) -> Option<&str> {
-        self.names.first().map(String::as_str)
+        self.first.as_deref()
     }
 }
 
@@ -3848,8 +3974,8 @@ fn marked_coloured_decline(place: &str) -> String {
 /// Why Route B declined the name-alignment `property` ([NU-055]): the net is outside the
 /// fragment of `mode` ([`fragment_decline`]). Never says the property was verified
 /// another way: nothing else decides it.
-fn name_alignment_decline(property: &SmtProperty, mode: FragmentMode, undeclared_pointer: Option<&str>) -> String {
-    let why = fragment_decline(mode, undeclared_pointer);
+fn name_alignment_decline(property: &SmtProperty, mode: FragmentMode, off_nu_pointer: Option<&str>) -> String {
+    let why = fragment_decline(mode, off_nu_pointer);
     format!("{why}; {}, so the verdict is unknown", property.route_b_only_reason())
 }
 
@@ -3904,6 +4030,32 @@ fn matched_flat_labels<'f>(net: &'f PetriNet, flat: &'f FlatNet) -> HashMap<&'f 
         next += count;
     }
     out
+}
+
+/// The first step of the replayed name-blind `run` that fires a rest transition at a marking
+/// whose counts enable a ν-join ([VER-026]), as the reason names both; `None` when none does.
+/// The name-blind pipeline lets no ν-join block, since counts do not say whether it has an
+/// eligible name, so such a step may be one the host does not take.
+fn rest_fired_past_join(run: &DecodedTrace, net: &PetriNet, flat: &FlatNet) -> Option<RestRefusal> {
+    let source = |role: RestRole, ft: &net_flattener::FlatTransition| {
+        ft.rest.filter(|row| row.role == role).map(|row| net.transitions()[row.source].name())
+    };
+    run.transitions.iter().zip(&run.trace).find_map(|(step, marking)| {
+        let listed =
+            flat.transitions.iter().filter(|ft| ft.name == *step).find_map(|ft| source(RestRole::Listed, ft))?;
+        let at: Vec<i64> = flat.places.iter().map(|p| marking.count(p) as i64).collect();
+        let join = flat
+            .transitions
+            .iter()
+            .find_map(|ft| source(RestRole::Join, ft).filter(|_| abstract_replay::enabled_a(flat, &at, ft)))?;
+        Some(RestRefusal {
+            reason: format!(
+                "the name-blind counterexample fires the rest transition '{listed}' at a marking whose counts \
+                 enable the matched transition '{join}', which holds it back when the names match (VER-026)"
+            ),
+            transition: listed.to_string(),
+        })
+    })
 }
 
 /// Whether a property is a *reachability-safety* property: one whose violation
@@ -4628,6 +4780,12 @@ impl<'a> SmtVerifier<'a> {
         &self.mint_transitions
     }
 
+    /// The listed rest transitions ([VER-026]), as a hook configured them: the open-net
+    /// route rejects them before either route runs ([VER-022]).
+    pub(crate) fn configured_rest_transitions(&self) -> &BTreeSet<String> {
+        &self.rest_transitions
+    }
+
     /// Names the transitions that model the environment of a closed open net
     /// ([VER-022]); the in-flight split leaves them atomic ([VER-004]).
     pub(crate) fn environment_steps(mut self, names: impl IntoIterator<Item = String>) -> Self {
@@ -4712,6 +4870,9 @@ impl<'a> SmtVerifier<'a> {
                 name_alignment || fragment.coloured_order.iter().all(|p| self.initial_marking.count(p) == 0)
             })
         });
+        if arrival_declined.is_none() && self.rest_coloured_write().is_some() {
+            return RouteB::Outside;
+        }
         let declined = if arrival_declined.is_some() {
             arrival_declined
         } else if self.env_places.is_empty() || self.ignores_environment() {
@@ -4732,6 +4893,14 @@ impl<'a> SmtVerifier<'a> {
                         self.route_b_priority(),
                         quiescence_vacuous,
                     )
+                    // [VER-026]: only where Route B would build the graph.
+                    .or_else(|| {
+                        let builds = name_alignment
+                            || fragment.coloured_order.iter().all(|p| self.initial_marking.count(p) == 0);
+                        builds.then(|| {
+                            rest_transitions::rest_environment_test(self.net, &self.rest_transitions, &self.env_places)
+                        })?
+                    })
                 },
             )
         };
@@ -4755,6 +4924,7 @@ impl<'a> SmtVerifier<'a> {
             &self.late_set(),
             // [NU-050]: the truncation reason advises a budget place only when none is.
             !self.budget_places.is_empty(),
+            self.rest_guard().as_ref(),
         ) {
             Some((outcome, end)) => RouteB::Ran { outcome, quiescence_vacuous, end },
             // Route B builds no graph outside its fragment, nor on a net whose coloured
@@ -4857,11 +5027,11 @@ impl<'a> SmtVerifier<'a> {
     /// written to `report`. Otherwise the `Violated` stands only when the
     /// counterexample fires no matched transition. Unless it stands, the
     /// `Name-blind firing sequence:` line comes first, since no `RESULT` block will
-    /// list the run. `fired` is the counterexample's
-    /// firing sequence (labels of `flat`), `None` when there is none or it was not
-    /// replayed, which counts as one that fires a matched transition. `property` is
-    /// the `Property:` line of the Route B section; `undeclared` names the undeclared
-    /// mints that keep the net off Route B ([NU-010]).
+    /// list the run. `fired` is the counterexample's firing sequence (labels of `flat`)
+    /// and markings, `None` when there is none or it was not replayed, which counts as one
+    /// that fires a matched transition. A run that fires a rest transition where the counts
+    /// enable a ν-join does not stand either ([VER-026]). `property` is the `Property:` line
+    /// of the Route B section; `off_nu` says what keeps the net off Route B.
     ///
     /// Route B has not run before in the call: its trigger in `verify_net` is false
     /// for a reachability-safety property with a budget place, the only verdict the
@@ -4875,9 +5045,9 @@ impl<'a> SmtVerifier<'a> {
     fn name_blind_violated(
         &mut self,
         flat: &FlatNet,
-        fired: Option<&[String]>,
+        fired: Option<&DecodedTrace>,
         property: &str,
-        undeclared: &Undeclared,
+        off_nu: &OffNuRoutes,
         entry: usize,
         report: &mut String,
     ) -> NameBlindViolated {
@@ -4887,6 +5057,8 @@ impl<'a> SmtVerifier<'a> {
                 token.cancel();
             }
         }
+        let rest_past_join = fired.and_then(|run| rest_fired_past_join(run, self.net, flat));
+        let fired = fired.map(|run| run.transitions.as_slice());
         let quoted = |names: &[&str]| names.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
         // The matched transitions the run fires, in firing order; `None` when it was not
         // replayed, which counts as one that may fire any of them.
@@ -4909,25 +5081,29 @@ impl<'a> SmtVerifier<'a> {
         // [VER-003]: the phase's entry comes before Route B's, as the hand-over did.
         let attempt = &mut self.attempts[entry];
         attempt.outcome = AttemptOutcome::Refused;
-        attempt.reason = match &fired_matched {
-            Some(names) if names.is_empty() => {
+        attempt.reason = match (&rest_past_join, &fired_matched) {
+            (Some(rest), _) => format!("{}; handed to Route B (NU-050)", rest.reason),
+            (None, Some(names)) if names.is_empty() => {
                 "the name-blind counterexample fires no matched transition; handed to Route B (NU-050)".to_string()
             }
-            Some(names) => format!(
+            (None, Some(names)) => format!(
                 "the name-blind counterexample fires the matched transition(s) {}; handed to Route B (NU-050)",
                 quoted(names)
             ),
-            None => format!(
+            (None, None) => format!(
                 "the name-blind counterexample was not replayed, so it may fire the matched transition(s) {}; \
                  handed to Route B (NU-050)",
                 quoted(&all_matched())
             ),
         };
-        attempt.transition = fired_matched.as_ref().and_then(|names| names.first()).map(|name| name.to_string());
+        attempt.transition = match &rest_past_join {
+            Some(rest) => Some(rest.transition.clone()),
+            None => fired_matched.as_ref().and_then(|names| names.first()).map(|name| name.to_string()),
+        };
         let decided = if total_budget::step(ROUTE_B_PHASE) {
             Err(total_budget::stopped_reason().unwrap_or_else(|| "verification stopped".to_string()))
         } else {
-            self.route_b_decides(undeclared)
+            self.route_b_decides(off_nu)
         };
         let why = match decided {
             Ok((mut outcome, quiescence_vacuous)) => {
@@ -4944,6 +5120,13 @@ impl<'a> SmtVerifier<'a> {
             }
             Err(why) => why,
         };
+        if let Some(rest) = rest_past_join {
+            name_blind_sequence(fired, report);
+            return NameBlindViolated::Unknown(format!(
+                "{}, and Route B did not decide: {why} (NU-050)",
+                rest.reason
+            ));
+        }
         match fired_matched {
             Some(names) if names.is_empty() => {
                 report.push_str(
@@ -4974,7 +5157,7 @@ impl<'a> SmtVerifier<'a> {
     /// and whether the quiescence property holds vacuously when Route B decides: a
     /// `Violated`, or a `Proven` that no `Ignore` refuses ([VER-006]). `Err` with why not
     /// otherwise, the stop reason first ([VER-013]).
-    fn route_b_decides(&mut self, undeclared: &Undeclared) -> Result<(NuScgOutcome, bool), String> {
+    fn route_b_decides(&mut self, off_nu: &OffNuRoutes) -> Result<(NuScgOutcome, bool), String> {
         let why = match self.run_route_b(false, self.route_b_priority()) {
             RouteB::Ran { outcome, quiescence_vacuous, end } => match &outcome.verdict {
                 Verdict::Proven { .. } if self.ignores_environment() => {
@@ -5002,8 +5185,8 @@ impl<'a> SmtVerifier<'a> {
                 reason
             }
             RouteB::Outside => {
-                let reason = fragment_decline(self.fragment_mode, undeclared.pointer.as_deref());
-                self.record_route_b_decline(reason.clone(), undeclared.first());
+                let reason = fragment_decline(self.fragment_mode, off_nu.pointer.as_deref());
+                self.record_route_b_decline(reason.clone(), off_nu.first());
                 reason
             }
             RouteB::MarkedColoured(place) => {
@@ -5046,8 +5229,8 @@ impl<'a> SmtVerifier<'a> {
         if total_budget::step(ROUTE_B_PHASE) {
             return result;
         }
-        let undeclared = self.undeclared_mints(has_match, false);
-        match self.route_b_decides(&undeclared) {
+        let off_nu = self.off_nu_routes(has_match, false);
+        match self.route_b_decides(&off_nu) {
             Ok((mut outcome, quiescence_vacuous)) => {
                 let mut report = std::mem::take(&mut result.report);
                 strip_elapsed(&mut report);
@@ -5081,12 +5264,15 @@ impl<'a> SmtVerifier<'a> {
         }
     }
 
-    /// The transitions that write a coloured place without consuming one and are not
-    /// declared to mint, which keep the net off both ν routes ([NU-010]). None unless
-    /// the net has match transitions or the property is a name-alignment one.
-    fn undeclared_mints(&self, has_match: bool, name_alignment: bool) -> Undeclared {
+    /// What keeps the net off both ν routes, when a declaration does ([`OffNuRoutes`]).
+    /// Nothing unless the net has match transitions or the property is a name-alignment
+    /// one.
+    fn off_nu_routes(&self, has_match: bool, name_alignment: bool) -> OffNuRoutes {
         if !has_match && !name_alignment {
-            return Undeclared { names: Vec::new(), pointer: None };
+            return OffNuRoutes::default();
+        }
+        if let Some(RestRefusal { reason, transition }) = self.rest_coloured_write() {
+            return OffNuRoutes { pointer: Some(reason), first: Some(transition) };
         }
         let carriers: BTreeSet<String> = self.carrier_places.iter().cloned().collect();
         let names = name_fragment::undeclared_mints_for(
@@ -5096,8 +5282,10 @@ impl<'a> SmtVerifier<'a> {
             &self.declared_mints(),
             name_alignment,
         );
-        let pointer = (!names.is_empty()).then(|| name_fragment::undeclared_mints_pointer(&names));
-        Undeclared { names, pointer }
+        OffNuRoutes {
+            pointer: (!names.is_empty()).then(|| name_fragment::undeclared_mints_pointer(&names)),
+            first: names.into_iter().next(),
+        }
     }
 
     /// Records a phase that ran ([VER-003]) and returns its entry, for the optional
@@ -5143,14 +5331,14 @@ impl<'a> SmtVerifier<'a> {
         by_name: bool,
         verdict: &Verdict,
         key_drains: &[name_fragment::KeyDrain<'_>],
-        undeclared: &Undeclared,
+        off_nu: &OffNuRoutes,
     ) {
         let Verdict::Unknown { reason } = verdict else {
             self.record(phase, route, AttemptOutcome::Decided, decided_reason(verdict, 0)).by_name = by_name;
             return;
         };
         let drain = key_drains.first().filter(|_| *reason == name_fragment::key_drain_reason(key_drains));
-        let mint = undeclared.pointer.as_deref().filter(|p| reason.ends_with(p)).and(undeclared.first());
+        let mint = off_nu.pointer.as_deref().filter(|p| reason.ends_with(p)).and(off_nu.first());
         let entry = self.record(phase, route, AttemptOutcome::Refused, reason.clone());
         entry.by_name = by_name;
         match drain {
@@ -5264,11 +5452,15 @@ impl<'a> SmtVerifier<'a> {
         )
     }
 
-    /// The flat net every encoder reads, its reapable transitions marked
-    /// ([`net_flattener::flatten_with_reapable`]).
+    /// The flat net every encoder reads, its reapable transitions
+    /// ([`net_flattener::flatten_with_reapable`]) and its rest roles marked.
     fn flatten(&self) -> FlatNet {
         let reapable = self.reapable_set();
-        net_flattener::flatten_with_reapable(self.net, &|t| reapable.contains(t.name()))
+        let mut flat = net_flattener::flatten_with_reapable(self.net, &|t| reapable.contains(t.name()));
+        if let Some(rest) = self.rest_guard() {
+            rest_transitions::mark_rest_rows(&rest, self.net, &mut flat);
+        }
+        flat
     }
 
     /// The report line on reaping ([TIME-013]) for a net with a reapable transition:
@@ -5337,6 +5529,7 @@ impl<'a> SmtVerifier<'a> {
             has_environment: !self.env_places.is_empty(),
             has_match: self.net.transitions().iter().any(|t| t.match_spec().is_some()),
             reapable: self.reapable_set(),
+            rest: self.rest_guard(),
         }
     }
 }
@@ -5403,6 +5596,8 @@ struct TimedCheckSetup<'n> {
     /// The transitions a late executor can reap ([TIME-013]); empty under
     /// `assume_no_reaping`.
     reapable: BTreeSet<String>,
+    /// The guard of the rest transitions ([VER-026]).
+    rest: Option<RestGuard>,
 }
 
 /// The end of every `verify()` call, whichever route answered — one wrapper,
@@ -5568,14 +5763,8 @@ fn timed_counterexample_check(
     result: &mut VerificationResult,
     setup: &TimedCheckSetup<'_>,
 ) -> CounterexampleTiming {
-    let graph = StateClassGraph::build_with_options(
-        setup.net,
-        &setup.initial_marking,
-        setup.max_classes,
-        &[],
-        &EnvironmentAnalysisMode::Ignore,
-        StateClassGraphOptions { untimed: false },
-    );
+    let graph =
+        StateClassGraph::build_at_rest(setup.net, &setup.initial_marking, setup.max_classes, setup.rest.as_ref());
     let outcome = scg_verifier::decide_over_state_space_reaping(
         &graph,
         &setup.initial_marking,
@@ -10952,6 +11141,7 @@ mod tests {
             has_environment: false,
             has_match: false,
             reapable: BTreeSet::new(),
+            rest: None,
         };
         let mut result = build_result(
             Verdict::Violated,

@@ -1,7 +1,8 @@
 //! The witness search of the state-equation phase ([VER-018]): breadth-first from `M0`
 //! under the exact abstract semantics ([`enabled_a`] / [`fire_a`]), firing each flat
 //! transition at most as often as a candidate's counts allow, until a marking violates
-//! the property. The counts bound the depth by their sum: the cheap first level of
+//! the property. A listed rest transition fires only where the guard of [VER-026] allows
+//! it. The counts bound the depth by their sum: the cheap first level of
 //! directed reachability (Blondin, Haase and Offtermatt, TACAS 2021).
 //!
 //! [`WitnessOutcome::Found`] is a real firing sequence of the untimed net.
@@ -20,7 +21,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use crate::abstract_replay::{enabled_a, fire_a, within_env_bounds};
+use crate::abstract_replay::{RestFiring, enabled_a, fire_a, within_env_bounds};
 use crate::net_flattener::FlatNet;
 
 /// The node budget of one witness search when the caller has no reason to pick another.
@@ -79,6 +80,7 @@ pub fn search_within_counts(
         .iter()
         .filter_map(|&(pid, bound)| bound.map(|cap| (pid, cap)))
         .collect();
+    let rest = RestFiring::of(flat);
     let transition_count = flat.transitions.len();
     let remaining: Vec<i64> = (0..transition_count)
         .map(|t| counts.get(t).copied().unwrap_or(0))
@@ -103,7 +105,7 @@ pub fn search_within_counts(
         let key = Rc::clone(&nodes[head].key);
         let (state, remaining) = &*key;
         for (t, ft) in flat.transitions.iter().enumerate() {
-            if remaining[t] <= 0 || !enabled_a(flat, state, ft) {
+            if remaining[t] <= 0 || !enabled_a(flat, state, ft) || !rest.may_fire(state, ft) {
                 continue;
             }
             let next = fire_a(flat, state, ft);

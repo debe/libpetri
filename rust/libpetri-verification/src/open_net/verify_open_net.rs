@@ -19,6 +19,7 @@ use crate::total_budget;
 use crate::smt_verifier::SmtVerifier;
 use crate::in_flight::{self, InFlight};
 use crate::name_fragment;
+use crate::rest_transitions::{self, REST_IN_OPEN_NET};
 use crate::terminal_places::inhibit_on_terminals;
 
 use super::closure::close_open_net;
@@ -160,6 +161,8 @@ const GRAPH_SKIPPED_MATCH: &str = "the closed net declares match (ν-join) trans
 const GRAPH_SKIPPED_BUDGET: &str = "class budget 0";
 /// Why the graph was not built on a net whose in-flight actions the split cannot express.
 const GRAPH_SKIPPED_IN_FLIGHT: &str = "the closed net has in-flight actions the verifier cannot split (VER-004)";
+/// Why the graph was not built when the SMT hook lists rest transitions.
+const GRAPH_SKIPPED_REST: &str = "rest transitions are listed (VER-026)";
 /// Why the graph was not built when a declared mint transition is not in the net.
 const GRAPH_SKIPPED_MINT: &str = "a declared mint transition is not in the net (NU-010)";
 /// Why the graph was not built when a declared carrier place is not in the net.
@@ -191,15 +194,21 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
     // declares. The split below refuses a writer into a carrier as the SMT route's own
     // would, and a declared mint or carrier that is not in the net is rejected before
     // either route runs, as `SmtVerifier::verify` rejects it.
-    let (carriers, unknown_mint, unknown_carrier) = match options.configure_smt.as_ref() {
+    // [VER-026]: and so are rest transitions, whatever they name.
+    let (carriers, rest, unknown_mint, unknown_carrier) = match options.configure_smt.as_ref() {
         Some(configure) => {
             let probe = configure(SmtVerifier::for_net(&closed.net));
             let carriers = probe.configured_carrier_places().clone();
+            let listed = probe.configured_rest_transitions();
+            let rest = (!listed.is_empty()).then(|| {
+                rest_transitions::unknown_rest_reason(&closed.net, listed)
+                    .unwrap_or_else(|| REST_IN_OPEN_NET.to_string())
+            });
             let unknown_mint = name_fragment::unknown_mint_reason(&closed.net, probe.configured_mint_transitions());
             let unknown_carrier = name_fragment::unknown_carrier_reason(&closed.net, &carriers);
-            (carriers, unknown_mint, unknown_carrier)
+            (carriers, rest, unknown_mint, unknown_carrier)
         }
-        None => (HashSet::new(), None, None),
+        None => (HashSet::new(), None, None, None),
     };
     // [VER-004]: a transition whose output another tests non-monotonically is verified as a
     // start and a completion step, environment transitions included. Before the terminal
@@ -257,7 +266,9 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
     // contract it errs both ways (it reaches the join's output and misses the inputs a
     // non-matching join strands) and neither verdict could stand. As [VER-017] condition 1;
     // the SMT pipeline has exact ν routes.
-    let graph_skipped: Option<&'static str> = if unknown_mint.is_some() {
+    let graph_skipped: Option<&'static str> = if rest.is_some() {
+        Some(GRAPH_SKIPPED_REST)
+    } else if unknown_mint.is_some() {
         Some(GRAPH_SKIPPED_MINT)
     } else if unknown_carrier.is_some() {
         Some(GRAPH_SKIPPED_CARRIER)
@@ -329,7 +340,7 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
         }
     };
 
-    if let Some(reason) = unknown_mint.or(unknown_carrier) {
+    if let Some(reason) = rest.or(unknown_mint).or(unknown_carrier) {
         return result(Verdict::Unknown { reason }, OpenNetRoute::Enumeration, Vec::new(), None);
     }
     if let Some(reason) = in_flight_refusal {

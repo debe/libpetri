@@ -69,10 +69,12 @@ def refPrune {β : Type} : Prune β :=
 /-- Glossary: *Pre-empt* (spec/glossary.md).
 
 `PreEmpts base role S H L`, with "fires in the class" read as `willFire` (a join needs an
-enabling name, a consumer a resident one) and "competes" as the base layer's `compete`. -/
+enabling name, a consumer a resident one) and "competes" as the base layer's `compete`. "Another"
+transition needs no clause: a strictly higher priority makes `H` other than `L`, and two transitions
+may share a name ([CORE-021]). -/
 def PreEmpts {co : List PlaceId} {β : Type} (base : BaseLayer β) (role : NuTrans → Role)
     (S : NState co β) (H L : NuTrans) : Prop :=
-  base.enabled S.b H.base = true ∧ H.base.name ≠ L.base.name ∧
+  base.enabled S.b H.base = true ∧
     L.base.priority < H.base.priority ∧ base.readyLe S.b H.base L.base = true ∧
     base.idle S.b H.base = true ∧ willFire co (role H) S.m S.bound = true ∧
     base.compete S.b H.base L.base = true
@@ -138,12 +140,12 @@ theorem refPrune_iff {β : Type} (co : List PlaceId) (base : BaseLayer β) (net 
     (role : NuTrans → Role) (S : NState co β) (L : NuTrans) :
     refPrune co base net role S L = true ↔ ∃ H ∈ net, PreEmpts base role S H L := by
   simp only [refPrune, dominated, PreEmpts, List.any_eq_true, List.mem_filter, Bool.and_eq_true,
-    decide_eq_true_eq, bne_iff_ne, ne_eq]
+    decide_eq_true_eq]
   constructor
-  · rintro ⟨H, ⟨hH, he⟩, ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩⟩
-    exact ⟨H, hH, he, h1, h2, h3, h4, h5, h6⟩
-  · rintro ⟨H, hH, he, h1, h2, h3, h4, h5, h6⟩
-    exact ⟨H, ⟨hH, he⟩, ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩⟩
+  · rintro ⟨H, ⟨hH, he⟩, ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩⟩
+    exact ⟨H, hH, he, h1, h2, h3, h4, h5⟩
+  · rintro ⟨H, hH, he, h1, h2, h3, h4, h5⟩
+    exact ⟨H, ⟨hH, he⟩, ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩⟩
 
 /-- `NameAligned` is the pairwise reading: any two places of `ps`, the same place included, are
 `aligned`. -/

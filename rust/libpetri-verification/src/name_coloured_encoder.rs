@@ -76,8 +76,9 @@ use crate::net_flattener::{FlatNet, FlatTransition};
 use crate::p_invariant::PInvariant;
 use crate::property::SmtProperty;
 use crate::rest_set::{ConditionalSinks, stranding_excuses};
+use crate::rest_transitions::{blocking_rows, is_listed};
 use crate::slot_bound_lp::{self, LpAnswer, SlotBound};
-use crate::smt_encoder::{SmtEncoding, count_violation_condition, index_ordered, stranded_conditions};
+use crate::smt_encoder::{SmtEncoding, any_of, count_violation_condition, index_ordered, stranded_conditions};
 
 /// How a transition relates to the coloured (correlation-carrying) places.
 enum Class {
@@ -514,17 +515,19 @@ pub fn encode_coloured(
     lines.push(String::new());
 
     // Transition rules.
+    let rest = encode_coloured_at_rest(plan, &lay, flat);
     for (ti, cls) in plan.classes.iter().enumerate() {
         let ft = &flat.transitions[ti];
+        let guard: &[String] = if is_listed(ft) { &rest } else { &[] };
         match cls {
             Class::Untouched => {
-                lines.push(encode_rule(plan, &lay, invariants, |enab, upd| {
+                lines.push(encode_rule(plan, &lay, invariants, guard, |enab, upd| {
                     uncoloured_incidence(&lay, plan, ft, enab, upd);
                 }));
             }
             Class::Mint { coloured_out } => {
                 for c in 0..k {
-                    lines.push(encode_rule(plan, &lay, invariants, |enab, upd| {
+                    lines.push(encode_rule(plan, &lay, invariants, guard, |enab, upd| {
                         uncoloured_incidence(&lay, plan, ft, enab, upd);
                         // Globally fresh colour: c must be empty in every coloured place.
                         for &q in &plan.coloured {
@@ -542,7 +545,7 @@ pub fn encode_coloured(
                 relay_out,
             } => {
                 for c in 0..k {
-                    lines.push(encode_rule(plan, &lay, invariants, |enab, upd| {
+                    lines.push(encode_rule(plan, &lay, invariants, guard, |enab, upd| {
                         uncoloured_incidence(&lay, plan, ft, enab, upd);
                         // Same colour c present in every correlated input.
                         for &ip in coloured_in {
@@ -580,7 +583,7 @@ pub fn encode_coloured(
                 // only the `+ 1`.
                 let self_loop = coloured_out.contains(input_col);
                 for c in 0..k {
-                    lines.push(encode_rule(plan, &lay, invariants, |enab, upd| {
+                    lines.push(encode_rule(plan, &lay, invariants, guard, |enab, upd| {
                         uncoloured_incidence(&lay, plan, ft, enab, upd);
                         let icol = lay.col_col[*input_col][c];
                         enab.push(format!("(>= {} 1)", lay.cur[icol]));
@@ -665,11 +668,13 @@ fn uncoloured_incidence(
 /// Builds one transition CHC rule. `fill` contributes the enablement guards and
 /// the changed-column updates; every other column is copied unchanged, changed
 /// columns get a non-negativity guard, and the (lifted) P-invariants constrain
-/// the successor.
+/// the successor. `guard` is the rest guard of a listed transition's row ([VER-026]),
+/// empty for every other.
 fn encode_rule(
     plan: &ColouredPlan,
     lay: &Layout,
     invariants: &[PInvariant],
+    guard: &[String],
     fill: impl FnOnce(&mut Vec<String>, &mut Vec<(usize, String)>),
 ) -> String {
     let mut enab = Vec::new();
@@ -687,6 +692,7 @@ fn encode_rule(
     let mut conditions = Vec::new();
     conditions.push(format!("(Reachable {})", lay.cur.join(" ")));
     conditions.extend(enab);
+    conditions.extend(guard.iter().cloned());
 
     // Index the updates by column (the columns are a small contiguous range, so a
     // Vec is cheaper and more cache-friendly than a HashMap). A changed column
@@ -1013,6 +1019,21 @@ fn coloured_disabled_term(cls: &Class, plan: &ColouredPlan, lay: &Layout) -> Opt
             Some(format!("(and {})", per_colour.join(" ")))
         }
     }
+}
+
+/// The guard of the rest transitions ([VER-026]) over the current columns: one conjunct per
+/// [`blocking_rows`] row, saying it is not enabled. This route reads names, so a ν-join
+/// blocks too, and only where some colour enables it. Environment places count the tokens
+/// they hold. Empty when no transition is listed.
+fn encode_coloured_at_rest(plan: &ColouredPlan, lay: &Layout, flat: &FlatNet) -> Vec<String> {
+    blocking_rows(flat, true)
+        .into_iter()
+        .map(|t| {
+            let (mut reasons, _) = uncoloured_disable(&flat.transitions[t], lay, plan, &[]);
+            reasons.extend(coloured_disabled_term(&plan.classes[t], plan, lay));
+            any_of(&reasons)
+        })
+        .collect()
 }
 
 /// Declared sink place names resolved to flat-net indices, ascending, deduped.

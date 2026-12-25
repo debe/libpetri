@@ -35,6 +35,7 @@ use crate::priority_semantics::PrioritySemantics;
 use crate::property::SmtProperty;
 use crate::reaping;
 use crate::rest_set::ConditionalSinks;
+use crate::rest_transitions::{RestGuard, rest_never_fired_note};
 use crate::result::Verdict;
 
 /// Outcome of the name-aware ν-partition analysis.
@@ -190,6 +191,7 @@ pub fn verify_via_name_scg_reaping(
         reapable,
         late,
         false,
+        None,
     )
     .map(|(outcome, _)| outcome)
 }
@@ -213,7 +215,8 @@ pub(crate) enum RouteBEnd {
 
 /// [`verify_via_name_scg_reaping`] for the verifier: `budget_declared` says whether the
 /// call declares a budget place, which the truncation reason reads ([NU-050]), and the
-/// run's [`RouteBEnd`] comes back with its outcome.
+/// run's [`RouteBEnd`] comes back with its outcome. `rest` holds the listed rest transitions
+/// ([VER-026]).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn route_b_run(
     net: &PetriNet,
@@ -231,6 +234,7 @@ pub(crate) fn route_b_run(
     reapable: &BTreeSet<String>,
     late: &BTreeSet<String>,
     budget_declared: bool,
+    rest: Option<&RestGuard>,
 ) -> Option<(NuScgOutcome, RouteBEnd)> {
     let in_net = |names: &BTreeSet<String>| -> BTreeSet<String> {
         net.transitions()
@@ -279,6 +283,7 @@ pub(crate) fn route_b_run(
         conditional_sinks,
         &rests_on,
         budget_declared,
+        rest,
     )?;
     if !outcome.note.is_empty() {
         outcome.note.push_str(&late_note);
@@ -331,6 +336,7 @@ fn verify_name_scg(
     conditional_sinks: &[ConditionalSinks],
     reapable: &BTreeSet<String>,
     budget_declared: bool,
+    rest: Option<&RestGuard>,
 ) -> Option<(NuScgOutcome, RouteBEnd)> {
     // CORE-043: this is a public entry that reaches the ν-SCG without going through
     // `StateClassGraph::build_with_env`, where the check otherwise sits.
@@ -392,6 +398,7 @@ fn verify_name_scg(
         env_mode,
         priority_semantics,
         stop_at,
+        rest,
     );
 
     // [VER-013]: a build the total budget or a cancellation stopped says nothing,
@@ -410,6 +417,18 @@ fn verify_name_scg(
     // AC3, [VER-017]): every stored class is a real reachable class, and only an
     // expanded class counts as quiescent.
     let complete = scg.is_complete();
+    let closed = || {
+        let mut note = closed_note(net).to_string();
+        if let Some(rest) = rest {
+            let fired = scg.edges.iter().map(|e| e.transition_name.as_str()).collect();
+            let never = rest.never_fired(&fired);
+            if !never.is_empty() {
+                note.push_str(&rest_never_fired_note(&never));
+                note.push('\n');
+            }
+        }
+        note
+    };
     let (verdict, violating) = decide(&scg, property, sink_places, conditional_sinks, reapable);
     if let Some(idx) = violating {
         let (trace, transitions) = counterexample_path(&scg, idx);
@@ -418,7 +437,7 @@ fn verify_name_scg(
             trace,
             transitions,
             note: if complete {
-                closed_note(net).to_string()
+                closed()
             } else if scg.stopped_at_violation() {
                 early_stop_note(scg.class_count())
             } else {
@@ -439,7 +458,7 @@ fn verify_name_scg(
             verdict,
             trace: Vec::new(),
             transitions: Vec::new(),
-            note: closed_note(net).to_string(),
+            note: closed(),
             class_count: scg.class_count(),
         },
         RouteBEnd::Decided,
@@ -824,6 +843,7 @@ mod tests {
                     &EnvironmentAnalysisMode::Ignore,
                     PrioritySemantics::None,
                     stop_at,
+                    None,
                 )
             };
             let full = build(None);

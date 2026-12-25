@@ -99,6 +99,7 @@ fn run_config(net: &CorpusNet, prop: &CorpusProperty, cfg: Config) -> Verificati
         .initial_marking(net.marking.clone())
         .property(prop.property.clone())
         .sink_places(prop.sinks.iter().cloned())
+        .rest_transitions(net.rest_transitions.iter().cloned())
         .enumeration_max_classes(cfg.enum_budget)
         .linear_bound(cfg.linear_bound)
         .state_equation_phase(cfg.phases)
@@ -132,8 +133,6 @@ fn json_files(dir: &Path) -> Vec<PathBuf> {
         .map(|rd| {
             rd.filter_map(|e| e.ok().map(|e| e.path()))
                 .filter(|p| p.extension().is_some_and(|x| x == "json"))
-                // The verifier has no rest transitions here yet: nets that list some are left out.
-                .filter(|p| !std::fs::read_to_string(p).is_ok_and(|s| s.contains("\"restTransitions\"")))
                 .collect()
         })
         .unwrap_or_default();

@@ -635,7 +635,7 @@ theorem late_rest_witness (tol : ℚ) (htol : tol < 5) :
 /-! ## 3. A count-enabled, name-disabled ν-join bounds time in the graph but not in the executor
 
 Route B's name-aware graph (`name_state_class_graph.rs::build_until`) reuses `compute_successor`
-for its base layer: the clock list is the **count**-enabled set (`find_enabled_transitions`), so
+for its base layer: the clock list is the **count**-enabled set (`is_enabled`), so
 a ν-join whose inputs hold tokens but share no name carries a clock and its `lft` bounds every
 other firing, although the executor never enables it ([NU-020]: a join is enabled only on a
 shared name) and it has no clock there.

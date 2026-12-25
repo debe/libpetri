@@ -13,7 +13,8 @@
 //!   `null` or absent meaning no output; a `forward`'s `from` must be an input place;
 //! * `timing` (`{"kind", "earliestMs", "latestMs"}`, absent = immediate) onto the
 //!   transition's [`Timing`] ([TIME-002]–[TIME-006]); `deadline` / `window` are
-//!   reapable ([TIME-013]), which the verifier reads for reap-quiescence ([VER-002]).
+//!   reapable ([TIME-013]), which the verifier reads for reap-quiescence ([VER-002]);
+//! * `restTransitions` names the transitions that wait for rest ([VER-026]), absent = none.
 //!
 //! A malformed net panics with the net id and the offending field: the corpus is
 //! generated, so a loader error is a generator or loader bug, never data to skip.
@@ -52,6 +53,8 @@ pub struct CorpusNet {
     pub net: PetriNet,
     pub marking: MarkingState,
     pub properties: Vec<CorpusProperty>,
+    /// The rest transitions ([VER-026]), empty when the file lists none.
+    pub rest_transitions: Vec<String>,
     /// Transition names in file order, to map a verifier's branch-suffixed name
     /// (`t_b1`) back to the net's own.
     pub transition_names: Vec<String>,
@@ -254,5 +257,6 @@ pub fn load_net(doc: &Json) -> CorpusNet {
         Some(other) => panic!("{id}: `marking` is not an object: {other:?}"),
     }
     let properties = doc.arr("properties").iter().map(|p| property_of(p, &id)).collect();
-    CorpusNet { id, net: nb.build(), marking: mb.build(), properties, transition_names }
+    let rest_transitions = strings(doc, "restTransitions", &id);
+    CorpusNet { id, net: nb.build(), marking: mb.build(), properties, rest_transitions, transition_names }
 }

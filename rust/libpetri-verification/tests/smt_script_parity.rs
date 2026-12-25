@@ -37,6 +37,8 @@ mod nets;
 mod relay_fixtures;
 #[path = "common/relay_nets.rs"]
 mod relay_nets;
+#[path = "common/rest_fixtures.rs"]
+mod rest_fixtures;
 #[path = "common/slot_lp_cases.rs"]
 mod slot_lp_cases;
 use json::{Json, parse_json};
@@ -72,6 +74,11 @@ fn property_of(prop: &Json) -> SmtProperty {
 /// The verifier a fixture configures, with both validation layers on (the
 /// defaults; the certificate script depends on nothing else).
 fn verifier_for<'a>(fixture: &Json, built: &'a nets::FixtureNet) -> SmtVerifier<'a> {
+    // The [VER-026] fixtures have their own schema and reader; the opt-out below holds for
+    // them too.
+    if fixture.get("restTransitions").is_some() {
+        return rest_fixtures::verifier(fixture, &built.net).enumeration_max_classes(0);
+    }
     let property = property_of(fixture.get("property").expect("fixture without property"));
     let mut verifier = SmtVerifier::for_net(&built.net)
         // Explicit [VER-017] opt-out: these fixtures pin the scripts verify()
@@ -128,7 +135,8 @@ fn verifier_for<'a>(fixture: &Json, built: &'a nets::FixtureNet) -> SmtVerifier<
 
 /// Every fixture of the parity set with its built net: the shared
 /// `fixtures.json`, then the [NU-054] relay fixtures, whose nets are given inline
-/// as rows (`spec/verification-fixtures/nu-relay-fixtures.json`).
+/// as rows (`spec/verification-fixtures/nu-relay-fixtures.json`), then the
+/// [VER-026] fixtures marked `scripts`.
 fn parity_cases(shared: &[Json]) -> Vec<(Json, nets::FixtureNet)> {
     let mut cases: Vec<(Json, nets::FixtureNet)> = shared
         .iter()
@@ -148,6 +156,15 @@ fn parity_cases(shared: &[Json]) -> Vec<(Json, nets::FixtureNet)> {
         let built = nets::FixtureNet {
             net: relay_fixtures::fixture_net(&fixture),
             initial: initial.build(),
+            env_places: Vec::new(),
+            env_mode: EnvironmentAnalysisMode::Ignore,
+        };
+        cases.push((fixture, built));
+    }
+    for fixture in rest_fixtures::rest_fixtures().into_iter().filter(|f| f.bool_opt("scripts")) {
+        let built = nets::FixtureNet {
+            net: rest_fixtures::net_of(&fixture),
+            initial: rest_fixtures::marking_of(&fixture),
             env_places: Vec::new(),
             env_mode: EnvironmentAnalysisMode::Ignore,
         };
@@ -333,11 +350,15 @@ fn smt_scripts_match_the_committed_goldens() {
                 let dump = scratch.join(id).join(run);
                 // SAFETY: this binary runs one test; no other thread reads the environment.
                 unsafe { std::env::set_var("LIBPETRI_SMT_DUMP", &dump) };
-                let _ = verifier_for(fixture, built)
-                    .state_equation_phase(phases)
-                    .firing_bound(phases)
-                    .witness_depth(if phases { 8 } else { 0 })
-                    .verify();
+                let mut verifier = verifier_for(fixture, built);
+                // A [VER-026] fixture says itself which phases run.
+                if !phases || fixture.get("restTransitions").is_none() {
+                    verifier = verifier
+                        .state_equation_phase(phases)
+                        .firing_bound(phases)
+                        .witness_depth(if phases { 8 } else { 0 });
+                }
+                let _ = verifier.verify();
                 // SAFETY: as above.
                 unsafe { std::env::remove_var("LIBPETRI_SMT_DUMP") };
                 let sent = |phase: &str| {

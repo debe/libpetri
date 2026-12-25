@@ -73,8 +73,9 @@ Model of `state_class_graph.rs::compute_successor` on the timed path (`untimed =
 
 ## Premises assumed about the Rust (not proven)
 
-1. **Names.** Transition names are unique, so a name lookup (`find(|t| t.name() == name)`) is
-   the transition with that index, and `c ≠ fired_name` is `c ≠ f`.
+1. **Clocks by index.** The queue of `build_core` holds, beside each class, the net indices of its
+   enabled transitions, clock for clock, and `compute_successor_gated` reads clocks, bounds and
+   survival through them: the model's `cs`. The class itself lists names (premise 7).
 2. **One input arc per place** (`Basic.InputsDistinctPlaces`): `consume_marking` sets each input
    place from the original count, so two specs on one place would not sum.
 3. **Constant rows.** Every row of `outcomes` is a constant deposit (`ForwardDeposit.FixedForwards`;
@@ -86,7 +87,8 @@ Model of `state_class_graph.rs::compute_successor` on the timed path (`untimed =
    proven at `eps = 0`, and at every `eps` below the grid step of a grid net (`Grid.lean`), which
    covers `1e-9` for every net built from `Timing`s.
 5. **Canonical order.** `canonical_order` returns a permutation of the clock positions or `None`
-   for the identity (`CoWF`); which permutation is irrelevant to every result here.
+   for the identity (`CoWF`); which permutation is irrelevant to every result here. The Rust sorts
+   by name, two transitions of one name ([CORE-021]) by net index.
 6. **Well-formed timing** (`TimingWF`): `0 ≤ eft ≤ lft` for every transition. It holds for
    every net built from Rust `Timing`s the shipped constructors accept
    (`Timing.timingWF_of_valid_timings`): `delayed`, `window` and `exact` reject an earliest bound
@@ -95,7 +97,9 @@ Model of `state_class_graph.rs::compute_successor` on the timed path (`untimed =
 7. **Class identity.** The graph dedups by `canonical_key` (marking key, clock names, the full
    matrix rendered). `timed_markings_discovered` reads that as equality of `Cls`, which holds
    when the key renders exact rationals injectively (entries outside `dim × dim` are never read
-   by the key, and every class this file builds has `0` / `⊤` there).
+   by the key, and every class this file builds has `0` / `⊤` there) and the clock names determine
+   the clock list. With unique names they do. Of two transitions of one name, the marking decides
+   which are enabled, so equal keys still mean equal lists.
 8. **No environment places** and no ν-match transitions (the timed check runs only then, [VER-023]
    conditions 2 and 3).
 9. **The executor's clock rule is `persists`.** [TIME-012] as the executor implements it is
@@ -203,7 +207,8 @@ def lftOf (N : TNet) (i : Nat) : Bound := match N[i]? with | some x => x.lft | n
 def en (N : TNet) (a : AMarking) (i : Nat) : Bool :=
   match N[i]? with | some x => enabledA a x.tr | none => false
 
-/-- `find_enabled_transitions`: the enabled transitions in net order. -/
+/-- The enabled transitions in net order, as `initial_state_class` and `compute_successor_gated`
+list them. -/
 def enabledIds (N : TNet) (a : AMarking) : List Nat := (List.range N.length).filter (en N a)
 
 theorem en_lt {N : TNet} {a : AMarking} {i : Nat} (h : en N a i = true) : i < N.length := by
@@ -251,7 +256,7 @@ structure Cls where
   cs : List Nat
   D  : NMat
 
-/-- The survival test of the current rule (the `survivors` pass of
+/-- The survival test of the current rule (the `persists` pass of
 `compute_successor_gated` in `state_class_graph.rs`, since 6.0.0): not
 the fired transition, enabled after, enabled in the intermediate marking. -/
 def survives (N : TNet) (f : Nat) (a' mid : AMarking) (c : Nat) : Bool :=

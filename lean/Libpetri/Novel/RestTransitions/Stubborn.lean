@@ -50,6 +50,13 @@ marking dead for `U` only. Both ways to extend the selection lose a dead marking
 
 The witnesses use one mandatory arrival, `Arrivals(1, 1)`, whose closure has no decline row.
 
+## The Rust
+
+`state_class_graph.rs::build_core` is `phase`: it asks `StubbornSets::select` only in a class that
+enables a blocking transition, and `stubborn_sets.rs::StubbornSets` leaves the listed transitions out
+of the net before it computes a footprint. `SmtVerifier::stubborn_enumeration` builds the full graph
+when `Arrivals` adds steps.
+
 ## Not modelled
 
 Class identity, timing, priorities, names (ν-joins) and drained forwards, as in `Stubborn.lean`; a

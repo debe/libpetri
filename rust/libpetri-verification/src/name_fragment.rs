@@ -20,6 +20,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use libpetri_core::input::In;
 use libpetri_core::petri_net::PetriNet;
+use libpetri_core::transition::{Transition, TransitionId};
 
 use crate::branch_outcomes::{Deposit, TimeoutWrite, timeout_writes};
 use crate::state_class_graph::expand_transition;
@@ -110,8 +111,8 @@ pub(crate) struct NameFragment {
     /// Coloured place names in fixed ascending order (the canonical-key order).
     pub coloured_order: Vec<String>,
     coloured: BTreeSet<String>,
-    /// Role per transition name.
-    roles: HashMap<String, Role>,
+    /// Role per transition, by identity: two transitions may share a name ([CORE-021]).
+    roles: HashMap<TransitionId, Role>,
     /// The transitions read as mints, in net order: the analysis trusts the mint
     /// contract of [NU-010] for them.
     #[cfg_attr(not(feature = "z3"), allow(dead_code))]
@@ -127,8 +128,11 @@ impl NameFragment {
         self.coloured.contains(place)
     }
 
-    pub(crate) fn role(&self, transition: &str) -> &Role {
-        self.roles.get(transition).unwrap_or(&Role::Ordinary)
+    /// The role of a transition of the classified net.
+    pub(crate) fn role(&self, transition: &Transition) -> &Role {
+        self.roles
+            .get(&transition.id())
+            .unwrap_or_else(|| panic!("transition '{}' is not in the classified net", transition.name()))
     }
 }
 
@@ -196,6 +200,24 @@ pub fn unknown_carrier_reason<'a>(net: &PetriNet, declared: impl IntoIterator<It
         if unknown.len() == 1 { "" } else { "s" },
         unknown.iter().map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ")
     ))
+}
+
+/// The coloured places of `net` ([NU-051]): every match transition's correlated inputs,
+/// plus (EXTENDED only) the declared carrier places and every join's relay targets
+/// ([NU-054]). BASE ignores relay declarations, as it ignores carriers.
+pub(crate) fn coloured_places<'a>(
+    net: &PetriNet,
+    mode: FragmentMode,
+    carriers: impl IntoIterator<Item = &'a String>,
+) -> BTreeSet<String> {
+    let specs = || net.transitions().iter().filter_map(|t| t.match_spec());
+    let mut coloured: BTreeSet<String> =
+        specs().flat_map(|ms| ms.keys()).map(|key| key.place_name().to_string()).collect();
+    if mode == FragmentMode::Extended {
+        coloured.extend(carriers.into_iter().cloned());
+        coloured.extend(specs().flat_map(|ms| ms.relays()).map(|relay| relay.place_name().to_string()));
+    }
+    coloured
 }
 
 /// The transitions of `net` that write a coloured place of the fragment without
@@ -286,35 +308,12 @@ pub(crate) fn classify(
     mints: &BTreeSet<String>,
     admit_matchless: bool,
 ) -> Option<NameFragment> {
-    // 1. Coloured places = union of every match transition's correlated inputs,
-    //    plus (EXTENDED only) the declared carrier places and every join's relay
-    //    targets ([NU-054]), before the fragment rules below. BASE ignores relay
-    //    declarations, as it ignores carriers.
-    let mut coloured: BTreeSet<String> = BTreeSet::new();
-    let mut any_match = false;
-    for t in net.transitions() {
-        if let Some(ms) = t.match_spec() {
-            any_match = true;
-            for key in ms.keys() {
-                coloured.insert(key.place_name().to_string());
-            }
-        }
-    }
-    if !admit_matchless && (!any_match || coloured.is_empty()) {
+    // 1. Coloured places.
+    let any_key = net.transitions().iter().any(|t| t.match_spec().is_some_and(|ms| !ms.keys().is_empty()));
+    if !admit_matchless && !any_key {
         return None;
     }
-    if mode == FragmentMode::Extended {
-        for c in carriers {
-            coloured.insert(c.clone());
-        }
-        for t in net.transitions() {
-            if let Some(ms) = t.match_spec() {
-                for relay in ms.relays() {
-                    coloured.insert(relay.place_name().to_string());
-                }
-            }
-        }
-    }
+    let coloured = coloured_places(net, mode, carriers);
 
     // 1b. Soundness guard (BOTH modes): no coloured place may carry a reset,
     //     read, or inhibitor arc on any transition. Checked after the coloured
@@ -332,7 +331,7 @@ pub(crate) fn classify(
     }
 
     // 2. Classify each transition; reject nets outside the fragment.
-    let mut roles: HashMap<String, Role> = HashMap::new();
+    let mut roles: HashMap<TransitionId, Role> = HashMap::new();
     let mut mint_names: Vec<String> = Vec::new();
     let mut relay_names: Vec<String> = Vec::new();
     for t in net.transitions() {
@@ -464,7 +463,7 @@ pub(crate) fn classify(
         } else {
             Role::Ordinary
         };
-        roles.insert(t.name().to_string(), role);
+        roles.insert(t.id(), role);
     }
 
     let coloured_order: Vec<String> = coloured.iter().cloned().collect();
@@ -548,7 +547,10 @@ mod tests {
     use libpetri_core::output::out_place;
     use libpetri_core::petri_net::PetriNet;
     use libpetri_core::place::Place;
-    use libpetri_core::transition::Transition;
+
+    fn named<'a>(net: &'a PetriNet, name: &str) -> &'a Transition {
+        net.transitions().iter().find(|t| t.name() == name).expect("no such transition")
+    }
 
     /// Empty carrier set, for the common `classify(net, mode, &no_carriers(), &crate::name_fragment::all_mints(&net), false)`.
     fn no_carriers() -> BTreeSet<String> {
@@ -708,10 +710,10 @@ mod tests {
         let net = comint_relay_drain_net(1, 1);
         let fragment = classify(&net, FragmentMode::Extended, &carriers(&["preA", "preB"]), &crate::name_fragment::all_mints(&net), false)
             .expect("in EXTENDED fragment");
-        assert!(matches!(fragment.role("fork"), Role::Mint));
-        assert!(matches!(fragment.role("join"), Role::Join { .. }));
-        assert!(matches!(fragment.role("relayA"), Role::Consume { input_place } if input_place == "preA"));
-        assert!(matches!(fragment.role("drain"), Role::Consume { input_place } if input_place == "branchA"));
+        assert!(matches!(fragment.role(named(&net, "fork")), Role::Mint));
+        assert!(matches!(fragment.role(named(&net, "join")), Role::Join { .. }));
+        assert!(matches!(fragment.role(named(&net, "relayA")), Role::Consume { input_place } if input_place == "preA"));
+        assert!(matches!(fragment.role(named(&net, "drain")), Role::Consume { input_place } if input_place == "branchA"));
     }
 
     /// (b) Blocker-1 regression: a coloured *relay* consuming `In::Exactly(2)`
@@ -837,7 +839,7 @@ mod tests {
         let net = timeout_net(false, true);
         let f = classify(&net, FragmentMode::Extended, &carriers(&["A"]), &all_mints(&net), false)
             .expect("forwarding the consumed input on timeout is a relay");
-        assert!(matches!(f.role("r"), Role::Consume { input_place } if input_place == "A"));
+        assert!(matches!(f.role(named(&net, "r")), Role::Consume { input_place } if input_place == "A"));
         let net = timeout_net(false, false);
         assert!(classify(&net, FragmentMode::Extended, &carriers(&["A"]), &all_mints(&net), false).is_none());
     }
@@ -866,12 +868,12 @@ mod tests {
         let f = classify(&net, FragmentMode::Extended, &carriers(&FIG_12C_CARRIERS), &crate::name_fragment::all_mints(&net), false)
             .expect("Fig. 12(c) with the relay is in the EXTENDED fragment");
         assert!(f.is_coloured("P5"));
-        let Role::Join { relay_to, .. } = f.role("e") else {
+        let Role::Join { relay_to, .. } = f.role(named(&net, "e")) else {
             panic!("e is a join")
         };
         assert_eq!(relay_to.iter().collect::<Vec<_>>(), vec!["P5"]);
         // f and g drain: no relay target.
-        let Role::Join { relay_to, .. } = f.role("g") else {
+        let Role::Join { relay_to, .. } = f.role(named(&net, "g")) else {
             panic!("g is a join")
         };
         assert!(relay_to.is_empty());
@@ -890,7 +892,7 @@ mod tests {
         assert!(classify(&chain, FragmentMode::Base, &no_carriers(), &crate::name_fragment::all_mints(&chain), false).is_none());
         let f = classify(&chain, FragmentMode::Extended, &no_carriers(), &crate::name_fragment::all_mints(&chain), false).expect("EXTENDED admits the chain");
         // BASE-shaped roles are unchanged: j2 drains.
-        let Role::Join { relay_to, .. } = f.role("j2") else {
+        let Role::Join { relay_to, .. } = f.role(named(&chain, "j2")) else {
             panic!("j2 is a join")
         };
         assert!(relay_to.is_empty());

@@ -10,7 +10,7 @@ of Route B's name-partition graph, `name_state_class_graph.rs`) do not inject. U
 `check_place_enabled` answers an input or read arc on one with "supplied" (always, or
 `required ≤ k`) whatever it holds, `consume_marking` skips it, a reset still clears it and
 `produce_marking` still deposits into it. Inhibitors read its count. That is `enabledSup` /
-`fireSup` (`is_enabled` / `find_enabled_transitions` for the first, `compute_successor`
+`fireSup` (`is_enabled` for the first, `compute_successor`
 composing `consume_marking` and `produce_marking` for the second); `ReachSup` is the reachable
 set of the untimed graph. `succSup` is the successor list, and `sup_enumeration_exact`
 instantiates `Enumeration.lean`'s worklist with it: a closed graph's classes are exactly
@@ -423,7 +423,7 @@ theorem supplied_executor_sound {rows : Rows} {envs : List PlaceId} {mode : InjM
 /-! ## The enumeration over the supplied successor -/
 
 /-- The supplied graph's successors of a marking: one per supplied-enabled row, in row order
-(`find_enabled_transitions`, then `compute_successor` per outcome). -/
+(`is_enabled`, then `compute_successor` per outcome). -/
 def succSup (rows : Rows) (envs : List PlaceId) (mode : InjMode) (a : AMarking) :
     List AMarking :=
   rows.filterMap fun tr =>

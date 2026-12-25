@@ -30,6 +30,7 @@ use crate::name_fragment::{NameFragment, Role};
 use crate::name_marking::{NameMarking, Sym};
 use crate::name_state_class::NameStateClass;
 use crate::priority_semantics::PrioritySemantics;
+use crate::rest_transitions::RestGuard;
 use crate::state_class::StateClass;
 use crate::state_class_graph::{compute_successor_gated, expand_transition, initial_state_class};
 
@@ -81,6 +82,7 @@ impl NameStateClassGraph {
             env_mode,
             priority_semantics,
             None,
+            None,
         )
     }
 
@@ -92,6 +94,9 @@ impl NameStateClassGraph {
     /// holds for — the one the full graph's prefix check would pick. The edge that
     /// discovered it is recorded first, so its shortest path is the full graph's
     /// too. The stopped graph is not complete.
+    ///
+    /// `rest` guards the listed rest transitions ([VER-026]): a class that enables a
+    /// blocking transition fires no listed one.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn build_until(
         net: &PetriNet,
@@ -102,17 +107,14 @@ impl NameStateClassGraph {
         env_mode: &EnvironmentAnalysisMode,
         priority_semantics: PrioritySemantics,
         stop_at: Option<&dyn Fn(&MarkingState, &NameMarking) -> bool>,
+        rest: Option<&RestGuard>,
     ) -> Self {
         env_mode.reject_arrivals(env_places.len(), "NameStateClassGraph::build");
         let env_set: HashSet<&str> = env_places.iter().copied().collect();
         // No join is enabled here: every correlated input consumes at least one token
         // ([NU-020], checked when the transition is built) and coloured places start
         // empty (the verifier guards this), so the count test alone gives the clocks.
-        let base0 = initial_state_class(net, initial_marking, &env_set, env_mode, false);
-        // Transitions by name, so each class resolves its enabled set in O(1) per
-        // transition rather than by a scan of the net.
-        let by_name: HashMap<&str, &Transition> =
-            net.transitions().iter().map(|t| (t.name(), t)).collect();
+        let (base0, enabled0) = initial_state_class(net, initial_marking, &env_set, env_mode, false);
 
         let mut graph = NameStateClassGraph {
             classes: Vec::new(),
@@ -150,10 +152,12 @@ impl NameStateClassGraph {
         }
 
         let mut next_sym: Sym = 0;
-        let mut queue: VecDeque<usize> = VecDeque::new();
-        queue.push_back(0);
+        // Each class with the net indices of its enabled transitions: a name can name two
+        // transitions ([CORE-021]).
+        let mut queue: VecDeque<(usize, Vec<usize>)> = VecDeque::new();
+        queue.push_back((0, enabled0));
 
-        'bfs: while let Some(cur_idx) = queue.pop_front() {
+        'bfs: while let Some((cur_idx, enabled_indices)) = queue.pop_front() {
             if graph.classes.len() >= max_classes {
                 graph.complete = false;
                 break;
@@ -169,16 +173,19 @@ impl NameStateClassGraph {
 
             // The enabled transitions of this class as objects — used by the
             // conflict-only priority prune below ([NU-052]).
-            let enabled: Vec<&Transition> = current
-                .base
-                .enabled_transitions
-                .iter()
-                .map(|t_name| by_name[t_name.as_str()])
-                .collect();
+            let enabled: Vec<&Transition> =
+                enabled_indices.iter().map(|&i| &net.transitions()[i]).collect();
+            // [VER-026]: a listed transition fires only where no blocking one is enabled.
+            // `enabled` holds a ν-join only while it has an eligible name: the successor step
+            // gates it by name.
+            let guard = rest.filter(|r| enabled.iter().any(|t| r.blocks(t)));
 
-            for (clock_idx, t_name) in current.base.enabled_transitions.iter().enumerate() {
-                let transition = enabled[clock_idx];
-                let role = fragment.role(t_name);
+            for (clock_idx, &transition) in enabled.iter().enumerate() {
+                if guard.is_some_and(|r| r.lists(transition)) {
+                    continue;
+                }
+                let t_name = transition.name();
+                let role = fragment.role(transition);
 
                 // NU-052: under CONFLICT semantics, skip a firing the eager,
                 // priority-ordered executor would never produce — a conflicting,
@@ -194,6 +201,7 @@ impl NameStateClassGraph {
                         &current.base.marking,
                         &current.names,
                         fragment,
+                        rest,
                     )
                 {
                     continue;
@@ -208,11 +216,11 @@ impl NameStateClassGraph {
                         name_successors(role, &current.names, &outcome.places, fragment, &mut next_sym);
                     for step in steps {
                         let between = step.intermediate.as_ref().unwrap_or(&current.names);
-                        let base_succ = compute_successor_gated(
+                        let (base_succ, succ_enabled) = compute_successor_gated(
                             net,
                             &current.base,
+                            &enabled_indices,
                             clock_idx,
-                            t_name,
                             &outcome,
                             &env_set,
                             env_mode,
@@ -235,7 +243,7 @@ impl NameStateClassGraph {
                                 (bid, nid),
                                 &mut index_of,
                             );
-                            queue.push_back(idx);
+                            queue.push_back((idx, succ_enabled));
                             (idx, true)
                         };
                         graph.add_edge(cur_idx, to_idx, t_name);
@@ -491,7 +499,7 @@ fn name_successors(
 /// multiplicity in every correlated input ([NU-020]); every other role is
 /// enabled by counts alone (a consumer's input count is its symbol count).
 fn name_enabled(t: &Transition, names: &NameMarking, fragment: &NameFragment) -> bool {
-    match fragment.role(t.name()) {
+    match fragment.role(t) {
         Role::Join { coloured_in, .. } => !enabling_symbols(names, coloured_in).is_empty(),
         Role::Consume { .. } | Role::Ordinary | Role::Mint => true,
     }
@@ -571,6 +579,10 @@ fn enabling_symbols(names: &NameMarking, coloured_in: &[(String, usize)]) -> Vec
 /// Java and TypeScript executors do not start `h` again then, so `l` fires. The
 /// verifier splits every pruner for this ([`crate::in_flight::conflict_demand`]); on
 /// a net with no such place the guard never applies.
+///
+/// A listed rest transition ([VER-026]) does not pre-empt. Nor is it pre-empted: one that
+/// is asked about here is at rest, where every enabled transition is listed or an arrival.
+#[allow(clippy::too_many_arguments)]
 fn priority_dominated(
     l: &Transition,
     idx_l: usize,
@@ -579,12 +591,14 @@ fn priority_dominated(
     marking: &MarkingState,
     names: &NameMarking,
     fragment: &NameFragment,
+    rest: Option<&RestGuard>,
 ) -> bool {
     /// Float slack for the class-relative earliest-ready comparison (matches the
     /// DBM's own `EPSILON`).
     const EPS: f64 = 1e-9;
     enabled.iter().enumerate().any(|(idx_h, &h)| {
-        h.name() != l.name()
+        idx_h != idx_l
+            && !rest.is_some_and(|r| r.lists(h))
             && h.priority() > l.priority()
             && ready_earliest[idx_h] <= ready_earliest[idx_l] + EPS
             && marking.count(&crate::in_flight::in_flight_place(h.name())) == 0
@@ -599,7 +613,7 @@ fn priority_dominated(
 /// empty-input consumer) does not, and such a transition must not pre-empt a
 /// conflicting firing.
 fn will_fire(h: &Transition, names: &NameMarking, fragment: &NameFragment) -> bool {
-    match fragment.role(h.name()) {
+    match fragment.role(h) {
         Role::Join { coloured_in, .. } => !enabling_symbols(names, coloured_in).is_empty(),
         Role::Consume { input_place } => !names.symbols_in(input_place).is_empty(),
         // Explicit (not `_`) so a future Role variant forces a compile-time
@@ -913,9 +927,13 @@ pub(crate) mod tests {
         out
     }
 
+    fn transition_named<'a>(net: &'a PetriNet, name: &str) -> &'a Transition {
+        net.transitions().iter().find(|t| t.name() == name).expect("no such transition")
+    }
+
     fn successor_keys(
         fragment: &NameFragment,
-        transition: &str,
+        transition: &Transition,
         names: &NameMarking,
         outputs: &HashSet<String>,
         mut fresh: Sym,
@@ -958,8 +976,8 @@ pub(crate) mod tests {
         let outputs: HashSet<String> = ["C1", "C2", "Q"].iter().map(|s| s.to_string()).collect();
         for t in ["MC", "J", "H", "D"] {
             assert_eq!(
-                successor_keys(&fragment, t, &names, &outputs, 8),
-                successor_keys(&fragment, t, &renamed, &outputs, 12),
+                successor_keys(&fragment, transition_named(&net, t), &names, &outputs, 8),
+                successor_keys(&fragment, transition_named(&net, t), &renamed, &outputs, 12),
                 "{t}"
             );
         }
@@ -1215,7 +1233,7 @@ pub(crate) mod tests {
         (net, MarkingStateBuilder::new().tokens("clerk", 2).build())
     }
 
-    fn fig11b_graph(max_classes: usize) -> (NameStateClassGraph, NameFragment) {
+    fn fig11b_graph(max_classes: usize) -> (NameStateClassGraph, NameFragment, PetriNet) {
         use crate::name_fragment::{FragmentMode, classify};
         use std::collections::BTreeSet;
 
@@ -1231,18 +1249,18 @@ pub(crate) mod tests {
             &EnvironmentAnalysisMode::Ignore,
             PrioritySemantics::None,
         );
-        (graph, fragment)
+        (graph, fragment, net)
     }
 
     /// Per-symbol emission, as `name_successors` did before the orbit dedup: one
     /// successor per enabling symbol of a join.
     fn per_symbol_join_keys(
         fragment: &NameFragment,
-        transition: &str,
+        transition: &Transition,
         names: &NameMarking,
     ) -> BTreeSet<String> {
         let Role::Join { coloured_in, .. } = fragment.role(transition) else {
-            panic!("{transition} is not a join");
+            panic!("{} is not a join", transition.name());
         };
         enabling_symbols(names, coloured_in)
             .into_iter()
@@ -1260,11 +1278,12 @@ pub(crate) mod tests {
     /// exactly the keys of the per-symbol emission — same set, fewer duplicates.
     #[test]
     fn orbit_dedup_keeps_the_successor_key_set_of_per_symbol_emission() {
-        let (_, fragment) = fig11b_graph(1);
+        let (_, fragment, net) = fig11b_graph(1);
+        let send_order = transition_named(&net, "send_order");
         let outputs: HashSet<String> = ["send_done"].iter().map(|s| s.to_string()).collect();
         let dedup = |names: &NameMarking| {
             let mut fresh: Sym = 100;
-            name_successors(fragment.role("send_order"), names, &outputs, &fragment, &mut fresh)
+            name_successors(fragment.role(send_order), names, &outputs, &fragment, &mut fresh)
                 .iter()
                 .map(|step| step.after.canonical_key(&fragment.coloured_order))
                 .collect::<Vec<_>>()
@@ -1281,7 +1300,7 @@ pub(crate) mod tests {
         assert_eq!(keys.len(), 1, "three interchangeable names are one orbit");
         assert_eq!(
             keys.iter().cloned().collect::<BTreeSet<_>>(),
-            per_symbol_join_keys(&fragment, "send_order", &same)
+            per_symbol_join_keys(&fragment, send_order, &same)
         );
 
         // Two enabling names with different signatures stay two successors.
@@ -1294,7 +1313,7 @@ pub(crate) mod tests {
         assert_eq!(keys.len(), 2);
         assert_eq!(
             keys.iter().cloned().collect::<BTreeSet<_>>(),
-            per_symbol_join_keys(&fragment, "send_order", &split)
+            per_symbol_join_keys(&fragment, send_order, &split)
         );
     }
 
@@ -1303,14 +1322,15 @@ pub(crate) mod tests {
     /// per-symbol emission, and at most one successor per key.
     #[test]
     fn orbit_dedup_agrees_with_per_symbol_emission_on_every_explored_class() {
-        let (graph, fragment) = fig11b_graph(300);
+        let (graph, fragment, net) = fig11b_graph(300);
+        let send_order = transition_named(&net, "send_order");
         let outputs: HashSet<String> = ["send_done"].iter().map(|s| s.to_string()).collect();
         let mut joins_with_duplicates = 0;
         for class in &graph.classes {
-            let reference = per_symbol_join_keys(&fragment, "send_order", &class.names);
+            let reference = per_symbol_join_keys(&fragment, send_order, &class.names);
             let mut fresh: Sym = 1_000_000;
             let keys: Vec<String> = name_successors(
-                fragment.role("send_order"),
+                fragment.role(send_order),
                 &class.names,
                 &outputs,
                 &fragment,
@@ -1341,7 +1361,7 @@ pub(crate) mod tests {
     #[test]
     fn orbit_dedup_leaves_the_fig11b_class_counts_unchanged() {
         for (cap, classes) in FIG11B_CLASS_COUNTS {
-            let (graph, _) = fig11b_graph(cap);
+            let (graph, _, _) = fig11b_graph(cap);
             assert!(!graph.is_complete());
             assert_eq!(graph.class_count(), classes, "cap {cap}");
             let mut edges: Vec<(usize, usize, &str)> = graph
@@ -1364,7 +1384,7 @@ pub(crate) mod tests {
     #[test]
     fn fig11b_8k_class_build_is_fast() {
         let started = std::time::Instant::now();
-        let (graph, _) = fig11b_graph(8_000);
+        let (graph, _, _) = fig11b_graph(8_000);
         let took = started.elapsed();
         assert!(graph.class_count() >= 8_000);
         assert!(took.as_secs() < 20, "8k-class Fig. 11(b) build took {took:?}");
@@ -1379,7 +1399,7 @@ pub(crate) mod tests {
             let mut runs: Vec<std::time::Duration> = (0..3)
                 .map(|_| {
                     let started = std::time::Instant::now();
-                    let (graph, _) = fig11b_graph(cap);
+                    let (graph, _, _) = fig11b_graph(cap);
                     let took = started.elapsed();
                     assert!(graph.class_count() >= cap);
                     took
@@ -1435,17 +1455,17 @@ pub(crate) mod tests {
             let mut collapsed = 0;
             for class in &graph.classes {
                 for tname in &class.base.enabled_transitions {
-                    let Role::Join { coloured_in, relay_to } = fragment.role(tname) else {
+                    let tr = transition_named(&net, tname);
+                    let Role::Join { coloured_in, relay_to } = fragment.role(tr) else {
                         continue;
                     };
                     if relay_to.is_empty() {
                         continue;
                     }
-                    let tr = net.transitions().iter().find(|x| x.name() == tname).unwrap();
                     for (_, outputs) in expand_transition(tr) {
                         let mut fresh: Sym = 1_000_000;
                         let emitted: Vec<String> = name_successors(
-                            fragment.role(tname),
+                            fragment.role(tr),
                             &class.names,
                             &outputs.places,
                             &fragment,

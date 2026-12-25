@@ -51,6 +51,13 @@ about it, and that a proof which ignores the guard stands.
   join loses a marking the ν-net reaches. In the second it holds one name, and a flat run that
   fires no join marks what the ν-net never marks. No guard on counts is right for both.
 
+## The Rust
+
+`rest_transitions.rs::blocking_rows` leaves the joins out when the route does not read names, so
+`smt_encoder.rs::encode_at_rest` holds no conjunct for one. `smt_verifier.rs::rest_fired_past_join`
+finds the step of a replayed run that is not `Confirmed` because of the counts of a join;
+`name_blind_violated` then answers `Unknown` unless Route B decides.
+
 ## Not modelled
 
 * Time and priorities, as in `InFlight.lean`.

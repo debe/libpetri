@@ -28,6 +28,15 @@ The host premise is `∀ s, opn s → AtRest U s`: at the marking the injected t
 unlisted transition is enabled, no action (split or not) is in flight. That the marking is the one
 the token *enters* is the third clause of the premise: an accepted token queued ahead of it has
 landed by then. A host may be stricter; the hypothesis is one implication.
+
+## The Rust
+
+`rest_transitions.rs` holds the guard: `RestGuard::blocks` decides which list a transition is in,
+`mark_rest_rows` marks each flat row, and `rest_refusal` refuses what cannot be listed.
+`smt_verifier.rs::with_in_flight` leaves every listed transition atomic. The guard is read by the
+flat encoding (`smt_encoder.rs::encode_at_rest`), by the bounded run
+(`bounded_run.rs::encode_bounded_run`, one guard per step) and by every search and replay that takes
+flat steps (`abstract_replay.rs::RestFiring`).
 -/
 
 namespace Libpetri.Novel.RestTransitions

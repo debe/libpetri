@@ -9,8 +9,8 @@ import Libpetri.Novel.TimedScg.Succ
 
 * `Timing` is the Rust enum, with `earliest` / `latest` / `has_deadline` as in `timing.rs`.
   `latest()` returns the **finite** `MAX_DURATION_MS` (100 years of 365 days) for `Immediate` and
-  `Delayed`; it never returns `f64::INFINITY`. `timing_earliest` / `timing_latest`
-  (`state_class_graph.rs`) divide by `1000`, so the faithful interval of a transition is
+  `Delayed`; it never returns `f64::INFINITY`. `clock_bounds`
+  (`state_class_graph.rs`) divides by `1000`, so the faithful interval of a transition is
   `[eftT tm, lftT tm]`, and `lftT tm` is never `⊤` (`lftT_ne_top`). `⊤` enters the model only
   through `Late.relax`, which is not what the shipped graph builds.
 * `Timing.Valid` is what the constructors assert ([TIME-001] AC4, the validity table):
@@ -165,10 +165,10 @@ theorem reapable_hasDeadline {tm : Timing} (h : tm.reapable = true) : tm.hasDead
 
 end Timing
 
-/-- The earliest firing time the graph uses, in seconds (`timing_earliest`). -/
+/-- The earliest firing time the graph uses, in seconds (`clock_bounds`). -/
 def eftT (tm : Timing) : ℚ := (tm.earliest : ℚ) / 1000
 
-/-- The latest firing time the graph uses, in seconds (`timing_latest`): always finite. -/
+/-- The latest firing time the graph uses, in seconds (`clock_bounds`): always finite. -/
 def lftT (tm : Timing) : Bound := (((tm.latest : ℚ) / 1000 : ℚ) : Bound)
 
 theorem lftT_ne_top (tm : Timing) : lftT tm ≠ ⊤ := WithTop.coe_ne_top

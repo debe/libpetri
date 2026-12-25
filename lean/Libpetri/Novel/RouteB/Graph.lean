@@ -94,7 +94,9 @@ structure NuTrans where
   keys   : Option (List PlaceId)
   relays : List PlaceId
 
-/-- `name_fragment.rs` `Role`. Places are named by `PlaceId`, as in the Rust (by name). -/
+/-- `name_fragment.rs` `Role`. Places are named by `PlaceId`, as in the Rust (by name). The Rust
+keeps a role per transition identity (`NameFragment::role`), the model a function on `NuTrans`:
+two transitions that share a name ([CORE-021]) have a role each. -/
 inductive Role where
   | ordinary
   | mint
@@ -279,10 +281,11 @@ variable {β : Type} (base : BaseLayer β) (net : List NuTrans) (role : NuTrans 
 
 /-- `priority_dominated` ([NU-052]): some other base-enabled `H` of strictly higher priority,
 ready no later, with no earlier firing in flight, that will fire and genuinely competes for a
-consumed input. -/
+consumed input. A strictly higher priority makes `H` a transition other than `L`; names are not
+compared, since two transitions may share one ([CORE-021]). -/
 def dominated (S : NState co β) (L : NuTrans) : Bool :=
   (net.filter fun H => base.enabled S.b H.base).any fun H =>
-    (H.base.name != L.base.name) && decide (L.base.priority < H.base.priority)
+    decide (L.base.priority < H.base.priority)
       && base.readyLe S.b H.base L.base && base.idle S.b H.base
       && willFire co (role H) S.m S.bound && base.compete S.b H.base L.base
 

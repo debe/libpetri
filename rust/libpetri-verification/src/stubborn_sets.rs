@@ -7,6 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use libpetri_core::input::{In, required_count};
 use libpetri_core::petri_net::PetriNet;
+use libpetri_core::transition::Transition;
 
 use crate::branch_outcomes;
 use crate::marking_state::MarkingState;
@@ -21,7 +22,8 @@ struct Condition {
 /// The footprints of a net's transitions, and the closure that picks a stubborn set.
 pub(crate) struct StubbornSets {
     names: Vec<String>,
-    index: HashMap<String, usize>,
+    /// Per transition of the net, its index here; `None` for one left out.
+    index: Vec<Option<usize>>,
     /// Per transition, every other transition dependent with it.
     dependents: Vec<Vec<usize>>,
     /// Per transition, its enabling conditions: inputs and reads by place name, then inhibitors.
@@ -40,11 +42,23 @@ fn add(index: &mut HashMap<String, Vec<usize>>, place: &str, i: usize) {
 }
 
 impl StubbornSets {
-    /// Computes the footprints of every transition of `net`.
-    pub(crate) fn new(net: &PetriNet) -> Self {
-        let n = net.transitions().len();
+    /// Computes the footprints of every transition of `net`. `without` names transitions
+    /// left out of the net before any set is chosen: the listed rest transitions
+    /// ([VER-026]).
+    pub(crate) fn new(net: &PetriNet, without: Option<&BTreeSet<String>>) -> Self {
+        let kept = |t: &&Transition| without.is_none_or(|w| !w.contains(t.name()));
+        let mut n = 0;
+        let index = net
+            .transitions()
+            .iter()
+            .map(|t| {
+                kept(&t).then(|| {
+                    n += 1;
+                    n - 1
+                })
+            })
+            .collect();
         let mut names = Vec::with_capacity(n);
-        let mut index = HashMap::with_capacity(n);
         let mut tests: Vec<BTreeSet<String>> = Vec::with_capacity(n);
         let mut writes: Vec<BTreeSet<String>> = Vec::with_capacity(n);
         let mut overwrites: Vec<BTreeSet<String>> = Vec::with_capacity(n);
@@ -54,9 +68,8 @@ impl StubbornSets {
         let mut overwriters = HashMap::new();
         let mut increasers = HashMap::new();
         let mut decreasers = HashMap::new();
-        for (i, t) in net.transitions().iter().enumerate() {
+        for (i, t) in net.transitions().iter().filter(kept).enumerate() {
             names.push(t.name().to_string());
-            index.insert(t.name().to_string(), i);
             let mut tst = BTreeSet::new();
             let mut wr = BTreeSet::new();
             let mut ow = BTreeSet::new();
@@ -142,25 +155,25 @@ impl StubbornSets {
         StubbornSets { names, index, dependents, conditions, increasers, decreasers }
     }
 
-    /// Which of `enabled` (a class's enabled transitions, by name) to expand at
-    /// `marking`: the closure, over every enabled seed, with the fewest enabled
+    /// Which of `enabled` (a class's enabled transitions, as net indices in name order) to
+    /// expand at `marking`: the closure, over every enabled seed, with the fewest enabled
     /// members, the code-point-smallest seed name breaking ties. One flag per entry
-    /// of `enabled`, so the caller keeps its own order.
-    pub(crate) fn select(&self, marking: &MarkingState, enabled: &[String]) -> Vec<bool> {
-        if enabled.len() <= 1 {
-            return vec![true; enabled.len()];
+    /// of `enabled`, so the caller keeps its own order; `false` for a transition left out.
+    pub(crate) fn select(&self, marking: &MarkingState, enabled: &[usize]) -> Vec<bool> {
+        let kept: Vec<Option<usize>> = enabled.iter().map(|&t| self.index[t]).collect();
+        let seeds: Vec<usize> = kept.iter().flatten().copied().collect();
+        if seeds.len() <= 1 {
+            return kept.iter().map(Option::is_some).collect();
         }
         let mut is_enabled = vec![false; self.names.len()];
-        for name in enabled {
-            is_enabled[self.index[name.as_str()]] = true;
+        for &t in &seeds {
+            is_enabled[t] = true;
         }
-        let mut seeds: Vec<&String> = enabled.iter().collect();
-        seeds.sort();
         let mut best: Option<Vec<bool>> = None;
         let mut best_count = usize::MAX;
-        for seed in seeds {
+        for &seed in &seeds {
             let mut set = vec![false; self.names.len()];
-            let count = self.closure(self.index[seed.as_str()], marking, &is_enabled, best_count, &mut set);
+            let count = self.closure(seed, marking, &is_enabled, best_count, &mut set);
             if count < best_count {
                 best = Some(set);
                 best_count = count;
@@ -170,7 +183,7 @@ impl StubbornSets {
             }
         }
         let best = best.expect("an enabled seed always closes");
-        enabled.iter().map(|name| best[self.index[name.as_str()]]).collect()
+        kept.iter().map(|t| t.is_some_and(|t| best[t])).collect()
     }
 
     /// Fills `in_set` with the closure from `seed` under D1 / D2 and returns the

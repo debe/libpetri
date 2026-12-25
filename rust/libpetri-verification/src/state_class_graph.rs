@@ -9,6 +9,7 @@ use crate::branch_outcomes::{self, Outcome};
 use crate::dbm::Dbm;
 use crate::environment::EnvironmentAnalysisMode;
 use crate::marking_state::MarkingState;
+use crate::rest_transitions::RestGuard;
 use crate::state_class::StateClass;
 use crate::stubborn_sets::StubbornSets;
 
@@ -124,16 +125,44 @@ impl StateClassGraph {
         env_mode: &EnvironmentAnalysisMode,
         options: StateClassGraphOptions,
     ) -> Self {
-        Self::build_core(net, initial_marking, max_classes, env_places, env_mode, options, None)
+        Self::build_core(net, initial_marking, max_classes, env_places, env_mode, options, None, None)
+    }
+
+    /// [`StateClassGraph::build`] under the guard of the rest transitions ([VER-026]): a
+    /// class that enables a blocking transition expands no listed one.
+    #[cfg_attr(not(feature = "z3"), allow(dead_code))]
+    pub(crate) fn build_at_rest(
+        net: &PetriNet,
+        initial_marking: &MarkingState,
+        max_classes: usize,
+        rest: Option<&RestGuard>,
+    ) -> Self {
+        Self::build_core(
+            net,
+            initial_marking,
+            max_classes,
+            &[],
+            &EnvironmentAnalysisMode::Ignore,
+            StateClassGraphOptions::default(),
+            None,
+            rest,
+        )
     }
 
     /// The untimed-net graph that expands, at each class, only the enabled
     /// transitions of one stubborn set ([VER-024]). It keeps every reachable dead
     /// marking but not every reachable class, so only a quiescence property may read
-    /// it.
+    /// it. With `rest` ([VER-026]) a stubborn set is chosen among the unlisted
+    /// transitions, at a class that enables a blocking one; a class at rest expands every
+    /// enabled transition.
     #[cfg_attr(not(feature = "z3"), allow(dead_code))]
-    pub(crate) fn build_stubborn(net: &PetriNet, initial_marking: &MarkingState, max_classes: usize) -> Self {
-        let stubborn = StubbornSets::new(net);
+    pub(crate) fn build_stubborn(
+        net: &PetriNet,
+        initial_marking: &MarkingState,
+        max_classes: usize,
+        rest: Option<&RestGuard>,
+    ) -> Self {
+        let stubborn = StubbornSets::new(net, rest.map(|r| &r.listed));
         Self::build_core(
             net,
             initial_marking,
@@ -142,12 +171,14 @@ impl StateClassGraph {
             &EnvironmentAnalysisMode::Ignore,
             StateClassGraphOptions::default(),
             Some(&stubborn),
+            rest,
         )
     }
 
-    /// The breadth-first build behind [`StateClassGraph::build_with_options`] and
-    /// [`StateClassGraph::build_stubborn`]: with `stubborn`, a class expands only the
-    /// enabled transitions its stubborn set selects.
+    /// The breadth-first build behind every constructor: with `stubborn`, a class expands
+    /// only the enabled transitions its stubborn set selects; `rest` guards the listed ones
+    /// ([VER-026]).
+    #[allow(clippy::too_many_arguments)]
     fn build_core(
         net: &PetriNet,
         initial_marking: &MarkingState,
@@ -156,13 +187,14 @@ impl StateClassGraph {
         env_mode: &EnvironmentAnalysisMode,
         options: StateClassGraphOptions,
         stubborn: Option<&StubbornSets>,
+        rest: Option<&RestGuard>,
     ) -> Self {
         require_output_producing_actions(net);
         env_mode.reject_arrivals(env_places.len(), "StateClassGraph::build");
 
         let env_set: HashSet<&str> = env_places.iter().copied().collect();
         let untimed = options.untimed;
-        let initial_class = initial_state_class(net, initial_marking, &env_set, env_mode, untimed);
+        let (initial_class, initial_enabled) = initial_state_class(net, initial_marking, &env_set, env_mode, untimed);
 
         let mut graph = StateClassGraph::new();
         let initial_key = initial_class.canonical_key();
@@ -173,10 +205,12 @@ impl StateClassGraph {
         graph.successors.insert(0, Vec::new());
         graph.predecessors.insert(0, Vec::new());
 
-        let mut queue: VecDeque<usize> = VecDeque::new();
-        queue.push_back(0);
+        // Each class with the net indices of its enabled transitions: a name can name two
+        // transitions ([CORE-021]).
+        let mut queue: VecDeque<(usize, Vec<usize>)> = VecDeque::new();
+        queue.push_back((0, initial_enabled));
 
-        while let Some(current_idx) = queue.pop_front() {
+        while let Some((current_idx, enabled)) = queue.pop_front() {
             if graph.classes.len() >= max_classes {
                 graph.complete = false;
                 break;
@@ -190,27 +224,28 @@ impl StateClassGraph {
             }
 
             let current = graph.classes[current_idx].clone();
-            let selected = stubborn.map(|s| s.select(&current.marking, &current.enabled_transitions));
+            let working = rest.is_none_or(|r| enabled.iter().any(|&t| r.blocks(&net.transitions()[t])));
+            let guard = if working { rest } else { None };
+            let selected = stubborn.filter(|_| working).map(|s| s.select(&current.marking, &enabled));
 
-            for (clock_idx, transition_name) in current.enabled_transitions.iter().enumerate() {
+            for (clock_idx, &fired) in enabled.iter().enumerate() {
+                let transition = &net.transitions()[fired];
+                if guard.is_some_and(|r| r.lists(transition)) {
+                    continue;
+                }
                 if selected.as_ref().is_some_and(|s| !s[clock_idx]) {
                     continue;
                 }
-                let transition = net
-                    .transitions()
-                    .iter()
-                    .find(|t| t.name() == transition_name.as_str())
-                    .unwrap();
 
                 // Expand XOR branches into virtual transitions
                 let virtual_transitions = expand_transition(transition);
 
                 for (branch_index, outcome) in virtual_transitions {
-                    let successor = compute_successor(
+                    let (successor, successor_enabled) = compute_successor(
                         net,
                         &current,
+                        &enabled,
                         clock_idx,
-                        transition_name,
                         &outcome,
                         &env_set,
                         env_mode,
@@ -231,14 +266,14 @@ impl StateClassGraph {
                         graph.classes.push(successor);
                         graph.successors.insert(idx, Vec::new());
                         graph.predecessors.insert(idx, Vec::new());
-                        queue.push_back(idx);
+                        queue.push_back((idx, successor_enabled));
                         idx
                     };
 
                     graph.edges.push(StateClassEdge {
                         from: current_idx,
                         to: target_idx,
-                        transition_name: transition_name.clone(),
+                        transition_name: transition.name().to_string(),
                         branch_index,
                     });
                     graph
@@ -355,7 +390,8 @@ impl Default for StateClassGraph {
 // ==================== Internal Functions ====================
 
 /// Builds the initial state class (enabled set + firing-domain DBM after letting
-/// time pass) for a net and marking. Shared by the plain SCG and the name-aware
+/// time pass) for a net and marking, with the net indices of its enabled transitions,
+/// clock for clock. Shared by the plain SCG and the name-aware
 /// ν-partition SCG ([`crate::name_state_class_graph`]). `untimed` gives every clock
 /// the `immediate()` interval ([`StateClassGraphOptions::untimed`]).
 pub(crate) fn initial_state_class(
@@ -364,72 +400,59 @@ pub(crate) fn initial_state_class(
     env_set: &HashSet<&str>,
     env_mode: &EnvironmentAnalysisMode,
     untimed: bool,
-) -> StateClass {
-    let mut enabled = find_enabled_transitions(net, initial_marking, env_set, env_mode);
-    if let Some(order) = canonical_order(&enabled) {
+) -> (StateClass, Vec<usize>) {
+    let mut enabled: Vec<usize> = net
+        .transitions()
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| is_enabled(t, initial_marking, env_set, env_mode))
+        .map(|(i, _)| i)
+        .collect();
+    if let Some(order) = canonical_order(&enabled, net) {
         enabled = permute(&enabled, &order);
     }
-    let clock_names: Vec<String> = enabled.clone();
-    let lower_bounds: Vec<f64> = enabled.iter().map(|name| timing_earliest(net, name, untimed)).collect();
-    let upper_bounds: Vec<f64> = enabled.iter().map(|name| timing_latest(net, name, untimed)).collect();
-    let base_dbm = Dbm::create(clock_names, &lower_bounds, &upper_bounds);
+    let names = transition_names(net, &enabled);
+    let (lower_bounds, upper_bounds) = clock_bounds(net, &enabled, untimed);
+    let base_dbm = Dbm::create(names.clone(), &lower_bounds, &upper_bounds);
     // Class-relative earliest-ready time of each enabled clock, captured BEFORE
     // `let_time_pass()` zeroes the DBM lower bounds ([NU-052] residual-earliest).
     let ready_earliest: Vec<f64> = (0..enabled.len()).map(|k| base_dbm.lower_bound(k)).collect();
     let initial_dbm = base_dbm.let_time_pass();
-    StateClass::new(initial_marking.clone(), initial_dbm, enabled, ready_earliest)
+    (StateClass::new(initial_marking.clone(), initial_dbm, names, ready_earliest), enabled)
 }
 
-/// Earliest firing time (seconds) of the named transition's clock.
-pub(crate) fn timing_earliest(net: &PetriNet, name: &str, untimed: bool) -> f64 {
-    net.transitions()
-        .iter()
-        .find(|t| t.name() == name)
-        .map(|t| clock_timing(t, untimed).earliest() as f64 / 1000.0)
-        .unwrap_or(0.0)
+/// The names of the transitions at `indices` of `net`.
+fn transition_names(net: &PetriNet, indices: &[usize]) -> Vec<String> {
+    indices.iter().map(|&i| net.transitions()[i].name().to_string()).collect()
 }
 
-/// Latest firing time (seconds) of the named transition's clock.
-pub(crate) fn timing_latest(net: &PetriNet, name: &str, untimed: bool) -> f64 {
-    net.transitions()
+/// Earliest and latest firing times (seconds) of the clocks of the transitions at
+/// `indices` of `net`.
+fn clock_bounds(net: &PetriNet, indices: &[usize], untimed: bool) -> (Vec<f64>, Vec<f64>) {
+    indices
         .iter()
-        .find(|t| t.name() == name)
-        .map(|t| clock_timing(t, untimed).latest() as f64 / 1000.0)
-        .unwrap_or(f64::INFINITY)
+        .map(|&i| clock_timing(&net.transitions()[i], untimed))
+        .map(|timing| (timing.earliest() as f64 / 1000.0, timing.latest() as f64 / 1000.0))
+        .unzip()
 }
 
 /// The canonical clock order of an enabled set ([VER-010] AC1): ascending by
-/// transition name (byte order, which is code-point order for UTF-8), ties
-/// keeping their incoming order. Returns the permutation as indices into
-/// `names`, or `None` when it is already in order — the common case, which then
+/// transition name (byte order, which is code-point order for UTF-8), two transitions of
+/// one name in net order. Returns the permutation as indices into `enabled`, which holds
+/// net indices, or `None` when it is already in order, the common case, which then
 /// costs no allocation.
-pub(crate) fn canonical_order(names: &[String]) -> Option<Vec<usize>> {
-    if names.windows(2).all(|w| w[0] <= w[1]) {
+pub(crate) fn canonical_order(enabled: &[usize], net: &PetriNet) -> Option<Vec<usize>> {
+    let key = |i: usize| (net.transitions()[i].name(), i);
+    if enabled.windows(2).all(|w| key(w[0]) <= key(w[1])) {
         return None;
     }
-    let mut order: Vec<usize> = (0..names.len()).collect();
-    // Stable, so equal names keep their incoming order.
-    order.sort_by(|&a, &b| names[a].cmp(&names[b]));
+    let mut order: Vec<usize> = (0..enabled.len()).collect();
+    order.sort_by_key(|&k| key(enabled[k]));
     Some(order)
 }
 
 fn permute<T: Clone>(items: &[T], order: &[usize]) -> Vec<T> {
     order.iter().map(|&i| items[i].clone()).collect()
-}
-
-pub(crate) fn find_enabled_transitions(
-    net: &PetriNet,
-    marking: &MarkingState,
-    env_places: &HashSet<&str>,
-    env_mode: &EnvironmentAnalysisMode,
-) -> Vec<String> {
-    let mut enabled = Vec::new();
-    for t in net.transitions() {
-        if is_enabled(t, marking, env_places, env_mode) {
-            enabled.push(t.name().to_string());
-        }
-    }
-    enabled
 }
 
 pub(crate) fn is_enabled(
@@ -490,21 +513,24 @@ pub(crate) fn expand_transition(
     branch_outcomes::outcomes(transition).into_iter().enumerate().collect()
 }
 
+/// The class a firing of clock `fired_clock` leads to, with the net indices of its
+/// enabled transitions, as `enabled` holds those of `current`: clock for clock.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn compute_successor(
     net: &PetriNet,
     current: &StateClass,
+    enabled: &[usize],
     fired_clock: usize,
-    fired_name: &str,
     outcome: &Outcome,
     env_places: &HashSet<&str>,
     env_mode: &EnvironmentAnalysisMode,
     untimed: bool,
-) -> StateClass {
+) -> (StateClass, Vec<usize>) {
     compute_successor_gated(
         net,
         current,
+        enabled,
         fired_clock,
-        fired_name,
         outcome,
         env_places,
         env_mode,
@@ -517,7 +543,7 @@ pub(crate) fn compute_successor(
 /// [`compute_successor`] with an enabling condition beyond the count marking:
 /// a transition holds a clock in the intermediate marking only if
 /// `enabled_between` accepts it, and in the new marking only if `enabled_after`
-/// does. `current.enabled_transitions` must already satisfy the condition for
+/// does. The transitions of `enabled` must already satisfy the condition for
 /// the marking before the firing.
 ///
 /// The ν-aware graph ([`crate::name_state_class_graph`]) passes a ν-join's name
@@ -529,20 +555,17 @@ pub(crate) fn compute_successor(
 pub(crate) fn compute_successor_gated(
     net: &PetriNet,
     current: &StateClass,
+    enabled: &[usize],
     fired_clock: usize,
-    fired_name: &str,
     outcome: &Outcome,
     env_places: &HashSet<&str>,
     env_mode: &EnvironmentAnalysisMode,
     untimed: bool,
     enabled_between: impl Fn(&Transition) -> bool,
     enabled_after: impl Fn(&Transition) -> bool,
-) -> StateClass {
-    let transition = net
-        .transitions()
-        .iter()
-        .find(|t| t.name() == fired_name)
-        .unwrap();
+) -> (StateClass, Vec<usize>) {
+    let fired = enabled[fired_clock];
+    let transition = &net.transitions()[fired];
 
     // 1. The intermediate marking (inputs taken, resets drained, nothing
     //    produced yet), then the new marking.
@@ -562,78 +585,35 @@ pub(crate) fn compute_successor_gated(
     //    Berthomieu-Diaz). A transition whose token the fired one takes and
     //    puts back is newly enabled with a fresh interval, exactly as the
     //    executors restart its clock.
-    let new_enabled_all: Vec<String> = net
+    let new_enabled: Vec<bool> = net
         .transitions()
         .iter()
-        .filter(|t| is_enabled(t, &new_marking, env_places, env_mode) && enabled_after(t))
-        .map(|t| t.name().to_string())
+        .map(|t| is_enabled(t, &new_marking, env_places, env_mode) && enabled_after(t))
         .collect();
-
-    // One pass over the net judges the intermediate marking for the clocks
-    // that can persist at all: enabled before and after, other than the fired
-    // one. A name leaves the candidates when its first transition is judged,
-    // so it resolves to that transition, as a lookup by name does.
-    let mut candidates: HashSet<&str> = {
-        let enabled_after: HashSet<&str> = new_enabled_all.iter().map(String::as_str).collect();
-        current
-            .enabled_transitions
-            .iter()
-            .map(String::as_str)
-            .filter(|name| *name != fired_name && enabled_after.contains(name))
-            .collect()
-    };
-    let mut survivors: HashSet<&str> = HashSet::with_capacity(candidates.len());
-    for t in net.transitions() {
-        if candidates.remove(t.name())
-            && is_enabled(t, &intermediate, env_places, env_mode)
-            && enabled_between(t)
-        {
-            survivors.insert(t.name());
-        }
-    }
 
     let mut persistent = Vec::new();
     let mut persistent_indices = Vec::new();
-    for (i, name) in current.enabled_transitions.iter().enumerate() {
-        if survivors.contains(name.as_str()) {
-            persistent.push(name.clone());
-            persistent_indices.push(i);
+    let mut persists = vec![false; new_enabled.len()];
+    for (clock, &i) in enabled.iter().enumerate() {
+        let t = &net.transitions()[i];
+        if i != fired
+            && new_enabled[i]
+            && is_enabled(t, &intermediate, env_places, env_mode)
+            && enabled_between(t)
+        {
+            persistent.push(i);
+            persistent_indices.push(clock);
+            persists[i] = true;
         }
     }
-
-    let persistent_set: HashSet<&String> = persistent.iter().collect();
-    let newly_enabled: Vec<String> = new_enabled_all
-        .into_iter()
-        .filter(|n| !persistent_set.contains(n))
-        .collect();
+    let newly_enabled: Vec<usize> =
+        (0..new_enabled.len()).filter(|&i| new_enabled[i] && !persists[i]).collect();
 
     // 3. Compute successor DBM
-    let new_lower_bounds: Vec<f64> = newly_enabled
-        .iter()
-        .map(|name| {
-            let t = net
-                .transitions()
-                .iter()
-                .find(|t| t.name() == name.as_str())
-                .unwrap();
-            clock_timing(t, untimed).earliest() as f64 / 1000.0
-        })
-        .collect();
-    let new_upper_bounds: Vec<f64> = newly_enabled
-        .iter()
-        .map(|name| {
-            let t = net
-                .transitions()
-                .iter()
-                .find(|t| t.name() == name.as_str())
-                .unwrap();
-            clock_timing(t, untimed).latest() as f64 / 1000.0
-        })
-        .collect();
-
+    let (new_lower_bounds, new_upper_bounds) = clock_bounds(net, &newly_enabled, untimed);
     let mut fired_dbm = current.dbm.fire_transition(
         fired_clock,
-        &newly_enabled,
+        &transition_names(net, &newly_enabled),
         &new_lower_bounds,
         &new_upper_bounds,
         &persistent_indices,
@@ -645,7 +625,7 @@ pub(crate) fn compute_successor_gated(
     // permuted with them, so index k means the same clock in all three.
     let mut all_enabled = persistent;
     all_enabled.extend(newly_enabled);
-    if let Some(order) = canonical_order(&all_enabled) {
+    if let Some(order) = canonical_order(&all_enabled, net) {
         all_enabled = permute(&all_enabled, &order);
         fired_dbm = fired_dbm.permuted(&order);
     }
@@ -658,7 +638,8 @@ pub(crate) fn compute_successor_gated(
 
     let new_dbm = fired_dbm.let_time_pass();
 
-    StateClass::new(new_marking, new_dbm, all_enabled, ready_earliest)
+    let names = transition_names(net, &all_enabled);
+    (StateClass::new(new_marking, new_dbm, names, ready_earliest), all_enabled)
 }
 
 /// The intermediate marking of a firing: `marking` after `transition` has taken
@@ -1549,12 +1530,13 @@ mod tests {
     }
 
     #[test]
-    fn canonical_order_is_none_when_sorted_and_stable_on_ties() {
-        let sorted = vec!["a".to_string(), "b".to_string(), "b".to_string()];
-        assert_eq!(canonical_order(&sorted), None);
-        assert_eq!(canonical_order(&[]), None);
-        let unsorted = vec!["b".to_string(), "a".to_string(), "b".to_string()];
-        assert_eq!(canonical_order(&unsorted), Some(vec![1, 0, 2]));
+    fn canonical_order_sorts_by_name_and_twins_by_net_order() {
+        let t = |name: &str| Transition::builder(name).input(one(&Place::<()>::new("p"))).build();
+        let net = PetriNet::builder("order").transitions([t("b"), t("a"), t("b")]).build();
+        assert_eq!(canonical_order(&[1, 0, 2], &net), None);
+        assert_eq!(canonical_order(&[], &net), None);
+        assert_eq!(canonical_order(&[0, 1, 2], &net), Some(vec![1, 0, 2]));
+        assert_eq!(canonical_order(&[2, 0, 1], &net), Some(vec![2, 1, 0]));
     }
 
     // TIME-012: a clock survives a firing only if the firing never disabled its

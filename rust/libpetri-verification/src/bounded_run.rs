@@ -36,12 +36,13 @@
 
 use std::collections::BTreeMap;
 
-use crate::abstract_replay::{enabled_a, fire_a, inject_a, violation_predicate, within_env_bounds};
+use crate::abstract_replay::{RestFiring, enabled_a, fire_a, inject_a, violation_predicate, within_env_bounds};
 use crate::marking_state::MarkingState;
 use crate::net_flattener::{FlatNet, FlatTransition};
 use crate::property::SmtProperty;
 use crate::rest_set::ConditionalSinks;
-use crate::smt_encoder::{conjoin, encode_property_violation};
+use crate::rest_transitions::is_listed;
+use crate::smt_encoder::{any_of, conjoin, encode_at_rest, encode_property_violation};
 use crate::smt_text::{MAX_SAFE_INTEGER, indexed, int_definition, sum, term};
 use crate::smt_verifier::extract_define_funs;
 use crate::z3_process::{QueryBudget, classify_first_line};
@@ -257,6 +258,8 @@ pub fn encode_bounded_run(
     // moves past them.
     let injections = injection_steps(env_inject, place_count);
     let idle = transition_count + injections.len();
+    let listed: Vec<usize> =
+        (0..transition_count).filter(|&t| is_listed(&flat.transitions[t])).collect();
     // Each place's touchers, reversed: the `ite` chain nests from the last one inward.
     let nesting: Vec<Vec<usize>> = (0..place_count)
         .map(|p| {
@@ -299,6 +302,12 @@ pub fn encode_bounded_run(
         for (t, ft) in flat.transitions.iter().enumerate() {
             let guard = guard_conditions(ft, place_count, |p| m(i, p));
             lines.push(format!("(assert (=> (= s{i} {t}) {}))", conjoin(&guard)));
+        }
+        // [VER-026]: one guard per step for all listed rows, over the tokens held before it.
+        let rest = encode_at_rest(flat, |p| m(i, p));
+        if !rest.is_empty() {
+            let steps: Vec<String> = listed.iter().map(|t| format!("(= s{i} {t})")).collect();
+            lines.push(format!("(assert (=> {} {}))", any_of(&steps), conjoin(&rest)));
         }
         for (j, &(pid, bound)) in injections.iter().enumerate() {
             if let Some(bound) = bound {
@@ -417,13 +426,14 @@ pub fn replay_run(
 }
 
 /// The steps a run is replayed with: the flat net's transitions, then the injection
-/// steps, with the environment post-caps a firing has to respect. Resolved once per
-/// replay, and the one place a step is taken, so [`replay_run`] and the trim of the
+/// steps, with the environment post-caps and the guard of the rest transitions ([VER-026])
+/// a firing has to respect. Resolved once per replay, and the one place a step is taken, so [`replay_run`] and the trim of the
 /// witness phase ([`violating_prefix`]) cannot disagree about a step.
 struct StepRelation<'a> {
     flat: &'a FlatNet,
     caps: Vec<(usize, usize)>,
     injections: Vec<(usize, Option<usize>)>,
+    rest: RestFiring<'a>,
 }
 
 impl<'a> StepRelation<'a> {
@@ -432,18 +442,20 @@ impl<'a> StepRelation<'a> {
             flat,
             caps: environment_caps(env_inject, flat.place_count).into_iter().collect(),
             injections: injection_steps(env_inject, flat.place_count),
+            rest: RestFiring::of(flat),
         }
     }
 
     /// The marking after step `t` from `state` and the step's name; `None` when the
-    /// step is not enabled there, a firing leaves a post-cap, or `t` is past `T + J`.
+    /// step is not enabled there, the guard holds it back, a firing leaves a post-cap, or
+    /// `t` is past `T + J`.
     fn step(&self, state: &[i64], t: usize) -> Option<(Vec<i64>, String)> {
         let Some(ft) = self.flat.transitions.get(t) else {
             let &(pid, bound) = self.injections.get(t - self.flat.transitions.len())?;
             let next = inject_a(state, pid, bound)?;
             return Some((next, format!("inject({})", self.flat.places[pid])));
         };
-        if !enabled_a(self.flat, state, ft) {
+        if !enabled_a(self.flat, state, ft) || !self.rest.may_fire(state, ft) {
             return None;
         }
         let next = fire_a(self.flat, state, ft);

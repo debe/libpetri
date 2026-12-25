@@ -131,6 +131,8 @@ pub mod priority_semantics;
 pub mod property;
 pub mod reaping;
 pub mod rest_set;
+#[cfg_attr(not(feature = "z3"), allow(dead_code))]
+mod rest_transitions;
 pub mod result;
 pub mod scc;
 pub mod scg_verifier;

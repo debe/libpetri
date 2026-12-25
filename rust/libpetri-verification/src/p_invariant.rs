@@ -598,15 +598,8 @@ mod tests {
             place_index,
             transitions: transitions
                 .iter()
-                .map(|name| crate::net_flattener::FlatTransition {
-                    name: (*name).to_string(),
-                    pre: vec![0; places.len()],
-                    post: vec![0; places.len()],
-                    inhibitor_places: Vec::new(),
-                    read_places: Vec::new(),
-                    reset_places: Vec::new(),
-                    consume_all: Vec::new(),
-                    reapable: false,
+                .map(|name| {
+                    crate::net_flattener::FlatTransition::new(*name, vec![0; places.len()], vec![0; places.len()])
                 })
                 .collect(),
         }

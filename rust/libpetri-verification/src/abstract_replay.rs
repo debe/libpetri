@@ -45,6 +45,7 @@ use std::collections::{BTreeSet, HashMap, VecDeque};
 use crate::net_flattener::{FlatNet, FlatTransition};
 use crate::property::SmtProperty;
 use crate::rest_set::{ConditionalSinks, stranding_excuses};
+use crate::rest_transitions::{blocking_rows, is_listed};
 
 /// Abstract enablement — Lean `enabledA` (`lean/Libpetri/Basic.lean`), the
 /// enablement conjuncts of `smt_encoder::firing_conditions`:
@@ -62,6 +63,24 @@ pub fn enabled_a(flat: &FlatNet, state: &[i64], t: &FlatTransition) -> bool {
     }
     t.inhibitor_places.iter().all(|&p| at(state, p) == 0)
         && t.read_places.iter().all(|&p| at(state, p) >= 1)
+}
+
+/// The guard of the rest transitions ([VER-026]) on the rows of one net: a listed row may
+/// fire only where no blocking row is enabled by the tokens held; every other row always
+/// may. Name-blind, so no ν-join blocks. Built once per net and search.
+pub(crate) struct RestFiring<'a> {
+    flat: &'a FlatNet,
+    blocking: Vec<usize>,
+}
+
+impl<'a> RestFiring<'a> {
+    pub(crate) fn of(flat: &'a FlatNet) -> Self {
+        Self { flat, blocking: blocking_rows(flat, false) }
+    }
+
+    pub(crate) fn may_fire(&self, state: &[i64], ft: &FlatTransition) -> bool {
+        !is_listed(ft) || !self.blocking.iter().any(|&t| enabled_a(self.flat, state, &self.flat.transitions[t]))
+    }
 }
 
 /// Token count at place index `i`, reading past the end of a short state
@@ -424,8 +443,8 @@ pub enum ReplayOutcome {
 ///
 /// The decoded set is a SET — proof traversal order is deliberately not
 /// trusted. One global breadth-first search runs over abstract steps
-/// ([`fire_a`] on enabled transitions, kept [`within_env_bounds`], plus
-/// [`inject_a`] env steps), carrying a per-segment depth counter that resets to
+/// ([`fire_a`] on enabled transitions the guard of the rest transitions lets fire
+/// ([VER-026]), kept [`within_env_bounds`], plus [`inject_a`] env steps), carrying a per-segment depth counter that resets to
 /// 0 each time the search lands on a decoded state: at most
 /// `max_segment_steps` abstract steps are allowed between consecutive decoded
 /// states (and after the last one), so the decoded states must genuinely carry
@@ -516,6 +535,7 @@ pub fn replay(
     // space was then NOT covered in full, so an empty queue afterwards is
     // exhaustion, not proof that no chain exists.
     let mut segment_pruned = false;
+    let rest = RestFiring::of(flat);
 
     while let Some(idx) = queue.pop_front() {
         let (cur_state, cur_seg) = (nodes[idx].state.clone(), nodes[idx].seg);
@@ -531,7 +551,7 @@ pub fn replay(
 
         let mut successors: Vec<(Vec<i64>, String)> = Vec::new();
         for ft in &flat.transitions {
-            if enabled_a(flat, &cur_state, ft) {
+            if enabled_a(flat, &cur_state, ft) && rest.may_fire(&cur_state, ft) {
                 let next = fire_a(flat, &cur_state, ft);
                 // The encoders conjoin the env post-cap into every transition
                 // disjunct; a firing that breaks it is not a step of the
@@ -604,16 +624,7 @@ mod tests {
     }
 
     fn ft(name: &str, pre: Vec<i64>, post: Vec<i64>) -> FlatTransition {
-        FlatTransition {
-            name: name.into(),
-            pre,
-            post,
-            inhibitor_places: Vec::new(),
-            read_places: Vec::new(),
-            reset_places: Vec::new(),
-            consume_all: Vec::new(),
-            reapable: false,
-        }
+        FlatTransition::new(name, pre, post)
     }
 
     /// Normal arc arm: `M'[p] = M[p] − pre[p] + post[p]` (Lean fireA's default).

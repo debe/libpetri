@@ -39,6 +39,12 @@ host that fires a listed transition only there.
 * `Witness`: a join that holds two different names. Its counts enable it, the listed transition
   still fires, and the encoding follows.
 
+## The Rust
+
+`name_coloured_encoder.rs::encode_coloured_at_rest` is the guard, one conjunct per
+`rest_transitions.rs::blocking_rows` row with the joins kept, and `encode_coloured` adds it to every
+rule of a listed row. `rest_transitions.rs::rest_coloured_write` is the decline.
+
 ## Listed rows and coloured places
 
 A listed row that writes no coloured place and is no join is `untouched`, or it consumes **one**

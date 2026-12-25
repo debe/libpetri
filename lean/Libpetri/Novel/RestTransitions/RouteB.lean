@@ -47,6 +47,15 @@ name `select_match_name` accepts.
   join the executor fires.
 * `env_restAt_of_exec`, **`env_fed_blocker_loses_listed`**: the environment rule (s15).
 
+## The Rust
+
+`name_state_class_graph.rs::build_until` skips a listed transition where an enabled one blocks
+(`rest_transitions.rs::RestGuard`); its list of enabled transitions is already gated by
+`name_enabled`. `priority_dominated` skips a listed pruner. A listed transition it is asked about is
+at rest, where only listed ones and arrival or decline steps are enabled, and those take from no
+place a listed transition takes from. `rest_coloured_write` and `rest_environment_test` are the
+declines.
+
 ## Not modelled
 
 The scope is that of `RouteB/Sound.lean`: untimed, atomic firings, one total name projection, the

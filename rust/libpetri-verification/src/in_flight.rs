@@ -68,7 +68,7 @@
 //! cannot see; and a name the split would add that the net already uses.
 
 use std::any::Any;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use libpetri_core::action::{BoxedAction, is_passthrough, transform};
@@ -205,16 +205,16 @@ pub(crate) fn quiescent_count_demand(net: &PetriNet, property: &SmtProperty) -> 
 
 /// The transitions of `net` that can pre-empt another under conflict priority
 /// ([NU-052]): each `H` with a strictly higher priority than some other transition that
-/// consumes one of `H`'s input places. In net order.
+/// consumes one of `H`'s input places. In net order. A rest transition in `listed` neither
+/// prunes nor is pruned ([VER-026]).
 #[cfg_attr(not(feature = "z3"), allow(dead_code))]
-pub(crate) fn conflict_pruners(net: &PetriNet) -> Vec<String> {
-    net.transitions()
-        .iter()
+pub(crate) fn conflict_pruners(net: &PetriNet, listed: &BTreeSet<String>) -> Vec<String> {
+    let all: Vec<&Transition> = net.transitions().iter().filter(|t| !listed.contains(t.name())).collect();
+    all.iter()
         .filter(|h| {
             let inputs = h.input_places();
-            net.transitions().iter().any(|l| {
-                l.name() != h.name()
-                    && h.priority() > l.priority()
+            all.iter().any(|l| {
+                h.priority() > l.priority()
                     && l.input_places().iter().any(|p| inputs.contains(p))
             })
         })
@@ -224,10 +224,11 @@ pub(crate) fn conflict_pruners(net: &PetriNet) -> Vec<String> {
 
 /// What conflict priority ([NU-052]) adds to the split: every pruner of
 /// [`conflict_pruners`] is forced, and its input and read places are tested, since
-/// more tokens there can enable it and so disable the transition it pre-empts.
+/// more tokens there can enable it and so disable the transition it pre-empts. The rest
+/// transitions in `listed` take no part ([VER-026]).
 #[cfg_attr(not(feature = "z3"), allow(dead_code))]
-pub(crate) fn conflict_demand(net: &PetriNet) -> SplitDemand {
-    let pruners = conflict_pruners(net);
+pub(crate) fn conflict_demand(net: &PetriNet, listed: &BTreeSet<String>) -> SplitDemand {
+    let pruners = conflict_pruners(net, listed);
     let mut demand = SplitDemand::default();
     for h in net.transitions().iter().filter(|t| pruners.iter().any(|p| p == t.name())) {
         demand.tested.extend(h.input_places().iter().map(|p| p.name().to_string()));
