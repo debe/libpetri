@@ -16,17 +16,17 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_014.lean"]
-    n10960["Libpetri.Spec.TIME_014_twoReadings"]
-    n21882["Libpetri.Spec.time014_cAC"]
-    n21887["Libpetri.Spec.time014_cfg"]
-    n21909["Libpetri.Spec.time014_m0"]
-    n21915["Libpetri.Spec.time014_orderNames"]
-    n21926["Libpetri.Spec.time014_run"]
-    n21929["Libpetri.Spec.time014_scene"]
-    n21930["Libpetri.Spec.time014_scene_check"]
-    n21933["Libpetri.Spec.time014_tr"]
-    n21934["Libpetri.Spec.time014_trace"]
-    n21935["Libpetri.Spec.time014_trace_run"]
+    n10962["Libpetri.Spec.TIME_014_twoReadings"]
+    n21891["Libpetri.Spec.time014_cAC"]
+    n21896["Libpetri.Spec.time014_cfg"]
+    n21918["Libpetri.Spec.time014_m0"]
+    n21924["Libpetri.Spec.time014_orderNames"]
+    n21935["Libpetri.Spec.time014_run"]
+    n21938["Libpetri.Spec.time014_scene"]
+    n21939["Libpetri.Spec.time014_scene_check"]
+    n21942["Libpetri.Spec.time014_tr"]
+    n21943["Libpetri.Spec.time014_trace"]
+    n21944["Libpetri.Spec.time014_trace_run"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -55,28 +55,28 @@ flowchart TD
   c153 --> c139
   c241 --> c109
   c241 --> c153
-  n10960 --> c86
-  n10960 --> n21882
-  n10960 --> n21909
-  n10960 --> n21915
-  n10960 --> n21930
-  n21882 --> n21887
-  n21882 --> n21933
-  n21887 --> c146
-  n21909 --> c97
-  n21915 --> c146
-  n21926 --> c146
-  n21929 --> n21926
-  n21929 --> n21934
-  n21930 --> n21929
-  n21930 --> n21935
-  n21933 --> c100
-  n21934 --> c146
-  n21935 --> n21934
+  n10962 --> c86
+  n10962 --> n21891
+  n10962 --> n21918
+  n10962 --> n21924
+  n10962 --> n21939
+  n21891 --> n21896
+  n21891 --> n21942
+  n21896 --> c146
+  n21918 --> c97
+  n21924 --> c146
+  n21935 --> c146
+  n21938 --> n21935
+  n21938 --> n21943
+  n21939 --> n21938
+  n21939 --> n21944
+  n21942 --> c100
+  n21943 --> c146
+  n21944 --> n21943
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n10960 root
+  class n10962 root
   class c0,c60,c72,c86,c97,c100,c104,c109,c115,c139,c146,c153,c241 collapsed
 ```
 
@@ -87,7 +87,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_010.lean"]
-    n21705["Libpetri.Spec.time010_gate"]
+    n21714["Libpetri.Spec.time010_gate"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -105,11 +105,11 @@ flowchart TD
   c139 --> c100
   c153 --> c104
   c153 --> c139
-  n21705 --> c153
+  n21714 --> c153
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21705 root
+  class n21714 root
   class c0,c28,c60,c72,c100,c104,c139,c153 collapsed
 ```
 

@@ -26,24 +26,24 @@ flowchart TD
     n136["Libpetri.InSpec.guard"]
     n138["Libpetri.InSpec.place"]
     n3070["Libpetri.PlaceId"]
-    n23142["Libpetri.Transition"]
-    n23143["Libpetri.Transition.inhibitors"]
-    n23144["Libpetri.Transition.inputs"]
-    n23145["Libpetri.Transition.mk"]
-    n23146["Libpetri.Transition.name"]
-    n23147["Libpetri.Transition.priority"]
-    n23148["Libpetri.Transition.reads"]
-    n23149["Libpetri.Transition.resets"]
-    n23170["Libpetri.alphaFireC"]
-    n23219["Libpetri.consumeAllAt"]
-    n23220["Libpetri.consumeCount"]
-    n23233["Libpetri.consumedAt"]
-    n23272["Libpetri.enabledC"]
-    n23293["Libpetri.fireA"]
-    n23359["Libpetri.matchCount"]
-    n23389["Libpetri.post"]
-    n23394["Libpetri.pre"]
-    n23449["Libpetri.specAt"]
+    n23155["Libpetri.Transition"]
+    n23156["Libpetri.Transition.inhibitors"]
+    n23157["Libpetri.Transition.inputs"]
+    n23158["Libpetri.Transition.mk"]
+    n23159["Libpetri.Transition.name"]
+    n23160["Libpetri.Transition.priority"]
+    n23161["Libpetri.Transition.reads"]
+    n23162["Libpetri.Transition.resets"]
+    n23183["Libpetri.alphaFireC"]
+    n23232["Libpetri.consumeAllAt"]
+    n23233["Libpetri.consumeCount"]
+    n23246["Libpetri.consumedAt"]
+    n23285["Libpetri.enabledC"]
+    n23306["Libpetri.fireA"]
+    n23372["Libpetri.matchCount"]
+    n23402["Libpetri.post"]
+    n23407["Libpetri.pre"]
+    n23462["Libpetri.specAt"]
   end
   subgraph g1["Libpetri/Novel/ResetArc.lean"]
     n1151["Libpetri.Novel.ResetArc.OnlyReset"]
@@ -81,71 +81,71 @@ flowchart TD
   n138 --> n134
   n138 --> n3070
   n1151 --> n138
-  n1151 --> n23143
-  n1151 --> n23144
-  n1151 --> n23148
-  n1153 --> n23170
+  n1151 --> n23156
+  n1151 --> n23157
+  n1151 --> n23161
+  n1153 --> n23183
   n1154 --> n1153
   n1156 --> n6
   n1159 --> n1151
   n1159 --> n1152
-  n1159 --> n23272
+  n1159 --> n23285
   n1160 --> n1156
   n1160 --> n1159
-  n1161 --> n23145
-  n1161 --> n23146
-  n1161 --> n23147
-  n1161 --> n23272
-  n1162 --> n23293
+  n1161 --> n23158
+  n1161 --> n23159
+  n1161 --> n23160
+  n1161 --> n23285
+  n1162 --> n23306
   n1163 --> n1162
   n1164 --> n1154
   n1164 --> n1160
   n1164 --> n1161
-  n23143 --> n3070
-  n23143 --> n23142
-  n23144 --> n134
-  n23144 --> n23142
-  n23145 --> n134
-  n23145 --> n3070
-  n23145 --> n23142
-  n23146 --> n23142
-  n23147 --> n23142
-  n23148 --> n3070
-  n23148 --> n23142
-  n23149 --> n3070
-  n23149 --> n23142
-  n23170 --> n0
-  n23170 --> n23149
-  n23170 --> n23233
-  n23219 --> n11
-  n23219 --> n135
-  n23219 --> n23449
-  n23220 --> n11
-  n23220 --> n14
-  n23220 --> n135
-  n23220 --> n23359
-  n23233 --> n23220
-  n23233 --> n23449
-  n23272 --> n14
-  n23272 --> n135
-  n23272 --> n23143
-  n23272 --> n23144
-  n23272 --> n23148
-  n23272 --> n23359
-  n23293 --> n0
-  n23293 --> n23149
-  n23293 --> n23219
-  n23293 --> n23389
-  n23293 --> n23394
-  n23359 --> n6
-  n23359 --> n136
-  n23359 --> n138
-  n23389 --> n3070
-  n23394 --> n14
-  n23394 --> n135
-  n23394 --> n23449
-  n23449 --> n138
-  n23449 --> n23144
+  n23156 --> n3070
+  n23156 --> n23155
+  n23157 --> n134
+  n23157 --> n23155
+  n23158 --> n134
+  n23158 --> n3070
+  n23158 --> n23155
+  n23159 --> n23155
+  n23160 --> n23155
+  n23161 --> n3070
+  n23161 --> n23155
+  n23162 --> n3070
+  n23162 --> n23155
+  n23183 --> n0
+  n23183 --> n23162
+  n23183 --> n23246
+  n23232 --> n11
+  n23232 --> n135
+  n23232 --> n23462
+  n23233 --> n11
+  n23233 --> n14
+  n23233 --> n135
+  n23233 --> n23372
+  n23246 --> n23233
+  n23246 --> n23462
+  n23285 --> n14
+  n23285 --> n135
+  n23285 --> n23156
+  n23285 --> n23157
+  n23285 --> n23161
+  n23285 --> n23372
+  n23306 --> n0
+  n23306 --> n23162
+  n23306 --> n23232
+  n23306 --> n23402
+  n23306 --> n23407
+  n23372 --> n6
+  n23372 --> n136
+  n23372 --> n138
+  n23402 --> n3070
+  n23407 --> n14
+  n23407 --> n135
+  n23407 --> n23462
+  n23462 --> n138
+  n23462 --> n23157
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

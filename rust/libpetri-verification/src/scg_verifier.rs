@@ -188,7 +188,8 @@ pub fn decide_over_state_space(
 /// every transition on time, and one built on [`crate::reaping::relax_late`]'s net also
 /// holds the runs a late executor takes after a reap. An empty `reapable` is
 /// [`decide_over_state_space`]. A name-alignment property ([NU-055]) is a decided
-/// `Unknown`: the graph carries no names, and only Route B decides it.
+/// `Unknown`: the graph carries no names, and only Route B decides it. So is any property on a
+/// net in which two transitions share a name ([VER-001]).
 pub fn decide_over_state_space_reaping(
     graph: &StateClassGraph,
     initial: &MarkingState,
@@ -208,6 +209,17 @@ pub fn decide_over_state_space_reaping(
             verdict: Verdict::Unknown {
                 reason: property.route_b_only_reason(),
             },
+            trace: Vec::new(),
+            transitions: Vec::new(),
+            class_count: graph.class_count(),
+            truncated: false,
+        };
+    }
+    // [VER-001]: `SmtVerifier` refuses such a net before any route; a direct caller gets the
+    // same answer.
+    if let Some(reason) = graph.shared_name() {
+        return ScgOutcome::Decided {
+            verdict: Verdict::Unknown { reason: reason.to_string() },
             trace: Vec::new(),
             transitions: Vec::new(),
             class_count: graph.class_count(),

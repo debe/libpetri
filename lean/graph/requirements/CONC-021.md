@@ -21,8 +21,8 @@ flowchart TD
     n6408["Libpetri.Spec.ConsumeOut.mk"]
     n6410["Libpetri.Spec.ConsumeOut.store"]
     n6411["Libpetri.Spec.ConsumeProgram"]
-    n13765["Libpetri.Spec.conc021_program"]
-    n20785["Libpetri.Spec.refConsume"]
+    n13773["Libpetri.Spec.conc021_program"]
+    n20793["Libpetri.Spec.refConsume"]
   end
   c0["📁 Libpetri/Basic.lean (14 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (8 declarations, collapsed)"]
@@ -49,16 +49,16 @@ flowchart TD
   n6410 --> n6406
   n6411 --> c151
   n6411 --> n6406
-  n13765 --> n6407
-  n13765 --> n6410
-  n13765 --> n20785
-  n20785 --> c2
-  n20785 --> n6408
-  n20785 --> n6411
+  n13773 --> n6407
+  n13773 --> n6410
+  n13773 --> n20793
+  n20793 --> c2
+  n20793 --> n6408
+  n20793 --> n6411
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13765 root
+  class n13773 root
   class c0,c1,c2,c3,c97,c111,c112,c114,c151 collapsed
 ```
 
@@ -69,23 +69,23 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Refinement.lean"]
-    n23232["🔒 Libpetri.consume_marking_rel"]
-    n23257["🔒 Libpetri.disable_rel"]
-    n23299["🔒 Libpetri.fireConsume_rel"]
-    n23307["🔒 Libpetri.foldFire_rel"]
-    n23319["🔒 Libpetri.inputs_bag_rel"]
-    n23345["Libpetri.iterate"]
-    n23381["🔒 Libpetri.pcCycle_rel"]
-    n23383["🔒 Libpetri.pcFire_rel"]
-    n23391["🔒 Libpetri.postFire_rel"]
-    n23400["🔒 Libpetri.precompiled_refines_bitmap_immediate"]
-    n23406["🔒 Libpetri.produceMany_rel"]
-    n23409["🔒 Libpetri.produceOne_rel"]
-    n23416["🔒 Libpetri.reads_bag_rel"]
-    n23421["🔒 Libpetri.recheck_rel"]
-    n23451["🔒 Libpetri.specAt_none"]
-    n23452["🔒 Libpetri.specAt_some_mem"]
-    n23493["🔒 Libpetri.updateEnablement_rel"]
+    n23245["🔒 Libpetri.consume_marking_rel"]
+    n23270["🔒 Libpetri.disable_rel"]
+    n23312["🔒 Libpetri.fireConsume_rel"]
+    n23320["🔒 Libpetri.foldFire_rel"]
+    n23332["🔒 Libpetri.inputs_bag_rel"]
+    n23358["Libpetri.iterate"]
+    n23394["🔒 Libpetri.pcCycle_rel"]
+    n23396["🔒 Libpetri.pcFire_rel"]
+    n23404["🔒 Libpetri.postFire_rel"]
+    n23413["🔒 Libpetri.precompiled_refines_bitmap_immediate"]
+    n23419["🔒 Libpetri.produceMany_rel"]
+    n23422["🔒 Libpetri.produceOne_rel"]
+    n23429["🔒 Libpetri.reads_bag_rel"]
+    n23434["🔒 Libpetri.recheck_rel"]
+    n23464["🔒 Libpetri.specAt_none"]
+    n23465["🔒 Libpetri.specAt_some_mem"]
+    n23506["🔒 Libpetri.updateEnablement_rel"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -107,41 +107,41 @@ flowchart TD
   c111 --> c0
   c111 --> c114
   c112 --> c111
-  n23232 --> c107
-  n23232 --> n23451
-  n23232 --> n23452
-  n23257 --> c107
-  n23299 --> n23232
-  n23307 --> n23257
-  n23307 --> n23383
-  n23307 --> n23421
-  n23319 --> c107
-  n23319 --> n23451
-  n23319 --> n23452
-  n23381 --> n23307
-  n23381 --> n23493
-  n23383 --> n23299
-  n23383 --> n23319
-  n23383 --> n23391
-  n23383 --> n23406
-  n23383 --> n23416
-  n23391 --> c107
-  n23400 --> n23345
-  n23400 --> n23381
-  n23406 --> n23409
-  n23409 --> c107
-  n23416 --> c107
-  n23416 --> n23451
-  n23416 --> n23452
-  n23421 --> c106
-  n23451 --> c0
-  n23452 --> c0
-  n23493 --> c106
+  n23245 --> c107
+  n23245 --> n23464
+  n23245 --> n23465
+  n23270 --> c107
+  n23312 --> n23245
+  n23320 --> n23270
+  n23320 --> n23396
+  n23320 --> n23434
+  n23332 --> c107
+  n23332 --> n23464
+  n23332 --> n23465
+  n23394 --> n23320
+  n23394 --> n23506
+  n23396 --> n23312
+  n23396 --> n23332
+  n23396 --> n23404
+  n23396 --> n23419
+  n23396 --> n23429
+  n23404 --> c107
+  n23413 --> n23358
+  n23413 --> n23394
+  n23419 --> n23422
+  n23422 --> c107
+  n23429 --> c107
+  n23429 --> n23464
+  n23429 --> n23465
+  n23434 --> c106
+  n23464 --> c0
+  n23465 --> c0
+  n23506 --> c106
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23400 root
-  class n23232,n23257,n23299,n23307,n23319,n23381,n23383,n23391,n23400,n23406,n23409,n23416,n23421,n23451,n23452,n23493 locked
+  class n23413 root
+  class n23245,n23270,n23312,n23320,n23332,n23394,n23396,n23404,n23413,n23419,n23422,n23429,n23434,n23464,n23465,n23506 locked
   class c0,c1,c2,c3,c4,c106,c107,c111,c112,c114 collapsed
 ```
 

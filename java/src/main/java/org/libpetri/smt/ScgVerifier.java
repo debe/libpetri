@@ -6,6 +6,7 @@ import org.libpetri.analysis.StateClassGraph;
 import org.libpetri.core.PetriNet;
 import org.libpetri.core.Place;
 import org.libpetri.core.Timing;
+import org.libpetri.core.internal.SharedNames;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -190,6 +191,14 @@ public final class ScgVerifier {
         if (NameAlignment.isNameAlignment(property)) {
             return new Outcome.Decided(
                 new SmtVerificationResult.Verdict.Unknown(NameAlignment.routeBOnlyReason(property)),
+                List.of(), List.of(), graph.size());
+        }
+        // [VER-001]: SmtVerifier refuses such a net before any route; a direct caller gets the same
+        // answer.
+        var sharedName = SharedNames.refusal(graph.net());
+        if (sharedName != null) {
+            return new Outcome.Decided(
+                new SmtVerificationResult.Verdict.Unknown(sharedName.reason()),
                 List.of(), List.of(), graph.size());
         }
         boolean closed = graph.isComplete() && !asPrefix;

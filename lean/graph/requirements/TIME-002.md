@@ -22,7 +22,7 @@ flowchart TD
     n2926["Libpetri.Novel.TimedScg.maxDurationMs"]
   end
   subgraph g1["Libpetri/Spec/Req/TIME_002.lean"]
-    n21551["Libpetri.Spec.time002_interval"]
+    n21560["Libpetri.Spec.time002_interval"]
   end
   n2789 --> n2782
   n2791 --> n2782
@@ -50,14 +50,14 @@ flowchart TD
   n2797 --> n2795
   n2797 --> n2809
   n2809 --> n2782
-  n21551 --> n2792
-  n21551 --> n2794
-  n21551 --> n2796
-  n21551 --> n2797
+  n21560 --> n2792
+  n21560 --> n2794
+  n21560 --> n2796
+  n21560 --> n2797
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21551 root
+  class n21560 root
 ```
 
 Axioms used:

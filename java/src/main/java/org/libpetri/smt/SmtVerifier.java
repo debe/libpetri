@@ -15,6 +15,7 @@ import org.libpetri.core.Transition;
 import org.libpetri.core.internal.ArcDiagnostics;
 import org.libpetri.core.internal.CodePointOrder;
 import org.libpetri.core.internal.OutputActionCheck;
+import org.libpetri.core.internal.SharedNames;
 import org.libpetri.core.internal.TerminalEncoding;
 import org.libpetri.core.internal.VerificationDeadline;
 import org.libpetri.smt.encoding.FlatNet;
@@ -811,6 +812,11 @@ public final class SmtVerifier {
      * it is still waiting to enter. The report names the listed transitions and states the premise;
      * the verifier cannot check the host.
      *
+     * <p>List every step the host can take at rest. An unlisted {@code stop: answer -> done} beside a
+     * listed {@code next: answer -> userIn} is enabled wherever {@code next} is, so {@code next}
+     * never fires and the verdict covers one turn. A route that closes its state graph reports that;
+     * the others do not check it.
+     *
      * <p>A listed transition must be {@code immediate} and no &nu;-join, and no unlisted transition
      * may have a {@code deadline} or {@code window} timing; otherwise the verdict is
      * {@code Unknown}, naming the transition. Not available with an open-net contract
@@ -1170,7 +1176,7 @@ public final class SmtVerifier {
      * <p>The pruning holds only while no pruning transition, and no transition depositing into
      * the input or read places of one, has an action in flight. The verifier splits them
      * ([VER-004], {@link InFlight#conflictDemand}), and a pruner in flight pre-empts nothing.
-     * When one of them cannot be split (a &nu;-join, a writer into a coloured place), conflict
+     * When one of them cannot be split (such as a &nu;-join or a writer into a coloured place), conflict
      * priority is off for the verification and the report says why.
      */
     public SmtVerifier prioritySemantics(PrioritySemantics semantics) {
@@ -1792,6 +1798,25 @@ public final class SmtVerifier {
                 new SmtVerificationResult.SmtStatistics(
                     net.places().size(), net.transitions().size(), 0,
                     "n/a (unresolved property place)"),
+                SmtVerificationResult.Route.UNAVAILABLE);
+        }
+
+        // [VER-001]: every later step may read a transition by its name, so no route answers for a
+        // net in which two share one. Read off the rewritten net, so a step a closure added counts
+        // too.
+        var sharedName = SharedNames.refusal(net);
+        if (sharedName != null) {
+            record(NET_PREPARATION, SmtVerificationResult.Route.UNAVAILABLE, RouteAttempt.Outcome.REFUSED,
+                sharedName.reason()).transition = sharedName.transition();
+            report.append("=== RESULT ===\n\n");
+            report.append("UNKNOWN: ").append(sharedName.reason()).append("\n");
+            return buildResult(
+                new SmtVerificationResult.Verdict.Unknown(sharedName.reason()),
+                report.toString(), List.of(), List.of(), List.of(), List.of(),
+                Duration.between(start, Instant.now()),
+                new SmtVerificationResult.SmtStatistics(
+                    net.places().size(), net.transitions().size(), 0,
+                    "n/a (shared transition name)"),
                 SmtVerificationResult.Route.UNAVAILABLE);
         }
 
@@ -3319,12 +3344,17 @@ public final class SmtVerifier {
      *
      * @throws IllegalStateException for a name-alignment property ([NU-055]): only Route B decides
      *     it, and Route B sends no script, so there is none to return; and naming the transition
-     *     when the rest transitions make every route decline ([VER-026])
+     *     when the rest transitions make every route decline ([VER-026]) or two transitions share
+     *     a name ([VER-001])
      */
     public EncodedScripts encodeScripts() {
         // NU-055: only Route B, which sends no script, decides a name-alignment property.
         if (NameAlignment.isNameAlignment(property)) {
             throw new IllegalStateException(NameAlignment.routeBOnlyReason(property));
+        }
+        var sharedName = SharedNames.refusal(callerNet);
+        if (sharedName != null) {
+            throw new IllegalStateException(sharedName.reason());
         }
         var restRefused = RestTransitions.refusal(callerNet, restTransitions);
         if (restRefused != null) {

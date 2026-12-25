@@ -117,7 +117,7 @@ describe('VER-026 enumeration', () => {
     expect(classes(r)).toBe(3);
     expect(r.report).toContain('Rest transitions (VER-026): next. ');
     expect(r.report).toContain('enable no unlisted transition, no action is in flight and no token accepted from outside');
-    expect(r.report).not.toContain('never fires');
+    expect(r.report).not.toContain('closed graph never fires');
   });
 
   it('decides a session that never ends, with and without its stop', async () => {
@@ -172,7 +172,7 @@ describe('VER-026 enumeration', () => {
     const truncated = await run(
       net(ticking), { in: 1, clock: 1 }, never('y'), ['next'], v => v.linearBound(false).enumerationMaxClasses(2));
     expect(truncated.verdict.type, truncated.report).toBe('violated');
-    expect(truncated.report).not.toContain('never fires');
+    expect(truncated.report).not.toContain('closed graph never fires');
   });
 
   it('proves an arrival during an action unreachable, and says what it rests on (AC3)', async () => {
@@ -182,7 +182,7 @@ describe('VER-026 enumeration', () => {
     });
     const r = await run(n, { p: 1, r: 1 }, never('bad'), ['next']);
     expect(r.verdict.type, r.report).toBe('proven');
-    expect(r.report).toContain('The verifier cannot check the host.');
+    expect(r.report).toContain('The verifier cannot check the host');
     expect((await run(n, { p: 1, r: 1 }, never('bad'), [])).verdict.type).toBe('violated');
   });
 });
@@ -281,10 +281,10 @@ describe('VER-026 premise: a host that injects at rest (AC3)', () => {
   }
 });
 
-describe('VER-026 transitions that share a name (CORE-021)', () => {
-  const n = PetriNet.builder('twins').transitions(
-    Transition.builder('w').inputs(one(place('p'))).build(),
-    Transition.builder('w').inputs(one(place('q'))).build(),
+describe('VER-026 two blocking transitions', () => {
+  const n = PetriNet.builder('two-blockers').transitions(
+    Transition.builder('w1').inputs(one(place('p'))).build(),
+    Transition.builder('w2').inputs(one(place('q'))).build(),
     Transition.builder('next').inputs(one(place('r'))).outputs(outPlace(place('z'))).action(produces()).build(),
   ).build();
 
@@ -455,14 +455,14 @@ describe('VER-026 refusals (AC5)', () => {
 });
 
 describeZ3('VER-026 solver routes', () => {
-  it('holds a listed transition back for each of two transitions with one name', async () => {
-    const twins = PetriNet.builder('twins').transitions(
-      Transition.builder('w').inputs(one(place('p'))).build(),
-      Transition.builder('w').inputs(one(place('q'))).build(),
+  it('holds a listed transition back for each of two blocking transitions', async () => {
+    const twoBlockers = PetriNet.builder('two-blockers').transitions(
+      Transition.builder('w1').inputs(one(place('p'))).build(),
+      Transition.builder('w2').inputs(one(place('q'))).build(),
       Transition.builder('next').inputs(one(place('r'))).outputs(outPlace(place('z'))).action(produces()).build(),
     ).build();
     for (const witness of [0, 4]) {
-      const r = await run(twins, { q: 1, r: 1 }, never('q', 'z'), ['next'], smt({ witness }));
+      const r = await run(twoBlockers, { q: 1, r: 1 }, never('q', 'z'), ['next'], smt({ witness }));
       expect(r.verdict.type, r.report).toBe('proven');
     }
   });

@@ -37,6 +37,7 @@ use crate::reaping;
 use crate::rest_set::ConditionalSinks;
 use crate::rest_transitions::{RestGuard, rest_never_fired_note};
 use crate::result::Verdict;
+use crate::shared_names::shared_name_refusal;
 
 /// Outcome of the name-aware ν-partition analysis.
 pub struct NuScgOutcome {
@@ -175,6 +176,10 @@ pub fn verify_via_name_scg_reaping(
     reapable: &BTreeSet<String>,
     late: &BTreeSet<String>,
 ) -> Option<NuScgOutcome> {
+    // [VER-001]: `SmtVerifier` refuses such a net before Route B; a direct caller gets no answer.
+    if shared_name_refusal(net).is_some() {
+        return None;
+    }
     route_b_run(
         net,
         initial,

@@ -30,6 +30,7 @@ use crate::rest_set::{ConditionalSinks, describe_sinks};
 use crate::rest_transitions::{self, RestGuard, RestRefusal, RestRole};
 use crate::scg_verifier::{self, ScgOutcome};
 use crate::slot_bound_lp;
+use crate::shared_names::shared_name_refusal;
 use crate::state_class_graph::StateClassGraph;
 use crate::state_space_cache::{StateSpaceCache, StateSpaceKey, StateSpaceLookup};
 use crate::result::{
@@ -452,6 +453,11 @@ impl<'a> SmtVerifier<'a> {
     /// accepted before it is still waiting to enter. The report names the listed
     /// transitions and states the premise; the verifier cannot check the host.
     ///
+    /// List every step the host can take at rest. An unlisted `stop: answer → done` beside a
+    /// listed `next: answer → user_in` is enabled wherever `next` is, so `next` never fires
+    /// and the verdict covers one turn. A route that closes its state graph reports that;
+    /// the others do not check it.
+    ///
     /// A listed transition must be `immediate` and no ν-join, and no unlisted transition
     /// may have a `deadline` or `window` timing; otherwise the verdict is `Unknown`, naming
     /// the transition. A name that is not a transition of the net makes the verdict
@@ -547,7 +553,7 @@ impl<'a> SmtVerifier<'a> {
     /// The pruning holds only while no pruning transition, and no transition feeding
     /// one, has an action in flight ([VER-004]): `verify` splits all of them into a start
     /// and a completion step, and a pruner pre-empts nothing while its own action runs.
-    /// When one of them cannot be split (a ν-join, a writer into a coloured place), the
+    /// When one of them cannot be split (such as a ν-join or a writer into a coloured place), the
     /// pruning is off for that call and the report says so.
     pub fn priority_semantics(mut self, semantics: PrioritySemantics) -> Self {
         self.priority_semantics = semantics;
@@ -1328,6 +1334,31 @@ impl<'a> SmtVerifier<'a> {
                     transitions: self.net.transitions().len(),
                     invariants_found: 0,
                     structural_result: "n/a".into(),
+                },
+                Diagnostics::none(),
+            );
+        }
+
+        // [VER-001]: every later step may read a transition by its name, so no route answers for
+        // a net in which two share one. Read off the rewritten net, so a step a closure added
+        // counts too.
+        if let Some((transition, reason)) = shared_name_refusal(self.net) {
+            self.record(NET_PREPARATION, VerificationRoute::Unavailable, AttemptOutcome::Refused, reason.clone())
+                .transition = Some(transition);
+            let elapsed_ms = start.elapsed().as_millis() as u64;
+            report.push_str(&format!("Property: {}\n", describe(self.property.description())));
+            report.push_str(&format!("UNKNOWN: {reason}\n"));
+            report.push_str(&format!("\nElapsed: {elapsed_ms}ms\n"));
+            return build_result(
+                Verdict::Unknown { reason },
+                VerificationRoute::Unavailable,
+                report,
+                elapsed_ms,
+                VerificationStatistics {
+                    places: self.net.places().len(),
+                    transitions: self.net.transitions().len(),
+                    invariants_found: 0,
+                    structural_result: "n/a (shared transition name)".into(),
                 },
                 Diagnostics::none(),
             );
@@ -2425,7 +2456,8 @@ no constraint the encoding does not already have; they may still differ in FORM)
     /// [`verify`](Self::verify) answers `Unknown` with
     /// ([`name_fragment::unknown_mint_reason`], [`name_fragment::unknown_carrier_reason`]):
     /// scripts without the declaration would not be the ones the caller asked about. When
-    /// the rest transitions make every route refuse ([VER-026]), with that reason. And
+    /// the rest transitions make every route refuse ([VER-026]) or two transitions share a
+    /// name ([VER-001]), with that reason. And
     /// for a name-alignment property ([NU-055]): only Route B decides it, and Route B
     /// sends no script, so there is none to return.
     pub fn encode_scripts(mut self) -> EncodedScripts {
@@ -2434,6 +2466,9 @@ no constraint the encoding does not already have; they may still differ in FORM)
             panic!("{}", self.property.route_b_only_reason());
         }
         if let Some(reason) = self.unknown_declaration_reason() {
+            panic!("{reason}");
+        }
+        if let Some((_, reason)) = shared_name_refusal(self.net) {
             panic!("{reason}");
         }
         if let Some(RestRefusal { reason, .. }) = rest_transitions::rest_refusal(self.net, &self.rest_transitions) {

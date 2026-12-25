@@ -64,11 +64,11 @@ flowchart TD
   subgraph g7["Libpetri/Spec/GlossaryTime.lean"]
     n5296["Libpetri.Spec.Armed"]
     n6329["Libpetri.Spec.ClockReading"]
-    n8407["Libpetri.Spec.InNet"]
+    n8408["Libpetri.Spec.InNet"]
   end
   subgraph g8["Libpetri/Spec/Req/CORE_073.lean"]
     n6187["Libpetri.Spec.CORE_073_T"]
-    n14805["Libpetri.Spec.core073T_initArms"]
+    n14813["Libpetri.Spec.core073T_initArms"]
   end
   n9 --> n8
   n10 --> n8
@@ -112,21 +112,21 @@ flowchart TD
   n6187 --> n4544
   n6187 --> n6329
   n6187 --> n7502
-  n6187 --> n8407
+  n6187 --> n8408
   n6329 --> n3794
   n7502 --> n2397
   n7502 --> n3802
   n7502 --> n6431
-  n8407 --> n2306
-  n8407 --> n3453
-  n8407 --> n3798
-  n8407 --> n3802
-  n14805 --> n5296
-  n14805 --> n6187
+  n8408 --> n2306
+  n8408 --> n3453
+  n8408 --> n3798
+  n8408 --> n3802
+  n14813 --> n5296
+  n14813 --> n6187
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14805 root
+  class n14813 root
 ```
 
 ### `Libpetri.Spec.time011_elapsed_from_rearm`
@@ -184,34 +184,34 @@ flowchart TD
     n3799["Libpetri.Reference.TimedNet.timing"]
   end
   subgraph g5["Libpetri/Spec/Ears.lean"]
-    n10666["Libpetri.Spec.StepShall"]
-    n12892["Libpetri.Spec.WhileNever"]
+    n10668["Libpetri.Spec.StepShall"]
+    n12900["Libpetri.Spec.WhileNever"]
   end
   subgraph g6["Libpetri/Spec/Glossary.lean"]
     n6431["Libpetri.Spec.CountMarking"]
     n7502["Libpetri.Spec.Enabled"]
-    n8408["Libpetri.Spec.InhibitorArc"]
-    n10342["Libpetri.Spec.Produced"]
-    n10408["Libpetri.Spec.ReadArc"]
-    n10475["Libpetri.Spec.ResetArc"]
-    n17745["Libpetri.Spec.inPlaces"]
+    n8409["Libpetri.Spec.InhibitorArc"]
+    n10344["Libpetri.Spec.Produced"]
+    n10410["Libpetri.Spec.ReadArc"]
+    n10477["Libpetri.Spec.ResetArc"]
+    n17753["Libpetri.Spec.inPlaces"]
   end
   subgraph g7["Libpetri/Spec/GlossaryTime.lean"]
     n5248["Libpetri.Spec.ArcPlace"]
     n5296["Libpetri.Spec.Armed"]
     n6329["Libpetri.Spec.ClockReading"]
     n7485["Libpetri.Spec.Elapsed"]
-    n8407["Libpetri.Spec.InNet"]
-    n10982["Libpetri.Spec.TRel"]
-    n11081["Libpetri.Spec.TimingOf"]
-    n12897["Libpetri.Spec.Writes"]
+    n8408["Libpetri.Spec.InNet"]
+    n10984["Libpetri.Spec.TRel"]
+    n11083["Libpetri.Spec.TimingOf"]
+    n12905["Libpetri.Spec.Writes"]
   end
   subgraph g8["Libpetri/Spec/Req/TIME_010.lean"]
-    n10834["Libpetri.Spec.TIME_010"]
+    n10836["Libpetri.Spec.TIME_010"]
   end
   subgraph g9["Libpetri/Spec/Req/TIME_011.lean"]
-    n10858["Libpetri.Spec.TIME_011"]
-    n21738["Libpetri.Spec.time011_elapsed_from_rearm"]
+    n10860["Libpetri.Spec.TIME_011"]
+    n21747["Libpetri.Spec.time011_elapsed_from_rearm"]
   end
   n9 --> n8
   n10 --> n8
@@ -263,10 +263,10 @@ flowchart TD
   n3799 --> n3801
   n3802 --> n2302
   n3802 --> n3801
-  n5248 --> n8408
-  n5248 --> n10408
-  n5248 --> n10475
-  n5248 --> n17745
+  n5248 --> n8409
+  n5248 --> n10410
+  n5248 --> n10477
+  n5248 --> n17753
   n5296 --> n2306
   n5296 --> n3792
   n5296 --> n3795
@@ -279,50 +279,50 @@ flowchart TD
   n7502 --> n2397
   n7502 --> n3802
   n7502 --> n6431
-  n8407 --> n2306
-  n8407 --> n3453
-  n8407 --> n3798
-  n8407 --> n3802
-  n8408 --> n2303
+  n8408 --> n2306
+  n8408 --> n3453
+  n8408 --> n3798
   n8408 --> n3802
-  n10408 --> n2307
-  n10408 --> n3802
-  n10475 --> n2308
-  n10475 --> n3802
-  n10834 --> n2792
-  n10834 --> n3786
-  n10834 --> n5248
-  n10834 --> n5296
-  n10834 --> n7485
-  n10834 --> n8407
-  n10834 --> n10666
-  n10834 --> n10982
-  n10834 --> n11081
-  n10834 --> n12892
-  n10834 --> n12897
-  n10858 --> n5296
-  n10858 --> n6329
-  n10858 --> n8407
-  n10858 --> n10666
-  n10858 --> n10982
-  n10982 --> n3784
-  n10982 --> n3788
-  n10982 --> n3796
-  n11081 --> n3799
-  n12897 --> n10342
-  n12897 --> n10475
-  n12897 --> n17745
-  n17745 --> n2286
-  n17745 --> n2304
-  n17745 --> n3802
-  n21738 --> n3785
-  n21738 --> n3787
-  n21738 --> n10834
-  n21738 --> n10858
+  n8409 --> n2303
+  n8409 --> n3802
+  n10410 --> n2307
+  n10410 --> n3802
+  n10477 --> n2308
+  n10477 --> n3802
+  n10836 --> n2792
+  n10836 --> n3786
+  n10836 --> n5248
+  n10836 --> n5296
+  n10836 --> n7485
+  n10836 --> n8408
+  n10836 --> n10668
+  n10836 --> n10984
+  n10836 --> n11083
+  n10836 --> n12900
+  n10836 --> n12905
+  n10860 --> n5296
+  n10860 --> n6329
+  n10860 --> n8408
+  n10860 --> n10668
+  n10860 --> n10984
+  n10984 --> n3784
+  n10984 --> n3788
+  n10984 --> n3796
+  n11083 --> n3799
+  n12905 --> n10344
+  n12905 --> n10477
+  n12905 --> n17753
+  n17753 --> n2286
+  n17753 --> n2304
+  n17753 --> n3802
+  n21747 --> n3785
+  n21747 --> n3787
+  n21747 --> n10836
+  n21747 --> n10860
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21738 root
+  class n21747 root
 ```
 
 ### `Libpetri.Spec.time011_no_early_fire`
@@ -332,9 +332,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_011.lean"]
-    n10858["Libpetri.Spec.TIME_011"]
-    n21738["Libpetri.Spec.time011_elapsed_from_rearm"]
-    n21750["Libpetri.Spec.time011_no_early_fire"]
+    n10860["Libpetri.Spec.TIME_011"]
+    n21747["Libpetri.Spec.time011_elapsed_from_rearm"]
+    n21759["Libpetri.Spec.time011_no_early_fire"]
   end
   c0["📁 Libpetri/Basic.lean (6 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (10 declarations, collapsed)"]
@@ -354,15 +354,15 @@ flowchart TD
   c153 --> c139
   c341 --> c137
   c341 --> c153
-  n10858 --> c137
-  n10858 --> c153
-  n21738 --> c341
-  n21738 --> n10858
-  n21750 --> n21738
+  n10860 --> c137
+  n10860 --> c153
+  n21747 --> c341
+  n21747 --> n10860
+  n21759 --> n21747
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21750 root
+  class n21759 root
   class c0,c60,c72,c100,c104,c137,c139,c153,c341 collapsed
 ```
 
@@ -379,25 +379,25 @@ flowchart TD
     n18["Libpetri.Cell.enabled"]
     n19["Libpetri.Cell.mk"]
     n20["Libpetri.Cell.tokens"]
-    n23379["🔒 Libpetri.pb_update_reenables"]
-    n23490["Libpetri.updateCell"]
+    n23392["🔒 Libpetri.pb_update_reenables"]
+    n23503["Libpetri.updateCell"]
   end
   n16 --> n15
   n17 --> n15
   n18 --> n15
   n19 --> n15
   n20 --> n15
-  n23379 --> n23490
-  n23490 --> n16
-  n23490 --> n17
-  n23490 --> n18
-  n23490 --> n19
-  n23490 --> n20
+  n23392 --> n23503
+  n23503 --> n16
+  n23503 --> n17
+  n23503 --> n18
+  n23503 --> n19
+  n23503 --> n20
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23379 root
-  class n23379 locked
+  class n23392 root
+  class n23392 locked
 ```
 
 Axioms used:

@@ -6,6 +6,7 @@ import org.libpetri.core.Place;
 import org.libpetri.core.Transition;
 
 import java.util.*;
+import org.libpetri.core.internal.SharedNames;
 import org.libpetri.core.internal.TerminalEncoding;
 
 import static org.libpetri.analysis.AnalysisUtils.formatPlaces;
@@ -100,7 +101,9 @@ public final class TimePetriNetAnalyzer {
     }
 
     /**
-     * Performs formal liveness analysis.
+     * Performs formal liveness analysis. On a net in which two transitions share a name it answers
+     * neither question ([VER-001]): both properties and {@code isComplete} are {@code false}, and
+     * the report says why.
      *
      * @return the analysis result with formal guarantees
      */
@@ -231,6 +234,15 @@ public final class TimePetriNetAnalyzer {
 
         // Summary
         report.append("\n=== ANALYSIS RESULT ===\n\n");
+
+        // [VER-001]: the graph and the L4 check read transitions by name, so neither property gets
+        // an answer on a net in which two share one.
+        var sharedName = SharedNames.refusal(callerNet);
+        if (sharedName != null) {
+            report.append("UNKNOWN: ").append(sharedName.reason()).append("\n");
+            return new LivenessResult(scg, allSCCs, terminalSCCs, goalClasses, canReachGoal,
+                false, false, false, report.toString());
+        }
 
         if (isGoalLive && scg.isComplete()) {
             report.append("✓ GOAL LIVENESS VERIFIED\n");

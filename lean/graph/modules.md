@@ -143,7 +143,7 @@ flowchart TD
   f134["Libpetri/Spec/ConsistencyTime.lean (4)"]
   f135["Libpetri/Spec/ConsistencyVer.lean (2)"]
   f136["Libpetri/Spec/Core.lean (16)"]
-  f137["Libpetri/Spec/Ears.lean (74)"]
+  f137["Libpetri/Spec/Ears.lean (73)"]
   f138["Libpetri/Spec/Generate.lean (89)"]
   f139["Libpetri/Spec/Glossary.lean (102)"]
   f140["Libpetri/Spec/GlossaryAction.lean (28)"]
@@ -152,7 +152,7 @@ flowchart TD
   f143["Libpetri/Spec/GlossaryContext.lean (19)"]
   f144["Libpetri/Spec/GlossaryEnable.lean (12)"]
   f145["Libpetri/Spec/GlossaryEvents.lean (85)"]
-  f146["Libpetri/Spec/GlossaryExec.lean (201)"]
+  f146["Libpetri/Spec/GlossaryExec.lean (202)"]
   f147["Libpetri/Spec/GlossaryExport.lean (200)"]
   f148["Libpetri/Spec/GlossaryExportCluster.lean (32)"]
   f149["Libpetri/Spec/GlossaryNu.lean (66)"]
@@ -356,42 +356,43 @@ flowchart TD
   f347["Libpetri/Spec/Req/TIME_015.lean (47)"]
   f348["Libpetri/Spec/Req/TIME_cycle.lean (113)"]
   f349["Libpetri/Spec/Req/VER_001.lean (73)"]
-  f350["Libpetri/Spec/Req/VER_002.lean (96)"]
-  f351["Libpetri/Spec/Req/VER_003.lean (44)"]
-  f352["Libpetri/Spec/Req/VER_004.lean (90)"]
-  f353["Libpetri/Spec/Req/VER_004_exec.lean (74)"]
-  f354["Libpetri/Spec/Req/VER_005.lean (43)"]
-  f355["Libpetri/Spec/Req/VER_006.lean (131)"]
-  f356["Libpetri/Spec/Req/VER_007.lean (95)"]
-  f357["Libpetri/Spec/Req/VER_010.lean (83)"]
-  f358["Libpetri/Spec/Req/VER_011.lean (66)"]
-  f359["Libpetri/Spec/Req/VER_012.lean (86)"]
-  f360["Libpetri/Spec/Req/VER_013.lean (126)"]
-  f361["Libpetri/Spec/Req/VER_014.lean (31)"]
-  f362["Libpetri/Spec/Req/VER_015.lean (183)"]
-  f363["Libpetri/Spec/Req/VER_016.lean (62)"]
-  f364["Libpetri/Spec/Req/VER_017.lean (136)"]
-  f365["Libpetri/Spec/Req/VER_018.lean (257)"]
-  f366["Libpetri/Spec/Req/VER_019.lean (156)"]
-  f367["Libpetri/Spec/Req/VER_020.lean (99)"]
-  f368["Libpetri/Spec/Req/VER_021.lean (74)"]
-  f369["Libpetri/Spec/Req/VER_022.lean (316)"]
-  f370["Libpetri/Spec/Req/VER_023.lean (106)"]
-  f371["Libpetri/Spec/Req/VER_024.lean (166)"]
-  f372["Libpetri/Spec/Req/VER_025.lean (67)"]
-  f373["Libpetri/Spec/Req/VER_026.lean (76)"]
-  f374["Libpetri/Spec/Text.lean (61)"]
-  f375["Libpetri/Spec/Verifier/Bridges.lean (116)"]
-  f376["Libpetri/Spec/Verifier/Graph.lean (155)"]
-  f377["Libpetri/Spec/Verifier/OpenNet.lean (163)"]
-  f378["Libpetri/Spec/Verifier/Pipeline.lean (140)"]
-  f379["Libpetri/Spec/Verifier/Result.lean (124)"]
-  f380["Libpetri/Spec/Verifier/Scg.lean (107)"]
-  f381["Libpetri/Spec/Verifier/Split.lean (89)"]
-  f382["Libpetri/StateEquation.lean (27)"]
-  f383["Libpetri/Strengthening.lean (30)"]
-  f384["Libpetri/Strengthening/Hypotheses.lean (4)"]
-  f385["Libpetri/TimedCycle.lean (37)"]
+  f350["Libpetri/Spec/Req/VER_001_names.lean (12)"]
+  f351["Libpetri/Spec/Req/VER_002.lean (96)"]
+  f352["Libpetri/Spec/Req/VER_003.lean (44)"]
+  f353["Libpetri/Spec/Req/VER_004.lean (90)"]
+  f354["Libpetri/Spec/Req/VER_004_exec.lean (74)"]
+  f355["Libpetri/Spec/Req/VER_005.lean (43)"]
+  f356["Libpetri/Spec/Req/VER_006.lean (131)"]
+  f357["Libpetri/Spec/Req/VER_007.lean (95)"]
+  f358["Libpetri/Spec/Req/VER_010.lean (83)"]
+  f359["Libpetri/Spec/Req/VER_011.lean (66)"]
+  f360["Libpetri/Spec/Req/VER_012.lean (86)"]
+  f361["Libpetri/Spec/Req/VER_013.lean (126)"]
+  f362["Libpetri/Spec/Req/VER_014.lean (31)"]
+  f363["Libpetri/Spec/Req/VER_015.lean (183)"]
+  f364["Libpetri/Spec/Req/VER_016.lean (62)"]
+  f365["Libpetri/Spec/Req/VER_017.lean (136)"]
+  f366["Libpetri/Spec/Req/VER_018.lean (257)"]
+  f367["Libpetri/Spec/Req/VER_019.lean (156)"]
+  f368["Libpetri/Spec/Req/VER_020.lean (99)"]
+  f369["Libpetri/Spec/Req/VER_021.lean (74)"]
+  f370["Libpetri/Spec/Req/VER_022.lean (316)"]
+  f371["Libpetri/Spec/Req/VER_023.lean (106)"]
+  f372["Libpetri/Spec/Req/VER_024.lean (166)"]
+  f373["Libpetri/Spec/Req/VER_025.lean (67)"]
+  f374["Libpetri/Spec/Req/VER_026.lean (76)"]
+  f375["Libpetri/Spec/Text.lean (61)"]
+  f376["Libpetri/Spec/Verifier/Bridges.lean (116)"]
+  f377["Libpetri/Spec/Verifier/Graph.lean (155)"]
+  f378["Libpetri/Spec/Verifier/OpenNet.lean (163)"]
+  f379["Libpetri/Spec/Verifier/Pipeline.lean (140)"]
+  f380["Libpetri/Spec/Verifier/Result.lean (124)"]
+  f381["Libpetri/Spec/Verifier/Scg.lean (107)"]
+  f382["Libpetri/Spec/Verifier/Split.lean (90)"]
+  f383["Libpetri/StateEquation.lean (27)"]
+  f384["Libpetri/Strengthening.lean (30)"]
+  f385["Libpetri/Strengthening/Hypotheses.lean (4)"]
+  f386["Libpetri/TimedCycle.lean (37)"]
   f1 --> f112
   f2 --> f1
   f2 --> f3
@@ -406,7 +407,7 @@ flowchart TD
   f11 --> f1
   f11 --> f10
   f13 --> f28
-  f13 --> f382
+  f13 --> f383
   f14 --> f117
   f16 --> f28
   f17 --> f21
@@ -417,7 +418,7 @@ flowchart TD
   f20 --> f108
   f21 --> f16
   f21 --> f19
-  f22 --> f382
+  f22 --> f383
   f23 --> f25
   f24 --> f16
   f24 --> f23
@@ -427,24 +428,24 @@ flowchart TD
   f26 --> f33
   f27 --> f20
   f27 --> f23
-  f27 --> f382
+  f27 --> f383
   f28 --> f117
   f29 --> f28
-  f29 --> f384
+  f29 --> f385
   f30 --> f28
   f30 --> f31
-  f30 --> f383
+  f30 --> f384
   f32 --> f33
   f32 --> f57
-  f33 --> f383
-  f33 --> f385
+  f33 --> f384
+  f33 --> f386
   f34 --> f0
   f35 --> f29
   f36 --> f35
   f36 --> f46
   f36 --> f94
   f36 --> f320
-  f36 --> f382
+  f36 --> f383
   f37 --> f43
   f37 --> f45
   f38 --> f54
@@ -480,7 +481,7 @@ flowchart TD
   f57 --> f31
   f57 --> f58
   f57 --> f60
-  f57 --> f383
+  f57 --> f384
   f58 --> f59
   f59 --> f0
   f60 --> f28
@@ -490,7 +491,7 @@ flowchart TD
   f63 --> f14
   f63 --> f32
   f64 --> f16
-  f65 --> f383
+  f65 --> f384
   f66 --> f70
   f66 --> f72
   f67 --> f70
@@ -525,7 +526,6 @@ flowchart TD
   f85 --> f226
   f85 --> f348
   f86 --> f146
-  f86 --> f153
   f87 --> f20
   f87 --> f29
   f87 --> f32
@@ -578,7 +578,7 @@ flowchart TD
   f111 --> f114
   f112 --> f111
   f113 --> f111
-  f116 --> f383
+  f116 --> f384
   f117 --> f0
   f118 --> f143
   f118 --> f157
@@ -597,6 +597,7 @@ flowchart TD
   f119 --> f275
   f119 --> f276
   f119 --> f277
+  f119 --> f280
   f120 --> f218
   f120 --> f219
   f120 --> f222
@@ -623,7 +624,6 @@ flowchart TD
   f123 --> f318
   f123 --> f319
   f123 --> f324
-  f124 --> f153
   f124 --> f241
   f125 --> f136
   f125 --> f179
@@ -644,6 +644,7 @@ flowchart TD
   f125 --> f277
   f125 --> f278
   f125 --> f279
+  f125 --> f280
   f125 --> f281
   f126 --> f127
   f126 --> f128
@@ -681,22 +682,23 @@ flowchart TD
   f126 --> f329
   f126 --> f331
   f126 --> f333
-  f126 --> f353
+  f126 --> f350
   f126 --> f354
-  f126 --> f356
+  f126 --> f355
   f126 --> f357
-  f126 --> f359
+  f126 --> f358
   f126 --> f360
-  f126 --> f363
+  f126 --> f361
   f126 --> f364
   f126 --> f365
-  f126 --> f367
+  f126 --> f366
   f126 --> f368
   f126 --> f369
   f126 --> f370
   f126 --> f371
   f126 --> f372
   f126 --> f373
+  f126 --> f374
   f127 --> f125
   f127 --> f177
   f127 --> f283
@@ -838,23 +840,23 @@ flowchart TD
   f135 --> f326
   f135 --> f327
   f135 --> f331
-  f135 --> f354
-  f135 --> f356
+  f135 --> f355
   f135 --> f357
-  f135 --> f359
+  f135 --> f358
   f135 --> f360
-  f135 --> f363
+  f135 --> f361
   f135 --> f364
   f135 --> f365
-  f135 --> f367
+  f135 --> f366
   f135 --> f368
   f135 --> f369
   f135 --> f370
   f135 --> f371
   f135 --> f372
   f135 --> f373
+  f135 --> f374
   f136 --> f137
-  f137 --> f146
+  f136 --> f139
   f138 --> f154
   f138 --> f155
   f138 --> f156
@@ -866,8 +868,6 @@ flowchart TD
   f142 --> f77
   f143 --> f140
   f144 --> f139
-  f146 --> f104
-  f146 --> f153
   f146 --> f241
   f146 --> f280
   f147 --> f5
@@ -879,7 +879,8 @@ flowchart TD
   f151 --> f139
   f153 --> f104
   f153 --> f137
-  f154 --> f374
+  f153 --> f139
+  f154 --> f375
   f157 --> f86
   f158 --> f86
   f159 --> f86
@@ -896,6 +897,7 @@ flowchart TD
   f166 --> f201
   f167 --> f151
   f168 --> f241
+  f169 --> f241
   f169 --> f335
   f170 --> f105
   f170 --> f151
@@ -913,19 +915,27 @@ flowchart TD
   f177 --> f141
   f178 --> f177
   f179 --> f137
+  f179 --> f139
   f180 --> f137
+  f180 --> f139
   f181 --> f137
+  f181 --> f139
   f182 --> f137
+  f182 --> f139
   f183 --> f137
+  f183 --> f139
   f184 --> f137
+  f184 --> f139
   f185 --> f137
+  f185 --> f139
   f186 --> f139
   f187 --> f228
-  f187 --> f355
+  f187 --> f356
   f188 --> f141
   f189 --> f77
   f190 --> f93
   f191 --> f77
+  f191 --> f280
   f192 --> f140
   f193 --> f177
   f193 --> f192
@@ -945,7 +955,6 @@ flowchart TD
   f200 --> f198
   f200 --> f199
   f201 --> f151
-  f202 --> f137
   f202 --> f151
   f202 --> f153
   f203 --> f101
@@ -1013,7 +1022,6 @@ flowchart TD
   f239 --> f85
   f239 --> f238
   f240 --> f86
-  f241 --> f104
   f241 --> f109
   f241 --> f153
   f242 --> f86
@@ -1050,16 +1058,26 @@ flowchart TD
   f267 --> f266
   f268 --> f89
   f269 --> f137
+  f269 --> f139
   f270 --> f137
+  f270 --> f139
   f271 --> f137
+  f271 --> f139
   f272 --> f137
+  f272 --> f139
   f273 --> f137
+  f273 --> f139
   f274 --> f139
   f275 --> f137
+  f275 --> f139
   f276 --> f137
+  f276 --> f139
   f277 --> f137
+  f277 --> f139
   f278 --> f137
+  f278 --> f139
   f279 --> f137
+  f279 --> f139
   f280 --> f139
   f281 --> f139
   f282 --> f281
@@ -1103,7 +1121,7 @@ flowchart TD
   f306 --> f83
   f307 --> f80
   f307 --> f190
-  f307 --> f355
+  f307 --> f356
   f308 --> f80
   f308 --> f309
   f309 --> f90
@@ -1111,7 +1129,7 @@ flowchart TD
   f311 --> f93
   f311 --> f96
   f311 --> f322
-  f312 --> f378
+  f312 --> f379
   f313 --> f96
   f314 --> f93
   f314 --> f316
@@ -1130,14 +1148,14 @@ flowchart TD
   f322 --> f42
   f322 --> f150
   f323 --> f150
-  f323 --> f379
+  f323 --> f380
   f324 --> f54
   f324 --> f150
   f325 --> f324
-  f325 --> f352
+  f325 --> f353
   f326 --> f43
   f326 --> f45
-  f327 --> f362
+  f327 --> f363
   f328 --> f314
   f328 --> f322
   f329 --> f248
@@ -1149,17 +1167,13 @@ flowchart TD
   f333 --> f78
   f334 --> f144
   f335 --> f153
-  f336 --> f137
   f336 --> f153
-  f337 --> f137
   f337 --> f153
   f338 --> f341
   f339 --> f341
   f340 --> f341
-  f341 --> f137
   f341 --> f153
   f342 --> f341
-  f343 --> f137
   f343 --> f153
   f344 --> f93
   f345 --> f341
@@ -1168,71 +1182,72 @@ flowchart TD
   f348 --> f86
   f349 --> f91
   f349 --> f139
-  f350 --> f153
-  f350 --> f361
-  f351 --> f179
-  f351 --> f349
-  f351 --> f379
-  f352 --> f375
-  f352 --> f381
-  f353 --> f87
-  f353 --> f352
-  f354 --> f46
-  f355 --> f17
-  f355 --> f18
-  f355 --> f54
-  f355 --> f351
-  f356 --> f46
-  f357 --> f69
-  f357 --> f358
-  f357 --> f380
-  f358 --> f66
-  f359 --> f319
-  f359 --> f376
-  f360 --> f378
-  f361 --> f57
-  f361 --> f100
-  f362 --> f30
-  f362 --> f378
-  f363 --> f13
-  f364 --> f376
-  f364 --> f378
-  f365 --> f13
-  f365 --> f14
-  f365 --> f366
-  f366 --> f24
-  f366 --> f27
-  f366 --> f378
-  f367 --> f17
-  f367 --> f63
-  f367 --> f93
-  f368 --> f349
-  f368 --> f376
-  f369 --> f179
-  f369 --> f379
-  f370 --> f69
-  f370 --> f379
+  f350 --> f100
+  f351 --> f153
+  f351 --> f362
+  f352 --> f179
+  f352 --> f349
+  f352 --> f380
+  f353 --> f376
+  f353 --> f382
+  f354 --> f87
+  f354 --> f353
+  f355 --> f46
+  f356 --> f17
+  f356 --> f18
+  f356 --> f54
+  f356 --> f352
+  f357 --> f46
+  f358 --> f69
+  f358 --> f359
+  f358 --> f381
+  f359 --> f66
+  f360 --> f319
+  f360 --> f377
+  f361 --> f379
+  f362 --> f57
+  f362 --> f100
+  f363 --> f30
+  f363 --> f379
+  f364 --> f13
+  f365 --> f377
+  f365 --> f379
+  f366 --> f13
+  f366 --> f14
+  f366 --> f367
+  f367 --> f24
+  f367 --> f27
+  f367 --> f379
+  f368 --> f17
+  f368 --> f63
+  f368 --> f93
+  f369 --> f349
+  f369 --> f377
+  f370 --> f179
   f370 --> f380
-  f371 --> f64
-  f371 --> f355
-  f371 --> f376
-  f372 --> f27
-  f373 --> f39
-  f373 --> f40
-  f375 --> f67
-  f375 --> f378
-  f375 --> f380
-  f376 --> f50
-  f376 --> f83
-  f377 --> f381
-  f378 --> f351
-  f379 --> f83
-  f379 --> f350
-  f380 --> f68
-  f380 --> f376
-  f381 --> f379
-  f382 --> f116
-  f383 --> f108
-  f383 --> f384
-  f384 --> f7
+  f371 --> f69
+  f371 --> f380
+  f371 --> f381
+  f372 --> f64
+  f372 --> f356
+  f372 --> f377
+  f373 --> f27
+  f374 --> f39
+  f374 --> f40
+  f376 --> f67
+  f376 --> f379
+  f376 --> f381
+  f377 --> f50
+  f377 --> f83
+  f378 --> f382
+  f379 --> f352
+  f380 --> f83
+  f380 --> f351
+  f381 --> f68
+  f381 --> f377
+  f382 --> f380
+  f383 --> f116
+  f384 --> f108
+  f384 --> f385
+  f385 --> f7
 ```

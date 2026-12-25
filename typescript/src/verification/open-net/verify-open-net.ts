@@ -15,6 +15,7 @@ import { closeOpenNet } from './closure.js';
 import { withDesignedTerminals, type OpenNetContract } from './contract.js';
 import { terminalExcusedPlaces, withTerminalInhibitors } from '../terminal-places.js';
 import { decideOnGraph } from './graph-route.js';
+import { sharedNameRefusal } from '../shared-names.js';
 import { noReapingAssumptionNote, reapAwareNote, reapableTransitions } from '../reaping.js';
 import { atomicAssumptionNote, inFlightTransitions, restartNote, splitInFlight, splitNote } from '../in-flight.js';
 import { renderReport } from './report.js';
@@ -63,6 +64,7 @@ const SKIPPED_BY_BUDGET = 'class budget 0';
 const PHASE_GRAPH = 'open-net state-class graph';
 const SKIPPED_BY_MATCH = 'the closed net declares match (ν-join) transitions, which the graph does not model';
 const SKIPPED_BY_IN_FLIGHT = 'the closed net has in-flight actions the verifier cannot split (VER-004)';
+const SKIPPED_BY_SHARED_NAME = 'two transitions of the closed net share a name (VER-001)';
 const SKIPPED_BY_MINT = 'a declared mint transition is not in the net (NU-010)';
 
 /**
@@ -93,6 +95,8 @@ export async function verifyOpenNet(
     : openNetDeclarations(closed.net, options.configureSmt);
   if (declared.rest.size > 0) throw new Error(unknownRestReason(closed.net, declared.rest) ?? REST_IN_OPEN_NET);
   const unknownMint = unknownMintReason(closed.net, declared.mints);
+  // [VER-001]: nor does any route answer for a net in which two transitions share a name.
+  const sharedName = sharedNameRefusal(closed.net)?.reason ?? null;
   // [VER-004]: a transition whose output another tests non-monotonically is verified as a start
   // and a completion step. The environment's steps stay atomic. Before the terminal rewrite, so a
   // terminal counts as a test, inhibits the completion steps too and excuses the in-flight places.
@@ -139,6 +143,8 @@ export async function verifyOpenNet(
   // nor its `violated` stands ([VER-017] condition 1). The SMT pipeline has exact ν routes.
   const graphSkipped = unknownMint !== null
     ? SKIPPED_BY_MINT
+    : sharedName !== null
+    ? SKIPPED_BY_SHARED_NAME
     : inFlightRefusal !== null
     ? SKIPPED_BY_IN_FLIGHT
     : [...closed.net.transitions].some(t => t.matchSpec !== null)
@@ -189,6 +195,9 @@ export async function verifyOpenNet(
 
   if (unknownMint !== null) {
     return result({ type: 'unknown', reason: unknownMint }, 'enumeration', [], null);
+  }
+  if (sharedName !== null) {
+    return result({ type: 'unknown', reason: sharedName }, 'enumeration', [], null);
   }
   if (inFlightRefusal !== null) {
     return result({ type: 'unknown', reason: inFlightRefusal }, 'enumeration', [], null);

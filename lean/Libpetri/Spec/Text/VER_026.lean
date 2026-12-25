@@ -23,6 +23,7 @@ What follows from the guard:
 - An arrival that has not happened blocks nothing. A token that has arrived blocks a listed transition when it enables an unlisted one. Under `AlwaysAvailable` and `Bounded(k)` too, an environment place enables a transition here by the tokens it holds, not by those it could be given. Quiescence reads it the other way ([VER-006]), so the quiescence predicate is not the guard.
 - A `delayed` or `exact` transition blocks from the moment its arcs are satisfied, so the host waits for its timer.
 - An unlisted transition that is always enabled, such as a heartbeat, blocks for ever, and the verdict then speaks of one turn only.
+- So does an unlisted step of the host that takes the same tokens as a listed one. With `stop: answer → done` unlisted beside a listed `next: answer → in`, `stop` is enabled wherever `next` is, `next` never fires, and a violation in the second turn is missed. A caller lists every step the host can take at rest, and leaves out of the net a step the host never takes.
 
 The listed transition is what models the arrival of the next input. The place it writes the input to is therefore an ordinary place of the call. Registered as an environment place, it would also receive tokens in the middle of a turn, and under `Bounded(k)` no route runs ([VER-006] AC3).
 
@@ -42,7 +43,7 @@ A firing takes the inputs and deposits every output in one step. The verdict spe
 
 The sentence above speaks of runs of the verified net, in which the listed transition occurs. A host may run a net without it, and without other transitions that only keep the model's books, and inject the token itself. A `Proven` of a property of the marking (`PlaceBound`, `BranchPlaceBound`, `Unreachable`, `MutualExclusion`) covers that host when each of its runs, with every injection read as a firing of a listed transition, is a run of the verified net with a host that keeps the premise. That is for the caller to show, as it is for any property that reads a place only the model has. A `Violated` may show a run this host never makes. A quiescence verdict says less about such a host: the marking where its executor rests at the end of a turn can enable the listed transition, is then not quiescent, and is not checked.
 
-⟦s6|*While* rest transitions are listed, the report *shall* name them and state the premise.⟧
+⟦s6|*While* rest transitions are listed, the report *shall* name them, state the premise and say that only a route that closes its graph reports a listed transition that never fires.⟧
 
 **What cannot be listed.**
 
@@ -84,7 +85,7 @@ The sentence above speaks of runs of the verified net, in which the listed trans
 
 ⟦s21|*While* rest transitions are listed, the key of the state-space cache ([VER-017]) *shall* also include the listed transitions and the injection and decline steps of the `Arrivals` closure, or the verifier *shall* not use the cache.⟧ Without the second part, a query on the closed net itself, where those steps block, could share a graph with one where they do not.
 
-⟦s24|*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a listed transition, the report *shall* name that transition.⟧ Such a `Proven` is right and speaks of one turn only.
+⟦s24|*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a transition of a listed name, the report *shall* give that name.⟧ Such a `Proven` is right and speaks of one turn only.
 
 **Reading the other requirements.** While rest transitions are listed, a run, a reachable marking and an executor run in the other verification requirements are those under the guard, by a host that keeps the premise. Where one of their sentences says which transitions a route fires, expands, splits, prunes or reads as mints, this requirement takes precedence for the listed ones. With no transition listed, nothing here applies.
 
@@ -101,6 +102,7 @@ The sentence above speaks of runs of the verified net, in which the listed trans
 10. With every phase before the fixpoint query off, criterion 1 is `Proven` and its certificate check passes.
 11. For a net that forks into `k` chains, answers and goes on with `next`, where each chain starts a step that outlives the answer, `deadlockFree` with the reduction has the verdict of the full guarded graph, in fewer classes.
 12. With an unlisted `tick: clock → clock` and one token on `clock`, the enumeration route proves criterion 1 and its report names `next` as never fired. Without `tick` it does not.
+13. For `a: in → answer + turns`, `next: answer → in` and `stop: answer → done` from `{in: 1}`, `PlaceBound(turns, 1)` is `Violated` with `restTransitions(next, stop)`. With `next` alone listed it is `Proven`, and the enumeration route names `next` as never fired.
 
 **Depends on:** [VER-002], [VER-003], [VER-004], [VER-006], [VER-017], [VER-018], [VER-019], [VER-022], [VER-023], [VER-024], [VER-025], [MOD-051], [NU-010], [NU-020], [NU-040], [NU-050], [NU-051], [NU-052], [EXEC-042], [TIME-013]
 

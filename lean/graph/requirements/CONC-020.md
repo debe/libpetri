@@ -16,7 +16,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n13162["Libpetri.Spec.cites_conc020_parts"]
+    n13170["Libpetri.Spec.cites_conc020_parts"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -66,15 +66,15 @@ flowchart TD
   c241 --> c72
   c241 --> c109
   c335 --> c72
-  n13162 --> c166
-  n13162 --> c167
-  n13162 --> c168
-  n13162 --> c169
-  n13162 --> c334
+  n13170 --> c166
+  n13170 --> c167
+  n13170 --> c168
+  n13170 --> c169
+  n13170 --> c334
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13162 root
+  class n13170 root
   class c0,c1,c2,c3,c4,c72,c97,c105,c106,c107,c109,c111,c112,c114,c115,c139,c151,c166,c167,c168,c169,c241,c334,c335 collapsed
 ```
 
@@ -85,7 +85,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n13172["Libpetri.Spec.cites_precompiled_refines"]
+    n13180["Libpetri.Spec.cites_precompiled_refines"]
   end
   c0["📁 Libpetri/Basic.lean (18 declarations, collapsed)"]
   c1["📁 Libpetri/Compile.lean (16 declarations, collapsed)"]
@@ -109,11 +109,11 @@ flowchart TD
   c111 --> c0
   c111 --> c114
   c112 --> c111
-  n13172 --> c105
+  n13180 --> c105
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13172 root
+  class n13180 root
   class c0,c1,c2,c3,c4,c105,c106,c107,c111,c112,c114 collapsed
 ```
 

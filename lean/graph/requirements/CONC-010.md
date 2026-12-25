@@ -16,15 +16,15 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesExec.lean"]
-    n10304["Libpetri.Spec.ParkJudgedAtNow"]
-    n13215["Libpetri.Spec.clashExec_parkAtCycle"]
-    n14941["Libpetri.Spec.cxCfg"]
-    n14943["Libpetri.Spec.cxCfgD"]
-    n14949["Libpetri.Spec.cxM"]
-    n14951["Libpetri.Spec.cxQuiet"]
-    n14956["Libpetri.Spec.cxRunPark"]
-    n14961["Libpetri.Spec.cxT"]
-    n14962["Libpetri.Spec.cxU"]
+    n10306["Libpetri.Spec.ParkJudgedAtNow"]
+    n13223["Libpetri.Spec.clashExec_parkAtCycle"]
+    n14949["Libpetri.Spec.cxCfg"]
+    n14951["Libpetri.Spec.cxCfgD"]
+    n14957["Libpetri.Spec.cxM"]
+    n14959["Libpetri.Spec.cxQuiet"]
+    n14964["Libpetri.Spec.cxRunPark"]
+    n14969["Libpetri.Spec.cxT"]
+    n14970["Libpetri.Spec.cxU"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -53,24 +53,24 @@ flowchart TD
   c153 --> c139
   c241 --> c109
   c241 --> c153
-  n10304 --> c146
-  n13215 --> c86
-  n13215 --> n10304
-  n13215 --> n14943
-  n13215 --> n14949
-  n13215 --> n14956
-  n14941 --> c146
-  n14943 --> n14941
-  n14943 --> n14962
-  n14949 --> c97
-  n14951 --> c146
-  n14956 --> n14951
-  n14961 --> c100
-  n14962 --> n14961
+  n10306 --> c146
+  n13223 --> c86
+  n13223 --> n10306
+  n13223 --> n14951
+  n13223 --> n14957
+  n13223 --> n14964
+  n14949 --> c146
+  n14951 --> n14949
+  n14951 --> n14970
+  n14957 --> c97
+  n14959 --> c146
+  n14964 --> n14959
+  n14969 --> c100
+  n14970 --> n14969
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13215 root
+  class n13223 root
   class c0,c60,c72,c86,c97,c100,c104,c109,c115,c139,c146,c153,c241 collapsed
 ```
 
@@ -90,20 +90,20 @@ flowchart TD
     n6400["Libpetri.Spec.Conc010.not_dueAtCycle_of_nothingDue"]
     n6403["Libpetri.Spec.Conc010.timerWithin_of_timerOk"]
     n6404["Libpetri.Spec.Conc010Covers"]
-    n13709["Libpetri.Spec.conc010_at"]
-    n13710["Libpetri.Spec.conc010_busy"]
-    n13711["Libpetri.Spec.conc010_c"]
-    n13713["Libpetri.Spec.conc010_cfg"]
-    n13714["Libpetri.Spec.conc010_covers_sleepyWait"]
-    n13721["Libpetri.Spec.conc010_m1"]
-    n13735["Libpetri.Spec.conc010_sleepOver"]
-    n13736["Libpetri.Spec.conc010_sleepyWait"]
-    n13737["Libpetri.Spec.conc010_sleepyWaitStep"]
-    n13738["Libpetri.Spec.conc010_sleepyWait_meets"]
-    n13739["Libpetri.Spec.conc010_sleepyWait_sub"]
-    n13740["Libpetri.Spec.conc010_t"]
-    n13741["Libpetri.Spec.conc010_toTest"]
-    n13744["Libpetri.Spec.conc010_waitExit"]
+    n13717["Libpetri.Spec.conc010_at"]
+    n13718["Libpetri.Spec.conc010_busy"]
+    n13719["Libpetri.Spec.conc010_c"]
+    n13721["Libpetri.Spec.conc010_cfg"]
+    n13722["Libpetri.Spec.conc010_covers_sleepyWait"]
+    n13729["Libpetri.Spec.conc010_m1"]
+    n13743["Libpetri.Spec.conc010_sleepOver"]
+    n13744["Libpetri.Spec.conc010_sleepyWait"]
+    n13745["Libpetri.Spec.conc010_sleepyWaitStep"]
+    n13746["Libpetri.Spec.conc010_sleepyWait_meets"]
+    n13747["Libpetri.Spec.conc010_sleepyWait_sub"]
+    n13748["Libpetri.Spec.conc010_t"]
+    n13749["Libpetri.Spec.conc010_toTest"]
+    n13752["Libpetri.Spec.conc010_waitExit"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -149,33 +149,33 @@ flowchart TD
   n6400 --> n6396
   n6403 --> n6397
   n6404 --> n6395
-  n13709 --> c86
-  n13710 --> n13741
-  n13711 --> n13713
-  n13713 --> c146
-  n13713 --> n13740
-  n13714 --> n6404
-  n13714 --> n13709
-  n13714 --> n13710
-  n13714 --> n13711
-  n13714 --> n13721
-  n13714 --> n13738
-  n13721 --> c97
-  n13735 --> c146
-  n13736 --> n13737
-  n13737 --> c86
-  n13737 --> n13735
-  n13737 --> n13744
-  n13738 --> n5531
-  n13738 --> n13739
-  n13739 --> n13736
-  n13740 --> c100
-  n13741 --> c146
-  n13744 --> c146
+  n13717 --> c86
+  n13718 --> n13749
+  n13719 --> n13721
+  n13721 --> c146
+  n13721 --> n13748
+  n13722 --> n6404
+  n13722 --> n13717
+  n13722 --> n13718
+  n13722 --> n13719
+  n13722 --> n13729
+  n13722 --> n13746
+  n13729 --> c97
+  n13743 --> c146
+  n13744 --> n13745
+  n13745 --> c86
+  n13745 --> n13743
+  n13745 --> n13752
+  n13746 --> n5531
+  n13746 --> n13747
+  n13747 --> n13744
+  n13748 --> c100
+  n13749 --> c146
+  n13752 --> c146
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13714 root
+  class n13722 root
   class c0,c60,c72,c86,c97,c100,c104,c109,c115,c137,c139,c146,c153,c241 collapsed
 ```
 

@@ -20,6 +20,7 @@ use crate::smt_verifier::SmtVerifier;
 use crate::in_flight::{self, InFlight};
 use crate::name_fragment;
 use crate::rest_transitions::{self, REST_IN_OPEN_NET};
+use crate::shared_names::shared_name_refusal;
 use crate::terminal_places::inhibit_on_terminals;
 
 use super::closure::close_open_net;
@@ -161,6 +162,8 @@ const GRAPH_SKIPPED_MATCH: &str = "the closed net declares match (ν-join) trans
 const GRAPH_SKIPPED_BUDGET: &str = "class budget 0";
 /// Why the graph was not built on a net whose in-flight actions the split cannot express.
 const GRAPH_SKIPPED_IN_FLIGHT: &str = "the closed net has in-flight actions the verifier cannot split (VER-004)";
+/// Why the graph was not built when two transitions share a name.
+const GRAPH_SKIPPED_SHARED_NAME: &str = "two transitions of the closed net share a name (VER-001)";
 /// Why the graph was not built when the SMT hook lists rest transitions.
 const GRAPH_SKIPPED_REST: &str = "rest transitions are listed (VER-026)";
 /// Why the graph was not built when a declared mint transition is not in the net.
@@ -210,6 +213,8 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
         }
         None => (HashSet::new(), None, None, None),
     };
+    // [VER-001]: nor does any route answer for a net in which two transitions share a name.
+    let shared_name = shared_name_refusal(&closed.net).map(|(_, reason)| reason);
     // [VER-004]: a transition whose output another tests non-monotonically is verified as a
     // start and a completion step, environment transitions included. Before the terminal
     // rewrite, so a terminal counts as a test and inhibits the completion steps too.
@@ -272,6 +277,8 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
         Some(GRAPH_SKIPPED_MINT)
     } else if unknown_carrier.is_some() {
         Some(GRAPH_SKIPPED_CARRIER)
+    } else if shared_name.is_some() {
+        Some(GRAPH_SKIPPED_SHARED_NAME)
     } else if in_flight_refusal.is_some() {
         Some(GRAPH_SKIPPED_IN_FLIGHT)
     } else if closed.net.transitions().iter().any(|t| t.match_spec().is_some()) {
@@ -340,7 +347,7 @@ pub fn verify_open_net(net: &PetriNet, contract: &OpenNetContract, options: &Ope
         }
     };
 
-    if let Some(reason) = rest.or(unknown_mint).or(unknown_carrier) {
+    if let Some(reason) = rest.or(unknown_mint).or(unknown_carrier).or(shared_name) {
         return result(Verdict::Unknown { reason }, OpenNetRoute::Enumeration, Vec::new(), None);
     }
     if let Some(reason) = in_flight_refusal {

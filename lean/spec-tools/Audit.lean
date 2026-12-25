@@ -415,6 +415,7 @@ import Libpetri.Spec.Req.TIME_014
 import Libpetri.Spec.Req.TIME_015
 import Libpetri.Spec.Req.TIME_cycle
 import Libpetri.Spec.Req.VER_001
+import Libpetri.Spec.Req.VER_001_names
 import Libpetri.Spec.Req.VER_002
 import Libpetri.Spec.Req.VER_003
 import Libpetri.Spec.Req.VER_004

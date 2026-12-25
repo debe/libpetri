@@ -90,6 +90,7 @@ import Libpetri.Spec.Req.EXP_018
 import Libpetri.Spec.Req.NU_001
 import Libpetri.Spec.Req.NU_053
 import Libpetri.Spec.Req.VER_001
+import Libpetri.Spec.Req.VER_001_names
 import Libpetri.Spec.Req.VER_002
 import Libpetri.Spec.Req.VER_005
 import Libpetri.Spec.Req.VER_007

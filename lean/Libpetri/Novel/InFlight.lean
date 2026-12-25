@@ -118,7 +118,8 @@ and an atomic query's cached graph gave the split query a wrong `Proven`.
   has no proof here: `XStep` has no priorities. When a pruner or a feeder cannot be split,
   `with_in_flight` turns the pruning off (`PrioritySemantics::None`), which only adds runs.
 * Environment places, and the refusals (`first_unsplittable`, `refusal_cause`: a ν-join or a
-  coloured-place writer, a `Timeout` forward of more than one token, a name clash).
+  coloured-place writer, a `Timeout` forward of more than one token, two transitions of one name, a name
+  clash).
 * `ctx.flush()`: an action that publishes some outputs before it completes. The split deposits
   every output of a completion together (`FLUSH_NOTE` says so on every split verdict).
 

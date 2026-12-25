@@ -68,7 +68,7 @@ requirement VER_026
           "Fits states what the split and the environment mode promise: the criterion of VER-004 for the rows not split, environment steps that only take and add tokens, and a cap that a deposit of a row not split does not close (under Bounded(k) no transition deposits into an environment place). It asks nothing of the listed rows, which is s4: line 1 has no step that starts a listed row and completes it later."
           "Line 5 states the executor with its host as HStep: an action starts and completes apart, a listed row fires in one step where the host injects. The third clause of the premise is that the premise holds at the marking the token enters; queued_token_witness shows the need. No firing fails and no action publishes early, as in VER-004. Timing, priorities and names are not modelled, so line 5 covers more runs than a timed executor has. No theorem combines names with actions in flight, beyond the name-blind one (blind_covers_executor)."
           "Whatever its timing, in s1, is that line 1 reads the arcs of a row only. That a delayed or exact transition blocks before its earliest time is a corpus test."
-          "*While* rest transitions are listed, the report *shall* name them and state the premise. Not in the model: the text of the report, a corpus test."
+          "*While* rest transitions are listed, the report *shall* name them, state the premise and say that only a route that closes its graph reports a listed transition that never fires. Not in the model: the text of the report, a corpus test."
           "*While* a route reads names ([NU-050] Route A and Route B), a ν-join *shall* block a listed transition only when it is enabled with an eligible name. Not in this model, whose rows carry no names. Cited: on Route B restAt_key and restAt_iff_execQuiescent, on Route A rest_guard_exact."
           "*While* the name-blind pipeline ([NU-050]) decides a net with ν-joins, no ν-join *shall* block a listed transition. Not in this model, whose rows carry no names. Cited: blind_covers_nu and blind_covers_executor; join_in_guard_false_proven shows the need."
           "*If* the counterexample of the name-blind pipeline fires a listed transition at a marking whose counts enable a ν-join, *then* the verifier *shall* answer `Unknown`, naming both, unless Route B decides the property. Not in this model. Cited: blind_step_cases (the two cases are all there is) and confirmed_is_nu_run; name_blind_violated_spurious shows the need."
@@ -79,16 +79,16 @@ requirement VER_026
           "*While* rest transitions are listed, the key of the state-space cache ([VER-017]) *shall* also include the listed transitions and the injection and decline steps of the `Arrivals` closure, or the verifier *shall* not use the cache. Not in the model: a corpus test (AC7)."
           "*When* a certificate found under the guard is checked, the check *shall* read the step relation under the guard. Not in the model: the certificate check reads SMT-LIB text (AC10)."
           "*While* rest transitions are listed, the timed counterexample check ([VER-023]) *shall* report only a trace that fires each listed transition where the guard allows it. Not in the model: a corpus test per implementation."
-          "*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a listed transition, the report *shall* name that transition. Not in the model: the text of the report, a corpus test (AC12)."
+          "*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a transition of a listed name, the report *shall* give that name. Not in the model: the text of the report, a corpus test (AC12)."
           "AC1 is VER_026_nonvacuous (3 reachable states, y at most 1) with VER_026_forbids_noGuard (y reaches 2 without the guard)."
-          "AC2, AC7, AC10 and AC12 are corpus tests per implementation."
+          "AC2, AC7, AC10, AC12 and AC13 are corpus tests per implementation."
           "AC3 is in_flight_witness: a host that ignores the action in flight marks bad, and no guarded run does. The report's text is a corpus test."
           "AC4 is line 3, which asks nothing of the other listed rows (VER_026_forbids_oneListed)."
           "AC5 is VER_026_config. AC6 is two_names_do_not_block (Route A), nameless_join_does_not_block (Route B) and blind_covers_nu (name-blind)."
           "AC8: that next stays atomic although k resets in is reset_listed_witness, on another net; the verdicts are a corpus test."
           "AC9 is arrival_blocks_witness on another net: an injection that is always enabled does not hold the listed row back."
           "AC11 is VER_026_select; the class counts are a corpus test."
-  signoff "2026-12-25 75399ebd25c6effe ai"
+  signoff "2026-12-25 e2336d82a57970cc ai"
   statement : RestStepRel → RestQuiet → Prop :=
     fun R Q =>
       (∀ U L E sp live cap s s', R U L E sp live cap s s' →
@@ -325,7 +325,7 @@ requirement VER_026_select
           "Without arrival steps, for every stubborn family over the unlisted rows, every marking that enables no row and that the guarded graph reaches is reached by the expanded rows."
   assumes "A set of rows is expanded by firing each row of it that is enabled (StepRed). The route picks transitions with all their outcomes; here a set is a set of rows. With no transition listed and arrival steps the block says nothing: the net is then a closed net like any other, and VER-024 applies."
           "That the reduced graph reaches nothing else is rest_reduced_reach_sound; that the build then decides quiescence is rest_reduced_enumeration_exact_quiescence. The Arrivals sentence is a restriction and not a need that is proven here: arrivals_joint_set_loses_dead and arrivals_unlisted_set_loses_dead refute two selections, and another could be exact."
-  signoff "2026-12-25 1fea6c9fbd00558d ai"
+  signoff "2026-12-25 fff25bbfe00f2601 ai"
   statement : RestSelect → Prop :=
     fun S =>
       (∀ U L stub a, (∃ r ∈ U, enabledA a r.1 = true) → S U L [] stub a = stub a) ∧
@@ -504,9 +504,9 @@ requirement VER_026_config
           "A route that reads names declines for a place only when a listed transition writes that coloured place, or, on Route B under AlwaysAvailable or Bounded(k), when an unlisted transition has an input, read or inhibitor arc on that environment place."
           "It does decline when there is such a place."
   assumes "A call with an open-net contract and an unknown name is rejected for the name: s7 asks for the name and s9 only for a rejection. The texts of the reasons are corpus tests. That Unknown is the answer of every route is the place of the check: before the routes. That no option changes the check (assumeNoReaping) is read off its input, which has no such field."
-          "A name occurs once in a net (CORE-040), so the name of a refused transition finds it. A transition carries at most one coloured and one environment place here: which of several the reason names is open."
+          "The transitions of the model have distinct names, so the name of a refused transition finds it. Two transitions of one name (CORE-021) are listed and refused together; that is not in the model. A transition carries at most one coloured and one environment place here: which of several the reason names is open."
           "Why Route B declines is env_fed_blocker_loses_listed and why a coloured output does is fresh_host_name_loses_join."
-  signoff "2026-12-25 fb9bdc1a881b75a5 ai"
+  signoff "2026-12-25 457088106853ee75 ai"
   statement : (RestCall → RestAnswer) → (NuRoute → RestCall → Option String) → Prop :=
     fun C D =>
       (∀ c, c.listed = [] → C c = .run ∧ ∀ ρ, D ρ c = none) ∧

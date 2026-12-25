@@ -10,6 +10,7 @@ use crate::dbm::Dbm;
 use crate::environment::EnvironmentAnalysisMode;
 use crate::marking_state::MarkingState;
 use crate::rest_transitions::RestGuard;
+use crate::shared_names::{name_ordinals, shared_name_refusal};
 use crate::state_class::StateClass;
 use crate::stubborn_sets::StubbornSets;
 
@@ -46,6 +47,12 @@ fn clock_timing(t: &Transition, untimed: bool) -> Timing {
 pub struct StateClassGraph {
     classes: Vec<StateClass>,
     edges: Vec<StateClassEdge>,
+    /// Edge for edge, which transition of its name fired, counted from 0 in net order: two
+    /// transitions can share a name ([CORE-021]).
+    edge_ordinals: Vec<usize>,
+    /// Why no verdict is read off this graph when its net has two transitions of one name
+    /// ([VER-001]).
+    shared_name: Option<String>,
     successors: HashMap<usize, Vec<usize>>,
     predecessors: HashMap<usize, Vec<usize>>,
     complete: bool,
@@ -63,6 +70,8 @@ impl StateClassGraph {
         Self {
             classes: Vec::new(),
             edges: Vec::new(),
+            edge_ordinals: Vec::new(),
+            shared_name: None,
             successors: HashMap::new(),
             predecessors: HashMap::new(),
             complete: true,
@@ -197,6 +206,8 @@ impl StateClassGraph {
         let (initial_class, initial_enabled) = initial_state_class(net, initial_marking, &env_set, env_mode, untimed);
 
         let mut graph = StateClassGraph::new();
+        graph.shared_name = shared_name_refusal(net).map(|(_, reason)| reason);
+        let ordinals = name_ordinals(net);
         let initial_key = initial_class.canonical_key();
 
         graph.classes.push(initial_class);
@@ -276,6 +287,7 @@ impl StateClassGraph {
                         transition_name: transition.name().to_string(),
                         branch_index,
                     });
+                    graph.edge_ordinals.push(ordinals[fired]);
                     graph
                         .successors
                         .entry(current_idx)
@@ -378,6 +390,22 @@ impl StateClassGraph {
             .iter()
             .filter(|e| e.from == class_idx && e.transition_name == transition_name)
             .collect()
+    }
+
+    /// Every edge that fires the `ordinal`-th transition named `name`, counted from 0 in net
+    /// order.
+    pub(crate) fn edges_of<'g>(&'g self, name: &'g str, ordinal: usize) -> impl Iterator<Item = &'g StateClassEdge> {
+        self.edges
+            .iter()
+            .zip(&self.edge_ordinals)
+            .filter(move |(e, o)| **o == ordinal && e.transition_name == name)
+            .map(|(e, _)| e)
+    }
+
+    /// Why no verdict is read off this graph ([VER-001]), if its net has two transitions of one
+    /// name.
+    pub(crate) fn shared_name(&self) -> Option<&str> {
+        self.shared_name.as_deref()
     }
 }
 

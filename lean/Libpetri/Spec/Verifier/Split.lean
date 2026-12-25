@@ -32,7 +32,8 @@ the net's own places in the order of the split transitions (`splitNet`).
 
 **The refusals** (`refusal`, `refusal_cause`): a split transition that is a ν-join, that writes a
 coloured place (a match key, a relay target or a declared carrier), whose `Timeout` forwards an
-input that is not `one` (`multiFwd`), or whose added names the net already uses. The first
+input that is not `one` (`multiFwd`), that shares its name with another transition of the net, or
+whose added names the net already uses. The first
 refusal in net order makes `refSplit` an error, so every route answers `Unknown` ([VER-003]
 line 4). Under `assumeAtomicFiring`, and when nothing needs the split, the net is returned
 unchanged ([VER-004] AC5: the same net, so the same scripts).
@@ -286,7 +287,8 @@ def multiFwd (t : Reference.Trans K) : Option (K × K) :=
   t.out.bind (multiFwdIn t false)
 
 /-- **Why `t` cannot be split** (`refusal_cause`), if it cannot: a ν-join, a coloured writer, a
-multi-token timeout forward, or a name the split would add that the net already uses. -/
+multi-token timeout forward, a name another transition has too, or a name the split would add that
+the net already uses. -/
 def refusal (cfg : SplitCfg K) (net : Reference.Net K) (t : Reference.Trans K) :
     Option String :=
   let n := t.core.name
@@ -300,7 +302,10 @@ def refusal (cfg : SplitCfg K) (net : Reference.Net K) (t : Reference.Trans K) :
         cfg.render d ++ "', one token per token consumed (IO-014), " ++
         "a count its completion step cannot see")
     | none =>
-      if cfg.render (cfg.inflight n) ∈ usedNames cfg net then
+      if 1 < (net.transitions.filter (fun u => decide (u.core.name = n))).length then
+        some ("another transition has the same name, and the split names the in-flight place and " ++
+          "the completion step after it (CORE-021)")
+      else if cfg.render (cfg.inflight n) ∈ usedNames cfg net then
         some ("the net already uses the name '" ++ cfg.render (cfg.inflight n) ++
           "' the split would add")
       else if completeName n ∈ usedNames cfg net then
@@ -457,11 +462,12 @@ theorem refSplit_error_iff (cfg : SplitCfg K) {o : Options} (X : Reference.Timed
     · rename_i r hr; simp [hr]
     · rename_i hr; simp [hr]
 
-/-- A refusal-free transition adds names the net does not use. -/
+/-- A refusal-free transition adds names the net does not use, and is the only one of its name. -/
 theorem refusal_none_fresh {cfg : SplitCfg K} {net : Reference.Net K} {t : Reference.Trans K}
     (h : refusal cfg net t = none) :
     cfg.render (cfg.inflight t.core.name) ∉ usedNames cfg net ∧
-      completeName t.core.name ∉ usedNames cfg net ∧ multiFwd t = none := by
+      completeName t.core.name ∉ usedNames cfg net ∧ multiFwd t = none ∧
+      (net.transitions.filter (fun u => decide (u.core.name = t.core.name))).length ≤ 1 := by
   unfold refusal at h
   simp only at h
   split at h
@@ -473,11 +479,14 @@ theorem refusal_none_fresh {cfg : SplitCfg K} {net : Reference.Net K} {t : Refer
       · rename_i hm
         split at h
         · simp at h
-        · rename_i h1
+        · rename_i h0
           split at h
           · simp at h
-          · rename_i h2
-            exact ⟨h1, h2, hm⟩
+          · rename_i h1
+            split at h
+            · simp at h
+            · rename_i h2
+              exact ⟨h1, h2, hm, Nat.le_of_not_lt h0⟩
 
 /-- A refusal-free split list: every split transition passes the refusal test. -/
 theorem firstRefusal_none {cfg : SplitCfg K} {net : Reference.Net K} {sp : List String}
@@ -801,7 +810,7 @@ theorem refSplit_run {cfg : SplitCfg K} {o : Options} {X Y : Reference.TimedNet 
     refine run_splitNet (fun t ht hn hm => ?_) (fun t ht hn oo ho ch hch s hs => ?_) hidle hr
     · exact (refusal_none_fresh (hfr t ht hn)).1
         (List.mem_append_left _ (List.mem_map_of_mem hm))
-    · have hm := (refusal_none_fresh (hfr t ht hn)).2.2
+    · have hm := (refusal_none_fresh (hfr t ht hn)).2.2.1
       simp only [multiFwd, ho, Option.bind_some] at hm
       rcases multiFwdIn_true_none (multiFwdIn_findTimeout hm hch) s hs with hn' | hs'
       · obtain ⟨i, hi, hip⟩ := hb t ht oo ho s (fwdSrcs_findTimeout hch s hs)
@@ -979,5 +988,15 @@ theorem ex_refuse_clash :
         "consuming and depositing and another transition tests one of its outputs with an " ++
         "inhibitor, reset or drain (VER-004), but the net already uses the name " ++
         "'inflight:t' the split would add") := by decide
+
+set_option maxRecDepth 20000 in
+/-- **A shared name is refused** ([VER-004] AC9). Example: two transitions `t` would both start into
+`inflight:t`, and either completion step could end the other's firing. -/
+theorem ex_refuse_shared_name :
+    errorOf (refSplit exCfg {} { exX with net := { exX.net with transitions := [exT, exT, exU] } }) =
+      some ("transition 't' must be verified as two steps, since its action runs between " ++
+        "consuming and depositing and another transition tests one of its outputs with an " ++
+        "inhibitor, reset or drain (VER-004), but another transition has the same name, and the " ++
+        "split names the in-flight place and the completion step after it (CORE-021)") := by decide
 
 end Libpetri.Spec.Verifier.Split

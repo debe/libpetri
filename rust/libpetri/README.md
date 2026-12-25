@@ -66,6 +66,8 @@ Transition futures may overlap, but one orchestrator owns the marking. This keep
 | `debug` | Debug protocol module |
 | `archive` | Debug module and session archive support |
 
+`SmtVerifier::rest_transitions` names transitions that model a step of the host, such as the next turn of a session. They fire only where no unlisted transition is enabled, so a session that never ends can be proven as a whole, for a host that waits for rest (VER-026). List every step the host can take at rest.
+
 ## Executors
 
 Use `BitmapNetExecutor` while developing semantics and `PrecompiledNetExecutor` for hot production paths. Both consume the same immutable `PetriNet` and are kept aligned by differential tests; the Lean development proves agreement for the untimed immediate fragment.

@@ -1,5 +1,5 @@
 {
- "$comment": "VER-026 rest-transition fixtures, run by every language with the same expected answer. Each net is given inline as `transitions`, in builder order; two entries may share one name (CORE-021). `in`: one token per place, or `match` tokens per place when `match` is present, which also makes the transition a ν-join on all its inputs by one name. `out`: one place, or all of them (AND). `read`, `inhibit`, `reset`: arcs. `timing`: `delayed` (afterMs), `exact` (atMs), `deadline` (byMs), `window` (earliestMs, latestMs); absent means immediate. `priority` is absent when 0. `marking`, `property` and the environment fields are as in fixtures.json and nu-aligned-fixtures.json; `unreachable` takes `places`, all marked together. `restTransitions` is passed to the verifier; when it is empty the option is not set. Every other field sets the verifier option of its name; absent means the default. Runners use a timeout of 20 s. `expected`: `verdict`; `route`, the deciding route; `classes`, the state classes; `trace`, the counterexample transitions; `confirmed`, the replay's answer; `timing`, the timed check's answer; `reasonContains`, a part of the unknown reason; `attemptTransition`, the first transition an attempt names; `report`, the report lines that cite VER-026, exactly these. `scripts: true` pins the solver scripts under scripts/<id>/, written by the Rust script-parity test (scripts/smt-script-parity.py --update), never by hand.",
+ "$comment": "VER-026 rest-transition fixtures, run by every language with the same expected answer. Each net is given inline as `transitions`, in builder order; two entries may share one name (CORE-021), which the `shared-name-` fixtures pin as refused (VER-001). `in`: one token per place, or `match` tokens per place when `match` is present, which also makes the transition a ν-join on all its inputs by one name. `out`: one place, or all of them (AND). `read`, `inhibit`, `reset`: arcs. `timing`: `delayed` (afterMs), `exact` (atMs), `deadline` (byMs), `window` (earliestMs, latestMs); absent means immediate. `priority` is absent when 0. `marking`, `property` and the environment fields are as in fixtures.json and nu-aligned-fixtures.json; `unreachable` takes `places`, all marked together. `restTransitions` is passed to the verifier; when it is empty the option is not set. Every other field sets the verifier option of its name; absent means the default. Runners use a timeout of 20 s. `expected`: `verdict`; `route`, the deciding route; `classes`, the state classes; `trace`, the counterexample transitions; `confirmed`, the replay's answer; `timing`, the timed check's answer; `reasonContains`, a part of the unknown reason; `attemptTransition`, the first transition an attempt names; `report`, the report lines that cite VER-026, exactly these. `scripts: true` pins the solver scripts under scripts/<id>/, written by the Rust script-parity test (scripts/smt-script-parity.py --update), never by hand.",
  "fixtures": [
   {
    "id": "rest-fires-a-listed-transition-only-at-rest-1",
@@ -36,7 +36,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 3,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -53,7 +53,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 3,
-    "report": ["Rest transitions (VER-026): turn:next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): turn:next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -73,7 +73,7 @@
     "confirmed": true,
     "trace": ["answer", "complete:answer", "turn:stop"],
     "classes": 4,
-    "report": ["Rest transitions (VER-026): turn:next, turn:stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): turn:next, turn:stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -91,7 +91,7 @@
     "confirmed": true,
     "trace": ["n1"],
     "classes": 3,
-    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -109,7 +109,7 @@
     "confirmed": true,
     "trace": ["n2"],
     "classes": 3,
-    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -124,7 +124,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 1,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -143,7 +143,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 3,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
    }
   },
   {
@@ -165,7 +165,7 @@
     "confirmed": true,
     "trace": ["a"],
     "classes": 2,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -183,7 +183,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 4,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -221,7 +221,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -244,14 +244,14 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
    "id": "rest-each-of-them-blocks-on-the-enumeration",
    "transitions": [
     {"name": "w", "in": ["p"]},
-    {"name": "w", "in": ["q"]},
+    {"name": "w2", "in": ["q"]},
     {"name": "next", "in": ["r"], "out": ["z"]}
    ],
    "marking": {"q": 1, "r": 1},
@@ -261,7 +261,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 3,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -283,7 +283,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 8,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -306,7 +306,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 28,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -323,7 +323,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 4,
-    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -346,7 +346,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 30,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -370,7 +370,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 30,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -393,7 +393,7 @@
     "confirmed": true,
     "trace": ["a", "c", "next"],
     "classes": 12,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -416,7 +416,7 @@
     "confirmed": true,
     "trace": ["a", "c", "next"],
     "classes": 16,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -437,7 +437,7 @@
     "verdict": "proven",
     "route": "enumeration",
     "classes": 9,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
    }
   },
   {
@@ -477,7 +477,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "join",
-    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
+    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
     "reasonContains": "rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"
    }
   },
@@ -496,7 +496,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -515,7 +515,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -534,7 +534,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -553,7 +553,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -572,7 +572,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -590,7 +590,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "c",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
     "reasonContains": "transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
    }
   },
@@ -608,7 +608,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "c",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
     "reasonContains": "transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
    }
   },
@@ -628,7 +628,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "join",
-    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
+    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
     "reasonContains": "rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"
    }
   },
@@ -648,7 +648,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -668,7 +668,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -688,7 +688,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -708,7 +708,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -728,7 +728,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "later",
-    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
     "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
    }
   },
@@ -747,7 +747,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "c",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
     "reasonContains": "transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
    }
   },
@@ -766,7 +766,7 @@
     "verdict": "unknown",
     "route": "unavailable",
     "attemptTransition": "c",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
     "reasonContains": "transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
    }
   },
@@ -774,7 +774,7 @@
    "id": "rest-holds-a-listed-transition-back-for-each-of-two-1",
    "transitions": [
     {"name": "w", "in": ["p"]},
-    {"name": "w", "in": ["q"]},
+    {"name": "w2", "in": ["q"]},
     {"name": "next", "in": ["r"], "out": ["z"]}
    ],
    "marking": {"q": 1, "r": 1},
@@ -788,14 +788,14 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
    "id": "rest-holds-a-listed-transition-back-for-each-of-two-2",
    "transitions": [
     {"name": "w", "in": ["p"]},
-    {"name": "w", "in": ["q"]},
+    {"name": "w2", "in": ["q"]},
     {"name": "next", "in": ["r"], "out": ["z"]}
    ],
    "marking": {"q": 1, "r": 1},
@@ -809,7 +809,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -830,7 +830,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -851,7 +851,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -873,7 +873,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -895,7 +895,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -938,7 +938,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -959,7 +959,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -980,7 +980,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1001,7 +1001,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1021,7 +1021,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1041,7 +1041,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1063,7 +1063,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1085,7 +1085,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1106,7 +1106,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1132,7 +1132,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1153,7 +1153,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1196,7 +1196,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1215,7 +1215,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1258,7 +1258,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1281,7 +1281,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1304,7 +1304,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1327,7 +1327,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1350,7 +1350,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": true,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1369,7 +1369,7 @@
     "route": "smt",
     "confirmed": true,
     "timing": "spurious-under-timing",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1408,7 +1408,7 @@
     "confirmed": null,
     "trace": ["mintA", "mintB", "next"],
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1429,7 +1429,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": null,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1447,7 +1447,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 4,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1467,7 +1467,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1505,7 +1505,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1525,7 +1525,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1566,7 +1566,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 7,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1588,7 +1588,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1628,7 +1628,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 3,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1648,7 +1648,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1668,7 +1668,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1690,7 +1690,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1752,7 +1752,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 9,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1773,7 +1773,7 @@
    "expected": {
     "verdict": "proven",
     "route": "smt",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1795,7 +1795,7 @@
     "confirmed": null,
     "trace": ["mintA", "mintB", "next"],
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1817,7 +1817,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": null,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1839,7 +1839,7 @@
     "confirmed": null,
     "trace": ["mintA", "mintB", "next"],
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1861,7 +1861,7 @@
     "verdict": "violated",
     "route": "smt",
     "confirmed": null,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1881,7 +1881,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 9,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1901,7 +1901,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 9,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1921,7 +1921,7 @@
     "verdict": "proven",
     "route": "nu-scg",
     "classes": 4,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
    }
   },
   {
@@ -1941,7 +1941,7 @@
     "verdict": "unknown",
     "route": "smt",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "Downgraded to UNKNOWN: the name-blind counterexample fires the rest transition 'next' at a marking whose counts enable the matched transition 'join', which holds it back when the names match (VER-026), and Route B did not decide: 'mintB' writes a coloured place without consuming one and is not declared to mint (NU-010); if the action writes a name minted with freshName(), declare it with mintTransitions (NU-050) [attempts: witness phase refused; Route B (ν name-partition graph) declined]"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "Downgraded to UNKNOWN: the name-blind counterexample fires the rest transition 'next' at a marking whose counts enable the matched transition 'join', which holds it back when the names match (VER-026), and Route B did not decide: 'mintB' writes a coloured place without consuming one and is not declared to mint (NU-010); if the action writes a name minted with freshName(), declare it with mintTransitions (NU-050) [attempts: witness phase refused; Route B (ν name-partition graph) declined]"],
     "reasonContains": "the name-blind counterexample fires the rest transition 'next' at a marking whose counts enable the matched transition 'join', which holds it back when the names match (VER-026), and Route B did not decide"
    }
   },
@@ -1963,7 +1963,7 @@
     "route": "smt",
     "confirmed": true,
     "attemptTransition": "mintB",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -1986,7 +1986,7 @@
     "trace": ["mintA", "mintA", "mintB", "mintB", "next"],
     "classes": 10,
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -2005,7 +2005,7 @@
     "verdict": "unknown",
     "route": "smt",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
     "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2025,7 +2025,7 @@
     "verdict": "unknown",
     "route": "smt",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
     "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2047,7 +2047,7 @@
     "verdict": "unknown",
     "route": "smt",
     "attemptTransition": "join",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  ν-encoding: name-blind over-approximation (rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026))", "Downgraded to UNKNOWN: the name-blind counterexample fires the matched transition(s) 'join', whose name equality the encoding does not check, and Route B did not decide: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) (NU-050) [attempts: IC3/PDR query refused; Route B (ν name-partition graph) declined]"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  ν-encoding: name-blind over-approximation (rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026))", "Downgraded to UNKNOWN: the name-blind counterexample fires the matched transition(s) 'join', whose name equality the encoding does not check, and Route B did not decide: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) (NU-050) [attempts: IC3/PDR query refused; Route B (ν name-partition graph) declined]"],
     "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2070,7 +2070,7 @@
     "verdict": "unknown",
     "route": "nu-scg",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'c', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined: rest transition 'next' writes the coloured place 'c', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
     "reasonContains": "rest transition 'next' writes the coloured place 'c', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2091,7 +2091,7 @@
     "verdict": "unknown",
     "route": "nu-scg",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
     "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2113,7 +2113,7 @@
     "verdict": "unknown",
     "route": "nu-scg",
     "attemptTransition": "next",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
     "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
    }
   },
@@ -2135,7 +2135,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
     "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
    }
   },
@@ -2157,7 +2157,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
     "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
    }
   },
@@ -2179,7 +2179,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
     "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
    }
   },
@@ -2201,7 +2201,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
     "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
    }
   },
@@ -2223,7 +2223,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."],
     "reasonContains": "environment place 'e' is tested by an inhibitor arc of transition 'start'"
    }
   },
@@ -2245,7 +2245,7 @@
    "expected": {
     "verdict": "unknown",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."],
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."],
     "reasonContains": "environment place 'e' is tested by an inhibitor arc of transition 'start'"
    }
   },
@@ -2269,7 +2269,7 @@
     "confirmed": null,
     "trace": ["mintA", "mintB", "next"],
     "classes": 5,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -2292,7 +2292,7 @@
     "confirmed": null,
     "trace": ["stop"],
     "classes": 4,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -2315,7 +2315,7 @@
     "confirmed": null,
     "trace": ["mintA", "mintB", "stop"],
     "classes": 6,
-    "report": ["Rest transitions (VER-026): next, stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next, stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
@@ -2359,15 +2359,15 @@
     "confirmed": null,
     "trace": ["pre", "stop"],
     "classes": 8,
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
-   "id": "rest-judges-each-of-two-joins-with-one-name-1",
+   "id": "rest-judges-each-of-two-joins-1",
    "transitions": [
     {"name": "mint", "in": ["in"], "out": ["a", "b"]},
     {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
-    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "join2", "in": ["a", "c"], "out": ["other"], "match": 1},
     {"name": "next", "in": ["r"], "out": ["z"]}
    ],
    "marking": {"in": 1, "r": 1},
@@ -2377,15 +2377,15 @@
    "expected": {
     "verdict": "proven",
     "route": "nu-scg",
-    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
    }
   },
   {
-   "id": "rest-judges-each-of-two-joins-with-one-name-2",
+   "id": "rest-judges-each-of-two-joins-2",
    "transitions": [
     {"name": "mint", "in": ["in"], "out": ["a", "b"]},
     {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
-    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "join2", "in": ["a", "c"], "out": ["other"], "match": 1},
     {"name": "next", "in": ["r"], "out": ["z"]}
    ],
    "marking": {"in": 1, "r": 1},
@@ -2399,7 +2399,46 @@
    }
   },
   {
-   "id": "rest-fires-the-second-of-two-transitions-with-one-name",
+   "id": "shared-name-is-refused-1",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"in": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "join",
+    "reasonContains": "transition 'join' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
+   }
+  },
+  {
+   "id": "shared-name-is-refused-2",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"in": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "join",
+    "reasonContains": "transition 'join' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-3",
    "transitions": [
     {"name": "t", "in": ["p"], "out": ["x"]},
     {"name": "t", "in": ["q"], "out": ["y"]}
@@ -2409,14 +2448,14 @@
    "restTransitions": [],
    "linearBound": false,
    "expected": {
-    "verdict": "violated",
-    "route": "enumeration",
-    "trace": ["t"],
-    "confirmed": true
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
    }
   },
   {
-   "id": "rest-keeps-the-clock-of-the-other-transition-with-its-name",
+   "id": "shared-name-is-refused-4",
    "transitions": [
     {"name": "t", "in": ["p"], "out": ["x"], "timing": {"type": "exact", "atMs": 10}},
     {"name": "t", "in": ["q"], "out": ["y"], "timing": {"type": "exact", "atMs": 5}},
@@ -2427,9 +2466,10 @@
    "restTransitions": [],
    "linearBound": false,
    "expected": {
-    "verdict": "violated",
-    "route": "smt",
-    "timing": "timed-confirmed"
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
    },
    "timedCounterexampleCheck": true
   },
@@ -2453,7 +2493,7 @@
    }
   },
   {
-   "id": "rest-prunes-between-two-transitions-with-one-name-2",
+   "id": "shared-name-is-refused-5",
    "transitions": [
     {"name": "mint", "in": ["in"], "out": ["a", "b"]},
     {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
@@ -2466,9 +2506,10 @@
    "fragmentMode": "extended",
    "prioritySemantics": "conflict",
    "expected": {
-    "verdict": "violated",
-    "route": "nu-scg",
-    "trace": ["mint", "t"]
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
    }
   },
   {
@@ -2491,7 +2532,7 @@
    "assumeAtomicFiring": true
   },
   {
-   "id": "rest-prunes-between-two-transitions-with-one-name-4",
+   "id": "shared-name-is-refused-6",
    "transitions": [
     {"name": "mint", "in": ["in"], "out": ["a", "b"]},
     {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
@@ -2504,10 +2545,201 @@
    "fragmentMode": "extended",
    "prioritySemantics": "conflict",
    "expected": {
-    "verdict": "proven",
-    "route": "nu-scg"
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
    },
    "assumeAtomicFiring": true
+  },
+  {
+   "id": "rest-every-step-of-the-host-is-to-be-listed-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["answer", "turns"]},
+    {"name": "next", "in": ["answer"], "out": ["in"]},
+    {"name": "stop", "in": ["answer"], "out": ["done"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next", "stop"],
+   "linearBound": false,
+   "enumerationMaxClasses": 20,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next, stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
+   }
+  },
+  {
+   "id": "rest-every-step-of-the-host-is-to-be-listed-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["answer", "turns"]},
+    {"name": "next", "in": ["answer"], "out": ["in"]},
+    {"name": "stop", "in": ["answer"], "out": ["done"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+   }
+  },
+  {
+   "id": "rest-every-step-of-the-host-is-to-be-listed-3",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["answer", "turns"]},
+    {"name": "next", "in": ["answer"], "out": ["in"]},
+    {"name": "stop", "in": ["answer"], "out": ["done"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next"],
+   "linearBound": false,
+   "enumerationMaxClasses": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host, and only a route that closes its state graph reports a listed transition that never fires."]
+   }
+  },
+  {
+   "id": "shared-name-is-refused-7",
+   "transitions": [
+    {"name": "t", "in": ["p"], "out": ["x"]},
+    {"name": "t", "in": ["q"], "out": ["y"]},
+    {"name": "v", "in": ["r"], "out": ["z"], "inhibit": ["x", "y"]}
+   ],
+   "marking": {"p": 1},
+   "property": {"type": "unreachable", "places": ["y"]},
+   "restTransitions": [],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-8",
+   "transitions": [
+    {"name": "t", "in": ["p"], "out": ["x"]},
+    {"name": "t", "in": ["q"], "out": ["y"]},
+    {"name": "v", "in": ["r"], "out": ["z"], "inhibit": ["x", "y"]}
+   ],
+   "marking": {"p": 1},
+   "property": {"type": "unreachable", "places": ["y"]},
+   "restTransitions": [],
+   "assumeAtomicFiring": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-9",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["k1", "k2"]},
+    {"name": "join", "in": ["k1", "k2"], "out": ["done"], "match": 1},
+    {"name": "t", "in": ["a", "b"], "out": ["ok"], "priority": 5},
+    {"name": "t", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1, "a": 1, "b": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-10",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["k1", "k2"]},
+    {"name": "join", "in": ["k1", "k2"], "out": ["done"], "match": 1},
+    {"name": "t", "in": ["a", "b"], "out": ["ok"], "priority": 5},
+    {"name": "t", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1, "a": 1, "b": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "assumeAtomicFiring": true,
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "t",
+    "reasonContains": "transition 't' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-11",
+   "transitions": [
+    {"name": "m1", "in": ["s"], "out": ["a", "b", "p"]},
+    {"name": "m2", "in": ["s"], "out": ["a", "c", "q"]},
+    {"name": "n1", "in": ["p"], "out": ["c", "r"]},
+    {"name": "n2", "in": ["q"], "out": ["b", "r"]},
+    {"name": "j", "in": ["a", "b"], "read": ["r"], "out": ["d1"], "match": 1},
+    {"name": "j", "in": ["a", "c"], "read": ["r"], "out": ["d2"], "match": 1}
+   ],
+   "marking": {"s": 1},
+   "property": {"type": "unreachable", "places": ["d2"]},
+   "restTransitions": [],
+   "mintTransitions": ["m1", "m2", "n1", "n2"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "j",
+    "reasonContains": "transition 'j' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-12",
+   "transitions": [
+    {"name": "j", "in": ["bud"], "out": ["a", "p"]},
+    {"name": "j", "in": ["p"], "out": ["c"]},
+    {"name": "k", "in": ["a", "c"], "out": ["bad"], "match": 1}
+   ],
+   "marking": {"bud": 1},
+   "property": {"type": "unreachable", "places": ["bad"]},
+   "restTransitions": [],
+   "budgetPlaces": ["bud"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "j",
+    "reasonContains": "transition 'j' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
+  },
+  {
+   "id": "shared-name-is-refused-13",
+   "transitions": [
+    {"name": "j", "in": ["p"], "out": ["q"], "timing": {"type": "deadline", "byMs": 1000}},
+    {"name": "j", "in": ["r"], "out": ["q"]}
+   ],
+   "marking": {"r": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": [],
+   "sinkPlaces": ["q"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "j",
+    "reasonContains": "transition 'j' shares its name with another transition of the net, and the verifier tells transitions apart by name (VER-001); rename one of them"
+   }
   }
  ]
 }

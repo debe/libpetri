@@ -56,9 +56,10 @@ import java.util.Set;
  *       ({@link #conflictDemand}).</li>
  * </ul>
  *
- * <p>Three cases are refused rather than split: a transition to split that is a &nu;-join or a
- * writer into a coloured place; a {@code Timeout} forward of more than one token; and a name the
- * split would add that the net already uses. Mirrors Rust's {@code in_flight.rs} and
+ * <p>Four cases are refused rather than split: a transition to split that is a &nu;-join or a
+ * writer into a coloured place; a {@code Timeout} forward of more than one token; a transition
+ * to split that shares its name with another ([CORE-021]); and a name the split would add that the
+ * net already uses. Mirrors Rust's {@code in_flight.rs} and
  * TypeScript's {@code in-flight.ts}.
  */
 public final class InFlight {
@@ -350,7 +351,7 @@ public final class InFlight {
             if (!toSplit.contains(t.name())) {
                 continue;
             }
-            var cause = refusalCause(t, allColoured, names);
+            var cause = refusalCause(net, t, allColoured, names);
             if (cause != null) {
                 return new Unsplittable(t.name(), cause);
             }
@@ -377,7 +378,7 @@ public final class InFlight {
     }
 
     /** Why {@code t} cannot be split, or {@code null}: the clause that completes the refusal head. */
-    private static String refusalCause(Transition t, Set<String> coloured, Set<String> names) {
+    private static String refusalCause(PetriNet net, Transition t, Set<String> coloured, Set<String> names) {
         var name = t.name();
         if (t.matchSpec() != null) {
             return "it is a ν-join, whose outputs carry the matched name (NU-020, NU-054)";
@@ -394,6 +395,10 @@ public final class InFlight {
         if (forward != null) {
             return "its timeout forwards input '" + forward.from().name() + "' to '" + forward.to().name()
                 + "', one token per token consumed (IO-014), a count its completion step cannot see";
+        }
+        if (net.transitions().stream().filter(u -> u.name().equals(name)).count() > 1) {
+            return "another transition has the same name, and the split names the in-flight place and the "
+                + "completion step after it (CORE-021)";
         }
         for (var added : List.of(inFlightPlace(name), completionTransition(name))) {
             if (names.contains(added)) {

@@ -14,9 +14,9 @@ Theorems carrying this ID:
 flowchart TD
   subgraph g0["Libpetri/Spec/ClashesExec.lean"]
     n6306["Libpetri.Spec.ClashExec.some_of_map"]
-    n11070["Libpetri.Spec.TimeoutValidated"]
-    n13218["Libpetri.Spec.clashExec_timeoutValidated_conflict"]
-    n21989["Libpetri.Spec.timeoutRejected"]
+    n11072["Libpetri.Spec.TimeoutValidated"]
+    n13226["Libpetri.Spec.clashExec_timeoutValidated_conflict"]
+    n21998["Libpetri.Spec.timeoutRejected"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -53,15 +53,15 @@ flowchart TD
   c247 --> c137
   c280 --> c139
   n6306 --> c146
-  n11070 --> n21989
-  n13218 --> c247
-  n13218 --> n6306
-  n13218 --> n11070
-  n21989 --> c146
+  n11072 --> n21998
+  n13226 --> c247
+  n13226 --> n6306
+  n13226 --> n11072
+  n21998 --> c146
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13218 root
+  class n13226 root
   class c0,c60,c72,c86,c97,c100,c104,c109,c115,c137,c139,c146,c153,c241,c247,c280 collapsed
 ```
 

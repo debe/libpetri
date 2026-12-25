@@ -68,6 +68,7 @@ import {
   restColouredWrite, restEnvironmentTest, restNeverFired, restNeverFiredNote, restNote, restRefusal, restRoles,
   unknownRestReason, type RestGuard,
 } from './rest-transitions.js';
+import { sharedNameRefusal } from './shared-names.js';
 import { lateTransitions, noReapingAssumptionNote, noReapingRouteBNote, reapAwareNote, reapableTransitions } from './reaping.js';
 
 /**
@@ -590,6 +591,10 @@ export class SmtVerifier {
    * no unlisted transition is enabled, no action is in flight and no token accepted before it is
    * still waiting to enter. The report names the listed transitions and states the premise; the
    * verifier cannot check the host.
+   *
+   * List every step the host can take at rest. An unlisted `stop: answer → done` beside a listed
+   * `next: answer → userIn` is enabled wherever `next` is, so `next` never fires and the verdict
+   * covers one turn. A route that closes its state graph reports that; the others do not check it.
    *
    * A listed transition must be `immediate` and no ν-join, and no unlisted transition may have a
    * `deadline` or `window` timing; otherwise the verdict is `unknown`, naming the transition. Not
@@ -1136,7 +1141,7 @@ export class SmtVerifier {
    * The pruning holds only while no pruning transition, and no transition feeding one, has an
    * action in flight ([VER-004]): `verify` splits all of them into a start and a completion
    * step, and a pruner pre-empts nothing while its own action runs. When one of them cannot be
-   * split (a ν-join, a writer into a coloured place), the pruning is off for that call and the
+   * split (such as a ν-join or a writer into a coloured place), the pruning is off for that call and the
    * report says so.
    */
   prioritySemantics(semantics: PrioritySemantics): this {
@@ -1205,7 +1210,7 @@ export class SmtVerifier {
    * @throws Error for a name-alignment property ([NU-055]): only Route B decides it, and Route B
    *   sends no script, so there is none to return.
    * @throws Error naming the transition when the rest transitions make every route decline
-   *   ([VER-026]).
+   *   ([VER-026]), or when two transitions share a name ([VER-001]).
    */
   encodeScripts(): EncodedScripts {
     // NU-055: only Route B, which sends no script, decides a name-alignment property.
@@ -1213,6 +1218,8 @@ export class SmtVerifier {
     // NU-010: scripts without a declaration the caller made would not be the scripts it asked for.
     const unknownMint = unknownMintReason(this.callerNet, this._mintTransitions);
     if (unknownMint !== null) throw new Error(unknownMint);
+    const sharedName = sharedNameRefusal(this.callerNet);
+    if (sharedName !== null) throw new Error(sharedName.reason);
     const restRefused = restRefusal(this.callerNet, this._restTransitions);
     if (restRefused !== null) throw new Error(restRefused.reason);
     // CORE-043: the caller's net, once, before any rewrite.
@@ -1456,6 +1463,27 @@ export class SmtVerifier {
           transitions: [...this.net.transitions].length,
           invariantsFound: 0,
           structuralResult: 'n/a (unresolved property place)',
+        },
+        null,
+        'unavailable',
+      );
+    }
+
+    // VER-001: every later step may read a transition by its name, so no route answers for a net
+    // in which two share one. Read off the rewritten net, so a step a closure added counts too.
+    const sharedName = sharedNameRefusal(this.net);
+    if (sharedName !== null) {
+      this.record(run, NET_PREPARATION, 'unavailable', 'refused', sharedName.reason).transition = sharedName.transition;
+      report.push('=== RESULT ===\n');
+      report.push(`UNKNOWN: ${sharedName.reason}`);
+      return buildResult(
+        { type: 'unknown', reason: sharedName.reason }, report.join('\n'), [], [], [], [],
+        performance.now() - start,
+        {
+          places: placeNames(this.net.places).size,
+          transitions: [...this.net.transitions].length,
+          invariantsFound: 0,
+          structuralResult: 'n/a (shared transition name)',
         },
         null,
         'unavailable',

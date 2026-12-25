@@ -27,7 +27,7 @@ flowchart TD
     n3804["Libpetri.Reference.Trans.out"]
   end
   subgraph g2["Libpetri/Spec/Ears.lean"]
-    n10666["Libpetri.Spec.StepShall"]
+    n10668["Libpetri.Spec.StepShall"]
   end
   subgraph g3["Libpetri/Spec/GlossaryExec.lean"]
     n6253["Libpetri.Spec.Cfg"]
@@ -37,17 +37,17 @@ flowchart TD
     n7939["Libpetri.Spec.Firing.id"]
     n7941["Libpetri.Spec.Firing.out"]
     n7946["Libpetri.Spec.Firing.t"]
-    n10264["Libpetri.Spec.Outcome"]
-    n10468["Libpetri.Spec.Reply"]
-    n12928["Libpetri.Spec.XLbl"]
-    n12940["Libpetri.Spec.XLbl.expire"]
-    n12951["Libpetri.Spec.XLbl.request"]
-    n12959["Libpetri.Spec.XLbl.write"]
-    n12980["Libpetri.Spec.XSt"]
-    n12981["Libpetri.Spec.XSt.M"]
-    n12985["Libpetri.Spec.XSt.eq"]
-    n12986["Libpetri.Spec.XSt.fl"]
-    n12994["Libpetri.Spec.XSt.pq"]
+    n10266["Libpetri.Spec.Outcome"]
+    n10470["Libpetri.Spec.Reply"]
+    n12936["Libpetri.Spec.XLbl"]
+    n12948["Libpetri.Spec.XLbl.expire"]
+    n12959["Libpetri.Spec.XLbl.request"]
+    n12967["Libpetri.Spec.XLbl.write"]
+    n12988["Libpetri.Spec.XSt"]
+    n12989["Libpetri.Spec.XSt.M"]
+    n12993["Libpetri.Spec.XSt.eq"]
+    n12994["Libpetri.Spec.XSt.fl"]
+    n13002["Libpetri.Spec.XSt.pq"]
   end
   subgraph g4["Libpetri/Spec/Req/CORE_011.lean"]
     n6330["Libpetri.Spec.ClockReadings"]
@@ -67,17 +67,17 @@ flowchart TD
     n7624["Libpetri.Spec.EpochSt"]
     n7626["Libpetri.Spec.EpochSt.rd"]
     n7627["Libpetri.Spec.EpochSt.x"]
-    n13968["Libpetri.Spec.core011b_QStamped"]
-    n13971["Libpetri.Spec.core011b_Stamped"]
-    n13972["Libpetri.Spec.core011b_buffers"]
-    n13974["Libpetri.Spec.core011b_bufsAdd"]
-    n13975["Libpetri.Spec.core011b_bufsKept"]
-    n13979["Libpetri.Spec.core011b_eqAdd"]
-    n13980["Libpetri.Spec.core011b_eqKept"]
-    n13995["Libpetri.Spec.core011b_keepsRest"]
-    n14009["Libpetri.Spec.core011b_output_stamp"]
-    n14014["Libpetri.Spec.core011b_queues"]
-    n14016["Libpetri.Spec.core011b_rdAfter"]
+    n13976["Libpetri.Spec.core011b_QStamped"]
+    n13979["Libpetri.Spec.core011b_Stamped"]
+    n13980["Libpetri.Spec.core011b_buffers"]
+    n13982["Libpetri.Spec.core011b_bufsAdd"]
+    n13983["Libpetri.Spec.core011b_bufsKept"]
+    n13987["Libpetri.Spec.core011b_eqAdd"]
+    n13988["Libpetri.Spec.core011b_eqKept"]
+    n14003["Libpetri.Spec.core011b_keepsRest"]
+    n14017["Libpetri.Spec.core011b_output_stamp"]
+    n14022["Libpetri.Spec.core011b_queues"]
+    n14024["Libpetri.Spec.core011b_rdAfter"]
   end
   n3636 --> n3635
   n3639 --> n3636
@@ -100,20 +100,20 @@ flowchart TD
   n5676 --> n7926
   n5676 --> n7938
   n5676 --> n7946
-  n5676 --> n10666
-  n5676 --> n12940
-  n5676 --> n12951
+  n5676 --> n10668
+  n5676 --> n12948
   n5676 --> n12959
-  n5676 --> n13968
-  n5676 --> n13972
-  n5676 --> n14014
-  n5676 --> n14016
+  n5676 --> n12967
+  n5676 --> n13976
+  n5676 --> n13980
+  n5676 --> n14022
+  n5676 --> n14024
   n6331 --> n6330
   n7612 --> n7611
-  n7612 --> n10468
+  n7612 --> n10470
   n7613 --> n7611
   n7613 --> n7925
-  n7613 --> n12928
+  n7613 --> n12936
   n7614 --> n6330
   n7614 --> n7611
   n7615 --> n7611
@@ -125,7 +125,7 @@ flowchart TD
   n7626 --> n7624
   n7627 --> n7624
   n7627 --> n7925
-  n7627 --> n12980
+  n7627 --> n12988
   n7926 --> n7925
   n7927 --> n7925
   n7937 --> n7936
@@ -133,54 +133,54 @@ flowchart TD
   n7938 --> n7936
   n7939 --> n7936
   n7941 --> n7936
-  n7941 --> n10264
+  n7941 --> n10266
   n7946 --> n3801
   n7946 --> n7936
-  n12940 --> n12928
-  n12951 --> n10468
-  n12951 --> n12928
-  n12959 --> n12928
-  n12981 --> n3682
-  n12981 --> n12980
-  n12985 --> n12980
-  n12986 --> n7936
-  n12986 --> n12980
-  n12994 --> n12980
-  n13968 --> n3640
-  n13968 --> n3804
-  n13968 --> n4553
-  n13968 --> n13971
-  n13971 --> n3639
-  n13971 --> n3678
-  n13971 --> n7927
-  n13972 --> n13974
-  n13972 --> n13980
-  n13972 --> n13995
-  n13974 --> n7937
-  n13974 --> n7939
-  n13974 --> n12986
-  n13975 --> n7937
-  n13975 --> n7939
-  n13975 --> n12986
-  n13979 --> n12985
-  n13980 --> n12985
-  n13995 --> n7939
-  n13995 --> n7941
-  n13995 --> n12981
-  n13995 --> n12986
-  n13995 --> n12994
-  n14009 --> n5676
-  n14014 --> n13975
-  n14014 --> n13979
-  n14014 --> n13995
-  n14016 --> n7612
-  n14016 --> n7613
-  n14016 --> n7614
-  n14016 --> n7615
+  n12948 --> n12936
+  n12959 --> n10470
+  n12959 --> n12936
+  n12967 --> n12936
+  n12989 --> n3682
+  n12989 --> n12988
+  n12993 --> n12988
+  n12994 --> n7936
+  n12994 --> n12988
+  n13002 --> n12988
+  n13976 --> n3640
+  n13976 --> n3804
+  n13976 --> n4553
+  n13976 --> n13979
+  n13979 --> n3639
+  n13979 --> n3678
+  n13979 --> n7927
+  n13980 --> n13982
+  n13980 --> n13988
+  n13980 --> n14003
+  n13982 --> n7937
+  n13982 --> n7939
+  n13982 --> n12994
+  n13983 --> n7937
+  n13983 --> n7939
+  n13983 --> n12994
+  n13987 --> n12993
+  n13988 --> n12993
+  n14003 --> n7939
+  n14003 --> n7941
+  n14003 --> n12989
+  n14003 --> n12994
+  n14003 --> n13002
+  n14017 --> n5676
+  n14022 --> n13983
+  n14022 --> n13987
+  n14022 --> n14003
+  n14024 --> n7612
+  n14024 --> n7613
+  n14024 --> n7614
+  n14024 --> n7615
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14009 root
+  class n14017 root
 ```
 
 Axioms used:

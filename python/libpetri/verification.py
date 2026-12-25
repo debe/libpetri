@@ -357,8 +357,8 @@ def verify(
     A pruning transition pre-empts nothing while its own action is in flight, and
     a feeder in flight has not yet enabled it, so by default every pruning
     transition and every transition depositing into its input or read places is
-    verified in two steps (VER-004). When one of them cannot be split (a ν-join,
-    or a writer of a coloured place such as a mint), the pruning is off for that
+    verified in two steps (VER-004). When one of them cannot be split (such as
+    a ν-join or a mint, which writes a coloured place), the pruning is off for that
     call and the report says why: the canonical ν-join against a drain then gets
     the ``"none"`` verdict unless ``assume_atomic_firing=True``.
 
@@ -588,7 +588,10 @@ def verify(
     state space of a session that never ends can close. The verdict speaks for a host
     that keeps to that: it injects only when the executor is quiescent, no action is in
     flight and nothing it injected is still queued. The report says so; the verifier
-    cannot check it. A listed transition must be ``immediate`` and no ν-join, and no
+    cannot check it. List every step the host can take at rest: an unlisted stop step that
+    takes the same answer is enabled wherever the listed next step is, so the next step
+    never fires and the verdict covers one turn. Only a route that closes its state graph
+    reports that. A listed transition must be ``immediate`` and no ν-join, and no
     unlisted one may have ``deadline`` or ``window`` timing; otherwise the verdict is
     ``unknown`` and names the transition, as it does for a name that is no transition
     of ``net``. A single string raises ``TypeError``.

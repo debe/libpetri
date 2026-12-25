@@ -195,7 +195,8 @@ pub(crate) fn rest_note(listed: &BTreeSet<String>) -> String {
         "Rest transitions (VER-026): {}. Each is a step of the host that fires only at rest, so the \
          verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted \
          transition, no action is in flight and no token accepted from outside before it is still \
-         waiting to enter. The verifier cannot check the host.",
+         waiting to enter. The verifier cannot check the host, and only a route that closes its state \
+         graph reports a listed transition that never fires.",
         listed.iter().map(String::as_str).collect::<Vec<_>>().join(", ")
     )
 }

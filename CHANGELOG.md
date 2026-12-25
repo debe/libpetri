@@ -4,14 +4,17 @@
 
 ### Added
 
-- **Rest transitions: verify a session that never ends ([VER-026]; Java, TypeScript, Rust, Python).** Name the transitions that model a step of the host, such as the next turn. They fire only where the arcs enable no unlisted transition, on every route, so work that outlives an answer finishes before the next turn and the state space can close. The verdict speaks for a host that waits for rest; the report says so and names a listed transition a closed graph never fires. A net the option cannot answer for ends `Unknown` and names the transition.
+- **Rest transitions: verify a session that never ends ([VER-026]; Java, TypeScript, Rust, Python).** Name the transitions that model a step of the host, such as the next turn. They fire only where the arcs enable no unlisted transition, on every route, so work that outlives an answer finishes before the next turn and the state space can close. The verdict speaks for a host that waits for rest; the report says so and names a listed transition a closed graph never fires. List every step the host can take at rest: an unlisted one that competes with a listed one keeps it from ever firing. A net the option cannot answer for ends `Unknown` and names the transition.
   - Java and TypeScript: `restTransitions(...)`. Rust: `rest_transitions(...)`. Python: `rest_transitions=[...]` on `verify`, `encode_smt_scripts` and `SubnetDef.verify`.
 - **Python: `split_in_flight(net, coloured_places=None, environment_transitions=None)`** returns the net the verifier checks once actions in flight are split ([VER-004]), and the names of the split transitions.
 
 ### Fixed
 
-- **Route B gives each of two transitions with one name its own role ([CORE-021], [NU-050]; Java, TypeScript, Rust, Python).** Roles were looked up by name, so on a net with two ν-joins of one name the last one's keys were used for both, and the verdict could be a wrong `Proven` or `Violated`. The state-class graph likewise reads clocks and firings per transition, and conflict priority ([NU-052]) splits a pruner that shares its name with the transition it pre-empts.
+- **No wrong verdict on a net in which two transitions share a name ([VER-001], [CORE-021]; Java, TypeScript, Rust, Python).** The verifier takes and reports transitions by name and could read one transition as the other, on several routes and in both directions, a wrong `Proven` included. It now answers `Unknown` on every route and names the transition; rename one of them. Such a net can lose a verdict that was correct. Executors still accept it.
+  - `encodeScripts()` / `encode_scripts()` / `encode_smt_scripts()` reject the net, `TimePetriNetAnalyzer` reports neither liveness property, and a graph route called on its own (`verifyViaStateClassGraph` and its siblings) answers `Unknown`.
+  - TypeScript, Rust: the XOR branch analysis no longer counts the branches of one transition for another of the same name ([VER-021]).
   - Java: `NameStateClassGraph.build` throws when its net is not the one the fragment was classified on. Classify and build the same `PetriNet`.
+  - `splitInFlight` / `split_in_flight` / `InFlight.split` refuse to split a transition that shares its name with another ([VER-004]).
 
 ## Python 8.3.1 — 2026-12-03
 

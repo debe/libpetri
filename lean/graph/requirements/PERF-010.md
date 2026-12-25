@@ -9,35 +9,35 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n13169["Libpetri.Spec.cites_perf010_noop"]
+    n13177["Libpetri.Spec.cites_perf010_noop"]
   end
   subgraph g1["Libpetri/Spec/GlossaryStore.lean"]
-    n10668["Libpetri.Spec.StoreObs"]
-    n10669["Libpetri.Spec.StoreObs.enabled"]
-    n10671["Libpetri.Spec.StoreObs.mk"]
-    n10673["Libpetri.Spec.StoreObs.read"]
-    n10674["Libpetri.Spec.StoreOp"]
-    n20970["Libpetri.Spec.refNoopStore"]
+    n10670["Libpetri.Spec.StoreObs"]
+    n10671["Libpetri.Spec.StoreObs.enabled"]
+    n10673["Libpetri.Spec.StoreObs.mk"]
+    n10675["Libpetri.Spec.StoreObs.read"]
+    n10676["Libpetri.Spec.StoreOp"]
+    n20979["Libpetri.Spec.refNoopStore"]
   end
   subgraph g2["Libpetri/Spec/Req/EVT_022.lean"]
     n6873["Libpetri.Spec.EVT_022"]
     n6879["Libpetri.Spec.EVT_022_reference"]
   end
-  n6873 --> n10669
-  n6873 --> n10673
+  n6873 --> n10671
+  n6873 --> n10675
   n6879 --> n6873
-  n6879 --> n20970
-  n10669 --> n10668
-  n10671 --> n10668
-  n10671 --> n10674
-  n10673 --> n10668
-  n10673 --> n10674
-  n13169 --> n6879
-  n20970 --> n10671
+  n6879 --> n20979
+  n10671 --> n10670
+  n10673 --> n10670
+  n10673 --> n10676
+  n10675 --> n10670
+  n10675 --> n10676
+  n13177 --> n6879
+  n20979 --> n10673
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13169 root
+  class n13177 root
 ```
 
 Axioms used:

@@ -13,9 +13,9 @@ flowchart TD
     n3070["Libpetri.PlaceId"]
   end
   subgraph g1["Libpetri/RetrodictExec.lean"]
-    n23254["Libpetri.demoPool"]
-    n23395["Libpetri.preFixProduce"]
-    n23489["🔒 Libpetri.unknown_place_drop"]
+    n23267["Libpetri.demoPool"]
+    n23408["Libpetri.preFixProduce"]
+    n23502["🔒 Libpetri.unknown_place_drop"]
   end
   subgraph g2["Libpetri/Ring/Core.lean"]
     n3077["Libpetri.Pool"]
@@ -36,8 +36,8 @@ flowchart TD
     n3158["Libpetri.Pool.pushLast"]
   end
   subgraph g4["Libpetri/RingArith.lean"]
-    n23430["Libpetri.ringPos"]
-    n23431["Libpetri.ringPosInv"]
+    n23443["Libpetri.ringPos"]
+    n23444["Libpetri.ringPosInv"]
   end
   n3088 --> n3101
   n3088 --> n3158
@@ -52,7 +52,7 @@ flowchart TD
   n3101 --> n3149
   n3101 --> n3192
   n3101 --> n3197
-  n3101 --> n23431
+  n3101 --> n23444
   n3121 --> n3070
   n3121 --> n3077
   n3139 --> n3077
@@ -76,18 +76,18 @@ flowchart TD
   n3192 --> n3092
   n3192 --> n3121
   n3192 --> n3145
-  n3192 --> n23430
+  n3192 --> n23443
   n3197 --> n3070
   n3197 --> n3077
-  n23254 --> n3143
-  n23395 --> n3088
-  n23489 --> n23254
-  n23489 --> n23395
+  n23267 --> n3143
+  n23408 --> n3088
+  n23502 --> n23267
+  n23502 --> n23408
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23489 root
-  class n23489 locked
+  class n23502 root
+  class n23502 locked
 ```
 
 Axioms used:

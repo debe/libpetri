@@ -5,6 +5,7 @@ import Libpetri.Spec.ConsistencyNu
 import Libpetri.Spec.ConsistencyVer
 import Libpetri.Spec.ConsistencyExport
 import Libpetri.Spec.ConsistencyEvents
+import Libpetri.Spec.Req.VER_001_names
 import Libpetri.Spec.Req.VER_004_exec
 import Libpetri.Spec.Req.EVT_032_B
 import Libpetri.Spec.Req.NU_054_fail
@@ -252,6 +253,7 @@ def VerSpec {N : Type} [LinearOrder N] [Hashable N] (F : FireRel N) (R : TRel N)
   (∃ (R : RestStepRel) (Q : RestQuiet) (Se : RestSelect) (C : RestCall → RestAnswer)
       (D : NuRoute → RestCall → Option String),
     VER_026 R Q ∧ VER_026_select Se ∧ VER_026_config C D) ∧
+  (∃ G : NameGate N Prop, VER_001_names G) ∧
   (∃ I : InvFn, VER_005 I) ∧ (∃ E : SemiflowEnc, VER_007 E) ∧ (∃ Z : ZoneLib, VER_011 Z) ∧
   (∃ (C : LinCheckRel) (Dm : LinDemandFn) (Ph : LinPhaseRel), VER_015 C Dm Ph) ∧
   (∃ (I : CntInit) (R : CntRuleRel), VER_016 I R) ∧
@@ -384,7 +386,7 @@ theorem verSpec_sound {N : Type} [LinearOrder N] [Hashable N]
     (h : ∃ (F : FireRel N) (R : TRel N) (Denv : EnvDecider N) (Sp : SplitFn N)
       (Pl : SplitPlanFn N), VerSpec F R Denv Sp Pl) :
     type_of% (@joint_core_ver_sketch N _ _) := by
-  obtain ⟨F, R, Denv, Sp, Pl, ⟨S, V, D, VN, X, abs, Dec, envAbs, A, h1⟩, h2, h3, h4, h5, h6, h7,
+  obtain ⟨F, R, Denv, Sp, Pl, ⟨S, V, D, VN, X, abs, Dec, envAbs, A, h1⟩, h2, h3, h4, -, h5, h6, h7,
     h8, h9, h10, h11, h12, hsp, rest⟩ := h
   exact ⟨⟨F, S, V, D, VN, X, abs, Dec, envAbs, Denv, R, A, h1⟩, h2, h3, h4, h5, h6, h7, h8, h9,
     h10, h11, h12, ⟨Sp, Pl, hsp⟩, rest⟩
@@ -528,6 +530,7 @@ theorem verSpec_ref {N : Type} [LinearOrder N] [Hashable N] :
     ⟨ver025_script, Novel.FiringBound.witnessPhase, Novel.FiringBound.pipeline,
       VER_025_reference⟩,
     ⟨_, _, _, _, _, VER_026_reference, VER_026_select_reference, VER_026_config_reference⟩,
+    ⟨_, VER_001_names_reference⟩,
     ⟨_, VER_005_reference⟩, ⟨_, VER_007_reference⟩, ⟨_, VER_011_reference⟩,
     ⟨_, _, _, VER_015_reference⟩, ⟨_, _, VER_016_reference⟩, ⟨_, _, _, VER_019_reference⟩,
     ⟨_, _, _, _, VER_020_reference, VER_020_guard_reference, refStructRoute_covers⟩,
@@ -663,7 +666,7 @@ and the verifier's split of that net reaches every marking the run rests at. -/
   NU_020_build NU_020_enable NU_020_take NU_020_frame NU_022 NU_001 NU_001_rename NU_021
   NU_054_build NU_054_check CONC_008_nu NU_010_unique NU_010_replay NU_011_format NU_011_lineage
   NU_011_default NU_010_classify NU_054_verifier NU_051
-  VER_001 VER_002 VER_002_count VER_003 VER_004_timed VER_004_split VER_005 VER_006
+  VER_001 VER_001_names VER_002 VER_002_count VER_003 VER_004_timed VER_004_split VER_005 VER_006
   VER_006_premise VER_006_quiescent VER_006_arrivals VER_006_verdict VER_007 VER_010
   VER_010_persist VER_010_key VER_011 VER_012 VER_012_build VER_013_order VER_013_args
   VER_013_classify VER_013_stop VER_014 VER_015 VER_015_order VER_016 VER_017 VER_017_cache

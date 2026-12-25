@@ -2245,3 +2245,10 @@ lean = ["Libpetri/Novel/RestTransitions/RouteA.lean"]
 file = "rust/libpetri-verification/src/smt_verifier.rs"
 fn = "rest_fired_past_join"
 lean = ["Libpetri/Novel/RestTransitions/NameBlind.lean"]
+
+# VER-001: the refusal of a net in which two transitions share a name (refNameGate).
+
+[[pin]]
+file = "rust/libpetri-verification/src/shared_names.rs"
+fn = "shared_name_refusal"
+lean = ["Libpetri/Spec/Req/VER_001_names.lean"]

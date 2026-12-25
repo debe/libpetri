@@ -60,12 +60,14 @@
 //! a transition testing an output non-monotonically can see that partial deposit. The
 //! split does not model it, and a split verdict says so ([`FLUSH_NOTE`]).
 //!
-//! Three cases are refused rather than split ([`InFlight::Refused`]): a
+//! Four cases are refused rather than split ([`InFlight::Refused`]): a
 //! transition to split that is a ν-join or a writer into a coloured place (its
 //! halves would lose the name the output carries, [NU-010], [NU-020], [NU-054]);
 //! a `Timeout` forward of more than one token
 //! (`exactly(n)`, `all`, `at_least`, [IO-014]), whose count the completion step
-//! cannot see; and a name the split would add that the net already uses.
+//! cannot see; a transition to split that shares its name with another ([CORE-021]),
+//! since the added place and step are named after it; and a name the split would add
+//! that the net already uses.
 
 use std::any::Any;
 use std::collections::{BTreeSet, HashSet};
@@ -309,7 +311,7 @@ pub(crate) fn first_unsplittable(
     net.transitions()
         .iter()
         .filter(|t| to_split.contains(t.name()))
-        .find_map(|t| refusal_cause(t, &coloured, &names).map(|cause| (t.name().to_string(), cause)))
+        .find_map(|t| refusal_cause(net, t, &coloured, &names).map(|cause| (t.name().to_string(), cause)))
 }
 
 /// The opening of the refusal of transition `name`.
@@ -333,7 +335,12 @@ fn demand_refusal_head(name: &str) -> String {
 }
 
 /// Why `t` cannot be split, if it cannot: the clause that completes [`refusal_head`].
-fn refusal_cause(t: &Transition, coloured: &HashSet<String>, names: &HashSet<&str>) -> Option<String> {
+fn refusal_cause(
+    net: &PetriNet,
+    t: &Transition,
+    coloured: &HashSet<String>,
+    names: &HashSet<&str>,
+) -> Option<String> {
     let name = t.name();
     if t.match_spec().is_some() {
         return Some("it is a ν-join, whose outputs carry the matched name (NU-020, NU-054)".to_string());
@@ -348,6 +355,13 @@ fn refusal_cause(t: &Transition, coloured: &HashSet<String>, names: &HashSet<&st
             "its timeout forwards input '{from}' to '{to}', one token per token consumed (IO-014), \
              a count its completion step cannot see"
         ));
+    }
+    if net.transitions().iter().filter(|u| u.name() == name).count() > 1 {
+        return Some(
+            "another transition has the same name, and the split names the in-flight place and the \
+             completion step after it (CORE-021)"
+                .to_string(),
+        );
     }
     for added in [in_flight_place(name), completion_transition(name)] {
         if names.contains(added.as_str()) {

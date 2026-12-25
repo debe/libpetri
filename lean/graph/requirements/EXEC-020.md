@@ -19,22 +19,22 @@ flowchart TD
     n7115["Libpetri.Spec.EXEC_020_cycle"]
     n7124["Libpetri.Spec.EXEC_020_cycle_reference"]
     n7828["Libpetri.Spec.Exec020Covers"]
-    n16792["Libpetri.Spec.exec020_covers_neverCommits"]
-    n16813["Libpetri.Spec.exec020c_deposits"]
-    n16814["Libpetri.Spec.exec020c_xstepW_M"]
-    n17162["Libpetri.Spec.execc20_acceptB"]
-    n17163["Libpetri.Spec.execc20_at"]
-    n17165["Libpetri.Spec.execc20_cfg"]
-    n17166["Libpetri.Spec.execc20_m0"]
-    n17168["Libpetri.Spec.execc20_t"]
-    n17172["Libpetri.Spec.execc20_two"]
-    n17194["Libpetri.Spec.execc_noCommit"]
-    n17195["Libpetri.Spec.execc_noCommitStep"]
-    n17196["Libpetri.Spec.execc_noCommit_meets"]
-    n17197["Libpetri.Spec.execc_noCommit_sub"]
-    n17202["Libpetri.Spec.execc_pre"]
-    n17211["Libpetri.Spec.execc_run"]
-    n17221["Libpetri.Spec.execc_tr"]
+    n16800["Libpetri.Spec.exec020_covers_neverCommits"]
+    n16821["Libpetri.Spec.exec020c_deposits"]
+    n16822["Libpetri.Spec.exec020c_xstepW_M"]
+    n17170["Libpetri.Spec.execc20_acceptB"]
+    n17171["Libpetri.Spec.execc20_at"]
+    n17173["Libpetri.Spec.execc20_cfg"]
+    n17174["Libpetri.Spec.execc20_m0"]
+    n17176["Libpetri.Spec.execc20_t"]
+    n17180["Libpetri.Spec.execc20_two"]
+    n17202["Libpetri.Spec.execc_noCommit"]
+    n17203["Libpetri.Spec.execc_noCommitStep"]
+    n17204["Libpetri.Spec.execc_noCommit_meets"]
+    n17205["Libpetri.Spec.execc_noCommit_sub"]
+    n17210["Libpetri.Spec.execc_pre"]
+    n17219["Libpetri.Spec.execc_run"]
+    n17229["Libpetri.Spec.execc_tr"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c60["📁 Libpetri/Novel/Seam/Net.lean (14 declarations, collapsed)"]
@@ -65,42 +65,42 @@ flowchart TD
   c241 --> c109
   c241 --> c153
   n7115 --> c137
-  n7115 --> n16813
+  n7115 --> n16821
   n7124 --> n7115
-  n7124 --> n16814
+  n7124 --> n16822
   n7828 --> c146
-  n16792 --> n7828
-  n16792 --> n17162
-  n16792 --> n17163
-  n16792 --> n17172
-  n16792 --> n17196
-  n16813 --> c146
-  n16814 --> c86
-  n16814 --> n16813
-  n17162 --> n17165
-  n17163 --> c86
-  n17163 --> n17165
-  n17163 --> n17166
-  n17163 --> n17202
-  n17163 --> n17211
-  n17165 --> c146
-  n17165 --> n17168
-  n17165 --> n17221
-  n17166 --> c97
-  n17168 --> c100
-  n17172 --> c146
-  n17194 --> n17195
-  n17195 --> c86
-  n17196 --> n7124
-  n17196 --> n17197
-  n17197 --> n17194
-  n17202 --> c146
-  n17211 --> c146
-  n17221 --> c100
+  n16800 --> n7828
+  n16800 --> n17170
+  n16800 --> n17171
+  n16800 --> n17180
+  n16800 --> n17204
+  n16821 --> c146
+  n16822 --> c86
+  n16822 --> n16821
+  n17170 --> n17173
+  n17171 --> c86
+  n17171 --> n17173
+  n17171 --> n17174
+  n17171 --> n17210
+  n17171 --> n17219
+  n17173 --> c146
+  n17173 --> n17176
+  n17173 --> n17229
+  n17174 --> c97
+  n17176 --> c100
+  n17180 --> c146
+  n17202 --> n17203
+  n17203 --> c86
+  n17204 --> n7124
+  n17204 --> n17205
+  n17205 --> n17202
+  n17210 --> c146
+  n17219 --> c146
+  n17229 --> c100
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n16792 root
+  class n16800 root
   class c0,c60,c72,c86,c97,c100,c104,c109,c115,c137,c139,c146,c153,c241 collapsed
 ```
 
@@ -111,8 +111,8 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Conservation.lean"]
-    n23403["Libpetri.produceAll"]
-    n23404["🔒 Libpetri.produceAll_spec"]
+    n23416["Libpetri.produceAll"]
+    n23417["🔒 Libpetri.produceAll_spec"]
   end
   c0["📁 Libpetri/Basic.lean (2 declarations, collapsed)"]
   c111["📁 Libpetri/Ring/Core.lean (29 declarations, collapsed)"]
@@ -121,13 +121,13 @@ flowchart TD
   c111 --> c0
   c111 --> c114
   c112 --> c111
-  n23403 --> c112
-  n23404 --> n23403
+  n23416 --> c112
+  n23417 --> n23416
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23404 root
-  class n23404 locked
+  class n23417 root
+  class n23417 locked
   class c0,c111,c112,c114 collapsed
 ```
 

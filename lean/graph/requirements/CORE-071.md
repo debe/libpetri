@@ -17,7 +17,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n13163["Libpetri.Spec.cites_core071_completion"]
+    n13171["Libpetri.Spec.cites_core071_completion"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -39,11 +39,11 @@ flowchart TD
   c151 --> c97
   c192 --> c137
   c192 --> c140
-  n13163 --> c192
+  n13171 --> c192
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13163 root
+  class n13171 root
   class c0,c28,c60,c97,c100,c137,c139,c140,c151,c192 collapsed
 ```
 
@@ -54,7 +54,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Cites.lean"]
-    n13164["Libpetri.Spec.cites_core071_ctx"]
+    n13172["Libpetri.Spec.cites_core071_ctx"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -74,11 +74,11 @@ flowchart TD
   c140 --> c151
   c143 --> c140
   c151 --> c97
-  n13164 --> c143
+  n13172 --> c143
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13164 root
+  class n13172 root
   class c0,c28,c60,c97,c100,c139,c140,c143,c151 collapsed
 ```
 
@@ -92,96 +92,96 @@ flowchart TD
     n3682["Libpetri.Reference.QMarking"]
   end
   subgraph g1["Libpetri/Spec/Ears.lean"]
-    n10666["Libpetri.Spec.StepShall"]
+    n10668["Libpetri.Spec.StepShall"]
   end
   subgraph g2["Libpetri/Spec/GlossaryExec.lean"]
     n6246["Libpetri.Spec.Cause"]
     n6253["Libpetri.Spec.Cfg"]
     n7936["Libpetri.Spec.Firing"]
-    n9259["Libpetri.Spec.Mode"]
-    n9265["Libpetri.Spec.Mode.open"]
-    n10306["Libpetri.Spec.Phase"]
-    n10307["Libpetri.Spec.Phase.await"]
-    n10308["Libpetri.Spec.Phase.completions"]
-    n10309["Libpetri.Spec.Phase.deadline"]
-    n10310["Libpetri.Spec.Phase.done"]
-    n10311["Libpetri.Spec.Phase.events"]
-    n10312["Libpetri.Spec.Phase.pass"]
-    n10313["Libpetri.Spec.Phase.publications"]
-    n10314["Libpetri.Spec.Phase.test"]
-    n10315["Libpetri.Spec.Phase.update"]
-    n12928["Libpetri.Spec.XLbl"]
-    n12953["Libpetri.Spec.XLbl.snapshot"]
-    n12977["Libpetri.Spec.XRel"]
-    n12978["Libpetri.Spec.XRun"]
-    n12980["Libpetri.Spec.XSt"]
-    n12981["Libpetri.Spec.XSt.M"]
-    n12985["Libpetri.Spec.XSt.eq"]
-    n12986["Libpetri.Spec.XSt.fl"]
-    n12988["Libpetri.Spec.XSt.mode"]
-    n12993["Libpetri.Spec.XSt.phase"]
-    n12994["Libpetri.Spec.XSt.pq"]
-    n12997["Libpetri.Spec.XStep"]
-    n18326["Libpetri.Spec.isExecPhase"]
+    n9260["Libpetri.Spec.Mode"]
+    n9266["Libpetri.Spec.Mode.open"]
+    n10308["Libpetri.Spec.Phase"]
+    n10309["Libpetri.Spec.Phase.await"]
+    n10310["Libpetri.Spec.Phase.completions"]
+    n10311["Libpetri.Spec.Phase.deadline"]
+    n10312["Libpetri.Spec.Phase.done"]
+    n10313["Libpetri.Spec.Phase.events"]
+    n10314["Libpetri.Spec.Phase.pass"]
+    n10315["Libpetri.Spec.Phase.publications"]
+    n10316["Libpetri.Spec.Phase.test"]
+    n10317["Libpetri.Spec.Phase.update"]
+    n12936["Libpetri.Spec.XLbl"]
+    n12961["Libpetri.Spec.XLbl.snapshot"]
+    n12985["Libpetri.Spec.XRel"]
+    n12986["Libpetri.Spec.XRun"]
+    n12988["Libpetri.Spec.XSt"]
+    n12989["Libpetri.Spec.XSt.M"]
+    n12993["Libpetri.Spec.XSt.eq"]
+    n12994["Libpetri.Spec.XSt.fl"]
+    n12996["Libpetri.Spec.XSt.mode"]
+    n13001["Libpetri.Spec.XSt.phase"]
+    n13002["Libpetri.Spec.XSt.pq"]
+    n13005["Libpetri.Spec.XStep"]
+    n18334["Libpetri.Spec.isExecPhase"]
   end
   subgraph g3["Libpetri/Spec/Req/ENV_014.lean"]
     n6591["Libpetri.Spec.ENV_014"]
-    n15462["Libpetri.Spec.env014_snapshot_frame"]
+    n15470["Libpetri.Spec.env014_snapshot_frame"]
   end
-  n6591 --> n9265
-  n6591 --> n10666
-  n6591 --> n12953
-  n6591 --> n12978
-  n6591 --> n12985
+  n6591 --> n9266
+  n6591 --> n10668
+  n6591 --> n12961
   n6591 --> n12986
-  n6591 --> n12988
   n6591 --> n12993
   n6591 --> n12994
-  n6591 --> n18326
-  n9265 --> n9259
-  n10307 --> n10306
-  n10308 --> n10306
-  n10309 --> n10306
-  n10310 --> n6246
-  n10310 --> n10306
-  n10311 --> n10306
-  n10312 --> n10306
-  n10313 --> n10306
-  n10314 --> n10306
-  n10315 --> n10306
-  n12953 --> n12928
-  n12977 --> n6253
-  n12977 --> n12928
-  n12977 --> n12980
-  n12978 --> n12977
-  n12978 --> n12997
-  n12981 --> n3682
-  n12981 --> n12980
-  n12985 --> n12980
-  n12986 --> n7936
-  n12986 --> n12980
-  n12988 --> n9259
-  n12988 --> n12980
-  n12993 --> n10306
-  n12993 --> n12980
-  n12994 --> n12980
-  n12997 --> n12928
-  n12997 --> n12980
-  n15462 --> n6591
-  n15462 --> n12981
-  n18326 --> n10307
-  n18326 --> n10308
-  n18326 --> n10309
-  n18326 --> n10310
-  n18326 --> n10311
-  n18326 --> n10312
-  n18326 --> n10313
-  n18326 --> n10314
-  n18326 --> n10315
+  n6591 --> n12996
+  n6591 --> n13001
+  n6591 --> n13002
+  n6591 --> n18334
+  n9266 --> n9260
+  n10309 --> n10308
+  n10310 --> n10308
+  n10311 --> n10308
+  n10312 --> n6246
+  n10312 --> n10308
+  n10313 --> n10308
+  n10314 --> n10308
+  n10315 --> n10308
+  n10316 --> n10308
+  n10317 --> n10308
+  n12961 --> n12936
+  n12985 --> n6253
+  n12985 --> n12936
+  n12985 --> n12988
+  n12986 --> n12985
+  n12986 --> n13005
+  n12989 --> n3682
+  n12989 --> n12988
+  n12993 --> n12988
+  n12994 --> n7936
+  n12994 --> n12988
+  n12996 --> n9260
+  n12996 --> n12988
+  n13001 --> n10308
+  n13001 --> n12988
+  n13002 --> n12988
+  n13005 --> n12936
+  n13005 --> n12988
+  n15470 --> n6591
+  n15470 --> n12989
+  n18334 --> n10309
+  n18334 --> n10310
+  n18334 --> n10311
+  n18334 --> n10312
+  n18334 --> n10313
+  n18334 --> n10314
+  n18334 --> n10315
+  n18334 --> n10316
+  n18334 --> n10317
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n15462 root
+  class n15470 root
 ```
 
 Axioms used:

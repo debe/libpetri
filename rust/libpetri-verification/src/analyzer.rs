@@ -5,6 +5,7 @@ use libpetri_core::petri_net::PetriNet;
 use crate::environment::EnvironmentAnalysisMode;
 use crate::marking_state::MarkingState;
 use crate::scc::{compute_sccs, find_terminal_sccs};
+use crate::shared_names::{name_ordinals, shared_name_refusal};
 use crate::state_class_graph::StateClassGraph;
 use crate::in_flight::{
     InFlight, completion_transition, in_flight_place, source_transition, split_in_flight, split_note,
@@ -113,7 +114,9 @@ impl<'a> TimePetriNetAnalyzer<'a> {
         }
     }
 
-    /// Performs formal liveness analysis.
+    /// Performs formal liveness analysis. On a net in which two transitions share a name it
+    /// answers neither question ([VER-001]): both properties and `is_complete` are `false`,
+    /// and the report says why.
     pub fn analyze(&self) -> LivenessResult {
         // [VER-004]: a transition whose output another tests non-monotonically fires in two
         // steps, as the executor fires it. Before the terminal rewrite, whose inhibitor
@@ -279,6 +282,23 @@ impl<'a> TimePetriNetAnalyzer<'a> {
         // Summary
         report.push("\n=== ANALYSIS RESULT ===\n".to_string());
 
+        // [VER-001]: the graph and the L4 check read transitions by name, so neither property
+        // gets an answer on a net in which two share one.
+        if let Some((_, reason)) = shared_name_refusal(self.net) {
+            report.push(format!("UNKNOWN: {reason}"));
+            return LivenessResult {
+                state_class_graph: scg,
+                all_sccs,
+                terminal_sccs,
+                goal_classes,
+                can_reach_goal,
+                is_goal_live: false,
+                is_l4_live: false,
+                is_complete: false,
+                report: report.join("\n"),
+            };
+        }
+
         if is_goal_live && scg.is_complete() {
             report.push("GOAL LIVENESS VERIFIED".to_string());
             report.push(
@@ -341,7 +361,7 @@ impl<'a> TimePetriNetAnalyzer<'a> {
     pub fn analyze_xor_branches(net: &PetriNet, scg: &StateClassGraph) -> XorBranchAnalysis {
         let mut branches = Vec::new();
 
-        for transition in net.transitions() {
+        for (transition, ordinal) in net.transitions().iter().zip(name_ordinals(net)) {
             // The graph's virtual transitions: each XOR branch, and a timeout that
             // deposits differently (`branch_outcomes::outcomes`).
             let all_branches = crate::branch_outcomes::outcomes(transition);
@@ -354,12 +374,8 @@ impl<'a> TimePetriNetAnalyzer<'a> {
             let split = scg.edges().iter().any(|e| e.transition_name == completion)
                 || scg.classes().iter().any(|c| c.marking.count(&flight) > 0);
             let label = if split { completion.as_str() } else { transition.name() };
-            let mut taken = HashSet::new();
-            for class_idx in 0..scg.class_count() {
-                for edge in scg.branch_edges(class_idx, label) {
-                    taken.insert(edge.branch_index);
-                }
-            }
+            // A rewrite keeps the order of transitions with one name, and never splits one.
+            let taken: HashSet<usize> = scg.edges_of(label, ordinal).map(|e| e.branch_index).collect();
 
             let untaken: HashSet<usize> = (0..all_branches.len())
                 .filter(|i| !taken.contains(i))

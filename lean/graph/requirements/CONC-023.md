@@ -16,10 +16,10 @@ flowchart TD
     n5146["Libpetri.SchedKey.lt"]
     n5147["🔒 Libpetri.SchedKey.lt_asymm"]
     n5151["Libpetri.SchedKey.prio"]
-    n23216["🔒 Libpetri.collect_ready_general_refines"]
-    n23277["🔒 Libpetri.eq_of_perm_of_sorted"]
-    n23353["🔒 Libpetri.levelBlocks_sorted"]
-    n23378["🔒 Libpetri.pairwise_imp_mem"]
+    n23229["🔒 Libpetri.collect_ready_general_refines"]
+    n23290["🔒 Libpetri.eq_of_perm_of_sorted"]
+    n23366["🔒 Libpetri.levelBlocks_sorted"]
+    n23391["🔒 Libpetri.pairwise_imp_mem"]
   end
   n142 --> n5144
   n145 --> n142
@@ -30,17 +30,17 @@ flowchart TD
   n5146 --> n5151
   n5147 --> n5146
   n5151 --> n5144
-  n23216 --> n23277
-  n23216 --> n23353
-  n23277 --> n5147
-  n23353 --> n145
-  n23353 --> n5146
-  n23353 --> n23378
+  n23229 --> n23290
+  n23229 --> n23366
+  n23290 --> n5147
+  n23366 --> n145
+  n23366 --> n5146
+  n23366 --> n23391
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23216 root
-  class n5147,n23216,n23277,n23353,n23378 locked
+  class n23229 root
+  class n5147,n23229,n23290,n23366,n23391 locked
 ```
 
 Axioms used:

@@ -9,7 +9,7 @@ Theorems carrying this ID:
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/GlossaryAction.lean"]
-    n8432["Libpetri.Spec.IsUnitToken"]
+    n8433["Libpetri.Spec.IsUnitToken"]
   end
   subgraph g1["Libpetri/Spec/Req/CORE_011.lean"]
     n5675["Libpetri.Spec.CORE_011"]
@@ -19,38 +19,38 @@ flowchart TD
     n7926["Libpetri.Spec.FacTok.mk"]
     n7927["Libpetri.Spec.FacTok.stamp"]
     n7928["Libpetri.Spec.FacTok.val"]
-    n11092["Libpetri.Spec.TokenFactory"]
-    n11093["Libpetri.Spec.TokenFactory.make"]
-    n11094["Libpetri.Spec.TokenFactory.makeAt"]
-    n11096["Libpetri.Spec.TokenFactory.unit"]
-    n13964["Libpetri.Spec.core011_unit_isUnit"]
+    n11094["Libpetri.Spec.TokenFactory"]
+    n11095["Libpetri.Spec.TokenFactory.make"]
+    n11096["Libpetri.Spec.TokenFactory.makeAt"]
+    n11098["Libpetri.Spec.TokenFactory.unit"]
+    n13972["Libpetri.Spec.core011_unit_isUnit"]
   end
   n5675 --> n6333
   n5675 --> n7926
   n5675 --> n7927
   n5675 --> n7928
-  n5675 --> n8432
-  n5675 --> n11093
-  n5675 --> n11094
+  n5675 --> n8433
+  n5675 --> n11095
   n5675 --> n11096
+  n5675 --> n11098
   n6333 --> n6330
   n7926 --> n7925
   n7927 --> n7925
   n7928 --> n7925
-  n11093 --> n6330
-  n11093 --> n7925
-  n11093 --> n11092
-  n11094 --> n6330
-  n11094 --> n7925
-  n11094 --> n11092
+  n11095 --> n6330
+  n11095 --> n7925
+  n11095 --> n11094
   n11096 --> n6330
   n11096 --> n7925
-  n11096 --> n11092
-  n13964 --> n5675
+  n11096 --> n11094
+  n11098 --> n6330
+  n11098 --> n7925
+  n11098 --> n11094
+  n13972 --> n5675
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n13964 root
+  class n13972 root
 ```
 
 Axioms used:

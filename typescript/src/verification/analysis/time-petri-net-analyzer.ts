@@ -1,3 +1,4 @@
+import { nameOrdinals, sharedNameRefusal } from '../shared-names.js';
 import { withTerminalInhibitors } from '../terminal-places.js';
 import { completionTransition, inFlightPlace, sourceTransition, splitInFlight, splitNote } from '../in-flight.js';
 import { place } from '../../core/place.js';
@@ -103,7 +104,11 @@ export class TimePetriNetAnalyzer {
     return new TimePetriNetAnalyzerBuilder(net);
   }
 
-  /** Performs formal liveness analysis. */
+  /**
+   * Performs formal liveness analysis. On a net in which two transitions share a name it answers
+   * neither question ([VER-001]): both properties and `isComplete` are `false`, and the report
+   * says why.
+   */
   analyze(): LivenessResult {
     const report: string[] = [];
     report.push('=== TIME PETRI NET FORMAL ANALYSIS ===\n');
@@ -207,6 +212,17 @@ export class TimePetriNetAnalyzer {
     // Summary
     report.push('\n=== ANALYSIS RESULT ===\n');
 
+    // VER-001: the graph and the L4 check read transitions by name, so neither property gets an
+    // answer on a net in which two share one.
+    const sharedName = sharedNameRefusal(this.callerNet);
+    if (sharedName !== null) {
+      report.push(`UNKNOWN: ${sharedName.reason}`);
+      return {
+        stateClassGraph: scg, allSCCs, terminalSCCs, goalClasses, canReachGoal,
+        isGoalLive: false, isL4Live: false, isComplete: false, report: report.join('\n'),
+      };
+    }
+
     if (isGoalLive && scg.isComplete()) {
       report.push('GOAL LIVENESS VERIFIED');
       report.push('  From every reachable state class, a goal marking is reachable.');
@@ -258,19 +274,22 @@ export class TimePetriNetAnalyzer {
   static analyzeXorBranches(scg: StateClassGraph, net?: PetriNet): XorBranchAnalysis {
     const result = new Map<Transition, XorBranchInfo>();
     const graphNet = scg.net;
-    const inGraph = new Map([...graphNet.transitions].map(t => [t.name, t] as const));
+    // By name and place among the transitions of that name, which a rewrite keeps: two can share
+    // one (CORE-021), and the split never applies to those.
+    const inGraph = new Map<string, Transition>();
+    for (const [t, k] of nameOrdinals(graphNet)) inGraph.set(`${k}:${t.name}`, t);
     const source = net ?? graphNet;
 
-    for (const transition of source.transitions) {
+    for (const [transition, ordinal] of nameOrdinals(source)) {
       // On the graph's own net a completion step stands for its transition, read below.
       if (net === undefined && sourceTransition(graphNet, transition.name) !== transition.name) continue;
-      const completion = inGraph.get(completionTransition(transition.name));
+      const completion = inGraph.get(`0:${completionTransition(transition.name)}`);
       const flight = place(inFlightPlace(transition.name));
       const split = completion !== undefined && (
         scg.stateClasses().some(sc => scg.branchEdges(sc, completion).length > 0)
         || scg.stateClasses().some(sc => sc.marking.tokens(flight) > 0)
       );
-      const label = split ? completion : inGraph.get(transition.name) ?? transition;
+      const label = split ? completion : inGraph.get(`${ordinal}:${transition.name}`) ?? transition;
       // The graph's virtual transitions: each XOR branch, and a timeout that deposits
       // differently (`branch-outcomes`). On the graph's own net a split transition's start has
       // one outcome, so its completion's are read.

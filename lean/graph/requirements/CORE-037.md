@@ -20,8 +20,8 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
     n6405["Libpetri.Spec.ConnectedPlace"]
     n6458["Libpetri.Spec.DeadPlace"]
-    n14270["Libpetri.Spec.core037_deadInhibitor_never_blocks"]
-    n14273["Libpetri.Spec.core037_dead_stays_empty"]
+    n14278["Libpetri.Spec.core037_deadInhibitor_never_blocks"]
+    n14281["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -34,12 +34,12 @@ flowchart TD
   c139 --> c100
   n6405 --> c139
   n6458 --> n6405
-  n14270 --> n14273
-  n14273 --> n6458
+  n14278 --> n14281
+  n14281 --> n6458
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14270 root
+  class n14278 root
   class c0,c28,c60,c100,c139 collapsed
 ```
 
@@ -52,8 +52,8 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
     n6405["Libpetri.Spec.ConnectedPlace"]
     n6458["Libpetri.Spec.DeadPlace"]
-    n14271["Libpetri.Spec.core037_deadRead_never_enabled"]
-    n14273["Libpetri.Spec.core037_dead_stays_empty"]
+    n14279["Libpetri.Spec.core037_deadRead_never_enabled"]
+    n14281["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -66,12 +66,12 @@ flowchart TD
   c139 --> c100
   n6405 --> c139
   n6458 --> n6405
-  n14271 --> n14273
-  n14273 --> n6458
+  n14279 --> n14281
+  n14281 --> n6458
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14271 root
+  class n14279 root
   class c0,c28,c60,c100,c139 collapsed
 ```
 
@@ -84,8 +84,8 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
     n6405["Libpetri.Spec.ConnectedPlace"]
     n6458["Libpetri.Spec.DeadPlace"]
-    n14272["Libpetri.Spec.core037_deadReset_clears_nothing"]
-    n14273["Libpetri.Spec.core037_dead_stays_empty"]
+    n14280["Libpetri.Spec.core037_deadReset_clears_nothing"]
+    n14281["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -98,12 +98,12 @@ flowchart TD
   c139 --> c100
   n6405 --> c139
   n6458 --> n6405
-  n14272 --> n14273
-  n14273 --> n6458
+  n14280 --> n14281
+  n14281 --> n6458
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14272 root
+  class n14280 root
   class c0,c28,c60,c100,c139 collapsed
 ```
 
@@ -116,7 +116,7 @@ flowchart TD
   subgraph g0["Libpetri/Spec/Req/CORE_037.lean"]
     n6405["Libpetri.Spec.ConnectedPlace"]
     n6458["Libpetri.Spec.DeadPlace"]
-    n14273["Libpetri.Spec.core037_dead_stays_empty"]
+    n14281["Libpetri.Spec.core037_dead_stays_empty"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -129,11 +129,11 @@ flowchart TD
   c139 --> c100
   n6405 --> c139
   n6458 --> n6405
-  n14273 --> n6458
+  n14281 --> n6458
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14273 root
+  class n14281 root
   class c0,c28,c60,c100,c139 collapsed
 ```
 

@@ -41,6 +41,7 @@ import type { Verdict } from './smt-verification-result.js';
 import type { ConditionalSinks } from './rest-set.js';
 import { decideOverClasses } from './graph-decision.js';
 import { isNameAlignment, routeBOnlyReason } from './name-alignment.js';
+import { sharedNameRefusal } from './shared-names.js';
 import { StateClassGraph } from './analysis/state-class-graph.js';
 import { StubbornSets } from './analysis/stubborn-sets.js';
 import type { StateClass } from './analysis/state-class.js';
@@ -178,6 +179,18 @@ export function decideOverStateSpace(
     return {
       kind: 'decided',
       verdict: { type: 'unknown', reason: routeBOnlyReason(property) },
+      trace: [],
+      transitions: [],
+      classCount: graph.size(),
+      truncated: false,
+    };
+  }
+  // VER-001: `SmtVerifier` refuses such a net before any route; a direct caller gets the same answer.
+  const sharedName = sharedNameRefusal(graph.net);
+  if (sharedName !== null) {
+    return {
+      kind: 'decided',
+      verdict: { type: 'unknown', reason: sharedName.reason },
       trace: [],
       transitions: [],
       classCount: graph.size(),

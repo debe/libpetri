@@ -188,6 +188,8 @@ Arrivals and open-net environment steps stay atomic. A net with none of these ve
 
 **Flush (Rust and Python).** A split transition's outputs land together at `complete:<t>`. An action that calls `ctx.flush()` publishes some of them earlier, which the verdict does not model, and every split verdict says so.
 
+**Unique transition names.** The core lets two transitions share a name; the verifier refuses such a net (VER-001). Every route answers `Unknown` with `transition 't' shares its name with another transition of the net`, `encodeScripts()` throws, and `TimePetriNetAnalyzer` reports neither property. Rename one of them. No option turns this off.
+
 **When the split is refused.** Some transitions cannot be cut in two, and then every route answers `Unknown` naming the transition (`transition 't' must be verified as two steps, since ..., but <cause>`):
 
 | Cause | What to do |
@@ -410,10 +412,11 @@ library's own solver tests set it).
 
 **Conflict priority semantics** prunes interleavings where a low-priority drain steals from a high-priority consumer. Reach for it only when a spurious stall traces to priority blindness, and remember that priority blindness is a *feature* for quiescence: admitting more behaviour than the executor is what makes the proof carry. It splits every pruner and its feeders (section 2a); when one cannot be split, as a ν-join cannot, the pruning is off and the report says so.
 
-**`restTransitions`** (`rest_transitions`, VER-026). Names the transitions of the verified net that model a step of the *host*: the next user turn, a poll, a restart. Each fires only at a marking whose arcs enable no unlisted transition, whatever its timing, so work that outlives the answer finishes before the next turn begins. That closes the state space of a session that never ends, where the plain net lets turns pile up. Listed transitions do not hold each other back, and a marking that enables one is not at rest, so list a `stop` step only if the session may really end there.
+**`restTransitions`** (`rest_transitions`, VER-026). Names the transitions of the verified net that model a step of the *host*: the next user turn, a poll, a restart. Each fires only at a marking whose arcs enable no unlisted transition, whatever its timing, so work that outlives the answer finishes before the next turn begins. That closes the state space of a session that never ends, where the plain net lets turns pile up. Listed transitions do not hold each other back, and a marking that enables one is not at rest.
 - **It is a promise about the host.** The host injects only when the executor is quiescent, no action is in flight and nothing it injected is still queued. The report states this and the verifier cannot check it, so test it on the host. An event that can arrive in the middle of a turn is an environment place, never a listed transition.
+- **List every step the host can take at rest.** An unlisted `stop: answer → done` beside a listed `next: answer → in` is enabled wherever `next` is. `next` then never fires, and the `Proven` covers one turn. If the host never takes a step, leave it out of the net.
 - **What is refused.** A listed transition must be immediate and no ν-join, and no unlisted one may have `deadline` or `window` timing: the answer is `Unknown` and names the transition. A listed transition that writes a coloured place keeps the net off the ν routes, since a host may send one name twice. `verifyOpenNet` rejects the option.
-- **Read the note "never fires the rest transition".** The closed graph has no turn that begins with that step, so the `Proven` says nothing about one.
+- **Read the note "never fires the rest transition".** The closed graph has no turn that begins with that step, so the `Proven` says nothing about one. Only a route that closes its state graph writes the note: when a solver route answers, check with `unreachable` on a place only the second turn marks.
 
 **`assumeNoReaping`** and **`assumeAtomicFiring`** each trade soundness for the executor you have against a stronger verdict for one you promise. `assumeNoReaping(true)` promises an on-time executor that reaps nothing and fires nothing late, and on Route B also actions that take no time. `assumeAtomicFiring(true)` promises that no tested output is written by an action in flight (section 2a). Both put an `ASSUMPTION:` line in the report; quote it with the verdict.
 

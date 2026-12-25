@@ -34,6 +34,19 @@ through one object and named on an arc through another is still an environment p
 place equality also compares the token type ([CORE-002]); a Java net whose places have distinct
 names gets the same answer either way.
 
+**Transitions are identified by name.** The core lets two transitions share a name ([CORE-021]).
+The verifier takes transitions by name (a declared mint [NU-010], a listed rest transition
+[VER-026], a reapable transition [TIME-013]) and names them in clocks, traces and attempts, so
+on such a net one transition could be read as the other. It refuses the net instead. The rule
+reads the net every route would read, after the rewrites that close it, so a step a closure adds
+counts too; it holds for open-net closure ([VER-022]) as well, and `encodeScripts()` ([VER-013])
+rejects such a net with the same reason, and so does a graph route called on its own ([VER-017]). An analysis that returns no verdict (goal liveness and
+L4 liveness over the state class graph) reports neither property and says why.
+
+⟦s7|*If* two transitions of the verified net share a name, *then* the verifier *shall* answer `Unknown` on every route, with a reason that names the first transition in the transition order whose name another transition has, or with the reason of a check that runs before this one.⟧ The checks that run before are a stop ([VER-013]), a property place the net does not hold ([VER-003]) and an unknown declaration ([NU-010], [NU-051]).
+
+⟦s8|*While* the transition names of the verified net are unique, the verifier *shall not* refuse the net for its transition names.⟧
+
 **Timeout outcomes are virtual transitions.** The verifier expands a transition into one virtual
 transition per way a firing can end: each output branch the action may write ([IO-016], one
 token per place), in enumeration order, then the **timeout outcome** when the spec has a
@@ -93,6 +106,11 @@ sits after the graph routes and before the first linear one, so no exit of the p
    deposits one token per token drained (IO-014), a marking-dependent count the flat
    encodings cannot express; refusing to certify on the linear routes (the state-space
    graphs decide it exactly: VER-017 enumeration, Route B)`.
+6. **Two transitions with one name are refused.** For the budgeted net `j: bud → a + p`,
+   `j: p → c` and the ν-join `k: a, c → bad` from `{bud: 1}`, `Unreachable(bad)` is `Unknown`
+   with route `Unavailable`, and the reason names `j`. So is every property of a net with two
+   transitions of one name, on every route setup, in an open net and under
+   `assumeAtomicFiring`. With the names `j1` and `j2` the net gets the verdict of its routes.
 
 **Implementation notes:**
 - The SMT route runs these phases in this order. Route B ([VER-012]), the linear bound when the
@@ -112,5 +130,5 @@ sits after the graph routes and before the first linear one, so no exit of the p
 - Rust: behind the `z3` feature. Python exposes the Rust pipeline via the PyO3 binding (wheel
   built with the `z3` feature).
 
-**Depends on:** [CORE-072]
-**Test derivation:** Simple mutual exclusion net; verify Proven verdict for mutual exclusion property. The AC3 net at enumeration budgets 0, 1 and the default, plus `PlaceBound(a, 0)`, and the same net without the stray token. The AC4 net on every route, and its flattened rows; the AC5 nets at budget 0 (refused) and the default (decided both ways)."#
+**Depends on:** [CORE-021], [CORE-072]
+**Test derivation:** Simple mutual exclusion net; verify Proven verdict for mutual exclusion property. The AC3 net at enumeration budgets 0, 1 and the default, plus `PlaceBound(a, 0)`, and the same net without the stray token. The AC4 net on every route, and its flattened rows; the AC5 nets at budget 0 (refused) and the default (decided both ways). The AC6 nets are the `shared-name-` cases of `rest-fixtures.json`, with a unit test per entry point (open net, script encoding, liveness analysis)."#

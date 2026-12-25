@@ -31,27 +31,27 @@ flowchart TD
   end
   subgraph g3["Libpetri/Spec/Glossary.lean"]
     n6431["Libpetri.Spec.CountMarking"]
-    n8408["Libpetri.Spec.InhibitorArc"]
-    n9113["Libpetri.Spec.Marked"]
-    n10408["Libpetri.Spec.ReadArc"]
-    n17745["Libpetri.Spec.inPlaces"]
-    n17910["Libpetri.Spec.instDecidableMarked"]
-    n21224["Libpetri.Spec.requiredCount"]
+    n8409["Libpetri.Spec.InhibitorArc"]
+    n9114["Libpetri.Spec.Marked"]
+    n10410["Libpetri.Spec.ReadArc"]
+    n17753["Libpetri.Spec.inPlaces"]
+    n17918["Libpetri.Spec.instDecidableMarked"]
+    n21233["Libpetri.Spec.requiredCount"]
   end
   subgraph g4["Libpetri/Spec/GlossaryEnable.lean"]
     n7497["Libpetri.Spec.EnableCheck"]
     n7500["Libpetri.Spec.EnableCheck.mk"]
     n7501["Libpetri.Spec.EnableCheck.presence"]
-    n8409["Libpetri.Spec.InhibitorMask"]
-    n9124["Libpetri.Spec.MaskCheck"]
-    n9805["Libpetri.Spec.NeedsMask"]
-    n20644["Libpetri.Spec.presenceOf"]
+    n8410["Libpetri.Spec.InhibitorMask"]
+    n9125["Libpetri.Spec.MaskCheck"]
+    n9807["Libpetri.Spec.NeedsMask"]
+    n20652["Libpetri.Spec.presenceOf"]
   end
   subgraph g5["Libpetri/Spec/Req/CONC_004.lean"]
     n5432["Libpetri.Spec.CONC_004"]
     n5441["Libpetri.Spec.CONC_004_reference"]
-    n20840["Libpetri.Spec.refEnableCheck"]
-    n20844["Libpetri.Spec.refEnableCheck_presence"]
+    n20848["Libpetri.Spec.refEnableCheck"]
+    n20852["Libpetri.Spec.refEnableCheck_presence"]
   end
   n9 --> n8
   n10 --> n8
@@ -71,40 +71,40 @@ flowchart TD
   n3802 --> n2302
   n3802 --> n3801
   n5432 --> n7501
-  n5432 --> n9124
+  n5432 --> n9125
   n5441 --> n5432
-  n5441 --> n20844
+  n5441 --> n20852
   n7500 --> n3801
   n7500 --> n6431
   n7500 --> n7497
   n7501 --> n3801
   n7501 --> n7497
-  n8408 --> n2303
-  n8408 --> n3802
-  n8409 --> n8408
-  n9113 --> n6431
-  n9124 --> n8409
-  n9124 --> n9805
-  n9805 --> n10408
-  n9805 --> n17745
-  n10408 --> n2307
-  n10408 --> n3802
-  n17745 --> n2286
-  n17745 --> n2304
-  n17745 --> n3802
-  n17910 --> n9113
-  n20644 --> n17910
-  n20840 --> n2284
-  n20840 --> n2303
-  n20840 --> n2307
-  n20840 --> n7500
-  n20840 --> n17745
-  n20840 --> n20644
-  n20840 --> n21224
-  n20844 --> n7501
-  n20844 --> n9124
-  n20844 --> n20840
-  n21224 --> n14
+  n8409 --> n2303
+  n8409 --> n3802
+  n8410 --> n8409
+  n9114 --> n6431
+  n9125 --> n8410
+  n9125 --> n9807
+  n9807 --> n10410
+  n9807 --> n17753
+  n10410 --> n2307
+  n10410 --> n3802
+  n17753 --> n2286
+  n17753 --> n2304
+  n17753 --> n3802
+  n17918 --> n9114
+  n20652 --> n17918
+  n20848 --> n2284
+  n20848 --> n2303
+  n20848 --> n2307
+  n20848 --> n7500
+  n20848 --> n17753
+  n20848 --> n20652
+  n20848 --> n21233
+  n20852 --> n7501
+  n20852 --> n9125
+  n20852 --> n20848
+  n21233 --> n14
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4

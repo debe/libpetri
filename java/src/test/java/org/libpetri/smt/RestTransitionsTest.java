@@ -324,25 +324,23 @@ class RestTransitionsTest {
             .enumerationMaxClasses(1).verify();
         assertTrue(prefix.isViolated(), prefix.report());
         assertTrue(prefix.report().contains("explored prefix"), prefix.report());
-        assertFalse(prefix.report().contains("never fires"), prefix.report());
+        assertFalse(prefix.report().contains("closed graph never fires"), prefix.report());
     }
 
-    // ── Transitions that share a name (CORE-021) ────────────────────────────────────────────
-
-    /** Two transitions {@code w}, and a listed {@code next} beside them. */
-    private static PetriNet twins() {
-        return net(t("w", List.of("p")), t("w", List.of("q")), t("next", List.of("r"), "z"));
+    /** Two unlisted transitions, and a listed {@code next} beside them. */
+    private static PetriNet twoBlockers() {
+        return net(t("w1", List.of("p")), t("w2", List.of("q")), t("next", List.of("r"), "z"));
     }
 
     @Test
-    void eachOfTwoTransitionsWithOneNameBlocks() {
+    void eachOfTwoUnlistedTransitionsBlocks() {
         for (String held : List.of("p", "q")) {
-            var r = verifier(twins(), marking(held, "r"), never(held, "z")).linearBound(false)
+            var r = verifier(twoBlockers(), marking(held, "r"), never(held, "z")).linearBound(false)
                 .restTransitions("next").verify();
             assertEquals(SmtVerificationResult.Route.ENUMERATION, r.route());
             assertTrue(r.isProven(), r.report());
         }
-        var flat = NetFlattener.flatten(twins(), Set.of(), EnvironmentAnalysisMode.ignore());
+        var flat = NetFlattener.flatten(twoBlockers(), Set.of(), EnvironmentAnalysisMode.ignore());
         var rows = RestRows.of(new RestGuard(Set.of("next"), Set.of()), flat);
         assertEquals(2, rows.blockingRows(false).size());
     }

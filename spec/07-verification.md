@@ -41,6 +41,19 @@ through one object and named on an arc through another is still an environment p
 place equality also compares the token type ([CORE-002]); a Java net whose places have distinct
 names gets the same answer either way.
 
+**Transitions are identified by name.** The core lets two transitions share a name ([CORE-021]).
+The verifier takes transitions by name (a declared mint [NU-010], a listed rest transition
+[VER-026], a reapable transition [TIME-013]) and names them in clocks, traces and attempts, so
+on such a net one transition could be read as the other. It refuses the net instead. The rule
+reads the net every route would read, after the rewrites that close it, so a step a closure adds
+counts too; it holds for open-net closure ([VER-022]) as well, and `encodeScripts()` ([VER-013])
+rejects such a net with the same reason, and so does a graph route called on its own ([VER-017]). An analysis that returns no verdict (goal liveness and
+L4 liveness over the state class graph) reports neither property and says why.
+
+*If* two transitions of the verified net share a name, *then* the verifier *shall* answer `Unknown` on every route, with a reason that names the first transition in the transition order whose name another transition has, or with the reason of a check that runs before this one. The checks that run before are a stop ([VER-013]), a property place the net does not hold ([VER-003]) and an unknown declaration ([NU-010], [NU-051]).
+
+*While* the transition names of the verified net are unique, the verifier *shall not* refuse the net for its transition names.
+
 **Timeout outcomes are virtual transitions.** The verifier expands a transition into one virtual
 transition per way a firing can end: each output branch the action may write ([IO-016], one
 token per place), in enumeration order, then the **timeout outcome** when the spec has a
@@ -100,6 +113,11 @@ The verifier *shall* name a virtual transition `<t>` when its transition `t` has
    deposits one token per token drained (IO-014), a marking-dependent count the flat
    encodings cannot express; refusing to certify on the linear routes (the state-space
    graphs decide it exactly: VER-017 enumeration, Route B)`.
+6. **Two transitions with one name are refused.** For the budgeted net `j: bud → a + p`,
+   `j: p → c` and the ν-join `k: a, c → bad` from `{bud: 1}`, `Unreachable(bad)` is `Unknown`
+   with route `Unavailable`, and the reason names `j`. So is every property of a net with two
+   transitions of one name, on every route setup, in an open net and under
+   `assumeAtomicFiring`. With the names `j1` and `j2` the net gets the verdict of its routes.
 
 **Implementation notes:**
 - The SMT route runs these phases in this order. Route B ([VER-012]), the linear bound when the
@@ -119,8 +137,8 @@ The verifier *shall* name a virtual transition `<t>` when its transition `t` has
 - Rust: behind the `z3` feature. Python exposes the Rust pipeline via the PyO3 binding (wheel
   built with the `z3` feature).
 
-**Depends on:** [CORE-072]
-**Test derivation:** Simple mutual exclusion net; verify Proven verdict for mutual exclusion property. The AC3 net at enumeration budgets 0, 1 and the default, plus `PlaceBound(a, 0)`, and the same net without the stray token. The AC4 net on every route, and its flattened rows; the AC5 nets at budget 0 (refused) and the default (decided both ways).
+**Depends on:** [CORE-021], [CORE-072]
+**Test derivation:** Simple mutual exclusion net; verify Proven verdict for mutual exclusion property. The AC3 net at enumeration budgets 0, 1 and the default, plus `PlaceBound(a, 0)`, and the same net without the stray token. The AC4 net on every route, and its flattened rows; the AC5 nets at budget 0 (refused) and the default (decided both ways). The AC6 nets are the `shared-name-` cases of `rest-fixtures.json`, with a unit test per entry point (open net, script encoding, liveness analysis).
 
 ---
 
@@ -503,7 +521,7 @@ Two readings split more transitions, because the property or the priority semant
 
 The completion step directly follows `t` in the transition order, and the in-flight places follow the net's own places in the order of the split transitions. Every other transition stays atomic, so a net with no such transition is verified, and scripted, exactly as before ([VER-013]). The split comes before the terminal rewrite of [EXEC-042], so a terminal also inhibits each completion step and excuses each in-flight place. A marked in-flight place never rests: its completion step is enabled, immediate and not reapable. A transition that models the environment rather than an action of the net (the arrivals of [VER-006], the environment of an open-net contract, [VER-022]) stays atomic. The completion step is itself one deposit and is never split again.
 
-The split cannot express three cases, and a verifier MUST then answer `Unknown` on every route, naming the transition: a transition to split that is a ν-join, or that writes a coloured place (a match key, a relay target or a declared carrier), since its halves would lose the name the output carries ([NU-010], [NU-020], [NU-054]); a `Timeout` that forwards an `exactly(n)`, `all` or `atLeast` input, whose token count ([IO-014]) the completion step cannot see; and a net that already uses a name the split would add. An implementation MUST offer the opt-out `assumeAtomicFiring` (`assume_atomic_firing`), which reads every firing as one step; the report of a net the split would change then states the assumption, and conflict priority keeps pruning. Tokens an action publishes before it completes (`ctx.flush()`, Rust and Python) are not modelled for a split transition: its completion step deposits every output at once, and the report of every split verdict says so.
+The split cannot express four cases, and a verifier MUST then answer `Unknown` on every route, naming the transition: a transition to split that is a ν-join, or that writes a coloured place (a match key, a relay target or a declared carrier), since its halves would lose the name the output carries ([NU-010], [NU-020], [NU-054]); a `Timeout` that forwards an `exactly(n)`, `all` or `atLeast` input, whose token count ([IO-014]) the completion step cannot see; a transition to split that shares its name with another ([CORE-021]), since the in-flight place and the completion step are named after it and the two would complete each other's firings; and a net that already uses a name the split would add. An implementation MUST offer the opt-out `assumeAtomicFiring` (`assume_atomic_firing`), which reads every firing as one step; the report of a net the split would change then states the assumption, and conflict priority keeps pruning. Tokens an action publishes before it completes (`ctx.flush()`, Rust and Python) are not modelled for a split transition: its completion step deposits every output at once, and the report of every split verdict says so.
 
 The split lets `t` start again while `inflight:<t>` is marked, which the Rust executor does and the Java and TypeScript executors never do ([CONC-002]). That is a sound over-approximation for all three. A `Violated` whose trace starts `t` while `inflight:<t>` is marked MUST say so in its report, naming `t`, since on Java and TypeScript such a trace may be a false alarm:
 
@@ -545,7 +563,7 @@ The places of the split net *shall* be the places of the net followed by `inflig
 
 *If* no transition is to be split, *then* the verifier *shall* verify the net as it is.
 
-*If* a transition to split is a ν-join, writes a coloured place, has a `Timeout` that forwards an input whose cardinality is not `one`, or would add a name the net already uses for a place or a transition, *then* the verifier *shall* refuse the split with a reason that opens with `transition '<t>'` for the first such transition `t` in the transition order, and *shall* answer `Unknown` on every route.
+*If* a transition to split is a ν-join, writes a coloured place, has a `Timeout` that forwards an input whose cardinality is not `one`, shares its name with another transition of the net, or would add a name the net already uses for a place or a transition, *then* the verifier *shall* refuse the split with a reason that opens with `transition '<t>'` for the first such transition `t` in the transition order, and *shall* answer `Unknown` on every route.
 
 *While* `assumeAtomicFiring` is not set, *if* conflict priority applies, the net has a pruning transition, and a transition the verifier would split under conflict priority cannot be split, *then* the verifier *shall*, instead of refusing the split, turn conflict priority off for that call and split the net as it does without conflict priority.
 
@@ -593,10 +611,13 @@ The places of the split net *shall* be the places of the net followed by `inflig
 8. The guard net `start: one(req) + inhibitor(busy) → busy` from two requests gives a report
    with the CONC-002 note naming `start`; a net whose trace starts no transition while it is
    in flight has no such note.
+9. With `t: p → x`, `t: q → y` and `v: r + inhibitor(x) + inhibitor(y) → z` from `{p: 1}`,
+   `Unreachable(y)` is `Unknown` on every route and the reason names `t`. Under
+   `assumeAtomicFiring` it is `Proven`.
 
 **Test derivation:** Net with timing constraints; verify property on the untimed abstraction; verify same property holds in timed execution. For AC3, the [VER-002] AC11 witness: `DeadlockFree` is `Violated` at the initial marking, which is where a late executor rests; `Proven` only under `assumeNoReaping`, with the assumption in the report. For AC4, run each net on both executors with an action that sleeps, confirm the executor reaches the marking, then verify it on the enumeration route and on the SMT pipeline alone (`enumerationMaxClasses(0)`); `start: one(req) + inhibitor(busy) → busy` from two requests gives the trace `start, start, complete:start, complete:start`. Disable the split and confirm each test fails.
 
-**Depends on:** [TIME-013], [EXEC-001], [EXEC-003], [EXEC-042], [CONC-002], [NU-052]
+**Depends on:** [TIME-013], [EXEC-001], [EXEC-003], [EXEC-042], [CONC-002], [CORE-021], [NU-052]
 
 ---
 
@@ -854,6 +875,7 @@ What follows from the guard:
 - An arrival that has not happened blocks nothing. A token that has arrived blocks a listed transition when it enables an unlisted one. Under `AlwaysAvailable` and `Bounded(k)` too, an environment place enables a transition here by the tokens it holds, not by those it could be given. Quiescence reads it the other way ([VER-006]), so the quiescence predicate is not the guard.
 - A `delayed` or `exact` transition blocks from the moment its arcs are satisfied, so the host waits for its timer.
 - An unlisted transition that is always enabled, such as a heartbeat, blocks for ever, and the verdict then speaks of one turn only.
+- So does an unlisted step of the host that takes the same tokens as a listed one. With `stop: answer → done` unlisted beside a listed `next: answer → in`, `stop` is enabled wherever `next` is, `next` never fires, and a violation in the second turn is missed. A caller lists every step the host can take at rest, and leaves out of the net a step the host never takes.
 
 The listed transition is what models the arrival of the next input. The place it writes the input to is therefore an ordinary place of the call. Registered as an environment place, it would also receive tokens in the middle of a turn, and under `Bounded(k)` no route runs ([VER-006] AC3).
 
@@ -873,7 +895,7 @@ A firing takes the inputs and deposits every output in one step. The verdict spe
 
 The sentence above speaks of runs of the verified net, in which the listed transition occurs. A host may run a net without it, and without other transitions that only keep the model's books, and inject the token itself. A `Proven` of a property of the marking (`PlaceBound`, `BranchPlaceBound`, `Unreachable`, `MutualExclusion`) covers that host when each of its runs, with every injection read as a firing of a listed transition, is a run of the verified net with a host that keeps the premise. That is for the caller to show, as it is for any property that reads a place only the model has. A `Violated` may show a run this host never makes. A quiescence verdict says less about such a host: the marking where its executor rests at the end of a turn can enable the listed transition, is then not quiescent, and is not checked.
 
-*While* rest transitions are listed, the report *shall* name them and state the premise.
+*While* rest transitions are listed, the report *shall* name them, state the premise and say that only a route that closes its graph reports a listed transition that never fires.
 
 **What cannot be listed.**
 
@@ -915,7 +937,7 @@ Every route *shall* apply the guard or answer `Unknown` with a reason, except th
 
 *While* rest transitions are listed, the key of the state-space cache ([VER-017]) *shall* also include the listed transitions and the injection and decline steps of the `Arrivals` closure, or the verifier *shall* not use the cache. Without the second part, a query on the closed net itself, where those steps block, could share a graph with one where they do not.
 
-*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a listed transition, the report *shall* name that transition. Such a `Proven` is right and speaks of one turn only.
+*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a transition of a listed name, the report *shall* give that name. Such a `Proven` is right and speaks of one turn only.
 
 **Reading the other requirements.** While rest transitions are listed, a run, a reachable marking and an executor run in the other verification requirements are those under the guard, by a host that keeps the premise. Where one of their sentences says which transitions a route fires, expands, splits, prunes or reads as mints, this requirement takes precedence for the listed ones. With no transition listed, nothing here applies.
 
@@ -932,6 +954,7 @@ Every route *shall* apply the guard or answer `Unknown` with a reason, except th
 10. With every phase before the fixpoint query off, criterion 1 is `Proven` and its certificate check passes.
 11. For a net that forks into `k` chains, answers and goes on with `next`, where each chain starts a step that outlives the answer, `deadlockFree` with the reduction has the verdict of the full guarded graph, in fewer classes.
 12. With an unlisted `tick: clock → clock` and one token on `clock`, the enumeration route proves criterion 1 and its report names `next` as never fired. Without `tick` it does not.
+13. For `a: in → answer + turns`, `next: answer → in` and `stop: answer → done` from `{in: 1}`, `PlaceBound(turns, 1)` is `Violated` with `restTransitions(next, stop)`. With `next` alone listed it is `Proven`, and the enumeration route names `next` as never fired.
 
 **Depends on:** [VER-002], [VER-003], [VER-004], [VER-006], [VER-017], [VER-018], [VER-019], [VER-022], [VER-023], [VER-024], [VER-025], [MOD-051], [NU-010], [NU-020], [NU-040], [NU-050], [NU-051], [NU-052], [EXEC-042], [TIME-013]
 

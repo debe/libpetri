@@ -2,6 +2,7 @@ package org.libpetri.smt.opennet;
 
 import org.libpetri.core.PetriNet;
 import org.libpetri.core.Place;
+import org.libpetri.core.internal.SharedNames;
 import org.libpetri.core.internal.TerminalEncoding;
 import org.libpetri.analysis.InFlight;
 import org.libpetri.core.internal.VerificationDeadline;
@@ -50,6 +51,9 @@ public final class OpenNetVerifier {
         "the closed net declares match (ν-join) transitions, which the graph does not model";
     /** Why the graph was not built when the class budget is zero. */
     private static final String GRAPH_SKIPPED_BUDGET = "class budget 0";
+    /** Why the graph was not built when two transitions share a name. */
+    private static final String GRAPH_SKIPPED_SHARED_NAME =
+        "two transitions of the closed net share a name (VER-001)";
     /** Why the graph was not built on a net whose in-flight actions the split cannot express. */
     private static final String GRAPH_SKIPPED_IN_FLIGHT =
         "the closed net has in-flight actions the verifier cannot split (VER-004)";
@@ -87,6 +91,8 @@ public final class OpenNetVerifier {
             throw new IllegalArgumentException(RestTransitions.IN_OPEN_NET);
         }
         var carriers = probe.configuredCarrierPlaces();
+        // [VER-001]: no route answers for a net in which two transitions share a name.
+        var sharedName = SharedNames.refusal(closed.net());
         // [VER-004]: a transition whose output another tests non-monotonically is verified as a
         // start and a completion step. The environment's steps stay atomic. Before the terminal
         // rewrite, so a terminal counts as a test, inhibits the completion steps too and excuses
@@ -139,7 +145,8 @@ public final class OpenNetVerifier {
         // can stand. The same exclusion as [VER-017] condition 1; the SMT pipeline has exact
         // routes for a ν-net.
         boolean declaresMatch = closed.net().transitions().stream().anyMatch(t -> t.matchSpec() != null);
-        String graphSkipped = inFlightRefusal != null ? GRAPH_SKIPPED_IN_FLIGHT
+        String graphSkipped = sharedName != null ? GRAPH_SKIPPED_SHARED_NAME
+            : inFlightRefusal != null ? GRAPH_SKIPPED_IN_FLIGHT
             : declaresMatch ? GRAPH_SKIPPED_MATCH : maxClasses > 0 ? null : GRAPH_SKIPPED_BUDGET;
         // [VER-013] cancellation: an interrupt of this thread stops the graph at its next
         // class, and no further query starts (the SMT route's verifiers see it themselves).
@@ -160,6 +167,10 @@ public final class OpenNetVerifier {
 
         var assembly = new Assembly(net, closed, contract, maxClasses, graph, graphSkipped, reaping, start);
         // (The restart notes of [CONC-002] join `reaping` per result, in Assembly.result.)
+        if (sharedName != null) {
+            return assembly.result(
+                new Verdict.Unknown(sharedName.reason()), OpenNetResult.Route.ENUMERATION, List.of(), null);
+        }
         if (inFlightRefusal != null) {
             return assembly.result(new Verdict.Unknown(inFlightRefusal), OpenNetResult.Route.ENUMERATION, List.of(), null);
         }

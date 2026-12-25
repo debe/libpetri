@@ -24610,7 +24610,7 @@
    "fun {N} [DecidableEq N] V X ↦\n  (∀ (net : Reference.Net N) (m0 : Novel.Seam.NMarking N),\n      (V net m0).places =\n        net.places ++ List.filter (fun p ↦ decide (p ∉ net.places)) m0.places) ∧\n    (∀ (net : Reference.Net N) (m0 : Novel.Seam.NMarking N),\n        (V net m0).transitions = net.transitions) ∧\n      (∀ (t : Reference.Trans N),\n          ¬DrainedForward t →\n            ∃ rows,\n              X t = some rows ∧\n                ∃ acts tos,\n                  List.Forall₂ SamePerPlace (List.map Prod.snd rows) (acts ++ tos) ∧\n                    (∀ (i : ℕ),\n                        acts[i]? =\n                          deposit (timeoutRequired t) t.out\n                            (Novel.ForwardDeposit.Choice.action i)) ∧\n                      ((tos = [] ∧\n                          ∀ (d : List N),\n                            deposit (timeoutRequired t) t.out\n                                  (Novel.ForwardDeposit.Choice.timedOut 0) =\n                                some d →\n                              ∃ b ∈ acts, SamePerPlace b d) ∨\n                        ∃ d,\n                          tos = [d] ∧\n                            deposit (timeoutRequired t) t.out\n                                  (Novel.ForwardDeposit.Choice.timedOut 0) =\n                                some d ∧\n                              ∀ b ∈ acts, ¬SamePerPlace b d)) ∧\n        (∀ (t : Reference.Trans N) (rows : List (VirtualRow N)),\n            X t = some rows →\n              List.map Prod.fst rows =\n                List.map (virtualName t.core.name rows.length) (List.range rows.length)) ∧\n          ∀ (t : Reference.Trans N), DrainedForward t → X t = none",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-11-13 5c2eff3dd1d5389c ai",
+   "signoff": "2026-12-25 62085b3fbf46b3d4 ai",
    "scope": "every verification route, all implementations",
    "reading":
    ["For every verified-net function V and expansion X, where X is the expansion every route reads:",
@@ -24629,7 +24629,7 @@
    "module": "Libpetri.Spec.Req.VER_001",
    "kind": "F",
    "id": "VER-001",
-   "hash": "5c2eff3dd1d5389c",
+   "hash": "62085b3fbf46b3d4",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_001_reference",
      "role": "holds",
@@ -24735,6 +24735,55 @@
     "The third quoted sentence is checked by VER_001_nonvacuous (t: one(a) with no output spec expands into the one row t with an empty deposit), and an expansion that gives such a transition no row is killed (VER_001_forbids_noneNoRow).",
     "The Implementation notes (the SMT route's phases in order, the CHC system as SMT-LIB2 text solved by the z3 executable, the Rust feature and the Python binding) are kind N; the phase order is stated where the spec keeps it as a requirement, on the pipeline model Verifier/Pipeline.lean (the blocks VER_015_order, VER_018_order and VER_019_order; the runtimes' step list is rtStepNames, pinned by rtStepNames_order). The test derivation's first sentence (a simple mutual exclusion net gets Proven for the mutual exclusion property) is a verdict: it belongs with AC1 and AC2 to the verdict contract of VER-003 (the block VER_003) and the MutualExclusion property of VER-002. The rest of the test derivation is AC3 to AC5, as above.",
     "VER-001 is a SHOULD requirement; its shall sentences bind an implementation that verifies (ruling D22). Timing plays no part in the expansion: the timeout outcome is one way a firing can end, whatever the Timeout's duration."]},
+  {"title": "SMT Verification Pipeline",
+   "statement":
+   "fun {N A} G ↦\n  (∀ (routes : Reference.Net N → A) (net : Reference.Net N),\n      ¬(transitionNames net).Nodup →\n        ∃ t, FirstShared (transitionNames net) t ∧ G routes net = Sum.inl t) ∧\n    ∀ (routes : Reference.Net N → A) (net : Reference.Net N),\n      (transitionNames net).Nodup → G routes net = Sum.inr (routes net)",
+   "sourceRef": "spec/07-verification.md",
+   "source": "verbatim",
+   "signoff": "2026-12-25 f1622f21b0f9662e ai",
+   "scope": "every verification route, all implementations",
+   "reading":
+   ["For every net the routes would read, whatever they would answer:",
+    "if two transitions of the net share a name, the verifier refuses the net and names the first transition, in the transition order, whose name another transition has;",
+    "if the transition names are unique, the answer is the routes' own."],
+   "quotes":
+   ["*If* two transitions of the verified net share a name, *then* the verifier *shall* answer `Unknown` on every route, with a reason that names the first transition in the transition order whose name another transition has, or with the reason of a check that runs before this one.",
+    "*While* the transition names of the verified net are unique, the verifier *shall not* refuse the net for its transition names."],
+   "module": "Libpetri.Spec.Req.VER_001_names",
+   "kind": "F",
+   "id": "VER-001",
+   "hash": "f1622f21b0f9662e",
+   "evidence":
+   [{"theorem": "Libpetri.Spec.VER_001_names_reference",
+     "role": "holds",
+     "module": "Libpetri.Spec.Req.VER_001_names",
+     "doc": "**The reference gate satisfies the block.**"},
+    {"theorem": "Libpetri.Spec.VER_001_names_forbids_noGate",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_001_names",
+     "doc":
+     "✗ A verifier that lets its routes answer such a net violates the block."},
+    {"theorem": "Libpetri.Spec.VER_001_names_forbids_refuseAll",
+     "role": "forbids",
+     "module": "Libpetri.Spec.Req.VER_001_names",
+     "doc": "✗ A verifier that refuses every net violates the block."},
+    {"theorem": "Libpetri.Spec.VER_001_names_nonvacuous",
+     "role": "nonvacuous",
+     "module": "Libpetri.Spec.Req.VER_001_names",
+     "doc":
+     "The names of the AC6 net are refused and name `j`; renamed apart, the routes answer."},
+    {"theorem": "Libpetri.Spec.spec_consistent_all",
+     "role": "consistent",
+     "module": "Libpetri.Spec.ConsistencyAll",
+     "doc":
+     "✓ **The whole specification has one model.** One build check, one firing relation, one timing\ncontract, one ready order, one timed step, one queue firing, one output validator, one transition\nbuilder, one snapshot, one composition, one environment verifier, one split, one exporter, one\nexecutor and one executor with events that steps as it meet every area at once: the CORE, IO,\nTIME, queue, structure, composition, ν, verifier, executor, event and export blocks, and the\ncross-model lines of wave W11. Over string place names the same witnesses also meet EVT-014, and\nevery marking snapshot the executor reports is CORE-073's snapshot `Snap` of the declared places;\nCORE-037's warnings wrap the one executor and the one environment verifier, and MOD-051's\n`verify` runs the one instantiation, build script, entry check and environment verifier. Over flat\nplace identities the one executor's runs are runs of the verifier's in-flight model by their\ncounts (`CountAgrees`), so the split the verifier checks covers them (VER-004, block B).\n\nFor example, a net built by the one builder, run by the one executor, fires each transition as\nthe one firing relation does; a pass starts its ready transitions in the order EXEC-002 gives;\nthe snapshot at the start of a run with places `b`, `c`, `a` lists `a` then `b` as CORE-073 does;\nand the verifier's split of that net reaches every marking the run rests at."}],
+   "decl": "Libpetri.Spec.VER_001_names",
+   "assumes":
+   ["The refusal is the verdict Unknown with route Unavailable and the reason text of the implementations; the text is kind N and pinned by the shared fixtures. 'On every route' is the quantifier over routes: the refusal does not depend on what the routes would answer.",
+    "Line 1 speaks of a net that reached the gate. A check that runs before it (a stop, an unresolved property place, an unknown declaration) answers Unknown too, with its own reason, which the last clause of the first quoted sentence allows; no line states those checks.",
+    "Line 2 speaks of this gate only. A net with unique names can still be refused by another rule (VER-003 line 4, VER-004, VER-006, VER-026), which here is part of the routes' answer.",
+    "The net is the verified net after the rewrites. That the open-net route, encodeScripts and the liveness analysis apply the same gate is test evidence.",
+    "AC6 is line 1, checked on its transition names by VER_001_names_nonvacuous; the Unknown of the implementations is the shared-name cases of rest-fixtures.json."]},
   {"title": "Safety Properties",
    "statement":
    "fun {N} [DecidableEq N] S V ↦\n  (∀ (noReap : Bool) (X : TimedNet N) (sinks : List N)\n      (cond : List (Novel.Seam.CondSinks N)) (m : CountMarking N),\n      V noReap X (VerProp.deadlockFree sinks cond) m ↔\n        VerQuiescent noReap X m ∧ ∃ p, Marked m p ∧ S sinks cond m p) ∧\n    (∀ (noReap : Bool) (X : TimedNet N) (sinks : List N) (m : CountMarking N),\n        V noReap X (VerProp.terminatesAtSink sinks) m ↔\n          VerQuiescent noReap X m ∧ ∀ s ∈ sinks, ¬Marked m s) ∧\n      (∀ (noReap : Bool) (X : TimedNet N) (ps : List N) (m : CountMarking N),\n          V noReap X (VerProp.mutualExclusion ps) m ↔\n            ∃ i j p q,\n              i < j ∧ ps[i]? = some p ∧ ps[j]? = some q ∧ Marked m p ∧ Marked m q) ∧\n        (∀ (noReap : Bool) (X : TimedNet N) (p : N) (k : ℕ) (m : CountMarking N),\n            V noReap X (VerProp.placeBound p k) m ↔ k < TokenCount m p) ∧\n          (∀ (noReap : Bool) (X : TimedNet N) (ps : List N) (m : CountMarking N),\n              ps ≠ [] → (V noReap X (VerProp.unreachable ps) m ↔ ∀ p ∈ ps, Marked m p)) ∧\n            ∀ (noReap : Bool) (X : TimedNet N) (ps : List N) (lo : ℕ) (hi : Option ℕ)\n              (w : List N) (m : CountMarking N),\n              V noReap X (VerProp.quiescentCount ps lo hi w) m ↔\n                VerQuiescent noReap X m ∧\n                  (((List.map m ps.dedup).sum < lo ∧ ∀ v ∈ w, ¬Marked m v) ∨\n                    ∃ h, hi = some h ∧ h < (List.map m ps.dedup).sum)",
@@ -25169,7 +25218,7 @@
    "fun {T} E S ↦\n  ∀ (C : Cfg PlaceId T) (cfg : Verifier.Split.SplitCfg PlaceId) (o : Verifier.Options)\n    (Y : TimedNet PlaceId) (sp : List String) (R : List Novel.InFlight.Row)\n    (M0 : QMarking PlaceId T) (r0 : ℕ) (tr : List (XStep PlaceId T))\n    (ds : List Novel.InFlight.Row),\n    NamesDistinct C.X →\n      SplitExemptFree cfg C.X.net →\n        (∀ p ∈ C.terminals, p ∈ cfg.terminals) →\n          Verifier.Split.FwdFromInputs C.X.net →\n            OutcomeRows C.X.net R →\n              (∀ u ∈ C.X.net.transitions, ∃ d, (Link.toTransition u.core, d) ∈ R) →\n                o.assumeAtomicFiring = false →\n                  S cfg o C.X = Except.ok (Y, sp) →\n                    XRun E C (xinit M0 r0) tr →\n                      (∀ y ∈ tr, RowsCover R y) →\n                        Novel.InFlight.Completes R\n                            (List.filter (fun n ↦ !splitTest sp n)\n                              (flNames (XRun.last (xinit M0 r0) tr)))\n                            ds →\n                          Reach Y.net (qCount M0)\n                              (withInflight cfg\n                                (Novel.InFlight.addAll\n                                  (qCount (XRun.last (xinit M0 r0) tr).M) ds)\n                                (List.filter (splitTest sp)\n                                  (flNames (XRun.last (xinit M0 r0) tr)))) ∧\n                            ∃ pend,\n                              pend.Perm\n                                  (List.filter (splitTest sp)\n                                    (flNames (XRun.last (xinit M0 r0) tr))) ∧\n                                Novel.InFlight.SReach R (splitTest sp) (NoTerm C)\n                                  (qCount M0)\n                                  {\n                                    a :=\n                                      Novel.InFlight.addAll\n                                        (qCount (XRun.last (xinit M0 r0) tr).M) ds,\n                                    pend := pend }",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-02 cda361f3d51943b4 ai",
+   "signoff": "2026-12-25 d24f3a9f5e1349b7 ai",
    "scope":
    "the executor's runs on a net the split accepts, read through the count projection L5 of RefExec (SHOULD; the shall sentence binds an implementation that offers verification)",
    "reading":
@@ -25183,7 +25232,7 @@
    "module": "Libpetri.Spec.Req.VER_004_exec",
    "kind": "B",
    "id": "VER-004",
-   "hash": "cda361f3d51943b4",
+   "hash": "d24f3a9f5e1349b7",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_004_exec_reference",
      "role": "holds",
@@ -25235,14 +25284,14 @@
    "fun {K} [DecidableEq K] S P ↦\n  (∀ (cfg : Verifier.Split.SplitCfg K) (o : Verifier.Options) (X : TimedNet K),\n      o.assumeAtomicFiring = true → S cfg o X = Except.ok (X, [])) ∧\n    (∀ (cfg : Verifier.Split.SplitCfg K) (o : Verifier.Options) (X : TimedNet K),\n        o.assumeAtomicFiring = false →\n          Verifier.Split.splits cfg X.net = [] → S cfg o X = Except.ok (X, [])) ∧\n      (∀ (cfg : Verifier.Split.SplitCfg K) (o : Verifier.Options) (X : TimedNet K)\n          (t : String),\n          o.assumeAtomicFiring = false →\n            ver004FirstRefused cfg X.net (Verifier.Split.splits cfg X.net) = some t →\n              ∃ e,\n                S cfg o X = Except.error e ∧\n                  (\"transition '\" ++ t ++ \"'\").toList <+: e.toList) ∧\n        (∀ (cfg : Verifier.Split.SplitCfg K) (o : Verifier.Options) (X : TimedNet K),\n            o.assumeAtomicFiring = false →\n              Verifier.Split.splits cfg X.net ≠ [] →\n                ver004FirstRefused cfg X.net (Verifier.Split.splits cfg X.net) = none →\n                  S cfg o X =\n                    Except.ok\n                      (Verifier.Split.splitTimed cfg (Verifier.Split.splits cfg X.net) X,\n                        Verifier.Split.splits cfg X.net)) ∧\n          (∀ (o : Verifier.Options) (prio : String → ℤ) (φ : VerProp K)\n              (cfg : Verifier.Split.SplitCfg K) (X : TimedNet K),\n              P o false prio φ cfg X = (ver004WithCount cfg φ, false)) ∧\n            (∀ (o : Verifier.Options) (prio : String → ℤ) (φ : VerProp K)\n                (cfg : Verifier.Split.SplitCfg K) (X : TimedNet K),\n                o.assumeAtomicFiring = true ∨\n                    ver004Pruners prio X.net = [] ∨\n                      ver004FirstRefused\n                          (ver004WithConflict prio (ver004WithCount cfg φ) X.net) X.net\n                          (Verifier.Split.splits\n                            (ver004WithConflict prio (ver004WithCount cfg φ) X.net)\n                            X.net) =\n                        none →\n                  P o true prio φ cfg X =\n                    (ver004WithConflict prio (ver004WithCount cfg φ) X.net, true)) ∧\n              ∀ (o : Verifier.Options) (prio : String → ℤ) (φ : VerProp K)\n                (cfg : Verifier.Split.SplitCfg K) (X : TimedNet K) (t : String),\n                o.assumeAtomicFiring = false →\n                  ver004Pruners prio X.net ≠ [] →\n                    ver004FirstRefused\n                          (ver004WithConflict prio (ver004WithCount cfg φ) X.net) X.net\n                          (Verifier.Split.splits\n                            (ver004WithConflict prio (ver004WithCount cfg φ) X.net)\n                            X.net) =\n                        some t →\n                      P o true prio φ cfg X = (ver004WithCount cfg φ, false)",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-02 8e6418dd1053b9ad ai",
+   "signoff": "2026-12-25 abd9e498ff4f56db ai",
    "scope":
    "the verified-net function of every verifier entry point, before the terminal rewrite of EXEC-042 (SHOULD; the shall sentences bind an implementation that offers verification)",
    "reading":
    ["For every split S and plan P, every split configuration cfg (terminal, coloured, ν-join and environment data, and the demand: the places counted as tested and the transitions forced), options o and timed net X:",
     "if o sets assumeAtomicFiring, S returns X unchanged with no split transition;",
     "if o does not, and no transition splits under cfg (splits: in net order, every transition that is no completion step and no environment step and is forced or has an output place that is terminal, inhibited, reset, drained or tested by the demand), S returns X unchanged with no split transition;",
-    "if o does not, and some split transition cannot be split (refusal: a ν-join, a coloured writer, a Timeout forward from an input that is not one, a name the split would add already used), S returns an error whose text opens with transition '<t>' for the first such transition t in net order;",
+    "if o does not, and some split transition cannot be split (refusal: a ν-join, a coloured writer, a Timeout forward from an input that is not one, a name another transition has too, a name the split would add already used), S returns an error whose text opens with transition '<t>' for the first such transition t in net order;",
     "if o does not, some transition splits and none is refused, S returns the split net (splitTimed: each split t replaced in place by its start half, whose only output is inflight:<t>, and its completion step complete:<t>; the in-flight places after the net's places) and the split transitions;",
     "without conflict priority, P hands on cfg with the QuiescentCount demand added and conflict priority off;",
     "with conflict priority, when o sets assumeAtomicFiring, or the net has no pruning transition, or nothing the split would split under the conflict demand is refused, P hands on cfg with the QuiescentCount demand and the conflict demand added and keeps conflict priority on;",
@@ -25255,13 +25304,13 @@
     "The verifier *shall* replace each split transition `t`, at its position in the transition order, by `t` with every input, read, inhibitor and reset arc and its timing, whose only output is the place `inflight:<t>`, directly followed by `complete:<t>`, `immediate()`, whose one input is `one(inflight:<t>)`, which has no other arc, and whose output spec is that of `t` with each `forwardInput(from, to)` leaf replaced by the place `to`.",
     "The places of the split net *shall* be the places of the net followed by `inflight:<t>` for each split transition `t` in the transition order, and every transition that is not split *shall* stay as it is.",
     "*If* no transition is to be split, *then* the verifier *shall* verify the net as it is.",
-    "*If* a transition to split is a ν-join, writes a coloured place, has a `Timeout` that forwards an input whose cardinality is not `one`, or would add a name the net already uses for a place or a transition, *then* the verifier *shall* refuse the split with a reason that opens with `transition '<t>'` for the first such transition `t` in the transition order, and *shall* answer `Unknown` on every route.",
+    "*If* a transition to split is a ν-join, writes a coloured place, has a `Timeout` that forwards an input whose cardinality is not `one`, shares its name with another transition of the net, or would add a name the net already uses for a place or a transition, *then* the verifier *shall* refuse the split with a reason that opens with `transition '<t>'` for the first such transition `t` in the transition order, and *shall* answer `Unknown` on every route.",
     "*While* `assumeAtomicFiring` is not set, *if* conflict priority applies, the net has a pruning transition, and a transition the verifier would split under conflict priority cannot be split, *then* the verifier *shall*, instead of refusing the split, turn conflict priority off for that call and split the net as it does without conflict priority.",
     "*While* `assumeAtomicFiring` is set, the verifier *shall* verify the net as it is and *shall* keep conflict priority as it applies."],
    "module": "Libpetri.Spec.Req.VER_004",
    "kind": "F",
    "id": "VER-004",
-   "hash": "8e6418dd1053b9ad",
+   "hash": "abd9e498ff4f56db",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_004_split_reference",
      "role": "holds",
@@ -25335,13 +25384,13 @@
     "Not in the model, and why. Reference.Trans has no priority and no match spec, so the priorities are P's argument by name, the ν-joins and the coloured places are SplitCfg fields, and the halves' priority and match spec (the start half keeps both; the completion step takes t's priority in all three runtimes, halves in rust/libpetri-verification/src/in_flight.rs, completion in java/src/main/java/org/libpetri/analysis/InFlight.java and halves in typescript/src/verification/in-flight.ts, as the body's second bullet says) are kind N. Whether conflict priority applies to a call (conflict_pruning_applies: CONFLICT selected, a name-alignment property or a ν-join, no reapable transition) is P's argument, decided by NU-052 and VER-012. The terminal rewrite of EXEC-042 that runs after the split, so a terminal also inhibits each completion step and excuses each in-flight place, is EXEC-042's (Novel.TerminalRewrite); Reference.Net carries no terminal list, so the split net's terminals are cfg's. The body sentences 'A marked in-flight place never rests: its completion step is enabled, immediate and not reapable.' and 'The completion step is itself one deposit and is never split again.' are consequences: Split.quiescent_no_inflight, and Split.isCompletion in line 2, cited. The refusal text is Rust's heads (Split.refusalHead). Line 3 asks that it open with transition '<t>', the opening all three runtimes share (refusal_head and demand_refusal_head in in_flight.rs, refusalHead and demandRefusalHead in InFlight.java and in-flight.ts; Python rides Rust); the rest of the wording is kind N. A text that only contains the name would be too weak: a split that blames the last refused transition, with the split list in front, still contains the first one's name, and a one-letter name such as a occurs in the word transition itself (VER_004_split_forbids_lastCulprit). The body's 'An implementation MUST offer the opt-out assumeAtomicFiring (assume_atomic_firing)' is an offer, so it is the coverage condition Ver004OptOutCovers (blocks state safety, offers are coverage: the convention of GlossaryExec.lean), not a line: Options carries the field in every runtime, the reference makes the offer (refSplit_optOut_covers), and every split that meets this block makes it too (VER_004_split_optOut). Ruling D20: the refusal reads the body's 'forwards an exactly(n), all or atLeast input', every cardinality that is not one, and AC6 now says so (clash ver-a#10).",
     "The paragraph 'Atomic firings and in-flight actions' says why the split is needed and is cited: InFlight.inflight_witness (the atomic net proves Unreachable(bad) while the executor marks bad) and InFlight.split_covers_executor. That the split net over-approximates the executor's runs with actions in flight, and so that a Proven holds for them, is block B (VER_004_exec, on RefExec): AC4's first sentence and the sentence 'That is a sound over-approximation for all three.' Ruling D28 (a) scopes it to actions that publish no output before they complete: tokens an action publishes with ctx.flush() (Rust, Python) enter the marking before its completion step, which the split net never reaches, and the report of every split verdict says so (FLUSH_NOTE, kind N). That the split only adds runs (every atomic run is a run of the split net with each split label followed by its completion) is Split.run_splitNet, cited.",
     "Ruling D8 (b): whether an executor starts a transition again while an earlier firing of it is in flight is implementation-defined (Rust and Python do, Java and TypeScript do not). The split allows it, which over-approximates both. The report note of a Violated whose trace restarts a transition in flight ('NOTE (CONC-002): ...', restart_note) and AC8 are report text, kind Q, not encoded here: which trace restarts is a function of the trace's markings (restarted_transitions), an open item for a later line.",
-    "AC4's examples (the inhibitor net from {p, q, go} with t asynchronous, and reset(p), all(p) or atLeast(2, p) instead) are, on the split side, VER_004_split_nonvacuous (t is split, complete:t follows it, inflight:t follows the places) and Split's worked examples through refVerify (Violated with the split, Proven under assumeAtomicFiring); that the executors reach the same markings is block B's. AC5 (byte-identical scripts with or without assumeAtomicFiring when nothing is split) is lines 1 and 2: the verified net is X itself, so every route reads the same net; the scripts are VER-013's. AC6 is lines 3 and 7 and the tenth EARS sentence (line 1, line 6); its report texts are kind N. AC7 is VER_004_split_ac7: t and H are split under conflict priority, and under assumeAtomicFiring nothing is split and conflict priority is kept; the verdicts Violated and Proven are Route B's (VER-012, with a declared ν pair) and the executors marking bad is block B's. The test derivation's AC4 clause is block B's."]},
+    "AC4's examples (the inhibitor net from {p, q, go} with t asynchronous, and reset(p), all(p) or atLeast(2, p) instead) are, on the split side, VER_004_split_nonvacuous (t is split, complete:t follows it, inflight:t follows the places) and Split's worked examples through refVerify (Violated with the split, Proven under assumeAtomicFiring); that the executors reach the same markings is block B's. AC5 (byte-identical scripts with or without assumeAtomicFiring when nothing is split) is lines 1 and 2: the verified net is X itself, so every route reads the same net; the scripts are VER-013's. AC6 is lines 3 and 7 and the tenth EARS sentence (line 1, line 6); its report texts are kind N. AC9 is line 3 on a net with two transitions of one name (Split.ex_refuse_shared_name) and line 1 under assumeAtomicFiring. AC7 is VER_004_split_ac7: t and H are split under conflict priority, and under assumeAtomicFiring nothing is split and conflict priority is kept; the verdicts Violated and Proven are Route B's (VER-012, with a declared ν pair) and the executors marking bad is block B's. The test derivation's AC4 clause is block B's."]},
   {"title": "Untimed Over-Approximation (timing only removes firings)",
    "statement":
    "fun {K} [DecidableEq K] R F ↦\n  (∀ (X : TimedNet K) (s : TSt K) (t : Reference.Trans K) (d : List K) (s' : TSt K),\n      R X s (TLbl.fire t d) s' → t ∈ X.net.transitions ∧ F t s.m d s'.m) ∧\n    FramesMarking R ∧\n      (∀ (X : TimedNet K) (m0 : K → ℕ) (now0 : ℕ) (s : TSt K),\n          NamesDistinct X →\n            TimedReach R X m0 now0 s →\n              Verifier.Bridges.RefRests X s → VerQuiescent false X s.m) ∧\n        ∀ (X : TimedNet K) (m0 : K → ℕ) (now0 : ℕ) (s : TSt K),\n          NamesDistinct X →\n            OnTimeReachR R X m0 now0 s →\n              Verifier.Bridges.RefRests X s → VerQuiescent true X s.m",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-02 b9f5573dedcc1ef3 ai",
+   "signoff": "2026-12-25 875e99434ee4d6fb ai",
    "scope":
    "the executor's timed runs, as every verifier route reads them (SHOULD; the shall sentences bind an implementation that offers verification)",
    "reading":
@@ -25358,7 +25407,7 @@
    "module": "Libpetri.Spec.Req.VER_004",
    "kind": "A",
    "id": "VER-004",
-   "hash": "b9f5573dedcc1ef3",
+   "hash": "875e99434ee4d6fb",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_004_timed_reference",
      "role": "holds",
@@ -29523,7 +29572,7 @@
    "fun R Q ↦\n  (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n      (cap : AMarking → RestRow → Prop) (s s' : Novel.InFlight.XState),\n      R U L E sp live cap s s' →\n        Novel.InFlight.SStep U sp live s s' ∨\n          (∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) ∨\n            ∃ r ∈ L,\n              live s.a ∧\n                (s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) ∧\n                  enabledA s.a r.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n    (∀ (U : List Novel.InFlight.Row) (L E : List RestRow) (sp : String → Bool)\n        (live : AMarking → Prop) (cap : AMarking → RestRow → Prop)\n        (s s' : Novel.InFlight.XState),\n        (Novel.InFlight.SStep U sp live s s' ∨\n            ∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) →\n          R U L E sp live cap s s') ∧\n      (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n          (cap : AMarking → RestRow → Prop) (s : Novel.InFlight.XState),\n          ∀ r ∈ L,\n            live s.a →\n              s.pend = [] →\n                (∀ u ∈ U, enabledA s.a u.1 = false) →\n                  enabledA s.a r.1 = true →\n                    R U L E sp live cap s\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n        (∀ (U L : List RestRow) (s : Novel.InFlight.XState),\n            ∀ r ∈ L, enabledA s.a r.1 = true → ¬Q U L s) ∧\n          ∀ (U L E : List Novel.InFlight.Row) (sp : String → Bool)\n            (live : AMarking → Prop) (cap : AMarking → Novel.InFlight.Row → Prop)\n            (opn : Novel.InFlight.XState → Prop) (a0 : AMarking),\n            Novel.RestTransitions.Fits U E sp live cap →\n              (∀ (s : Novel.InFlight.XState),\n                  opn s → s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) →\n                ∀ (s : Novel.InFlight.XState),\n                  Novel.RestTransitions.HReach U L E live cap opn a0 s →\n                    ∀ (ds : List Novel.InFlight.Row),\n                      Novel.InFlight.Completes U (List.filter (fun t ↦ !sp t) s.pend) ds →\n                        Relation.ReflTransGen (R U L E sp live cap)\n                          { a := a0, pend := [] }\n                          { a := Novel.InFlight.addAll s.a ds,\n                            pend := List.filter sp s.pend }",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-25 75399ebd25c6effe ai",
+   "signoff": "2026-12-25 e2336d82a57970cc ai",
    "scope":
    "every route of the verifier that applies the guard, all implementations",
    "reading":
@@ -29541,7 +29590,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "B",
    "id": "VER-026",
-   "hash": "75399ebd25c6effe",
+   "hash": "e2336d82a57970cc",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_reference",
      "role": "holds",
@@ -29588,7 +29637,7 @@
     "Fits states what the split and the environment mode promise: the criterion of VER-004 for the rows not split, environment steps that only take and add tokens, and a cap that a deposit of a row not split does not close (under Bounded(k) no transition deposits into an environment place). It asks nothing of the listed rows, which is s4: line 1 has no step that starts a listed row and completes it later.",
     "Line 5 states the executor with its host as HStep: an action starts and completes apart, a listed row fires in one step where the host injects. The third clause of the premise is that the premise holds at the marking the token enters; queued_token_witness shows the need. No firing fails and no action publishes early, as in VER-004. Timing, priorities and names are not modelled, so line 5 covers more runs than a timed executor has. No theorem combines names with actions in flight, beyond the name-blind one (blind_covers_executor).",
     "Whatever its timing, in s1, is that line 1 reads the arcs of a row only. That a delayed or exact transition blocks before its earliest time is a corpus test.",
-    "*While* rest transitions are listed, the report *shall* name them and state the premise. Not in the model: the text of the report, a corpus test.",
+    "*While* rest transitions are listed, the report *shall* name them, state the premise and say that only a route that closes its graph reports a listed transition that never fires. Not in the model: the text of the report, a corpus test.",
     "*While* a route reads names ([NU-050] Route A and Route B), a ν-join *shall* block a listed transition only when it is enabled with an eligible name. Not in this model, whose rows carry no names. Cited: on Route B restAt_key and restAt_iff_execQuiescent, on Route A rest_guard_exact.",
     "*While* the name-blind pipeline ([NU-050]) decides a net with ν-joins, no ν-join *shall* block a listed transition. Not in this model, whose rows carry no names. Cited: blind_covers_nu and blind_covers_executor; join_in_guard_false_proven shows the need.",
     "*If* the counterexample of the name-blind pipeline fires a listed transition at a marking whose counts enable a ν-join, *then* the verifier *shall* answer `Unknown`, naming both, unless Route B decides the property. Not in this model. Cited: blind_step_cases (the two cases are all there is) and confirmed_is_nu_run; name_blind_violated_spurious shows the need.",
@@ -29599,9 +29648,9 @@
     "*While* rest transitions are listed, the key of the state-space cache ([VER-017]) *shall* also include the listed transitions and the injection and decline steps of the `Arrivals` closure, or the verifier *shall* not use the cache. Not in the model: a corpus test (AC7).",
     "*When* a certificate found under the guard is checked, the check *shall* read the step relation under the guard. Not in the model: the certificate check reads SMT-LIB text (AC10).",
     "*While* rest transitions are listed, the timed counterexample check ([VER-023]) *shall* report only a trace that fires each listed transition where the guard allows it. Not in the model: a corpus test per implementation.",
-    "*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a listed transition, the report *shall* name that transition. Not in the model: the text of the report, a corpus test (AC12).",
+    "*While* rest transitions are listed, *when* a graph route closes its graph and no edge of it fires a transition of a listed name, the report *shall* give that name. Not in the model: the text of the report, a corpus test (AC12).",
     "AC1 is VER_026_nonvacuous (3 reachable states, y at most 1) with VER_026_forbids_noGuard (y reaches 2 without the guard).",
-    "AC2, AC7, AC10 and AC12 are corpus tests per implementation.",
+    "AC2, AC7, AC10, AC12 and AC13 are corpus tests per implementation.",
     "AC3 is in_flight_witness: a host that ignores the action in flight marks bad, and no guarded run does. The report's text is a corpus test.",
     "AC4 is line 3, which asks nothing of the other listed rows (VER_026_forbids_oneListed).",
     "AC5 is VER_026_config. AC6 is two_names_do_not_block (Route A), nameless_join_does_not_block (Route B) and blind_covers_nu (name-blind).",
@@ -29613,7 +29662,7 @@
    "fun C D ↦\n  (∀ (c : RestCall),\n      c.listed = [] → C c = RestAnswer.run ∧ ∀ (ρ : NuRoute), D ρ c = none) ∧\n    (∀ (c : RestCall),\n        c.listed ≠ [] →\n          c.openNet = true →\n            C c = RestAnswer.openNet ∨\n              ∃ n ∈ c.listed,\n                (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n      (∀ (c : RestCall),\n          (∃ n ∈ c.listed, ∀ t ∈ c.net, t.name ≠ n) →\n            ∃ n ∈ c.listed, (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n        (∀ (c : RestCall),\n            c.listed ≠ [] →\n              c.openNet = false →\n                (∀ n ∈ c.listed, ∃ t ∈ c.net, t.name = n) →\n                  (∃ t ∈ c.net,\n                      C c = RestAnswer.unknown t.name ∧\n                        (t.name ∈ c.listed ∧\n                            (t.timing ≠ RestTiming.immediate ∨ t.join = true) ∨\n                          t.name ∉ c.listed ∧\n                            (t.timing = RestTiming.deadline ∨\n                              t.timing = RestTiming.window))) ∨\n                    C c = RestAnswer.run ∧\n                      ∀ t ∈ c.net,\n                        (t.name ∈ c.listed →\n                            t.timing = RestTiming.immediate ∧ t.join = false) ∧\n                          (t.name ∉ c.listed →\n                            t.timing ≠ RestTiming.deadline ∧\n                              t.timing ≠ RestTiming.window)) ∧\n          (∀ (ρ : NuRoute) (c : RestCall) (p : String),\n              D ρ c = some p →\n                (∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured = some p) ∨\n                  ρ = NuRoute.B ∧\n                    c.inexhaustible = true ∧\n                      ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc = some p) ∧\n            ∀ (ρ : NuRoute) (c : RestCall),\n              c.listed ≠ [] →\n                ((∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured ≠ none) ∨\n                    ρ = NuRoute.B ∧\n                      c.inexhaustible = true ∧\n                        ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc ≠ none) →\n                  D ρ c ≠ none",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-25 fb9bdc1a881b75a5 ai",
+   "signoff": "2026-12-25 457088106853ee75 ai",
    "scope":
    "the configuration check of the verifier and the ν routes, all implementations",
    "reading":
@@ -29632,7 +29681,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "F",
    "id": "VER-026",
-   "hash": "fb9bdc1a881b75a5",
+   "hash": "457088106853ee75",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_config_reference",
      "role": "holds",
@@ -29660,14 +29709,14 @@
    "decl": "Libpetri.Spec.VER_026_config",
    "assumes":
    ["A call with an open-net contract and an unknown name is rejected for the name: s7 asks for the name and s9 only for a rejection. The texts of the reasons are corpus tests. That Unknown is the answer of every route is the place of the check: before the routes. That no option changes the check (assumeNoReaping) is read off its input, which has no such field.",
-    "A name occurs once in a net (CORE-040), so the name of a refused transition finds it. A transition carries at most one coloured and one environment place here: which of several the reason names is open.",
+    "The transitions of the model have distinct names, so the name of a refused transition finds it. Two transitions of one name (CORE-021) are listed and refused together; that is not in the model. A transition carries at most one coloured and one environment place here: which of several the reason names is open.",
     "Why Route B declines is env_fed_blocker_loses_listed and why a coloured output does is fresh_host_name_loses_join."]},
   {"title": "Rest Transitions: what the enumeration route expands",
    "statement":
    "fun S ↦\n  (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n      (∃ r ∈ U, enabledA a r.1 = true) → S U L [] stub a = stub a) ∧\n    (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n        (∀ r ∈ U, enabledA a r.1 = false) → S U L [] stub a = L) ∧\n      (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n          L ≠ [] →\n            E ≠ [] →\n              (∃ r ∈ U, enabledA a r.1 = true) →\n                ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ U ∨ r ∈ E) ∧\n        (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n            L ≠ [] →\n              E ≠ [] →\n                (∀ r ∈ U, enabledA a r.1 = false) →\n                  ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ L ∨ r ∈ E) ∧\n          ∀ (U L : List Novel.Stubborn.Row) (stub : AMarking → List Novel.Stubborn.Row)\n            (a0 d : AMarking),\n            Novel.Stubborn.StubbornFamily U stub →\n              Relation.ReflTransGen\n                  (Novel.Stubborn.StepRed (Novel.RestTransitions.guarded U L)) a0 d →\n                (∀ r ∈ U ++ L, enabledA d r.1 = false) →\n                  Relation.ReflTransGen (Novel.Stubborn.StepRed (S U L [] stub)) a0 d",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-25 1fea6c9fbd00558d ai",
+   "signoff": "2026-12-25 fff25bbfe00f2601 ai",
    "scope":
    "the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations",
    "reading":
@@ -29682,7 +29731,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "F",
    "id": "VER-026",
-   "hash": "1fea6c9fbd00558d",
+   "hash": "fff25bbfe00f2601",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_select_reference",
      "role": "holds",

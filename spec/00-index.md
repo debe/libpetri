@@ -312,10 +312,10 @@ The advice that [CORE-064], [CONC-012] and [EXEC-050] carried is kept in [Usage 
 ### VER — Verification
 | ID | Title | Priority | Depends On |
 |----|-------|----------|------------|
-| VER-001 | SMT Verification Pipeline | SHOULD | CORE-072 |
+| VER-001 | SMT Verification Pipeline | SHOULD | CORE-021, CORE-072 |
 | VER-002 | Safety Properties | SHOULD | TIME-013 |
 | VER-003 | Verification Result | SHOULD | — |
-| VER-004 | Untimed Over-Approximation | SHOULD | TIME-013, EXEC-001, EXEC-003, EXEC-042, CONC-002, NU-052 |
+| VER-004 | Untimed Over-Approximation | SHOULD | TIME-013, EXEC-001, EXEC-003, EXEC-042, CONC-002, CORE-021, NU-052 |
 | VER-005 | P-Invariant Computation | SHOULD | — |
 | VER-006 | Environment Analysis Mode | SHOULD | VER-002, VER-003, VER-004, VER-012, VER-014, VER-017, VER-022, NU-050, NU-051, NU-055 |
 | VER-007 | Invariant Strengthening from P-Semiflows | SHOULD | VER-004, VER-005, VER-006, NU-050, NU-053 |

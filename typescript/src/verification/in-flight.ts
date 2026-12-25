@@ -39,9 +39,9 @@
  *   is marked, `H` pre-empts nothing, since the Java and TypeScript executors do not start `H`
  *   again while its action runs (`conflictDemand`).
  *
- * Three cases are refused rather than split: a transition to split that is a ν-join or a writer
- * into a coloured place; a `Timeout` forward of more than one token; and a name the split would
- * add that the net already uses. Mirrors Rust's `in_flight.rs` and Java's
+ * Four cases are refused rather than split: a transition to split that is a ν-join or a writer
+ * into a coloured place; a `Timeout` forward of more than one token; a transition to split that
+ * shares its name with another ([CORE-021]); and a name the split would add that the net already uses. Mirrors Rust's `in_flight.rs` and Java's
  * `InFlight`.
  */
 import { PetriNet } from '../core/petri-net.js';
@@ -280,7 +280,7 @@ export function firstUnsplittable(
   const toSplit = new Set(split);
   for (const t of net.transitions) {
     if (!toSplit.has(t.name)) continue;
-    const cause = refusalCause(t, allColoured, names);
+    const cause = refusalCause(net, t, allColoured, names);
     if (cause !== null) return [t.name, cause];
   }
   return null;
@@ -305,7 +305,12 @@ function demandRefusalHead(name: string): string {
 }
 
 /** Why `t` cannot be split, if it cannot: the clause that completes {@link refusalHead}, or `null`. */
-function refusalCause(t: Transition, coloured: ReadonlySet<string>, names: ReadonlySet<string>): string | null {
+function refusalCause(
+  net: PetriNet,
+  t: Transition,
+  coloured: ReadonlySet<string>,
+  names: ReadonlySet<string>,
+): string | null {
   const name = t.name;
   if (t.matchSpec !== null) {
     return 'it is a ν-join, whose outputs carry the matched name (NU-020, NU-054)';
@@ -319,6 +324,10 @@ function refusalCause(t: Transition, coloured: ReadonlySet<string>, names: Reado
   if (forward !== null) {
     return `its timeout forwards input '${forward[0]}' to '${forward[1]}', one token per token ` +
       'consumed (IO-014), a count its completion step cannot see';
+  }
+  if ([...net.transitions].filter(u => u.name === name).length > 1) {
+    return 'another transition has the same name, and the split names the in-flight place and the ' +
+      'completion step after it (CORE-021)';
   }
   for (const added of [inFlightPlace(name), completionTransition(name)]) {
     if (names.has(added)) return `the net already uses the name '${added}' the split would add`;

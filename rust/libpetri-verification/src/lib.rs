@@ -136,6 +136,7 @@ mod rest_transitions;
 pub mod result;
 pub mod scc;
 pub mod scg_verifier;
+mod shared_names;
 pub mod slot_bound_lp;
 #[cfg(feature = "z3")]
 pub mod smt_encoder;

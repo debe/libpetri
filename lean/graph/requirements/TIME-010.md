@@ -58,13 +58,13 @@ flowchart TD
   subgraph g5["Libpetri/Spec/GlossaryTime.lean"]
     n5296["Libpetri.Spec.Armed"]
     n6329["Libpetri.Spec.ClockReading"]
-    n8407["Libpetri.Spec.InNet"]
-    n8410["Libpetri.Spec.Init"]
-    n8411["Libpetri.Spec.InitArms"]
-    n17751["Libpetri.Spec.initArms_init"]
+    n8408["Libpetri.Spec.InNet"]
+    n8411["Libpetri.Spec.Init"]
+    n8412["Libpetri.Spec.InitArms"]
+    n17759["Libpetri.Spec.initArms_init"]
   end
   subgraph g6["Libpetri/Spec/Req/CORE_072.lean"]
-    n14775["Libpetri.Spec.core072_init_stamp"]
+    n14783["Libpetri.Spec.core072_init_stamp"]
   end
   n9 --> n8
   n10 --> n8
@@ -112,24 +112,24 @@ flowchart TD
   n7502 --> n2397
   n7502 --> n3802
   n7502 --> n6431
-  n8407 --> n2306
-  n8407 --> n3453
-  n8407 --> n3798
-  n8407 --> n3802
-  n8410 --> n3788
-  n8410 --> n3796
-  n8410 --> n6431
-  n8411 --> n5296
-  n8411 --> n6329
-  n8411 --> n8407
-  n8411 --> n8410
-  n14775 --> n17751
-  n17751 --> n3791
-  n17751 --> n8411
+  n8408 --> n2306
+  n8408 --> n3453
+  n8408 --> n3798
+  n8408 --> n3802
+  n8411 --> n3788
+  n8411 --> n3796
+  n8411 --> n6431
+  n8412 --> n5296
+  n8412 --> n6329
+  n8412 --> n8408
+  n8412 --> n8411
+  n14783 --> n17759
+  n17759 --> n3791
+  n17759 --> n8412
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n14775 root
+  class n14783 root
 ```
 
 ### `Libpetri.Spec.time001_fire_after_earliest`
@@ -139,14 +139,14 @@ flowchart TD
 ```mermaid
 flowchart TD
   subgraph g0["Libpetri/Spec/Req/TIME_001.lean"]
-    n11043["Libpetri.Spec.Time001.decValid"]
-    n11073["Libpetri.Spec.TimingContract"]
-    n11076["Libpetri.Spec.TimingContract.earliest"]
-    n11080["Libpetri.Spec.TimingContract.mk"]
-    n21133["Libpetri.Spec.refTimingFactory"]
-    n21135["Libpetri.Spec.refTimingMsg"]
-    n21136["Libpetri.Spec.refTimingQ"]
-    n21533["Libpetri.Spec.time001_fire_after_earliest"]
+    n11045["Libpetri.Spec.Time001.decValid"]
+    n11075["Libpetri.Spec.TimingContract"]
+    n11078["Libpetri.Spec.TimingContract.earliest"]
+    n11082["Libpetri.Spec.TimingContract.mk"]
+    n21142["Libpetri.Spec.refTimingFactory"]
+    n21144["Libpetri.Spec.refTimingMsg"]
+    n21145["Libpetri.Spec.refTimingQ"]
+    n21542["Libpetri.Spec.time001_fire_after_earliest"]
   end
   c0["📁 Libpetri/Basic.lean (7 declarations, collapsed)"]
   c28["📁 Libpetri/Novel/ForwardDeposit.lean (3 declarations, collapsed)"]
@@ -164,23 +164,23 @@ flowchart TD
   c139 --> c100
   c153 --> c104
   c153 --> c139
-  n11043 --> c72
-  n11076 --> c72
-  n11076 --> n11073
-  n11080 --> c72
-  n11080 --> n11073
-  n21133 --> n11043
-  n21133 --> n21135
-  n21135 --> c72
-  n21136 --> n11080
-  n21136 --> n21133
-  n21533 --> c153
-  n21533 --> n11076
-  n21533 --> n21136
+  n11045 --> c72
+  n11078 --> c72
+  n11078 --> n11075
+  n11082 --> c72
+  n11082 --> n11075
+  n21142 --> n11045
+  n21142 --> n21144
+  n21144 --> c72
+  n21145 --> n11082
+  n21145 --> n21142
+  n21542 --> c153
+  n21542 --> n11078
+  n21542 --> n21145
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n21533 root
+  class n21542 root
   class c0,c28,c60,c72,c100,c104,c139,c153 collapsed
 ```
 
@@ -198,10 +198,10 @@ flowchart TD
     n5146["Libpetri.SchedKey.lt"]
     n5147["🔒 Libpetri.SchedKey.lt_asymm"]
     n5151["Libpetri.SchedKey.prio"]
-    n23216["🔒 Libpetri.collect_ready_general_refines"]
-    n23277["🔒 Libpetri.eq_of_perm_of_sorted"]
-    n23353["🔒 Libpetri.levelBlocks_sorted"]
-    n23378["🔒 Libpetri.pairwise_imp_mem"]
+    n23229["🔒 Libpetri.collect_ready_general_refines"]
+    n23290["🔒 Libpetri.eq_of_perm_of_sorted"]
+    n23366["🔒 Libpetri.levelBlocks_sorted"]
+    n23391["🔒 Libpetri.pairwise_imp_mem"]
   end
   n142 --> n5144
   n145 --> n142
@@ -212,17 +212,17 @@ flowchart TD
   n5146 --> n5151
   n5147 --> n5146
   n5151 --> n5144
-  n23216 --> n23277
-  n23216 --> n23353
-  n23277 --> n5147
-  n23353 --> n145
-  n23353 --> n5146
-  n23353 --> n23378
+  n23229 --> n23290
+  n23229 --> n23366
+  n23290 --> n5147
+  n23366 --> n145
+  n23366 --> n5146
+  n23366 --> n23391
   classDef root stroke-width:3px
   classDef locked fill:#fff3cd,stroke:#b8860b
   classDef collapsed fill:#eeeeee,stroke-dasharray:4 4
-  class n23216 root
-  class n5147,n23216,n23277,n23353,n23378 locked
+  class n23229 root
+  class n5147,n23229,n23290,n23366,n23391 locked
 ```
 
 Axioms used:

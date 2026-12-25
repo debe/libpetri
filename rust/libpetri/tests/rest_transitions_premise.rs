@@ -194,6 +194,6 @@ async fn a_host_that_injects_while_an_action_runs_leaves_the_verified_markings()
         assert_eq!(last["bad"], 1, "{backend:?}: {seen:?}");
         let r = never_together(last);
         assert!(r.is_proven(), "{backend:?}: {}", r.report);
-        assert!(r.report.contains("The verifier cannot check the host."), "{}", r.report);
+        assert!(r.report.contains("The verifier cannot check the host"), "{}", r.report);
     }
 }
