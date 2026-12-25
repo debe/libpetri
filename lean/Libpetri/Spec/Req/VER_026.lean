@@ -88,7 +88,7 @@ requirement VER_026
           "AC8: that next stays atomic although k resets in is reset_listed_witness, on another net; the verdicts are a corpus test."
           "AC9 is arrival_blocks_witness on another net: an injection that is always enabled does not hold the listed row back."
           "AC11 is VER_026_select; the class counts are a corpus test."
-  signoff "2026-12-24 ad4b19f31e42bada ai"
+  signoff "2026-12-25 75399ebd25c6effe ai"
   statement : RestStepRel → RestQuiet → Prop :=
     fun R Q =>
       (∀ U L E sp live cap s s', R U L E sp live cap s s' →
@@ -325,7 +325,7 @@ requirement VER_026_select
           "Without arrival steps, for every stubborn family over the unlisted rows, every marking that enables no row and that the guarded graph reaches is reached by the expanded rows."
   assumes "A set of rows is expanded by firing each row of it that is enabled (StepRed). The route picks transitions with all their outcomes; here a set is a set of rows. With no transition listed and arrival steps the block says nothing: the net is then a closed net like any other, and VER-024 applies."
           "That the reduced graph reaches nothing else is rest_reduced_reach_sound; that the build then decides quiescence is rest_reduced_enumeration_exact_quiescence. The Arrivals sentence is a restriction and not a need that is proven here: arrivals_joint_set_loses_dead and arrivals_unlisted_set_loses_dead refute two selections, and another could be exact."
-  signoff "2026-12-24 662ef1435062eeaa ai"
+  signoff "2026-12-25 1fea6c9fbd00558d ai"
   statement : RestSelect → Prop :=
     fun S =>
       (∀ U L stub a, (∃ r ∈ U, enabledA a r.1 = true) → S U L [] stub a = stub a) ∧
@@ -506,7 +506,7 @@ requirement VER_026_config
   assumes "A call with an open-net contract and an unknown name is rejected for the name: s7 asks for the name and s9 only for a rejection. The texts of the reasons are corpus tests. That Unknown is the answer of every route is the place of the check: before the routes. That no option changes the check (assumeNoReaping) is read off its input, which has no such field."
           "A name occurs once in a net (CORE-040), so the name of a refused transition finds it. A transition carries at most one coloured and one environment place here: which of several the reason names is open."
           "Why Route B declines is env_fed_blocker_loses_listed and why a coloured output does is fresh_host_name_loses_join."
-  signoff "2026-12-24 829abffe4f546efd ai"
+  signoff "2026-12-25 fb9bdc1a881b75a5 ai"
   statement : (RestCall → RestAnswer) → (NuRoute → RestCall → Option String) → Prop :=
     fun C D =>
       (∀ c, c.listed = [] → C c = .run ∧ ∀ ρ, D ρ c = none) ∧

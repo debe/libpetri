@@ -48,13 +48,6 @@ It holds three kinds of entry:
   crate's own `InMemoryEventStore` (`libpetri-event`) has none.
 - **Status:** open.
 
-### UB-05. Rest transitions
-
-- **Requirements:** VER-026.
-- **Runtimes:** Java, TypeScript, Rust, Python.
-- **Missing:** the verifier option `restTransitions` (`rest_transitions`). No runtime has it.
-- **Status:** open.
-
 ## Divergences
 
 Python binds the Rust crate, so it follows the Rust column unless a cell says otherwise.

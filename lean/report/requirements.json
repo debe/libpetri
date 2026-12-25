@@ -29523,7 +29523,7 @@
    "fun R Q ↦\n  (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n      (cap : AMarking → RestRow → Prop) (s s' : Novel.InFlight.XState),\n      R U L E sp live cap s s' →\n        Novel.InFlight.SStep U sp live s s' ∨\n          (∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) ∨\n            ∃ r ∈ L,\n              live s.a ∧\n                (s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) ∧\n                  enabledA s.a r.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n    (∀ (U : List Novel.InFlight.Row) (L E : List RestRow) (sp : String → Bool)\n        (live : AMarking → Prop) (cap : AMarking → RestRow → Prop)\n        (s s' : Novel.InFlight.XState),\n        (Novel.InFlight.SStep U sp live s s' ∨\n            ∃ e ∈ E,\n              live s.a ∧\n                cap s.a e ∧\n                  enabledA s.a e.1 = true ∧\n                    s' =\n                      { a := Novel.ForwardDeposit.fireAD s.a e.1 e.2, pend := s.pend }) →\n          R U L E sp live cap s s') ∧\n      (∀ (U L E : List RestRow) (sp : String → Bool) (live : AMarking → Prop)\n          (cap : AMarking → RestRow → Prop) (s : Novel.InFlight.XState),\n          ∀ r ∈ L,\n            live s.a →\n              s.pend = [] →\n                (∀ u ∈ U, enabledA s.a u.1 = false) →\n                  enabledA s.a r.1 = true →\n                    R U L E sp live cap s\n                      { a := Novel.ForwardDeposit.fireAD s.a r.1 r.2, pend := s.pend }) ∧\n        (∀ (U L : List RestRow) (s : Novel.InFlight.XState),\n            ∀ r ∈ L, enabledA s.a r.1 = true → ¬Q U L s) ∧\n          ∀ (U L E : List Novel.InFlight.Row) (sp : String → Bool)\n            (live : AMarking → Prop) (cap : AMarking → Novel.InFlight.Row → Prop)\n            (opn : Novel.InFlight.XState → Prop) (a0 : AMarking),\n            Novel.RestTransitions.Fits U E sp live cap →\n              (∀ (s : Novel.InFlight.XState),\n                  opn s → s.pend = [] ∧ ∀ u ∈ U, enabledA s.a u.1 = false) →\n                ∀ (s : Novel.InFlight.XState),\n                  Novel.RestTransitions.HReach U L E live cap opn a0 s →\n                    ∀ (ds : List Novel.InFlight.Row),\n                      Novel.InFlight.Completes U (List.filter (fun t ↦ !sp t) s.pend) ds →\n                        Relation.ReflTransGen (R U L E sp live cap)\n                          { a := a0, pend := [] }\n                          { a := Novel.InFlight.addAll s.a ds,\n                            pend := List.filter sp s.pend }",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-24 ad4b19f31e42bada ai",
+   "signoff": "2026-12-25 75399ebd25c6effe ai",
    "scope":
    "every route of the verifier that applies the guard, all implementations",
    "reading":
@@ -29541,7 +29541,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "B",
    "id": "VER-026",
-   "hash": "ad4b19f31e42bada",
+   "hash": "75399ebd25c6effe",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_reference",
      "role": "holds",
@@ -29613,7 +29613,7 @@
    "fun C D ↦\n  (∀ (c : RestCall),\n      c.listed = [] → C c = RestAnswer.run ∧ ∀ (ρ : NuRoute), D ρ c = none) ∧\n    (∀ (c : RestCall),\n        c.listed ≠ [] →\n          c.openNet = true →\n            C c = RestAnswer.openNet ∨\n              ∃ n ∈ c.listed,\n                (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n      (∀ (c : RestCall),\n          (∃ n ∈ c.listed, ∀ t ∈ c.net, t.name ≠ n) →\n            ∃ n ∈ c.listed, (∀ t ∈ c.net, t.name ≠ n) ∧ C c = RestAnswer.unknownName n) ∧\n        (∀ (c : RestCall),\n            c.listed ≠ [] →\n              c.openNet = false →\n                (∀ n ∈ c.listed, ∃ t ∈ c.net, t.name = n) →\n                  (∃ t ∈ c.net,\n                      C c = RestAnswer.unknown t.name ∧\n                        (t.name ∈ c.listed ∧\n                            (t.timing ≠ RestTiming.immediate ∨ t.join = true) ∨\n                          t.name ∉ c.listed ∧\n                            (t.timing = RestTiming.deadline ∨\n                              t.timing = RestTiming.window))) ∨\n                    C c = RestAnswer.run ∧\n                      ∀ t ∈ c.net,\n                        (t.name ∈ c.listed →\n                            t.timing = RestTiming.immediate ∧ t.join = false) ∧\n                          (t.name ∉ c.listed →\n                            t.timing ≠ RestTiming.deadline ∧\n                              t.timing ≠ RestTiming.window)) ∧\n          (∀ (ρ : NuRoute) (c : RestCall) (p : String),\n              D ρ c = some p →\n                (∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured = some p) ∨\n                  ρ = NuRoute.B ∧\n                    c.inexhaustible = true ∧\n                      ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc = some p) ∧\n            ∀ (ρ : NuRoute) (c : RestCall),\n              c.listed ≠ [] →\n                ((∃ t ∈ c.net, t.name ∈ c.listed ∧ t.coloured ≠ none) ∨\n                    ρ = NuRoute.B ∧\n                      c.inexhaustible = true ∧\n                        ∃ t ∈ c.net, t.name ∉ c.listed ∧ t.envArc ≠ none) →\n                  D ρ c ≠ none",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-24 829abffe4f546efd ai",
+   "signoff": "2026-12-25 fb9bdc1a881b75a5 ai",
    "scope":
    "the configuration check of the verifier and the ν routes, all implementations",
    "reading":
@@ -29632,7 +29632,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "F",
    "id": "VER-026",
-   "hash": "829abffe4f546efd",
+   "hash": "fb9bdc1a881b75a5",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_config_reference",
      "role": "holds",
@@ -29667,7 +29667,7 @@
    "fun S ↦\n  (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n      (∃ r ∈ U, enabledA a r.1 = true) → S U L [] stub a = stub a) ∧\n    (∀ (U L : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n        (∀ r ∈ U, enabledA a r.1 = false) → S U L [] stub a = L) ∧\n      (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n          L ≠ [] →\n            E ≠ [] →\n              (∃ r ∈ U, enabledA a r.1 = true) →\n                ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ U ∨ r ∈ E) ∧\n        (∀ (U L E : List RestRow) (stub : AMarking → List RestRow) (a : AMarking),\n            L ≠ [] →\n              E ≠ [] →\n                (∀ r ∈ U, enabledA a r.1 = false) →\n                  ∀ (r : RestRow), r ∈ S U L E stub a ↔ r ∈ L ∨ r ∈ E) ∧\n          ∀ (U L : List Novel.Stubborn.Row) (stub : AMarking → List Novel.Stubborn.Row)\n            (a0 d : AMarking),\n            Novel.Stubborn.StubbornFamily U stub →\n              Relation.ReflTransGen\n                  (Novel.Stubborn.StepRed (Novel.RestTransitions.guarded U L)) a0 d →\n                (∀ r ∈ U ++ L, enabledA d r.1 = false) →\n                  Relation.ReflTransGen (Novel.Stubborn.StepRed (S U L [] stub)) a0 d",
    "sourceRef": "spec/07-verification.md",
    "source": "verbatim",
-   "signoff": "2026-12-24 662ef1435062eeaa ai",
+   "signoff": "2026-12-25 1fea6c9fbd00558d ai",
    "scope":
    "the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations",
    "reading":
@@ -29682,7 +29682,7 @@
    "module": "Libpetri.Spec.Req.VER_026",
    "kind": "F",
    "id": "VER-026",
-   "hash": "662ef1435062eeaa",
+   "hash": "1fea6c9fbd00558d",
    "evidence":
    [{"theorem": "Libpetri.Spec.VER_026_select_reference",
      "role": "holds",

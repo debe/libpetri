@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Rest transitions: verify a session that never ends ([VER-026]; Java, TypeScript, Rust, Python).** Name the transitions that model a step of the host, such as the next turn. They fire only where the arcs enable no unlisted transition, on every route, so work that outlives an answer finishes before the next turn and the state space can close. The verdict speaks for a host that waits for rest; the report says so and names a listed transition a closed graph never fires. A net the option cannot answer for ends `Unknown` and names the transition.
+  - Java and TypeScript: `restTransitions(...)`. Rust: `rest_transitions(...)`. Python: `rest_transitions=[...]` on `verify`, `encode_smt_scripts` and `SubnetDef.verify`.
+- **Python: `split_in_flight(net, coloured_places=None, environment_transitions=None)`** returns the net the verifier checks once actions in flight are split ([VER-004]), and the names of the split transitions.
+
+### Fixed
+
+- **Route B gives each of two transitions with one name its own role ([CORE-021], [NU-050]; Java, TypeScript, Rust, Python).** Roles were looked up by name, so on a net with two ν-joins of one name the last one's keys were used for both, and the verdict could be a wrong `Proven` or `Violated`. The state-class graph likewise reads clocks and firings per transition, and conflict priority ([NU-052]) splits a pruner that shares its name with the transition it pre-empts.
+  - Java: `NameStateClassGraph.build` throws when its net is not the one the fragment was classified on. Classify and build the same `PetriNet`.
+
 ## Python 8.3.1 — 2026-12-03
 
 ### Changed

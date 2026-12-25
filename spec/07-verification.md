@@ -835,7 +835,6 @@ B), while the same net with 1 on the place and no deposit keeps its verdict.
 
 **Priority:** SHOULD
 **Kind:** B
-**Status:** Proposed
 
 A session does not end: when a turn is over, the host takes its answer and puts the next input on an environment place, and it does so only once the net is at rest. A net can model that step as a transition, for example `turn:next: answer → userIn`. An untimed verifier fires it as soon as its arcs allow, also while transitions of the last turn are still enabled. The tokens of two turns then mix, which gives violations no run has and state spaces that never close.
 

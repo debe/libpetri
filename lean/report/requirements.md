@@ -343,9 +343,9 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 | [VER-024](#Libpetri-Spec-VER_024_route) | Stubborn-Set Reduction: when it applies, and the cache key | F | the enumeration route of VER-017 and its state-space cache, all implementations | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 a3d9c8ab91020d26 ai |
 | [VER-024](#Libpetri-Spec-VER_024_select) | Stubborn-Set Reduction: the pinned stubborn set | F | the stubborn set the enumeration route expands at each class, all implementations | verbatim | ✓ holds, ✗ forbids ×8, ✓ nonvacuous, ✓ consistent ×3 | 2026-11-13 1689e67e0d1afab9 ai |
 | [VER-025](#Libpetri-Spec-VER_025) | Bounded Witness Phase | B | the SMT verifier, all implementations | verbatim | ✓ holds, ✗ forbids ×11, ✓ nonvacuous, ✓ consistent ×3 | 2026-12-02 a82f633c068acd2c |
-| [VER-026](#Libpetri-Spec-VER_026) | Rest Transitions: the guard and the host | B | every route of the verifier that applies the guard, all implementations | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-24 ad4b19f31e42bada ai |
-| [VER-026](#Libpetri-Spec-VER_026_config) | Rest Transitions: what is refused | F | the configuration check of the verifier and the ν routes, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ consistent ×2 | 2026-12-24 829abffe4f546efd ai |
-| [VER-026](#Libpetri-Spec-VER_026_select) | Rest Transitions: what the enumeration route expands | F | the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ consistent ×2 | 2026-12-24 662ef1435062eeaa ai |
+| [VER-026](#Libpetri-Spec-VER_026) | Rest Transitions: the guard and the host | B | every route of the verifier that applies the guard, all implementations | verbatim | ✓ holds, ✗ forbids ×4, ✓ nonvacuous, ✓ consistent ×2 | 2026-12-25 75399ebd25c6effe ai |
+| [VER-026](#Libpetri-Spec-VER_026_config) | Rest Transitions: what is refused | F | the configuration check of the verifier and the ν routes, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ consistent ×2 | 2026-12-25 fb9bdc1a881b75a5 ai |
+| [VER-026](#Libpetri-Spec-VER_026_select) | Rest Transitions: what the enumeration route expands | F | the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations | verbatim | ✓ holds, ✗ forbids ×2, ✓ consistent ×2 | 2026-12-25 1fea6c9fbd00558d ai |
 
 ---
 
@@ -15610,7 +15610,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_026"></a>
 ## VER-026: Rest Transitions: the guard and the host
 
-`Libpetri.Spec.VER_026` · Kind **B** · Scope every route of the verifier that applies the guard, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-24 ad4b19f31e42bada ai** · Statement hash `ad4b19f31e42bada`
+`Libpetri.Spec.VER_026` · Kind **B** · Scope every route of the verifier that applies the guard, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-25 75399ebd25c6effe ai** · Statement hash `75399ebd25c6effe`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -15667,7 +15667,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_026_config"></a>
 ## VER-026: Rest Transitions: what is refused
 
-`Libpetri.Spec.VER_026_config` · Kind **F** · Scope the configuration check of the verifier and the ν routes, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-24 829abffe4f546efd ai** · Statement hash `829abffe4f546efd`
+`Libpetri.Spec.VER_026_config` · Kind **F** · Scope the configuration check of the verifier and the ν routes, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-25 fb9bdc1a881b75a5 ai** · Statement hash `fb9bdc1a881b75a5`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|
@@ -15697,7 +15697,7 @@ Each requirement block shows the spec text (quoted verbatim from `spec/*.md`, or
 <a id="Libpetri-Spec-VER_026_select"></a>
 ## VER-026: Rest Transitions: what the enumeration route expands
 
-`Libpetri.Spec.VER_026_select` · Kind **F** · Scope the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-24 662ef1435062eeaa ai** · Statement hash `662ef1435062eeaa`
+`Libpetri.Spec.VER_026_select` · Kind **F** · Scope the enumeration route of VER-017 for a quiescence property with the reduction of VER-024 on, all implementations · Source **verbatim** (spec/07-verification.md) · Sign-off **2026-12-25 1fea6c9fbd00558d ai** · Statement hash `1fea6c9fbd00558d`
 
 | Natural language | Plain reading | Lean statement |
 |---|---|---|

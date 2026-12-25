@@ -35,10 +35,3 @@ unbuilt_requirement UB_04
 (`InMemoryEventStore.subscribe` and `subscribe_stream`, built in `rust/libpetri-py`); the Rust
 crate's own `InMemoryEventStore` (`libpetri-event`) has none."#
   status "open"
-
-unbuilt_requirement UB_05
-  title "Rest transitions"
-  requirements r#"VER-026."#
-  runtimes r#"Java, TypeScript, Rust, Python."#
-  missing r#"the verifier option `restTransitions` (`rest_transitions`). No runtime has it."#
-  status "open"
