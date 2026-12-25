@@ -701,7 +701,8 @@ public final class StateClassGraph {
 
     /**
      * {@link #canonicalOrder(List)} for one net, by rank: ranks ascend in {@link CodePointOrder}
-     * of the names and equal names share one, so the permutation is identical. Ranking once per
+     * of the names, two transitions of one name in net order. Which of them became enabled first
+     * must not tell two classes apart, nor merge two that differ. Ranking once per
      * graph turns each successor's O(k·L) name compares ({@code k} clocks, names of length
      * {@code L}) into O(k) identity lookups and an integer sort.
      */
@@ -717,14 +718,9 @@ public final class StateClassGraph {
             var sorted = new ArrayList<>(net.transitions());
             sorted.sort(Comparator.comparing(Transition::name, CodePointOrder.COMPARATOR));
             var ranks = new IdentityHashMap<Transition, Integer>(sorted.size());
-            int rank = -1;
-            String previous = null;
+            // The sort is stable, so equal names are in net order here.
             for (var t : sorted) {
-                if (!t.name().equals(previous)) {
-                    rank++;
-                    previous = t.name();
-                }
-                ranks.put(t, rank);
+                ranks.put(t, ranks.size());
             }
             return new ClockOrder(ranks);
         }

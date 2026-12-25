@@ -313,16 +313,23 @@ function classKey(sc: StateClass): string {
 
 /**
  * The canonical clock order of an enabled set: ascending by transition name in code-point
- * order ([VER-013]), ties keeping their incoming order. Returns the permutation as indices
- * into `transitions`, or `null`, without allocating, when already in order.
+ * order ([VER-013]), two transitions of one name in net order: which of them became enabled
+ * first must not tell two classes apart, nor merge two that differ. `inNetOrder` holds the
+ * same transitions in net order. Returns the permutation as indices into `transitions`, or
+ * `null`, without allocating, when already in order.
  *
  * Observable: successors are explored in this order, which picks the shallowest witness a
  * report prints.
  */
-export function canonicalOrder(transitions: readonly Transition[]): number[] | null {
+export function canonicalOrder(
+  transitions: readonly Transition[],
+  inNetOrder: readonly Transition[],
+): number[] | null {
+  const compare = (a: Transition, b: Transition): number =>
+    compareCodePoints(a.name, b.name) || (a === b ? 0 : inNetOrder.indexOf(a) - inNetOrder.indexOf(b));
   let sorted = true;
   for (let i = 1; i < transitions.length; i++) {
-    if (compareCodePoints(transitions[i]!.name, transitions[i - 1]!.name) < 0) {
+    if (compare(transitions[i]!, transitions[i - 1]!) < 0) {
       sorted = false;
       break;
     }
@@ -330,7 +337,7 @@ export function canonicalOrder(transitions: readonly Transition[]): number[] | n
   if (sorted) return null;
   const order: number[] = new Array<number>(transitions.length);
   for (let i = 0; i < order.length; i++) order[i] = i;
-  order.sort((a, b) => compareCodePoints(transitions[a]!.name, transitions[b]!.name) || a - b);
+  order.sort((a, b) => compare(transitions[a]!, transitions[b]!));
   return order;
 }
 
@@ -353,7 +360,7 @@ export function initialStateClass(
   untimed = false,
 ): StateClass {
   const found = findEnabledTransitions(net, initialMarking, envPlaces, envMode);
-  const order = canonicalOrder(found);
+  const order = canonicalOrder(found, found);
   const enabledTransitions = order === null ? found : permute(found, order);
   const clockNames = enabledTransitions.map(t => t.name);
   const lowerBounds = enabledTransitions.map(t => earliest(clockTiming(t, untimed)) / 1000);
@@ -460,7 +467,7 @@ export function computeSuccessor(
   // The enabled list and the earliest-ready times below are permuted with them,
   // so index k means the same clock in all three.
   let allEnabled: Transition[] = [...persistent, ...newlyEnabled];
-  const order = canonicalOrder(allEnabled);
+  const order = canonicalOrder(allEnabled, newEnabledAll);
   if (order !== null) {
     allEnabled = permute(allEnabled, order);
     firedDBM = firedDBM.permuted(order);

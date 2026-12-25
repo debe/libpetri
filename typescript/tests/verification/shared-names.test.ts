@@ -9,7 +9,7 @@ import { TimePetriNetAnalyzer } from '../../src/verification/analysis/time-petri
 import { splitInFlight } from '../../src/verification/in-flight.js';
 import { MarkingState } from '../../src/verification/marking-state.js';
 import { OpenNetContract, verifyOpenNet } from '../../src/verification/open-net/index.js';
-import { deadline } from '../../src/core/timing.js';
+import { deadline, immediate, window } from '../../src/core/timing.js';
 import { StateClassGraph } from '../../src/verification/analysis/state-class-graph.js';
 import { reapableTransitions } from '../../src/verification/reaping.js';
 import { decideOverStateSpace } from '../../src/verification/scg-verifier.js';
@@ -91,6 +91,32 @@ describe('two transitions with one name (VER-001)', () => {
         expect([...analysis.transitionBranches.values()].map(i => i.takenBranches.size), start).toEqual(taken);
         expect(analysis.isXorComplete()).toBe(false);
       }
+    }
+  });
+
+  // CORE-021, VER-010: the clocks stay apart, so the graph is the one of the same net with distinct
+  // names: the same classes in the same order, the same edges.
+  it('a state class graph is the graph of the same net with distinct names', () => {
+    let seed = 1;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 300; round++) {
+      const specs = Array.from({ length: 3 + random(3) }, () => {
+        const early = random(4);
+        return {
+          from: place(`p${random(4)}`), to: place(`p${random(4)}`),
+          timing: random(3) === 0 ? immediate() : window(early, early + 1 + random(4)),
+        };
+      });
+      const shape = (name: (i: number) => string) => {
+        const ts = specs.map((s, i) => Transition.builder(name(i)).inputs(one(s.from)).outputs(outPlace(s.to))
+          .timing(s.timing).action(fork()).build());
+        const m0 = MarkingState.builder().tokens(place('p0'), 1).tokens(place('p1'), 1).build();
+        const graph = StateClassGraph.build(PetriNet.builder('shape').transitions(...ts).build(), m0, 300);
+        const classes = [...graph.stateClasses()];
+        return classes.map(c => [c.marking.toString(), ts.flatMap((x, i) =>
+          graph.branchEdges(c, x).map(e => `${i}:${e.branchIndex}>${classes.indexOf(e.target)}`))]);
+      };
+      expect(shape(() => 'j')).toEqual(shape(i => `t${i}`));
     }
   });
 

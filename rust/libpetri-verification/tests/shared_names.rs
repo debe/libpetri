@@ -10,7 +10,7 @@ use libpetri_core::input::one;
 use libpetri_core::output::{out_place, xor};
 use libpetri_core::petri_net::PetriNet;
 use libpetri_core::place::Place;
-use libpetri_core::timing::deadline;
+use libpetri_core::timing::{deadline, immediate, window};
 use libpetri_core::transition::Transition;
 use libpetri_verification::analyzer::TimePetriNetAnalyzer;
 use libpetri_verification::in_flight::{InFlight, split_in_flight};
@@ -70,6 +70,45 @@ fn a_graph_route_called_on_its_own_answers_unknown() {
         panic!("the graph closes, so the route decides");
     };
     assert!(matches!(&verdict, Verdict::Unknown { reason } if reason == REASON), "{verdict:?}");
+}
+
+/// [CORE-021], [VER-010]: the clocks stay apart, so the graph is the one of the same net with
+/// distinct names: the same classes in the same order, the same edges.
+#[test]
+fn a_state_class_graph_is_the_graph_of_the_same_net_with_distinct_names() {
+    let mut seed: u64 = 1;
+    let mut random = |n: u64| {
+        seed = seed * 48271 % 2147483647;
+        seed % n
+    };
+    for _ in 0..300 {
+        let specs: Vec<_> = (0..3 + random(3))
+            .map(|_| {
+                let early = random(4);
+                let (from, to) = (format!("p{}", random(4)), format!("p{}", random(4)));
+                let timing = if random(3) == 0 { immediate() } else { window(early, early + 1 + random(4)) };
+                (from, to, timing)
+            })
+            .collect();
+        let shape = |shared: bool| {
+            let net = PetriNet::builder("shape")
+                .transitions(specs.iter().enumerate().map(|(i, (from, to, timing))| {
+                    Transition::builder(if shared { "j".to_string() } else { format!("t{i}") })
+                        .input(one(&Place::<()>::new(from.as_str())))
+                        .output(out_place(&Place::<()>::new(to.as_str())))
+                        .timing(*timing)
+                        .action(fork())
+                        .build()
+                }))
+                .build();
+            let m0 = MarkingStateBuilder::new().tokens("p0", 1).tokens("p1", 1).build();
+            let graph = StateClassGraph::build(&net, &m0, 300);
+            let markings: Vec<_> = graph.classes().iter().map(|c| c.marking.clone()).collect();
+            let edges: Vec<_> = graph.edges().iter().map(|e| (e.from, e.to, e.branch_index)).collect();
+            (markings, edges)
+        };
+        assert_eq!(shape(true), shape(false), "{specs:?}");
+    }
 }
 
 /// [VER-021]: a branch is taken exactly when an edge fires that transition with it.

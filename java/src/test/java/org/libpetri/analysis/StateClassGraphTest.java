@@ -152,8 +152,8 @@ class StateClassGraphTest {
 
     /**
      * The ranked clock order is the name order, permutation for permutation: shared prefixes,
-     * supplementary characters, two transitions with one name (whose tie keeps the incoming
-     * order), and a list holding a transition of another net, which falls back to names.
+     * supplementary characters, two transitions with one name (in net order), and a list holding
+     * a transition of another net, which falls back to names.
      */
     @Test
     void clockOrder_permutesExactlyAsTheNameOrder() {
@@ -177,8 +177,63 @@ class StateClassGraphTest {
             if (round % 5 == 0 && !list.isEmpty()) {
                 list.set(random.nextInt(list.size()), foreign);
             }
-            assertArrayEquals(StateClassGraph.canonicalOrder(list), order.canonicalOrder(list), list.toString());
+            var expected = StateClassGraph.canonicalOrder(list);
+            if (!list.contains(foreign)) {
+                // Names ascending, then net order, then position.
+                var positions = java.util.stream.IntStream.range(0, list.size()).boxed()
+                    .sorted(java.util.Comparator
+                        .comparing((Integer i) -> list.get(i).name(), org.libpetri.core.internal.CodePointOrder.COMPARATOR)
+                        .thenComparing(i -> transitions.indexOf(list.get(i))))
+                    .mapToInt(Integer::intValue).toArray();
+                expected = java.util.Arrays.equals(positions, java.util.stream.IntStream.range(0, list.size()).toArray())
+                    ? null : positions;
+            }
+            assertArrayEquals(expected, order.canonicalOrder(list), list.toString());
         }
+    }
+
+    /**
+     * CORE-021, VER-010: transitions that share a name keep their own clocks, so the graph is the
+     * one of the same net with distinct names: the same classes in the same order, the same edges.
+     */
+    @Test
+    void sharedNamesGiveTheGraphOfDistinctNames() {
+        var places = java.util.stream.IntStream.range(0, 4).mapToObj(i -> Place.of("p" + i, String.class)).toList();
+        var random = new java.util.Random(1);
+        for (int round = 0; round < 300; round++) {
+            int n = 3 + random.nextInt(3);
+            var distinct = new ArrayList<Transition>();
+            var shared = new ArrayList<Transition>();
+            for (int i = 0; i < n; i++) {
+                var in = In.one(places.get(random.nextInt(4)));
+                var out = Out.place(places.get(random.nextInt(4)));
+                int early = random.nextInt(4);
+                var timing = random.nextInt(3) == 0 ? Timing.immediate()
+                    : Timing.window(Duration.ofMillis(early), Duration.ofMillis(early + 1 + random.nextInt(4)));
+                for (var side : List.of(distinct, shared)) {
+                    side.add(Transition.builder(side == shared ? "j" : "t" + i).inputs(in).outputs(out)
+                        .timing(timing).action(TransitionAction.fork()).build());
+                }
+            }
+            assertEquals(shape(distinct, places), shape(shared, places), distinct.toString());
+        }
+    }
+
+    /** The markings of the classes, and each class's edges as transition index, branch and target. */
+    private static List<String> shape(List<Transition> transitions, List<Place<String>> places) {
+        var net = PetriNet.builder("shape").transitions(transitions.toArray(new Transition[0])).build();
+        var m0 = MarkingState.builder().tokens(places.get(0), 1).tokens(places.get(1), 1).build();
+        var graph = StateClassGraph.build(net, m0, 300);
+        var classes = List.copyOf(graph.stateClasses());
+        var out = new ArrayList<String>();
+        for (var c : classes) {
+            var line = new StringBuilder(c.marking().toString());
+            graph.outgoingBranchEdges(c).forEach((t, edges) -> edges.forEach(e -> line.append(" ")
+                .append(transitions.indexOf(t)).append(":").append(e.branchIndex()).append(">")
+                .append(classes.indexOf(e.target()))));
+            out.add(line.toString());
+        }
+        return out;
     }
 
     /**

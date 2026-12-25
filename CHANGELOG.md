@@ -14,6 +14,7 @@
   - `encodeScripts()` / `encode_scripts()` / `encode_smt_scripts()` reject the net, `TimePetriNetAnalyzer` reports neither liveness property, and a graph route called on its own (`verifyViaStateClassGraph` and its siblings) answers `Unknown`.
   - TypeScript, Rust: the XOR branch analysis no longer counts the branches of one transition for another of the same name ([VER-021]).
   - Java: `NameStateClassGraph.build` throws when its net is not the one the fragment was classified on. Classify and build the same `PetriNet`.
+  - Java, TypeScript: `StateClassGraph` no longer merges or splits the timed state classes of transitions that share a name ([VER-010]).
   - `splitInFlight` / `split_in_flight` / `InFlight.split` refuse to split a transition that shares its name with another ([VER-004]).
 
 ## Python 8.3.1 — 2026-12-03

@@ -111,8 +111,9 @@ instance (N : TNet) (l : List Nat) : DecidableRel (posLe N l) := fun a b => by
 
 /-- **The canonical clock order** (`canonical_order`, `state_class_graph.rs`): `none` when the
 clocks are already in name order, otherwise the positions sorted by name with a stable sort, so
-equal names keep their incoming order. The Rust sorts with the stable `sort_by`, the model with a
-stable insertion sort: both give the one stable sorted order. -/
+equal names keep their incoming order. The runtimes order equal names by their place in the net
+instead; on a net with unique names, which is all the class key sentence of VER-010 speaks of, both
+give the one sorted order. -/
 def coByName (N : TNet) (l : List Nat) : Option (List Nat) :=
   if inOrder N l then none
   else some ((List.range l.length).insertionSort (posLe N l))
