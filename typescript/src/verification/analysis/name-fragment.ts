@@ -61,7 +61,8 @@ export type Role =
 export interface NameFragment {
   readonly colouredOrder: readonly string[];
   isColoured(place: string): boolean;
-  role(transition: string): Role;
+  /** The role of a transition of the classified net, by identity: two transitions may share a name (CORE-021). */
+  role(transition: Transition): Role;
   /** The transitions read as mints, in net order: the analysis trusts the mint contract of NU-010 for them. */
   readonly mints: readonly string[];
   /**
@@ -224,7 +225,7 @@ export function classify(
     }
   }
 
-  const roles = new Map<string, Role>();
+  const roles = new Map<Transition, Role>();
   const mints: string[] = [];
   const relays: string[] = [];
   for (const t of net.transitions) {
@@ -316,14 +317,18 @@ export function classify(
     } else {
       role = { type: 'ordinary' };
     }
-    roles.set(t.name, role);
+    roles.set(t, role);
   }
 
   const colouredOrder = [...coloured].sort();
   return {
     colouredOrder,
     isColoured: (p) => coloured.has(p),
-    role: (tn) => roles.get(tn) ?? { type: 'ordinary' },
+    role: (t) => {
+      const role = roles.get(t);
+      if (role === undefined) throw new Error(`transition '${t.name}' is not in the classified net`);
+      return role;
+    },
     mints,
     relays,
   };

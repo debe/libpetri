@@ -376,7 +376,7 @@ describe('NameStateClassGraph interning (VER-012)', () => {
   }
 
   function successorKeys(
-    fragment: NameFragment, transition: string, names: NameMarking, outputs: Set<Place<any>>, fresh: Sym,
+    fragment: NameFragment, transition: Transition, names: NameMarking, outputs: Set<Place<any>>, fresh: Sym,
   ): string[] {
     return nameSuccessors(fragment.role(transition), names, outputs, fragment, { next: fresh })
       .map(step => step.after.canonicalKey(fragment.colouredOrder))
@@ -386,7 +386,8 @@ describe('NameStateClassGraph interning (VER-012)', () => {
   it('nameSuccessors is equivariant under a renaming of symbols', () => {
     // The hypothesis Interning.lean rests on: a renamed layer (same canonical key)
     // has successors with the same canonical keys, for every role, given fresh counters.
-    const fragment = classify(fixture(true), 'extended', new Set(), allMints(fixture(true)))!;
+    const net = fixture(true);
+    const fragment = classify(net, 'extended', new Set(), allMints(net))!;
     const names = new NameMarking();
     names.add(C1.name, 3, 1);
     names.add(C2.name, 3, 1);
@@ -395,8 +396,9 @@ describe('NameStateClassGraph interning (VER-012)', () => {
     expect(renamed.canonicalKey(fragment.colouredOrder)).toBe(names.canonicalKey(fragment.colouredOrder));
 
     const outputs = new Set<Place<any>>([C1, C2, Q]);
-    for (const t of ['MC', 'J', 'H', 'D']) {
-      expect(successorKeys(fragment, t, renamed, outputs, 12), t)
+    for (const name of ['MC', 'J', 'H', 'D']) {
+      const t = [...net.transitions].find(x => x.name === name)!;
+      expect(successorKeys(fragment, t, renamed, outputs, 12), name)
         .toEqual(successorKeys(fragment, t, names, outputs, 8));
     }
   });

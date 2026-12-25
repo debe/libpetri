@@ -1,0 +1,2513 @@
+{
+ "$comment": "VER-026 rest-transition fixtures, run by every language with the same expected answer. Each net is given inline as `transitions`, in builder order; two entries may share one name (CORE-021). `in`: one token per place, or `match` tokens per place when `match` is present, which also makes the transition a ν-join on all its inputs by one name. `out`: one place, or all of them (AND). `read`, `inhibit`, `reset`: arcs. `timing`: `delayed` (afterMs), `exact` (atMs), `deadline` (byMs), `window` (earliestMs, latestMs); absent means immediate. `priority` is absent when 0. `marking`, `property` and the environment fields are as in fixtures.json and nu-aligned-fixtures.json; `unreachable` takes `places`, all marked together. `restTransitions` is passed to the verifier; when it is empty the option is not set. Every other field sets the verifier option of its name; absent means the default. Runners use a timeout of 20 s. `expected`: `verdict`; `route`, the deciding route; `classes`, the state classes; `trace`, the counterexample transitions; `confirmed`, the replay's answer; `timing`, the timed check's answer; `reasonContains`, a part of the unknown reason; `attemptTransition`, the first transition an attempt names; `report`, the report lines that cite VER-026, exactly these. `scripts: true` pins the solver scripts under scripts/<id>/, written by the Rust script-parity test (scripts/smt-script-parity.py --update), never by hand.",
+ "fixtures": [
+  {
+   "id": "rest-fires-a-listed-transition-only-at-rest-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": [],
+   "linearBound": false,
+   "enumerationMaxClasses": 20,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["a", "next", "a"],
+    "classes": 20
+   }
+  },
+  {
+   "id": "rest-fires-a-listed-transition-only-at-rest-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-decides-a-session-that-never-ends-with-and-without-1",
+   "transitions": [
+    {"name": "answer", "in": ["userIn"], "out": ["eventOut", "junk"]},
+    {"name": "turn:next", "in": ["eventOut"], "out": ["userIn"], "reset": ["junk"]}
+   ],
+   "marking": {"userIn": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["turn:next"],
+   "sinkPlaces": ["eventOut", "stopped"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): turn:next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-decides-a-session-that-never-ends-with-and-without-2",
+   "transitions": [
+    {"name": "answer", "in": ["userIn"], "out": ["eventOut", "junk"]},
+    {"name": "turn:next", "in": ["eventOut"], "out": ["userIn"], "reset": ["junk"]},
+    {"name": "turn:stop", "in": ["eventOut"], "out": ["stopped"]}
+   ],
+   "marking": {"userIn": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["turn:next", "turn:stop"],
+   "sinkPlaces": ["eventOut", "stopped"],
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["answer", "complete:answer", "turn:stop"],
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): turn:next, turn:stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-fires-two-listed-transitions-enabled-together-in-either-order-1",
+   "transitions": [
+    {"name": "n1", "in": ["ans"], "out": ["x"]},
+    {"name": "n2", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"ans": 1},
+   "property": {"type": "unreachable", "places": ["x"]},
+   "restTransitions": ["n1", "n2"],
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["n1"],
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-fires-two-listed-transitions-enabled-together-in-either-order-2",
+   "transitions": [
+    {"name": "n1", "in": ["ans"], "out": ["x"]},
+    {"name": "n2", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"ans": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["n1", "n2"],
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["n2"],
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-counts-a-marking-that-enables-only-a-listed-transition-1",
+   "transitions": [
+    {"name": "next", "in": ["ans"], "out": ["ans"]}
+   ],
+   "marking": {"ans": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 1,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-names-a-listed-transition-a-closed-graph-never-fires-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "tick", "in": ["clock"], "out": ["clock"]}
+   ],
+   "marking": {"in": 1, "clock": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+   }
+  },
+  {
+   "id": "rest-names-a-listed-transition-a-closed-graph-never-fires-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "tick", "in": ["clock"], "out": ["clock"]}
+   ],
+   "marking": {"in": 1, "clock": 1},
+   "property": {"type": "unreachable", "places": ["y"]},
+   "restTransitions": ["next"],
+   "linearBound": false,
+   "enumerationMaxClasses": 2,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["a"],
+    "classes": 2,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-proves-an-arrival-during-an-action-unreachable-and-says-1",
+   "transitions": [
+    {"name": "u", "in": ["p"], "out": ["q"]},
+    {"name": "w", "in": ["q", "s"], "out": ["bad"]},
+    {"name": "v", "in": ["q"], "out": ["t"]},
+    {"name": "next", "in": ["r"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["bad"]},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-proves-an-arrival-during-an-action-unreachable-and-says-2",
+   "transitions": [
+    {"name": "u", "in": ["p"], "out": ["q"]},
+    {"name": "w", "in": ["q", "s"], "out": ["bad"]},
+    {"name": "v", "in": ["q"], "out": ["t"]},
+    {"name": "next", "in": ["r"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["bad"]},
+   "restTransitions": [],
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["next", "u", "w"],
+    "classes": 7
+   }
+  },
+  {
+   "id": "rest-an-action-in-flight-blocks-a-listed-transition-1",
+   "transitions": [
+    {"name": "u", "in": ["p"], "out": ["q"]},
+    {"name": "w", "in": ["q", "s"], "out": ["bad"]},
+    {"name": "v", "in": ["q"], "out": ["t"]},
+    {"name": "k", "in": ["off"], "inhibit": ["q"]},
+    {"name": "next", "in": ["r"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["bad"]},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-action-in-flight-blocks-a-listed-transition-2",
+   "transitions": [
+    {"name": "u", "in": ["p"], "out": ["q"]},
+    {"name": "w", "in": ["q", "s"], "out": ["bad"]},
+    {"name": "v", "in": ["q"], "out": ["t"]},
+    {"name": "k", "in": ["off"], "inhibit": ["q"]},
+    {"name": "next", "in": ["r"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["bad"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-each-of-them-blocks-on-the-enumeration",
+   "transitions": [
+    {"name": "w", "in": ["p"]},
+    {"name": "w", "in": ["q"]},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["q", "z"]},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-verdict-of-the-full-guarded-graph-in-1",
+   "transitions": [
+    {"name": "fork", "in": ["in"], "out": ["ans", "s0_0", "s1_0", "s2_0"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "t0_0", "in": ["s0_0"], "out": ["s0_1"]},
+    {"name": "t0_1", "in": ["s0_1"]},
+    {"name": "t1_0", "in": ["s1_0"], "out": ["s1_1"]},
+    {"name": "t1_1", "in": ["s1_1"]},
+    {"name": "t2_0", "in": ["s2_0"], "out": ["s2_1"]},
+    {"name": "t2_1", "in": ["s2_1"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 8,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-verdict-of-the-full-guarded-graph-in-2",
+   "transitions": [
+    {"name": "fork", "in": ["in"], "out": ["ans", "s0_0", "s1_0", "s2_0"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "t0_0", "in": ["s0_0"], "out": ["s0_1"]},
+    {"name": "t0_1", "in": ["s0_1"]},
+    {"name": "t1_0", "in": ["s1_0"], "out": ["s1_1"]},
+    {"name": "t1_1", "in": ["s1_1"]},
+    {"name": "t2_0", "in": ["s2_0"], "out": ["s2_1"]},
+    {"name": "t2_1", "in": ["s2_1"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "partialOrderReduction": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 28,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-expands-every-listed-transition-at-rest",
+   "transitions": [
+    {"name": "n1", "in": ["p"], "out": ["x"]},
+    {"name": "n2", "in": ["q"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["n1", "n2"],
+   "sinkPlaces": ["x", "z"],
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-builds-the-full-graph-beside-arrival-steps-1",
+   "transitions": [
+    {"name": "fork", "in": ["in"], "out": ["ans", "s0_0", "s1_0"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "t0_0", "in": ["s0_0"], "out": ["s0_1"]},
+    {"name": "t0_1", "in": ["s0_1"]},
+    {"name": "t1_0", "in": ["s1_0"], "out": ["s1_1"]},
+    {"name": "t1_1", "in": ["s1_1"]},
+    {"name": "read", "in": ["mail"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 0, "maxTokens": 1},
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 30,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-builds-the-full-graph-beside-arrival-steps-2",
+   "transitions": [
+    {"name": "fork", "in": ["in"], "out": ["ans", "s0_0", "s1_0"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "t0_0", "in": ["s0_0"], "out": ["s0_1"]},
+    {"name": "t0_1", "in": ["s0_1"]},
+    {"name": "t1_0", "in": ["s1_0"], "out": ["s1_1"]},
+    {"name": "t1_1", "in": ["s1_1"]},
+    {"name": "read", "in": ["mail"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 0, "maxTokens": 1},
+   "partialOrderReduction": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 30,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-a-token-still-to-arrive-blocks-nothing",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"]},
+    {"name": "read", "in": ["mail"], "out": ["got"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["fin", "env:arrivals[0]"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 1, "maxTokens": 1},
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["a", "c", "next"],
+    "classes": 12,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-neither-an-optional-arrival-nor-its-decline-blocks",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"]},
+    {"name": "read", "in": ["mail"], "out": ["got"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["fin", "env:optional[0]"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 0, "maxTokens": 1},
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["a", "c", "next"],
+    "classes": 16,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-arrived-token-blocks-while-it-enables-an-unlisted-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"], "read": ["mail"]},
+    {"name": "read", "in": ["mail"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["fin"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 1, "maxTokens": 1},
+   "linearBound": false,
+   "expected": {
+    "verdict": "proven",
+    "route": "enumeration",
+    "classes": 9,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+   }
+  },
+  {
+   "id": "rest-an-arrived-token-blocks-while-it-enables-an-unlisted-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"], "read": ["mail"]},
+    {"name": "read", "in": ["mail"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["fin"]},
+   "restTransitions": [],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 1, "maxTokens": 1},
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "confirmed": true,
+    "trace": ["a", "env:arrive[0]:mail", "next"],
+    "classes": 13
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-nu-join",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "join", "in": ["k1", "k2"], "match": 1}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "join"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "join",
+    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
+    "reasonContains": "rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-delayed",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "delayed", "afterMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-exact",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "exact", "atMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-window",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "window", "earliestMs": 1, "latestMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-deadline",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "deadline", "byMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-delay-beside-an-unlisted-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "deadline", "byMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "timing": {"type": "delayed", "afterMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-an-unlisted-deadline",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "deadline", "byMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "c",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "reasonContains": "transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-an-unlisted-window",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "window", "earliestMs": 1, "latestMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "c",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "reasonContains": "transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-nu-join-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "join", "in": ["k1", "k2"], "match": 1}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "join"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "join",
+    "report": ["Rest transitions (VER-026): join, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"],
+    "reasonContains": "rest transition 'join' is a ν-join; a step of the host matches no names (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-delayed-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "delayed", "afterMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-exact-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "exact", "atMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has exact timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-window-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "window", "earliestMs": 1, "latestMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has window timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-deadline-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "out": ["in"], "timing": {"type": "deadline", "byMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has deadline timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-a-listed-delay-beside-an-unlisted-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "deadline", "byMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "later", "in": ["ans"], "timing": {"type": "delayed", "afterMs": 5}}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next", "later"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "later",
+    "report": ["Rest transitions (VER-026): later, next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"],
+    "reasonContains": "rest transition 'later' has delayed timing; a step of the host must be immediate (VER-026)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-an-unlisted-deadline-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "deadline", "byMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "c",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "reasonContains": "transition 'c' has deadline timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
+   }
+  },
+  {
+   "id": "rest-answers-unknown-for-an-unlisted-window-under-assumenoreaping",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "window", "earliestMs": 1, "latestMs": 5}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "assumeNoReaping": true,
+   "expected": {
+    "verdict": "unknown",
+    "route": "unavailable",
+    "attemptTransition": "c",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "UNKNOWN: transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"],
+    "reasonContains": "transition 'c' has window timing and rest transitions are listed: a late executor can reap it and stop at a marking that still enables it, which a host would read as rest (VER-026, TIME-013)"
+   }
+  },
+  {
+   "id": "rest-holds-a-listed-transition-back-for-each-of-two-1",
+   "transitions": [
+    {"name": "w", "in": ["p"]},
+    {"name": "w", "in": ["q"]},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["q", "z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-holds-a-listed-transition-back-for-each-of-two-2",
+   "transitions": [
+    {"name": "w", "in": ["p"]},
+    {"name": "w", "in": ["q"]},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["q", "z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 4,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-allows-an-unlisted-delayed-or-exact-transition-which-blocks-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "delayed", "afterMs": 50}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-allows-an-unlisted-delayed-or-exact-transition-which-blocks-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"], "timing": {"type": "exact", "atMs": 50}},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-proves-criterion-1-in-the-fixpoint-query-and-its-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-proves-criterion-1-in-the-fixpoint-query-and-its-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "stateEquation": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-proves-criterion-1-in-the-fixpoint-query-and-its-3",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": [],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true
+   }
+  },
+  {
+   "id": "rest-finds-and-replays-a-violation-that-needs-the-guard",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans", "turns"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-applies-the-guard-to-an-inhibitor-a-read-and-1",
+   "transitions": [
+    {"name": "w", "in": ["p"], "out": ["p2"], "inhibit": ["stop"], "read": ["go"]},
+    {"name": "next", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "ans": 1, "go": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-applies-the-guard-to-an-inhibitor-a-read-and-2",
+   "transitions": [
+    {"name": "w", "in": ["p"], "out": ["p2"], "inhibit": ["stop"], "read": ["go"]},
+    {"name": "next", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "ans": 1, "go": 1, "stop": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-applies-the-guard-to-an-inhibitor-a-read-and-3",
+   "transitions": [
+    {"name": "w", "in": ["p"], "out": ["p2"], "inhibit": ["stop"], "read": ["go"]},
+    {"name": "next", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "ans": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-applies-the-guard-to-an-inhibitor-a-read-and-4",
+   "transitions": [
+    {"name": "next", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"ans": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 4,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-never-fires-a-listed-transition-beside-an-unlisted-one",
+   "transitions": [
+    {"name": "beat", "out": ["log"]},
+    {"name": "next", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"ans": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-bounded-witness-runs-under-the-guard-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 8,
+   "scripts": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-bounded-witness-runs-under-the-guard-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans", "turns"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 8,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-guards-every-listed-row-of-a-bounded-run",
+   "transitions": [
+    {"name": "w", "in": ["p"]},
+    {"name": "n1", "in": ["r"], "out": ["x"]},
+    {"name": "n2", "in": ["ans"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "r": 1, "ans": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["n1", "n2"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 4,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): n1, n2. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-lets-an-arrival-still-to-come-block-nothing-in",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"]},
+    {"name": "read", "in": ["mail"], "out": ["got"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["fin", "env:arrivals[0]"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["mail"],
+   "environmentMode": {"type": "arrivals", "minTokens": 1, "maxTokens": 1},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-bounded-runs-of-the-firing-bound-under-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["y", "fin"]},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": true,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-bounded-runs-of-the-firing-bound-under-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["fin"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["y", "fin"]},
+   "restTransitions": [],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": true,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true
+   }
+  },
+  {
+   "id": "rest-keeps-the-witness-search-of-the-state-equation-under",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans", "turns"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "turns", "bound": 1},
+   "restTransitions": ["next"],
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": true,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-next-atomic-beside-a-reset-of-its-output-1",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "k", "in": ["abort"], "reset": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["abort"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-next-atomic-beside-a-reset-of-its-output-2",
+   "transitions": [
+    {"name": "a", "in": ["in"], "out": ["y", "ans"]},
+    {"name": "c", "in": ["y"]},
+    {"name": "next", "in": ["ans"], "out": ["in"]},
+    {"name": "k", "in": ["abort"], "reset": ["in"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "place-bound", "place": "y", "bound": 1},
+   "restTransitions": [],
+   "environmentPlaces": ["abort"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true
+   }
+  },
+  {
+   "id": "rest-reads-the-tokens-an-environment-place-holds-not-those-1",
+   "transitions": [
+    {"name": "start", "in": ["e"], "out": ["x"]},
+    {"name": "next", "in": ["done"], "out": ["z"]}
+   ],
+   "marking": {"done": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-the-tokens-an-environment-place-holds-not-those-2",
+   "transitions": [
+    {"name": "start", "in": ["e"], "out": ["x"]},
+    {"name": "next", "in": ["done"], "out": ["z"]}
+   ],
+   "marking": {"done": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 4,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-the-tokens-an-environment-place-holds-not-those-3",
+   "transitions": [
+    {"name": "start", "in": ["e"], "out": ["x"]},
+    {"name": "next", "in": ["done"], "out": ["z"]}
+   ],
+   "marking": {"done": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-the-tokens-an-environment-place-holds-not-those-4",
+   "transitions": [
+    {"name": "start", "in": ["e"], "out": ["x"]},
+    {"name": "next", "in": ["done"], "out": ["z"]}
+   ],
+   "marking": {"done": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 4,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-the-tokens-an-environment-place-holds-not-those-5",
+   "transitions": [
+    {"name": "start", "in": ["e"], "out": ["x"]},
+    {"name": "next", "in": ["done"], "out": ["z"]}
+   ],
+   "marking": {"done": 1, "e": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "enumerationMaxClasses": 0,
+   "linearBound": false,
+   "stateEquationPhase": false,
+   "firingBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-guards-the-timed-counterexample-check-1",
+   "transitions": [
+    {"name": "e", "in": ["p"], "out": ["x"], "timing": {"type": "exact", "atMs": 5}},
+    {"name": "d", "in": ["q"], "out": ["z"], "timing": {"type": "delayed", "afterMs": 10}},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "timedCounterexampleCheck": true,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "timing": "spurious-under-timing",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-guards-the-timed-counterexample-check-2",
+   "transitions": [
+    {"name": "e", "in": ["p"], "out": ["x"], "timing": {"type": "exact", "atMs": 5}},
+    {"name": "d", "in": ["q"], "out": ["z"], "timing": {"type": "delayed", "afterMs": 10}},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": [],
+   "timedCounterexampleCheck": true,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "timing": "timed-confirmed"
+   }
+  },
+  {
+   "id": "rest-a-join-without-a-shared-name-blocks-nothing-on-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintB", "next"],
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-a-join-without-a-shared-name-blocks-nothing-on-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": null,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-1",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-2",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-3",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mint", "next"],
+    "classes": 5
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-4",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-5",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-6",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["p", "z"]},
+   "restTransitions": [],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["next"],
+    "classes": 4
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-7",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "drain", "in": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 7,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-8",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "drain", "in": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "fragmentMode": "extended",
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-an-enabled-join-mint-or-drain-blocks-on-both-9",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "drain", "in": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": [],
+   "fragmentMode": "extended",
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "next"],
+    "classes": 7
+   }
+  },
+  {
+   "id": "rest-counts-a-marking-that-enables-only-a-listed-transition-2",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["done"], "out": ["p"]}
+   ],
+   "marking": {"p": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 3,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-counts-a-marking-that-enables-only-a-listed-transition-3",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["done"], "out": ["p"]}
+   ],
+   "marking": {"p": 1},
+   "property": {"type": "deadlock-free"},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p"],
+   "nuMaxClasses": 1,
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-holds-back-a-listed-drain-on-both-routes-1",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "read": ["go"], "match": 1},
+    {"name": "next", "in": ["a"], "out": ["z"]},
+    {"name": "w", "in": ["x"]}
+   ],
+   "marking": {"p": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-holds-back-a-listed-drain-on-both-routes-2",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "read": ["go"], "match": 1},
+    {"name": "next", "in": ["a"], "out": ["z"]},
+    {"name": "w", "in": ["x"]}
+   ],
+   "marking": {"p": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "budgetPlaces": ["p"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "scripts": true,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-holds-back-a-listed-drain-on-both-routes-3",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "read": ["go"], "match": 1},
+    {"name": "next", "in": ["a"], "out": ["z"]},
+    {"name": "w", "in": ["x"]}
+   ],
+   "marking": {"p": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": [],
+   "fragmentMode": "extended",
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mint", "next"],
+    "classes": 4
+   }
+  },
+  {
+   "id": "rest-holds-back-a-listed-drain-on-both-routes-4",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "read": ["go"], "match": 1},
+    {"name": "next", "in": ["a"], "out": ["z"]},
+    {"name": "w", "in": ["x"]}
+   ],
+   "marking": {"p": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": [],
+   "fragmentMode": "extended",
+   "budgetPlaces": ["p"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": null
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1, "go": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 9,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1, "go": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "proven",
+    "route": "smt",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-3",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintB", "next"],
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-4",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": null,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-5",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1, "go": 1, "stop": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintB", "next"],
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-reads-a-read-and-an-inhibitor-arc-of-a-6",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "read": ["go"], "inhibit": ["stop"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1, "go": 1, "stop": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": null,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-a-delayed-or-exact-transition-blocks-on-route-b-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "timing": {"type": "delayed", "afterMs": 50}}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 9,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-a-delayed-or-exact-transition-blocks-on-route-b-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "w", "in": ["x"], "timing": {"type": "exact", "atMs": 50}}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "x": 1},
+   "property": {"type": "unreachable", "places": ["x", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 9,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-names-a-listed-transition-the-name-partition-graph-never",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "tick", "in": ["clock"], "out": ["clock"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "clock": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  NOTE: the closed graph never fires the rest transition 'next', so the verdict covers no turn that begins with it (VER-026)."]
+   }
+  },
+  {
+   "id": "rest-withholds-a-name-blind-run-that-fires-a-listed-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"a": 1, "b": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z", "a"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "unknown",
+    "route": "smt",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "Downgraded to UNKNOWN: the name-blind counterexample fires the rest transition 'next' at a marking whose counts enable the matched transition 'join', which holds it back when the names match (VER-026), and Route B did not decide: 'mintB' writes a coloured place without consuming one and is not declared to mint (NU-010); if the action writes a name minted with freshName(), declare it with mintTransitions (NU-050) [attempts: witness phase refused; Route B (ν name-partition graph) declined]"],
+    "reasonContains": "the name-blind counterexample fires the rest transition 'next' at a marking whose counts enable the matched transition 'join', which holds it back when the names match (VER-026), and Route B did not decide"
+   }
+  },
+  {
+   "id": "rest-withholds-a-name-blind-run-that-fires-a-listed-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"a": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z", "a"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "confirmed": true,
+    "attemptTransition": "mintB",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-keeps-the-name-blind-verdict-route-b-confirms",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 2},
+    {"name": "next", "in": ["answer"], "out": ["z"]}
+   ],
+   "marking": {"p": 2, "q": 2, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["p", "q"],
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintA", "mintB", "mintB", "next"],
+    "classes": 10,
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-declines-both-routes-when-a-listed-transition-writes-a-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "joined-or-dead-lettered", "pending": "done"},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "smt",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-both-routes-when-a-listed-transition-writes-a-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "joined-or-dead-lettered", "pending": "done"},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB", "next"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "smt",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "ν-net Route B declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026).", "Downgraded to UNKNOWN: ν-matching transitions present and the property depends on quiescence (deadlock / joined-or-dead-lettered); the name-blind over-approximation cannot decide it soundly — deferred to the exact ν-analysis (NU-050); rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) [attempts: Route B (ν name-partition graph) declined; IC3/PDR query refused]"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-both-routes-when-a-listed-transition-writes-a-3",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["a"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "budgetPlaces": ["answer"],
+   "linearBound": false,
+   "witnessDepth": 0,
+   "expected": {
+    "verdict": "unknown",
+    "route": "smt",
+    "attemptTransition": "join",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  ν-encoding: name-blind over-approximation (rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026))", "Downgraded to UNKNOWN: the name-blind counterexample fires the matched transition(s) 'join', whose name equality the encoding does not check, and Route B did not decide: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026) (NU-050) [attempts: IC3/PDR query refused; Route B (ν name-partition graph) declined]"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-a-listed-write-to-a-place-that-is",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["c"]},
+    {"name": "next", "in": ["answer"], "out": ["c"]},
+    {"name": "d", "in": ["c"]},
+    {"name": "m2", "in": ["q"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "name-aligned", "places": ["a"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "carrierPlaces": ["c"],
+   "mintTransitions": ["mint", "m2", "next"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'c', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'c', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-a-listed-relay-and-names-it-before-an-1",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["c"]},
+    {"name": "other", "in": ["q"], "out": ["b"]},
+    {"name": "next", "in": ["c"], "out": ["a"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1}
+   ],
+   "marking": {"p": 1, "q": 1},
+   "property": {"type": "name-aligned", "places": ["a"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "carrierPlaces": ["c"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-a-listed-relay-and-names-it-before-an-2",
+   "transitions": [
+    {"name": "mint", "in": ["p"], "out": ["c"]},
+    {"name": "other", "in": ["q"], "out": ["b"]},
+    {"name": "next", "in": ["c"], "out": ["a"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1}
+   ],
+   "marking": {"p": 1, "q": 1},
+   "property": {"type": "name-aligned", "places": ["a"]},
+   "restTransitions": ["next"],
+   "fragmentMode": "extended",
+   "carrierPlaces": ["c"],
+   "mintTransitions": ["mint", "other"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "attemptTransition": "next",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined: rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026); Name alignment of a is decided only by the name-partition state-class graph (NU-055, Route B), so the verdict is unknown"],
+    "reasonContains": "rest transition 'next' writes the coloured place 'a', and two inputs of a host may carry one name, so the write is not read as a fresh one (VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "in": ["e"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "in": ["e"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-3",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "read": ["e"], "in": ["once"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-4",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "read": ["e"], "in": ["once"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host.", "  Declined under environment injection: environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"],
+    "reasonContains": "environment place 'e' is tested by the unlisted transition 'start' while rest transitions are listed; the name-partition state-class graph (NU-050, Route B) does not count its tokens, so it cannot tell whether the transition blocks one (VER-006, VER-026)"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-5",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "inhibit": ["e"], "in": ["once"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."],
+    "reasonContains": "environment place 'e' is tested by an inhibitor arc of transition 'start'"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-6",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"]},
+    {"name": "start", "inhibit": ["e"], "in": ["once"], "out": ["x"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1, "once": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "bounded", "maxTokens": 1},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "unknown",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."],
+    "reasonContains": "environment place 'e' is tested by an inhibitor arc of transition 'start'"
+   }
+  },
+  {
+   "id": "rest-declines-route-b-when-an-unlisted-transition-tests-an-7",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer", "e"], "out": ["z"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["z"]},
+   "restTransitions": ["next"],
+   "environmentPlaces": ["e"],
+   "environmentMode": {"type": "always-available"},
+   "mintTransitions": ["mintA", "mintB"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintB", "next"],
+    "classes": 5,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-neither-prunes-nor-is-pruned-under-conflict-priority-1",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"], "priority": 5},
+    {"name": "stop", "in": ["answer"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["s"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["stop"],
+    "classes": 4,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-neither-prunes-nor-is-pruned-under-conflict-priority-2",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"], "priority": 5},
+    {"name": "stop", "in": ["answer"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["s"]},
+   "restTransitions": ["next", "stop"],
+   "mintTransitions": ["mintA", "mintB"],
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["mintA", "mintB", "stop"],
+    "classes": 6,
+    "report": ["Rest transitions (VER-026): next, stop. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-neither-prunes-nor-is-pruned-under-conflict-priority-3",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"], "priority": 5},
+    {"name": "stop", "in": ["answer"], "out": ["s"]}
+   ],
+   "marking": {"p": 1, "q": 1, "answer": 1},
+   "property": {"type": "unreachable", "places": ["s"]},
+   "restTransitions": [],
+   "mintTransitions": ["mintA", "mintB"],
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "classes": 12
+   }
+  },
+  {
+   "id": "rest-neither-prunes-nor-is-pruned-under-conflict-priority-4",
+   "transitions": [
+    {"name": "mintA", "in": ["p"], "out": ["a"]},
+    {"name": "mintB", "in": ["q"], "out": ["b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "next", "in": ["answer"], "out": ["z"], "priority": 5},
+    {"name": "stop", "in": ["answer"], "out": ["s"]},
+    {"name": "pre", "in": ["early"], "out": ["answer"]}
+   ],
+   "marking": {"p": 1, "q": 1, "early": 1},
+   "property": {"type": "unreachable", "places": ["s"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mintA", "mintB"],
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "confirmed": null,
+    "trace": ["pre", "stop"],
+    "classes": 8,
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-judges-each-of-two-joins-with-one-name-1",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"in": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["a", "z"]},
+   "restTransitions": ["next"],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg",
+    "report": ["Rest transitions (VER-026): next. Each is a step of the host that fires only at rest, so the verdict speaks for a host that takes it only at a marking where the arcs enable no unlisted transition, no action is in flight and no token accepted from outside before it is still waiting to enter. The verifier cannot check the host."]
+   }
+  },
+  {
+   "id": "rest-judges-each-of-two-joins-with-one-name-2",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "join", "in": ["a", "b"], "out": ["done"], "match": 1},
+    {"name": "join", "in": ["a", "c"], "out": ["other"], "match": 1},
+    {"name": "next", "in": ["r"], "out": ["z"]}
+   ],
+   "marking": {"in": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["done"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "trace": ["mint", "join"]
+   }
+  },
+  {
+   "id": "rest-fires-the-second-of-two-transitions-with-one-name",
+   "transitions": [
+    {"name": "t", "in": ["p"], "out": ["x"]},
+    {"name": "t", "in": ["q"], "out": ["y"]}
+   ],
+   "marking": {"p": 1, "q": 1},
+   "property": {"type": "unreachable", "places": ["p", "y"]},
+   "restTransitions": [],
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "enumeration",
+    "trace": ["t"],
+    "confirmed": true
+   }
+  },
+  {
+   "id": "rest-keeps-the-clock-of-the-other-transition-with-its-name",
+   "transitions": [
+    {"name": "t", "in": ["p"], "out": ["x"], "timing": {"type": "exact", "atMs": 10}},
+    {"name": "t", "in": ["q"], "out": ["y"], "timing": {"type": "exact", "atMs": 5}},
+    {"name": "u", "in": ["r"], "out": ["v"], "timing": {"type": "exact", "atMs": 12}}
+   ],
+   "marking": {"p": 1, "q": 1, "r": 1},
+   "property": {"type": "unreachable", "places": ["x", "r"]},
+   "restTransitions": [],
+   "linearBound": false,
+   "expected": {
+    "verdict": "violated",
+    "route": "smt",
+    "timing": "timed-confirmed"
+   },
+   "timedCounterexampleCheck": true
+  },
+  {
+   "id": "rest-prunes-between-two-transitions-with-one-name-1",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
+    {"name": "t2", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "trace": ["mint", "t2"]
+   }
+  },
+  {
+   "id": "rest-prunes-between-two-transitions-with-one-name-2",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
+    {"name": "t", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "violated",
+    "route": "nu-scg",
+    "trace": ["mint", "t"]
+   }
+  },
+  {
+   "id": "rest-prunes-between-two-transitions-with-one-name-3",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
+    {"name": "t2", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg"
+   },
+   "assumeAtomicFiring": true
+  },
+  {
+   "id": "rest-prunes-between-two-transitions-with-one-name-4",
+   "transitions": [
+    {"name": "mint", "in": ["in"], "out": ["a", "b"]},
+    {"name": "t", "in": ["a", "b"], "out": ["done"], "match": 1, "priority": 5},
+    {"name": "t", "in": ["a"], "out": ["lost"]}
+   ],
+   "marking": {"in": 1},
+   "property": {"type": "unreachable", "places": ["lost"]},
+   "restTransitions": [],
+   "mintTransitions": ["mint"],
+   "fragmentMode": "extended",
+   "prioritySemantics": "conflict",
+   "expected": {
+    "verdict": "proven",
+    "route": "nu-scg"
+   },
+   "assumeAtomicFiring": true
+  }
+ ]
+}

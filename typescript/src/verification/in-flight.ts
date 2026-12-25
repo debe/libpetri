@@ -186,8 +186,7 @@ export function conflictPruners(net: PetriNet, listed: ReadonlySet<string> = new
   return all
     .filter(h => {
       const inputs = new Set([...h.inputPlaces()].map(p => p.name));
-      return all.some(l => l.name !== h.name
-        && h.priority > l.priority
+      return all.some(l => h.priority > l.priority
         && [...l.inputPlaces()].some(p => inputs.has(p.name)));
     })
     .map(h => h.name);

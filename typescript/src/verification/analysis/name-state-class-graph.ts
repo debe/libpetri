@@ -185,7 +185,7 @@ export class NameStateClassGraph {
         ) {
           continue;
         }
-        const role = fragment.role(transition.name);
+        const role = fragment.role(transition);
         for (const vt of expandTransition(transition)) {
           // Name-layer steps of this firing (the join may yield 0). The base successor is
           // computed per step: a ν-join holds a clock only while one name is present in every
@@ -365,7 +365,7 @@ function priorityDominated(
  * consumer) does not, and such a transition must not pre-empt a conflicting firing.
  */
 function willFire(h: Transition, names: NameMarking, fragment: NameFragment): boolean {
-  const role = fragment.role(h.name);
+  const role = fragment.role(h);
   switch (role.type) {
     case 'join':
       return enablingSymbols(names, role.colouredIn).length > 0;
@@ -454,7 +454,7 @@ export interface NameStep {
  * count).
  */
 function nameEnabled(t: Transition, names: NameMarking, fragment: NameFragment): boolean {
-  const role = fragment.role(t.name);
+  const role = fragment.role(t);
   return role.type !== 'join' || enablingSymbols(names, role.colouredIn).length > 0;
 }
 

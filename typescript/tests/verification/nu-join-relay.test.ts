@@ -95,11 +95,12 @@ describe('NU-054 classification', () => {
     const f = classify(net, 'extended', new Set(FIG_12C_CARRIERS), allMints(net));
     expect(f).not.toBeNull();
     expect(f!.isColoured('P5')).toBe(true);
-    const e = f!.role('e');
+    const named = (name: string) => [...net.transitions].find(t => t.name === name)!;
+    const e = f!.role(named('e'));
     expect(e.type).toBe('join');
     expect(e.type === 'join' && [...e.relayTo]).toEqual(['P5']);
     // f and g drain: no relay target.
-    const g = f!.role('g');
+    const g = f!.role(named('g'));
     expect(g.type === 'join' && g.relayTo.size).toBe(0);
   });
 
@@ -452,7 +453,7 @@ describe('NU-054 relay step and the orbit dedup', () => {
       let collapsed = 0;
       for (const cls of g.classes) {
         for (const t of cls.base.enabledTransitions) {
-          const role = fragment.role(t.name);
+          const role = fragment.role(t);
           if (role.type !== 'join' || role.relayTo.size === 0) continue;
           for (const vt of expandTransition(t)) {
             const emitted = nameSuccessors(role, cls.names, vt.outputPlaces, fragment, { next: 0 })

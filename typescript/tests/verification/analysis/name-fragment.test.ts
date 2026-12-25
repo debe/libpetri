@@ -60,9 +60,10 @@ describe('name fragment (NU-050)', () => {
       .match(matchSpec(matchKey(emoji, (s: string) => nameId(s)), matchKey(privateUse, (s: string) => nameId(s))))
       .outputs(outPlace(out))
       .build();
-    const fragment = classify(PetriNet.builder('join-order').transitions(mint, join).build(), 'base', new Set(), allMints(PetriNet.builder('join-order').transitions(mint, join).build()))!;
+    const net = PetriNet.builder('join-order').transitions(mint, join).build();
+    const fragment = classify(net, 'base', new Set(), allMints(net))!;
 
-    const role = fragment.role('join');
+    const role = fragment.role(join);
     expect(role.type).toBe('join');
     expect(role.type === 'join' && role.colouredIn.map(([p]) => p)).toEqual(['\uE000', '\u{1F600}']);
   });
