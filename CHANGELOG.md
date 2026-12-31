@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Java 12.1.0 / TypeScript 10.4.0 / Rust 12.4.0 / Python 8.4.0 — 2026-12-31
 
 ### Added
 
