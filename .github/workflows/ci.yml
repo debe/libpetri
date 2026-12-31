@@ -1106,6 +1106,11 @@ jobs:
   conformance:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # One job per language: run one after another, the four replays came close to the time limit.
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [rust, java, ts, py]
     env:
       LIBPETRI_CONFORMANCE_REQUIRE: "1"
     steps:
@@ -1131,40 +1136,46 @@ jobs:
         run: lake build reference
       - uses: ./.github/actions/install-z3
       - uses: dtolnay/rust-toolchain@master
+        if: matrix.lang == 'rust' || matrix.lang == 'py'
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@v2
+        if: matrix.lang == 'rust' || matrix.lang == 'py'
         with:
           workspaces: rust
       - uses: actions/setup-java@v6
+        if: matrix.lang == 'java'
         with:
           java-version: '25-ea'
           distribution: 'temurin'
       - uses: actions/setup-node@v7
+        if: matrix.lang == 'ts'
         with:
           node-version: 22
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # The two freshness checks do not depend on the language; the rust job, the shortest, runs them.
       - name: Expected verdicts are fresh (re-derived by the Lean reference)
+        if: matrix.lang == 'rust'
         run: python3 scripts/conformance-corpus.py --check
       # spec/situations/expected/ (the spec site's step replays) is re-derived the same way.
       - name: Situation replays are fresh (re-derived by the Lean reference)
+        if: matrix.lang == 'rust'
         run: python3 scripts/situations.py --check
-      - run: python3 scripts/conformance-replay.py --lang rust
-      - run: python3 scripts/conformance-replay.py --lang java
       - name: TypeScript dependencies
+        if: matrix.lang == 'ts'
         working-directory: typescript
         run: npm ci
-      - run: python3 scripts/conformance-replay.py --lang ts
       - name: Python wheel
+        if: matrix.lang == 'py'
         working-directory: python
         run: |
           python -m pip install --upgrade pip
           python -m pip install maturin pytest pytest-asyncio
           maturin build --release --locked --out dist --compatibility pypi
           python -m pip install dist/libpetri-*.whl
-      - run: python3 scripts/conformance-replay.py --lang py
+      - run: python3 scripts/conformance-replay.py --lang ${{ matrix.lang }}
 
   viewer:
     runs-on: ubuntu-latest
